@@ -1,0 +1,110 @@
+{
+  "manifestType": "prospective-contract-adoption-artifacts",
+  "contract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+  "status": "ADOPTED",
+  "authorizationScope": "RQ_ONLY",
+  "historicalContract": "NOT_ESTABLISHED",
+  "approvedR12Inputs": {
+    "T3-PROSPECTIVE-ACCEPTANCE-v1.0-DRAFT.md": {
+      "ownerApprovedSha256": "837cdf49b8b41cb547ab2186c023b7914df75af77cb75b3e17b6d15b2f73797e",
+      "actualSha256": "837cdf49b8b41cb547ab2186c023b7914df75af77cb75b3e17b6d15b2f73797e",
+      "bytes": 24546,
+      "match": true
+    },
+    "T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv": {
+      "ownerApprovedSha256": "abb89ec979f5c5892a46a878c058087257dad39d7cda768bb2f6832306a067dd",
+      "actualSha256": "abb89ec979f5c5892a46a878c058087257dad39d7cda768bb2f6832306a067dd",
+      "bytes": 141528,
+      "match": true
+    },
+    "OWNER-DECISION-BALLOT.md": {
+      "ownerApprovedSha256": "fdc6b47e758f75d294a771314f91ab8b73c443eaab60e24cbe6dda1abd25ed57",
+      "actualSha256": "fdc6b47e758f75d294a771314f91ab8b73c443eaab60e24cbe6dda1abd25ed57",
+      "bytes": 28666,
+      "match": true
+    },
+    "REQUIREMENT-PROVENANCE.json": {
+      "ownerApprovedSha256": "dc5b975d819ff8af4457b7361d31e71a31a229cc702600ef36106b79a412efe1",
+      "actualSha256": "dc5b975d819ff8af4457b7361d31e71a31a229cc702600ef36106b79a412efe1",
+      "bytes": 170453,
+      "match": true
+    },
+    "FIX-005-REMAINING-GATES.md": {
+      "ownerApprovedSha256": "e5d4333e9363498caf7b5848d1ff79f7d1486d69495786da146e809b3dcede9e",
+      "actualSha256": "e5d4333e9363498caf7b5848d1ff79f7d1486d69495786da146e809b3dcede9e",
+      "bytes": 5265,
+      "match": true
+    },
+    "FIX-006-DEPENDENCY-MAP.md": {
+      "ownerApprovedSha256": "21b852c4d6b992cc967ab0affa4b7c9429c06bad88a729d0a2cef988c92f8608",
+      "actualSha256": "21b852c4d6b992cc967ab0affa4b7c9429c06bad88a729d0a2cef988c92f8608",
+      "bytes": 5735,
+      "match": true
+    },
+    "R12-REPORT.txt": {
+      "ownerApprovedSha256": "6c737bac14e42bf8a5df35e1a53044779980a3fb85acbe1e7b0c765f5a47f7dd",
+      "actualSha256": "6c737bac14e42bf8a5df35e1a53044779980a3fb85acbe1e7b0c765f5a47f7dd",
+      "bytes": 7996,
+      "match": true
+    },
+    "ADOPTION-ARTIFACTS.json": {
+      "ownerApprovedSha256": "8790f227cf645bd5f7e123250b8029958e41a27b207666f3740597b18d972575",
+      "actualSha256": "8790f227cf645bd5f7e123250b8029958e41a27b207666f3740597b18d972575",
+      "bytes": 1378,
+      "match": true
+    }
+  },
+  "ownerAuthority": {
+    "file": "OWNER-ADOPTION-AUTHORITY.txt",
+    "sha256": "4c43631695c7ddf8c49769a06494e760cf6a3948b315a7d79d902bddc49d8fbd"
+  },
+  "derivedArtifacts": {
+    "T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md": {
+      "sha256": "cc2df0a895dfda6b389558ed4366c6723237b4f7b6ab9b951155d858df47f24e",
+      "bytes": 6846
+    },
+    "OWNER-DECISION-RECEIPT.json": {
+      "sha256": "6945b373d98ecfbe913cecaa49c9cb170acb475d429328a548fe97f07a727870",
+      "bytes": 10861
+    },
+    "ADOPTED-REQUIREMENT-GATE-MAP.csv": {
+      "sha256": "71b9839d224f85744cfb563b8ff0faba370439de1b410f991c11c551c5fb1f44",
+      "bytes": 161855
+    },
+    "REMAINING-APPROVALS.md": {
+      "sha256": "7985fdc2d40c88fca66f85036205c572990052d7e97c957cfde0a7c8e85cef7a",
+      "bytes": 5701
+    },
+    "R13-REPORT.txt": {
+      "sha256": "a74b91ada22b6dc326b084fdc12b68bef4a5c4872d70ba645e8aa1d5ecf0e7e5",
+      "bytes": 4407
+    }
+  },
+  "manifestSelfHash": "Excluded to avoid self-reference; exact SHA-256 provided externally in SHA256SUMS.txt and bundle receipt",
+  "verificationReceipt": {
+    "file": "evidence/FINAL-VERIFICATION.json",
+    "sha256": "d4425a0d35158afa5b15786d19bb769a22e041f610ef7b24afc1f399e88a8785"
+  },
+  "preservedReferencePackages": {
+    "R9": {
+      "sha256": "8054946c37d6ecdd8209aed22e01f913d96f6278f7c1ceb6bda6c9d954497902",
+      "members": 1892,
+      "liveManifestFilesUnchanged": 1891
+    },
+    "R10": {
+      "sha256": "76d5e9fba6a0639799b150048fa0e94f1f14ff1b9e7fcb3261ab5964e879a899",
+      "members": 37,
+      "liveManifestFilesUnchanged": 36
+    },
+    "R11": {
+      "sha256": "d03d3854649c960f94ec131fe17fe633ce77741340c370fa0688df5f8a3d359f",
+      "members": 156,
+      "liveManifestFilesUnchanged": 155
+    },
+    "R12": {
+      "sha256": "264fa4930747695f907d991206d794ea400b9531046f5165448c583b2a79f772",
+      "members": 162,
+      "liveManifestFilesUnchanged": 161
+    }
+  }
+}

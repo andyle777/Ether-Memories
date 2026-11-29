@@ -1,0 +1,52 @@
+FIX_005D-R15 -- Deployment candidate preparation and offline validation
+DISPOSITION: IMPLEMENTATION_GAP_IDENTIFIED.
+WORKER_SOURCE_IDENTIFIED: frozen ProcessTransport.Worker.Tests main is lifecycle-only;
+reusable protected operation bodies exist in Actor.ps1 and Stage3, but no suitable fixed
+production protected-operation entry point/binding exists in reviewed source.
+PRODUCTION_WORKER_IMPLEMENTATION_EXISTS: NO, within recorded bounded source scope.
+WORKER_CANDIDATE_BUILT: NO; missing source, fixture not promoted.
+WORKER_CANDIDATE_SHA256: NOT_AVAILABLE_NO_PRODUCTION_CANDIDATE.
+WORKER_REPRODUCIBILITY: NOT_APPLICABLE_NO_CANDIDATE; retained fixture evidence unchanged.
+INSTALLATION_AUTHORITY_PROFILE: PREPARED; owner-proposed independent ProgramData path/store,
+single host, roles and assignment lifecycle; actual authority/ID NOT_PROVISIONED.
+OWNER_SUPPLIED_VALUES_REQUIRED: actual host/principals, protected fixture identities/ACL,
+artifact trust/deployment policy and sufficient original-operation evidence.
+SUPERVISION_CONFIGURATION_PREPARED: YES, exact existing five-key incomplete production
+template plus typed review profile; 10000/1000/150 ms are each
+OWNER_PROPOSED_PENDING_PS_APPROVAL_AND_NATIVE_VALIDATION (direct Owner Decision 03).
+OFFLINE_CONFIGURATION_VALIDATION: PASS_WITH_PRESERVED_SANDBOX_FAILURES; unchanged config
+tests, zero-launch offline session, production denial, disposable authority/parser checks.
+MISSING_IMPLEMENTATION_COMPONENTS: closed protected-operation main/dispatch; compatible typed
+request/result and trusted context; production authority capability loader; concrete Job/factory/
+release binding and approved actor token/fixed-pipe composition; claim-specific original-operation
+authenticated durable evidence dependencies.
+WA_APPROVAL_READINESS: NOT_READY_NO_PRODUCTION_ARTIFACT; bounded source proposal reviewable.
+IA_APPROVAL_READINESS: PROFILE_PREPARED_PENDING_ACTUAL_VALUES_AND_LOADER_SCOPE.
+PS_APPROVAL_READINESS: TIMING_PROFILE_DEFINED_PENDING_PS_AND_DEPLOYMENT_BINDING_VALUES.
+G05_PREREQUISITES: approved exact worker/authority/supervision, host/principals/criteria,
+applicable claim-specific G07 source readiness, then separate NV authorization.
+REMAINING_BLOCKERS: exact gaps and genuinely outstanding questions in gap register/ballot;
+protected-operation scope adds no authorization to implement FIX_006 or activate native work.
+SOURCE_CHANGES: ZERO production/FIX_006 changes; new review/validation files only.
+R9_R14_PRESERVATION: verified exact archives and manifest-listed live evidence before/after;
+69 adopted requirements and 16 A decisions unchanged; current candidate Git state unchanged.
+LATE_ACK_ROOT_CAUSE: INSUFFICIENT_EVIDENCE; original failure and passing results preserved.
+LEGACY: COMPATIBILITY_ONLY_NON_WATCHDOG; original 500 ms RED retained; no release fallback.
+NEXT_AUTHORIZED_ACTION: owner reviews exact bounded source/compatibility proposal and supplies
+remaining deployment values/approvals. R15 does not authorize source implementation or provisioning.
+G01: CLOSED -- RQ ONLY.
+WA: PENDING.
+IA: PENDING.
+PS: PENDING.
+G05: HOLD.
+ADMISSION: SOURCE_GREEN_OFFLINE -- FROZEN.
+PROCESS_SUPERVISION: SOURCE_VERIFIED_OFFLINE.
+INTEGRATED_CANDIDATE: OFFLINE_FREEZE_READY.
+PROSPECTIVE_CONTRACT: ADOPTED.
+HISTORICAL_CONTRACT: NOT_ESTABLISHED.
+FIX_005: BLOCKED.
+FIX_006: INCOMPLETE.
+NATIVE_EXECUTION: HOLD.
+LIVE: UNVERIFIED.
+T3_ACCEPTANCE: HOLD.
+RELEASE: NOT_AUTHORIZED.

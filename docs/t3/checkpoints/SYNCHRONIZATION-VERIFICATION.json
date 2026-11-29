@@ -1,0 +1,32 @@
+{
+  "sourceStage": "NEWLY_ASSEMBLED_SYNC_BRANCH_VERIFICATION",
+  "node": "24.19.0",
+  "typecheck": "PASS",
+  "build": "PASS",
+  "projectRegression": {
+    "filesPassed": 61,
+    "testsPassed": 1260,
+    "skipped": 1
+  },
+  "PowerShellParsing": 162,
+  "canonicalCSharp": "PASS",
+  "workerCoreCases": {
+    "passed": 30,
+    "failed": 0
+  },
+  "v1Protocol": "PASS_16_CHECKS_PLUS_CONTROLLED_WAIT_MEMORY_EXCHANGE",
+  "configurationAndProductionGuards": "PASS_NO_LAUNCH",
+  "admission": "PASS_13_CASE_FAULT_MATRIX_PLUS_MANAGER_PERMIT_CROSS_PROCESS_REPLAY_AND_RACE",
+  "historicalRuntimePins": "PASS_26_UNCHANGED",
+  "R9_R16A_SourceIdentity": "424_code_and_reference_files_exact_except_intentional_metadata/generated_exclusions",
+  "nativeExecution": "NOT_ACTIVATED",
+  "historicalTimings": "RETAINED_NOT_RERUN",
+  "FIX006SeparatePreparation": {
+    "testFilesPassed": 19,
+    "testFilesFailed": 1,
+    "failedTest": "PhaseA.Cont4R7RaceModel.Tests.ps1",
+    "failure": "SIMULATED_CAPACITY_OVERSUBSCRIBED_129",
+    "interpretation": "Existing raw-dictionary race-model RED preserved. This model is not proof of a new FIX005 defect or of actual production coordinator behavior. FIX006 remains INCOMPLETE; no runtime repair performed."
+  },
+  "synchronizationIsNotAcceptance": true
+}

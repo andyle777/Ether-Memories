@@ -1,0 +1,271 @@
+--- a/scripts/t3-phase-a/PhaseA.ProcessTransport.Tests.cs
++++ b/scripts/t3-phase-a/PhaseA.ProcessTransport.Tests.cs
+@@ -2,6 +2,29 @@
+ using System.Diagnostics;
+ using System.IO;
+ using System.Threading;
++
++public sealed class PhaseATimingLoadFixture : IDisposable {
++    readonly ManualResetEvent stopped = new ManualResetEvent(false);
++    readonly Thread[] threads;
++    public PhaseATimingLoadFixture(int count) {
++        threads = new Thread[count];
++        for(int i=0;i<count;i++) {
++            threads[i] = new Thread(() => {
++                while(!stopped.WaitOne(0)) {
++                    var clock=Stopwatch.StartNew();
++                    while(clock.ElapsedMilliseconds<2)Thread.SpinWait(100);
++                    stopped.WaitOne(8);
++                }
++            }) { IsBackground=true };
++            threads[i].Start();
++        }
++    }
++    public void Dispose() {
++        stopped.Set();
++        foreach(var thread in threads)thread.Join();
++        stopped.Dispose();
++    }
++}
+ 
+ public sealed class PhaseAProcessFixture {
+     readonly TestOperations operations;
+--- a/scripts/t3-phase-a/PhaseA.ProcessTransport.Tests.ps1
++++ b/scripts/t3-phase-a/PhaseA.ProcessTransport.Tests.ps1
+@@ -1,10 +1,12 @@
+ param(
+  [switch]$Probe,
+- [ValidateSet('All','Provision','Real','DelayedStartup','DelayedOpen','Blocked','LateAck','LateException','PendingRead','PendingWrite','CleanupFailed','JobPending','Oversize')][string]$Mode='All',
++ [ValidateSet('All','Provision','Campaign','Real','DelayedStartup','DelayedOpen','Blocked','LateAck','LateException','PendingRead','PendingWrite','CleanupFailed','JobPending','Oversize')][string]$Mode='All',
+  [string]$Evidence,
+  [string]$Image,
+  [ValidateSet('Real','DelayedStartup','DelayedOpen','Blocked','LateAck','LateException','PendingRead','PendingWrite','CleanupFailed','JobPending','Oversize')]
+- [string[]]$Cases=@('Real','DelayedStartup','DelayedOpen','Blocked','LateAck','LateException','PendingRead','PendingWrite','CleanupFailed','JobPending','Oversize')
++ [string[]]$Cases=@('Real','DelayedStartup','DelayedOpen','Blocked','LateAck','LateException','PendingRead','PendingWrite','CleanupFailed','JobPending','Oversize'),
++ [ValidateRange(0,1000)][int]$CampaignTrials=0,
++ [ValidateRange(0,4)][int]$LoadWorkers=0
+ )
+ $ErrorActionPreference='Stop'
+ if($Probe){
+@@ -46,10 +48,11 @@
+  Need ($LASTEXITCODE -eq 0) 'FIXED_CHILD_COMPILATION_FAILED'
+  $test=Join-Path $copy 'PhaseA.ProcessTransport.Tests.ps1'
+  $failed=@()
+- foreach($case in (@('Provision')+$Cases)){
++ $selected=if($CampaignTrials -gt 0){@('Campaign')}else{$Cases}
++ foreach($case in (@('Provision')+$selected)){
+   $log=Join-Path $run "$case.log"
+   $ErrorActionPreference='Continue'
+-  & "$PSHOME\powershell.exe" -NoProfile -NonInteractive -File $test -Mode $case -Image $imagePath 2>&1 | Tee-Object -FilePath $log
++  & "$PSHOME\powershell.exe" -NoProfile -NonInteractive -File $test -Mode $case -Image $imagePath -CampaignTrials $CampaignTrials -LoadWorkers $LoadWorkers 2>&1 | Tee-Object -FilePath $log
+   $exitCode=$LASTEXITCODE
+   "EXIT $exitCode" | Tee-Object -FilePath $log -Append
+   if($exitCode -ne 0){$failed+=$case}
+@@ -69,11 +72,17 @@
+ $types=@($canonical+'PhaseA.ProcessTransport.Tests.cs' | ForEach-Object {Join-Path $PSScriptRoot $_})
+ Add-Type -Path $types
+ . "$PSScriptRoot/PhaseA.AggregateSupervisor.ps1"
++. "$PSScriptRoot/PhaseA.ReleaseSupervision.ps1"
+ if($Mode -ceq 'Provision'){
+  $status=[PhaseAProcessFixture]::Provision()
+  Need ($status -ceq 'SYNTHETIC_STORE_PROVISIONED') "PROVISION_FAILED_$status"
+  Need ([PhaseAProcessFixture]::NativeDenied()) 'NATIVE_AUTHORITY_OPENED'
+  'PASS disposable synthetic provision and native denial'
++ return
++}
++if($Mode -ceq 'Campaign'){
++ . "$PSScriptRoot/PhaseA.TimingCampaign.Tests.ps1"
++ Invoke-PhaseATimingCampaign $CampaignTrials $LoadWorkers (Join-Path $runRoot 'timing.jsonl')
+  return
+ }
+ $budget=if($Mode -ceq 'Real'){5000}elseif($Mode -cin @('JobPending','Oversize')){2000}elseif($Mode -ceq 'LateAck'){1600}else{1000}
+@@ -83,9 +92,16 @@
+ $clock={ [long]([Diagnostics.Stopwatch]::GetTimestamp() * (10000000.0 / [Diagnostics.Stopwatch]::Frequency)) }
+ $request=New-Request $budget
+ $fixture=[PhaseAProcessFixture]::new($request,$Mode,$Image)
+-$session=New-PhaseAAggregateSession 10000 @{ExecutionMode='FIXED_PROCESS_TRANSPORT';Request=$request;Worker=$fixture.Worker} $clock -RequireIndependentSupervision
++$configuration=@{schema='phasea.release.supervision.v1';executionMode='FIXED_PROCESS_TRANSPORT';environment='OFFLINE_SAME_USER';workerConfiguration=$fixture.Worker;processSupervisionConfiguration=@{aggregateBudgetMs=10000;cleanupMs=150}}
++if($Mode -ceq 'Real'){
++ . "$PSScriptRoot/PhaseA.ReleaseConfiguration.Tests.ps1"
++ Test-PhaseAReleaseConfiguration $configuration $request $fixture
++}
++$release=New-PhaseAReleaseSession $configuration $request
++Need ($release.reason -ceq 'OFFLINE_SESSION_READY') 'RELEASE_SESSION_NOT_READY'
++$session=$release.session
+ $timer=[Diagnostics.Stopwatch]::StartNew()
+-$result=Invoke-PhaseAAggregateAttempt $session $budget 150 NORMAL
++$result=Invoke-PhaseAReleaseAttempt $release
+ $timer.Stop()
+ $adapter=$session.adapter
+ Need ($result.execution -ceq 'FIXED_PROCESS_TRANSPORT' -and $result.workerStarted -and $fixture.LaunchEntered) 'PROCESS_ADAPTER_DID_NOT_ENTER'
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ReleaseConfiguration.Tests.ps1
+@@ -0,0 +1,35 @@
++function Test-PhaseAReleaseConfiguration($Configuration,$Request,$Fixture){
++ $cases=@(
++  @{config=$null;reason='CONFIGURATION_MISSING'},
++  @{config=@{};reason='PROCESS_EXECUTION_MODE_REQUIRED'},
++  @{config=@{executionMode='UNKNOWN'};reason='UNSUPPORTED_EXECUTION_MODE'},
++  @{config=@{executionMode=@('FIXED_PROCESS_TRANSPORT')};reason='CONFIGURATION_INVALID'},
++  @{config=@{executionMode='INDEPENDENT_SYNTHETIC'};reason='UNSUPPORTED_EXECUTION_MODE'},
++  @{config=@{executionMode='FIXED_PROCESS_TRANSPORT'};reason='WORKER_CONFIGURATION_UNAVAILABLE'},
++  @{config=@{executionMode='FIXED_PROCESS_TRANSPORT';workerConfiguration=$Fixture.Worker};reason='PROCESS_SUPERVISION_CONFIGURATION_UNAVAILABLE'}
++ )
++ foreach($case in $cases){
++  $result=New-PhaseAReleaseSession $case.config $Request
++  if($result.reason -cne $case.reason -or $null -ne $result.session){throw "CONFIGURATION_REASON_$($result.reason)"}
++ }
++ $bad=$Configuration.Clone();$bad.processSupervisionConfiguration=@{aggregateBudgetMs=0;cleanupMs=150}
++ if((New-PhaseAReleaseSession $bad $Request).reason -cne 'CONFIGURATION_INVALID'){throw 'INVALID_LIMIT_ACCEPTED'}
++ $bad=$Configuration.Clone();$bad.extra='UNEXPECTED'
++ if((New-PhaseAReleaseSession $bad $Request).reason -cne 'CONFIGURATION_INVALID'){throw 'EXTRA_CONFIGURATION_ACCEPTED'}
++ $production=$Configuration.Clone();$production.environment='PRODUCTION'
++ if((New-PhaseAReleaseSession $production $Request).reason -cne 'CONFIGURATION_INVALID'){throw 'PRODUCTION_ACCEPTED_INJECTED_WORKER'}
++ # Deliberately unapproved, synthetic descriptor verifies structural rejection
++ # remains separate from provisioning. No image is opened by this call.
++ $production.workerConfiguration=@{imageName='PhaseA.FixedWorker.exe';version='fixture-unapproved';sha256=('a'*64)}
++ $denied=New-PhaseAReleaseSession $production $Request
++ if($denied.reason -cne 'AUTHORITY_NOT_PROVISIONED' -or $null -ne $denied.session){throw 'UNAPPROVED_PRODUCTION_CONFIGURATION_ACCEPTED'}
++ $production.workerConfiguration.sha256=('a'*64)+"`n"
++ if((New-PhaseAReleaseSession $production $Request).reason -cne 'CONFIGURATION_INVALID'){throw 'INVALID_HASH_ACCEPTED'}
++ $legacy=New-PhaseAAggregateSession 1000 @{Start={throw 'LEGACY_INVOKED'}} {0L}
++ try{
++  $null=Invoke-PhaseAReleaseAttempt @{reason='OFFLINE_SESSION_READY';session=$legacy;attemptMs=100;cleanupMs=100}
++  throw 'LEGACY_SESSION_ACCEPTED'
++ }catch{if($_.Exception.Message -cne 'RELEASE_SESSION_UNAVAILABLE'){throw}}
++ if($Fixture.LaunchCount -ne 0){throw 'CONFIGURATION_STARTED_WORKER'}
++ 'PASS release configuration distinctions and production denial before startup'
++}
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ReleaseSupervision.ps1
+@@ -0,0 +1,61 @@
++. "$PSScriptRoot/PhaseA.AggregateSupervisor.ps1"
++
++function Test-PhaseAReleaseFields($Value,[string[]]$Names) {
++ if($null -eq $Value -or $Value.GetType() -ne [hashtable] -or $Value.Count -ne $Names.Count){return $false}
++ foreach($name in $Names){if(!$Value.ContainsKey($name)){return $false}}
++ return $true
++}
++
++function New-PhaseAReleaseSession($Configuration,$Request) {
++ $result=@{status='UNVERIFIED';reason='CONFIGURATION_MISSING';source='LOCAL_UNTRUSTED';session=$null;attemptMs=0;cleanupMs=0}
++ if($null -eq $Configuration){return $result}
++ $result.reason='CONFIGURATION_INVALID'
++ if($Configuration.GetType() -ne [hashtable]){return $result}
++ if(!$Configuration.ContainsKey('executionMode')){$result.reason='PROCESS_EXECUTION_MODE_REQUIRED';return $result}
++ if($Configuration.executionMode -isnot [string]){return $result}
++ if($Configuration.executionMode -cne 'FIXED_PROCESS_TRANSPORT'){$result.reason='UNSUPPORTED_EXECUTION_MODE';return $result}
++ if(!$Configuration.ContainsKey('workerConfiguration') -or $null -eq $Configuration.workerConfiguration){
++  $result.reason='WORKER_CONFIGURATION_UNAVAILABLE';return $result
++ }
++ if(!$Configuration.ContainsKey('processSupervisionConfiguration') -or $null -eq $Configuration.processSupervisionConfiguration){
++  $result.reason='PROCESS_SUPERVISION_CONFIGURATION_UNAVAILABLE';return $result
++ }
++ if(!(Test-PhaseAReleaseFields $Configuration @('schema','executionMode','environment','workerConfiguration','processSupervisionConfiguration')) -or
++    $Configuration.schema -isnot [string] -or $Configuration.schema -cne 'phasea.release.supervision.v1' -or
++    $Configuration.environment -isnot [string] -or $Configuration.environment -cnotin @('OFFLINE_SAME_USER','PRODUCTION')){return $result}
++ $limits=$Configuration.processSupervisionConfiguration
++ if(!(Test-PhaseAReleaseFields $limits @('aggregateBudgetMs','cleanupMs')) -or
++    $limits.aggregateBudgetMs -isnot [int] -or $limits.aggregateBudgetMs -lt 1 -or $limits.aggregateBudgetMs -gt 60000 -or
++    $limits.cleanupMs -isnot [int] -or $limits.cleanupMs -lt 1 -or $limits.cleanupMs -gt 5000 -or
++    $null -eq $Request -or $Request.GetType() -ne [PhaseAWorkerRequest]){return $result}
++ if($Configuration.environment -ceq 'PRODUCTION'){
++  $worker=$Configuration.workerConfiguration
++  if(!(Test-PhaseAReleaseFields $worker @('imageName','version','sha256')) -or
++     $worker.imageName -isnot [string] -or $worker.imageName -cne 'PhaseA.FixedWorker.exe' -or $worker.version -isnot [string] -or
++     [string]::IsNullOrWhiteSpace($worker.version) -or $worker.sha256 -isnot [string] -or
++     $worker.sha256 -cnotmatch '\A[a-f0-9]{64}\z'){return $result}
++  # A caller-supplied descriptor cannot provision production authority.
++  $result.reason='AUTHORITY_NOT_PROVISIONED'
++  return $result
++ }
++ $worker=$Configuration.workerConfiguration
++ if($worker.GetType() -ne [PhaseAFixedTransportWorker] -or !$worker.IsProcessBacked){return $result}
++ $clock={ [long]([Diagnostics.Stopwatch]::GetTimestamp() * (10000000.0 / [Diagnostics.Stopwatch]::Frequency)) }
++ $result.session=New-PhaseAAggregateSession $limits.aggregateBudgetMs @{
++  ExecutionMode='FIXED_PROCESS_TRANSPORT';Request=$Request;Worker=$worker
++ } $clock -RequireIndependentSupervision
++ $result.attemptMs=$Request.BudgetMs
++ $result.cleanupMs=$limits.cleanupMs
++ $result.reason='OFFLINE_SESSION_READY'
++ return $result
++}
++
++function Invoke-PhaseAReleaseAttempt([hashtable]$ReleaseSession) {
++ if($null -eq $ReleaseSession -or $ReleaseSession.reason -cne 'OFFLINE_SESSION_READY' -or
++    $null -eq $ReleaseSession.session){throw 'RELEASE_SESSION_UNAVAILABLE'}
++ $session=$ReleaseSession.session
++ if($session -isnot [hashtable] -or $null -eq $session.adapter -or
++    $session.adapter.GetType() -ne [PhaseAFixedTransportAdapter] -or !$session.adapter.IsProcessBacked -or
++    ![PhaseAAggregateBinding]::Matches($session,$session.adapter)){throw 'RELEASE_SESSION_UNAVAILABLE'}
++ return Invoke-PhaseAAggregateAttempt $session $ReleaseSession.attemptMs $ReleaseSession.cleanupMs NORMAL
++}
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.TimingCampaign.Tests.ps1
+@@ -0,0 +1,66 @@
++function Invoke-PhaseATimingCampaign([int]$Trials,[int]$LoadWorkers,[string]$Log){
++ if($Trials -lt 1){throw 'NO_TIMING_TRIALS'}
++ $failed=0
++ $counter=$null
++ $environment=[ordered]@{os=[Environment]::OSVersion.VersionString;runtime=[Environment]::Version.ToString();powershell=$PSVersionTable.PSVersion.ToString();logicalProcessors=[Environment]::ProcessorCount;loadWorkers=$LoadWorkers;startedUtc=[DateTime]::UtcNow.ToString('o');operations='existing injected Blocked process fixture'}
++ try{$counter=[Diagnostics.PerformanceCounter]::new('Processor','% Processor Time','_Total');$null=$counter.NextValue()}
++ catch{$environment.loadCounterError=$_.Exception.GetBaseException().Message}
++ $environment | ConvertTo-Json | Set-Content -LiteralPath ($Log+'.environment.json') -Encoding UTF8
++ $load=[PhaseATimingLoadFixture]::new($LoadWorkers)
++ try{
++  foreach($trial in 1..$Trials){
++   $fixture=$null;$release=$null
++   $errors=[Collections.Generic.List[string]]::new()
++   $row=[ordered]@{trial=$trial;loadWorkers=$LoadWorkers;attemptBudgetMs=1000;aggregateBudgetMs=10000;frequency=[Diagnostics.Stopwatch]::Frequency;failure=$null;lateSuccessCount=0}
++   try{
++   $request=[PhaseAWorkerRequest]::Parse(@{schema='phasea.worker.synthetic.v1';experiment=[Guid]::NewGuid().ToString('N');attempt=[Guid]::NewGuid().ToString('N');operation='CONTROLLED_WAIT';budgetMs=1000;role='SYNTHETIC';source='SYNTHETIC'})
++   $fixture=[PhaseAProcessFixture]::new($request,'Blocked','')
++   $release=New-PhaseAReleaseSession @{
++    schema='phasea.release.supervision.v1';executionMode='FIXED_PROCESS_TRANSPORT';environment='OFFLINE_SAME_USER'
++    workerConfiguration=$fixture.Worker
++    processSupervisionConfiguration=@{aggregateBudgetMs=10000;cleanupMs=150}
++   } $request
++    if($release.reason -cne 'OFFLINE_SESSION_READY'){throw 'RELEASE_CONFIGURATION_DENIED'}
++    $decision=Invoke-PhaseAReleaseAttempt $release
++    $adapter=$release.session.adapter
++    $row.reason=$decision.reason
++    $row.reservation=$adapter.ReservationTimestamp
++    $row.startup=$decision.entryTimestamp
++    $row.acknowledgement=$decision.startupAcknowledgedAt
++    $row.operationEntry=$decision.operationEnteredAt
++    $row.deadline=$adapter.DeadlineTimestamp
++    $row.projectionUncertaintyTicks=$adapter.DeadlineUncertaintyTicks
++    $row.decision=$adapter.DecisionTimestamp
++    $row.latenessUpperMs=($row.decision-$row.deadline)*1000.0/$row.frequency
++    $row.latenessLowerMs=$row.latenessUpperMs-$row.projectionUncertaintyTicks*1000.0/$row.frequency
++    if($decision.reason -cne 'TIMEOUT_UNRESOLVED' -or $decision.classification -cne 'UNVERIFIED' -or
++       !$fixture.ChildEntered -or $row.operationEntry -le 0 -or $fixture.Released -or $row.latenessUpperMs -lt -1){throw 'BLOCKED_TIMEOUT_NOT_ESTABLISHED'}
++   }catch{$errors.Add($_.Exception.GetBaseException().Message)}
++   finally{
++    try{
++    if($null -ne $fixture){$fixture.Unblock()}
++    if($null -ne $release -and $null -ne $release.session){
++     $adapter=$release.session.adapter
++     $wait=[Diagnostics.Stopwatch]::StartNew()
++     while($adapter.CleanupStatus -cnotin @('CONFIRMED','FAILED') -and $wait.ElapsedMilliseconds -lt 5000){
++      $null=Start-PhaseAAggregateReconciliation $release.session 250
++      Start-Sleep -Milliseconds 5
++     }
++     $row.cleanup=$adapter.CleanupStatus
++     $row.workerCompletion=$adapter.WorkerCompletionTimestamp
++     $row.reconciliation=$adapter.ReconciliationTimestamp
++     if($row.cleanup -cne 'CONFIRMED'){$errors.Add("CLEANUP_$($row.cleanup)")}
++     if($adapter.State -cne 'TIMEOUT_UNRESOLVED'){$errors.Add("UNEXPECTED_STATE_$($adapter.State)")}
++     if($adapter.State -ceq 'WORKER_COMPLETE_CLEANUP_UNVERIFIED' -and $adapter.DecisionTimestamp -ge $adapter.DeadlineTimestamp){$row.lateSuccessCount=1}
++    }
++    if($null -ne $counter){$row.cpuLoadPercent=$counter.NextValue()}
++    }catch{$errors.Add($_.Exception.GetBaseException().Message)}
++    if($errors.Count){$row.failure=$errors -join ' | '}
++    if($row.failure){$failed++}
++    $row | ConvertTo-Json -Compress | Add-Content -LiteralPath $Log -Encoding UTF8
++   }
++  }
++ }finally{$load.Dispose();if($null -ne $counter){$counter.Dispose()}}
++ "CAMPAIGN trials=$Trials failed=$failed loadWorkers=$LoadWorkers log=$Log"
++ if($failed){throw "TIMING_TRIAL_FAILURES_$failed"}
++}

@@ -1,0 +1,51 @@
+FIX_005D-R16A -- Fixed worker ordinary core and compatibility proposal
+DISPOSITION: WORKER_CORE_VERIFIED_OFFLINE.
+WORKER_CORE_IMPLEMENTED: YES -- five ordinary operations in an isolated core library;
+private newly-created same-user fixture only; no production main or launcher connection.
+FIXED_OPERATION_SCOPE_PRESERVED: YES -- exact 15 R15 IDs/order and fixed mappings; no
+caller-selected path, payload, command, executable or script. All 69 adopted requirements
+and 16 A decisions retained.
+DISPOSABLE_FIXTURE_TEST_RESULTS: final core 30 PASS / 0 FAIL; raw ALLOWED outcomes for
+expected-denial scenarios, production authorization and original attribution unverified.
+RENAME_CLEANUP_CORRECTION: reproduced RED then fixed single control rename path;
+legacy 10/extended 11 cleanup record compatibility and unchanged cleanup regressions pass.
+V1_PROTOCOL_PRESERVED: source hashes unchanged; 16 protocol cases and in-memory
+CONTROLLED_WAIT startup/result exchange pass. Production guards remain closed.
+PRODUCTION_PROTOCOL_DESIGN: exact v2 request 172 bytes/result 220 bytes; 15 closed selectors,
+typed inventory, context/result/flag/error/version/deadline rules prepared for focused approval.
+No v2 codec or production connection implemented. Failed/unverified Read overflow preserves
+the actual 4097-byte probe count; never truncates or becomes ALLOWED.
+PRODUCTION_INTEGRATION_REMAINING: approved v2 implementation, verified fixture attachment,
+machine authority/capability, real role-token/three-pipe/Job/factory, caller/recovery bindings.
+ORIGINAL_OPERATION_EVIDENCE_REMAINING: trusted independent correlation of the same original
+operation/acquisition; worker self-report/snapshot or later manager probe insufficient.
+FIX_006_DEPENDENCIES: claim-specific F01-F04 and broader P01-P03/H01/U07 remain incomplete;
+no FIX_006 worktree/source changed. D05 final.v1 schema/30 policy cases unchanged.
+SOURCE_PATCH_SHA256: A3C9B93564C509702EA9B61C17E5DE51A0F7A7F6498536AE1B95F1643F479DCB
+CHANGED_SOURCE_FILES: 7 -- 5 added, 2 modified, 0 removed; all 440 other baseline files exact.
+PATCH_REPLAY: PASS -- actual patch applied in plain isolated copy; all 447 resulting files
+match candidate bytes, including CRLF; no Git refs or authoritative worktrees modified.
+REMAINING_OWNER_DECISIONS: focused exact v2 contract approval and separately scoped future
+integration; actual host/principals/fixture/authority/trust configuration; distinct WA/IA/PS/NV,
+claim-specific evidence authorization, then FA/RA. Existing timing choices not re-opened.
+NEXT_AUTHORIZED_ACTION: owner reviews protocol proposal and remaining bounded integration
+scope. No additional production integration is authorized by the R16A core disposition.
+G01: CLOSED -- RQ ONLY.
+WA: PENDING.
+IA: PENDING.
+PS: PENDING.
+G05: HOLD.
+ADMISSION: SOURCE_GREEN_OFFLINE -- FROZEN.
+PROCESS_SUPERVISION: SOURCE_VERIFIED_OFFLINE.
+PROSPECTIVE_CONTRACT: ADOPTED.
+HISTORICAL_CONTRACT: NOT_ESTABLISHED.
+INTEGRATED_CANDIDATE: OFFLINE_FREEZE_READY (R9; new core not production integrated).
+FIX_005: BLOCKED.
+FIX_006: INCOMPLETE.
+NATIVE_EXECUTION: HOLD.
+LIVE: UNVERIFIED.
+T3_ACCEPTANCE: HOLD.
+RELEASE: NOT_AUTHORIZED.
+No production provisioning, account/permission changes, native launcher, commits, pushes,
+merges, repinning or release. Legacy 500 ms RED, LateAck INSUFFICIENT_EVIDENCE, raw timing
+and all R9-R15 references preserved; no timing campaign repeated.

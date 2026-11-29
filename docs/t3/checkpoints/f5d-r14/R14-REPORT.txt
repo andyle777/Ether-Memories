@@ -1,0 +1,126 @@
+FIX_005D-R14 -- consolidated G02-G04 deployment readiness
+
+DISPOSITION: PARTIAL.
+The requested consolidated review packet is complete, but the necessary production
+artifact/profile/binding dependencies are not sufficiently provisioned to mark
+G02_G04_READY_FOR_OWNER_REVIEW for an actual deployment grant. Exact blockers B01-B05
+are listed below; B06 separately prevents G05 authorization. No gate is closed by
+documentation preparation and no approval is inferred from R13 RQ adoption.
+
+G02_WORKER:
+Actual retained image: f5d-r9/build-artifacts/offline-PhaseA.FixedWorker.exe.
+Original fixture image: f5d-r9/evidence/pfa1db47/PhaseA.FixedWorker.exe.
+SHA256 400F52074E6F61B3DD07F775B0542A097319028F809D46730B6E29C4D90D6351.
+Size 70,656 bytes. Exact retained copies and R9 build manifest match.
+Operation is CONTROLLED_WAIT, fixed synthetic protocol, ordinary same-user child.
+Source base2a6ee20 plus frozen R6/process/R7/R8 content lineage; actual eight-source
+fixture build includes one documented path-instrumented FixedTransport.cs copy.
+The driver/compiler procedure and recorded Windows/CLR/PowerShell environment are
+identified. Worker EXE byte-for-byte reproducibility and original compiler pin are
+NOT_ESTABLISHED;130 reproduced TypeScript outputs are separate. Zero embedded
+certificate-table bytes observed; no signer/trust or unsigned policy approved.
+Production-selected image/version/hash/signing/dependency/deployment profile is
+NOT_PROVISIONED. No suitable production deployment artifact is established by the
+bounded records; exact missing deliverable is B01, not an invented approved identity.
+
+G03_AUTHORITY:
+Existing independent synthetic provisioner/expected-ID validation is frozen and
+its authority/claim/replay/manager tests reused. Production must use independently
+owned protected administrator-provisioned machine configuration. Exact location,
+schema/profile, owner/provisioner, expected installation ID, store root/protection,
+supported environment and administration/recovery procedure are NOT_PROVISIONED.
+Do not reuse mutable installation.id or request descriptors as expected authority.
+Do not migrate, reset or delete consumed claims. Synthetic logical separation is
+not production authority or protection from arbitrary equivalent manager authority.
+
+G04_SUPERVISION:
+Exact five-field release schema, independent fixed-process mode, typed worker/
+production descriptor rules and two-field process limits are consolidated from
+the verified code. Attempt budget remains the validated Request.BudgetMs. Startup,
+ACK and IO consume the original effective deadline; no reset/extension or late
+success. Current request schema/role/operation remains fixed synthetic CONTROLLED_WAIT.
+Process/Job/IO ownership and reconciliation model are documented with their actual
+scope. Concrete native factory/Job owner, production authority connection, caller/
+request/session ownership, actual budgets and restart/protected-operation mapping
+are missing. Current PRODUCTION release returns AUTHORITY_NOT_PROVISIONED before
+a session; RequireAuthoritativeClaim is unconditionally closed.
+
+EXACT_BLOCKERS:
+B01 MISSING_ARTIFACT_IDENTITY: concrete owner-designated production worker packet
+with exact image/version/hash, source/build/trust/dependencies and deployment scope.
+B02 MISSING_CONFIGURATION: exact production authority profile, identities, canonical
+store association, owner/provisioning/protection/readback and existing-claim policy.
+B03 MISSING_IMPLEMENTATION_BINDING: production authority/capability resolver is not
+connected to existing admission/native interfaces; deliberate hold, not new offline
+defect. Any connection needs separately authorized demonstrated scope.
+B04 MISSING_IMPLEMENTATION_BINDING: concrete production factory and Job-owner
+binding are absent in the reviewed frozen Phase A source; native scaffold exists.
+B05 MISSING_CONFIGURATION_OWNERSHIP: actual profile values, caller/request/session
+owners, Job policy, restart/reconciliation and operation/evidence-path mapping.
+B06 G05_DEPENDENCY: approved native host/runtime/architecture/principal/permissions,
+criteria/scope and explicit NV execution authorization remain absent.
+
+EVIDENCE_LIMITATIONS:
+E01 worker EXE determinism/compiler pin is not established; no new mandatory build
+guarantee is invented. E02 no approved signing/unsigned policy. E03 Real is an
+ordinary Process.Start exchange with test-controlled suspension/Job abstractions,
+not production containment/descendant/termination proof. Missing evidence is
+distinguished from B03/B04 missing implementation bindings and B01/B02/B05 values.
+
+REUSED_VERIFICATION:
+All 11 final lifecycle cases, configuration-negative/no-launch checks, admission/
+manager/permit/identity/replay/race/claim-failure suites, controller/deadline/
+publication/protocol results and independent offline source/evidence review are
+reused within their actual scope. Existing full project 61-file/1260-pass/1-skip,
+typecheck/build and source reproduction records are retained. No native deployment
+or worker signing approval is inferred. No compile/implementation/timing/native
+campaign is rerun. An audit-reader UTF-8 BOM handling correction changed only the
+R14 helper; original environment JSON bytes were preserved.
+
+TRACEABILITY:
+G02-G04-REQUIREMENT-TRACEABILITY.csv retains all 69 adopted IDs and provenance classes,
+references the exact existing R13 gate-map hash and maps direct/conditional native
+deployment dependencies. It does not reconstruct the contract or alter requirements.
+G01 remains closed; all 16 approved A selections and offline thresholds are preserved.
+
+OWNER_BALLOT:
+DEPLOYMENT-OWNER-BALLOT.md contains separate WA,IA,PS entries with exact available
+identities, missing fields, evidence, limitations, scope and approval/rejection/
+deferral consequences. All PENDING; no choice selected. Production grant choices
+are explicitly ineligible while targets/profiles are NOT_PROVISIONED. Recommended
+present decision is deferral pending the missing concrete deliverables; approval
+of this document's hash is not standing approval of unknown future inputs.
+
+G05_DEPENDENCIES_AND_NEXT_ACTION:
+Supply/identify the concrete G02 worker and G03 authority packets, then the exact
+G04 configuration/ownership/native binding scope using existing interfaces.
+Any actual provisioning or source connection/correction requires its separate
+explicit authorization. Then separately seek G05 NV for its exact ready environment
+and scope, including applicable G07 evidence dependencies. No new development
+round or architectural expansion is created by this bounded review.
+
+PRESERVATION_AND_HASHES:
+R9 SHA256 remains
+8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902.
+R9/R10/R11/R12/R13 packages, manifest-listed files, adopted receipt/69-row map/16
+choices and selected source/build/evidence bytes are checked and preserved.
+APPROVAL-ARTIFACTS.json records exact input/output identities and missing production
+targets; SHA256SUMS.txt provides external self-manifest hash. No production or
+FIX_006 changes, provisioning, native activation, commit/push/merge/repin/release.
+
+G01: CLOSED -- RQ ONLY.
+G02: PENDING WA APPROVAL.
+G03: PENDING IA APPROVAL.
+G04: PENDING PS APPROVAL.
+G05: HOLD.
+HISTORICAL_CONTRACT: NOT_ESTABLISHED.
+PROSPECTIVE_CONTRACT: ADOPTED.
+ADMISSION: SOURCE_GREEN_OFFLINE -- FROZEN.
+PROCESS_SUPERVISION: SOURCE_VERIFIED_OFFLINE.
+INTEGRATED_CANDIDATE: OFFLINE_FREEZE_READY.
+FIX_005: BLOCKED.
+FIX_006: INCOMPLETE.
+NATIVE_EXECUTION: HOLD.
+LIVE: UNVERIFIED.
+T3_ACCEPTANCE: HOLD.
+RELEASE: NOT_AUTHORIZED.

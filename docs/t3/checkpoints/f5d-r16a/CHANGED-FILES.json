@@ -1,0 +1,61 @@
+{
+  "sourceBase": "Exact R9 tested-source copy; 442 baseline files",
+  "beforeSourceFiles": 442,
+  "afterSourceFiles": 447,
+  "added": 5,
+  "modified": 2,
+  "removed": 0,
+  "files": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CleanupCompatibility.Tests.ps1",
+      "status": "ADDED",
+      "beforeSha256": null,
+      "afterSha256": "f4d46277dd85c34682e4b2914ef0ffb89042ca7a37cbdf639ee3ce6639e2c41d",
+      "bytes": 2456
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ControlRenameCleanup.Tests.ps1",
+      "status": "ADDED",
+      "beforeSha256": null,
+      "afterSha256": "c4f86cb8a31a16700f057d44664e72f459dd55501cafe93c0638e55564ee50ed",
+      "bytes": 1450
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+      "status": "MODIFIED",
+      "beforeSha256": "e07df23fe7c49884f1de4aa87ebba9d6bf837e48e5f388c2f1acb918d98061c0",
+      "afterSha256": "fe355fdcd632f1ad0aa17cf9027d09bf38acb706010315dddc85f1b0ffb20b93",
+      "bytes": 65553
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.Tests.cs",
+      "status": "ADDED",
+      "beforeSha256": null,
+      "afterSha256": "b87f3b67577845f5508f1f1fbc5b77b12fb05ff998662ab6bad2e0990905d703",
+      "bytes": 9944
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.Tests.ps1",
+      "status": "ADDED",
+      "beforeSha256": null,
+      "afterSha256": "f57266e0d01eeedf1a08819e4f10151c156935670ace93f6c2202f73a5839860",
+      "bytes": 360
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "status": "ADDED",
+      "beforeSha256": null,
+      "afterSha256": "46a2ba77a8f0f8e2318ea5f1d6fa900c5c9a23f1fcfe0a28f4ea8331b855003d",
+      "bytes": 13348
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Stage3.ps1",
+      "status": "MODIFIED",
+      "beforeSha256": "d49273104e934a82211105d332f40d84949020881fd7534b3a1f3ba4dd707556",
+      "afterSha256": "86a74ca77397eb15e78da9c87546f29aa82d68f45861f49f585c2a90001ab561",
+      "bytes": 41216
+    }
+  ],
+  "sourcePatch": "FIX_005D-R16A-source-tests.patch",
+  "sourcePatchSha256": "a3c9b93564c509702ea9b61c17e5de51a0f7a7f6498536ae1b95f1643f479dcb"
+}

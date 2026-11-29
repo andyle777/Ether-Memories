@@ -1,0 +1,554 @@
+{
+  "policy": "Original frozen artifacts never edited. Public documents with private local paths/context are sanitized copies; original and public byte identities are distinguished. Embedded historical hashes continue to identify their original local artifacts, not rewritten public-copy bytes. The adoption receipt, 69 normative texts/gates and all16A choices are unchanged.",
+  "files": [
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r10/CONTRACT-CITATIONS.md",
+      "localMilestone": "f5d-r10",
+      "originalFileName": "CONTRACT-CITATIONS.md",
+      "originalSha256": "a82e510c16766e7bf032483527f3567bdbefd2b7c5e4a52fe99006d35f41a559",
+      "publishedSha256": "a82e510c16766e7bf032483527f3567bdbefd2b7c5e4a52fe99006d35f41a559",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r10/OWNER-DECISION-REGISTER.md",
+      "localMilestone": "f5d-r10",
+      "originalFileName": "OWNER-DECISION-REGISTER.md",
+      "originalSha256": "640e35909edcf63856064cbe152e8195e24c25ab392c87d17cb0b3aac48996ad",
+      "publishedSha256": "640e35909edcf63856064cbe152e8195e24c25ab392c87d17cb0b3aac48996ad",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r10/OWNER-DECISION.md",
+      "localMilestone": "f5d-r10",
+      "originalFileName": "OWNER-DECISION.md",
+      "originalSha256": "44ab0bc89220dc378d3ff98acdd98fd1dfdbcc824d74b848d9fca3cf3e524c0e",
+      "publishedSha256": "44ab0bc89220dc378d3ff98acdd98fd1dfdbcc824d74b848d9fca3cf3e524c0e",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r10/REPORT.txt",
+      "localMilestone": "f5d-r10",
+      "originalFileName": "REPORT.txt",
+      "originalSha256": "1c5e6aee8c92f7a4d56fe4fa2ba4fb71ce202c5786ba561906c3791336d6ef05",
+      "publishedSha256": "1c5e6aee8c92f7a4d56fe4fa2ba4fb71ce202c5786ba561906c3791336d6ef05",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r11/HISTORICAL-REQUIREMENTS-RECOVERY.md",
+      "localMilestone": "f5d-r11",
+      "originalFileName": "HISTORICAL-REQUIREMENTS-RECOVERY.md",
+      "originalSha256": "e42bcea812a71e619e44cf1945b171a82dca054d8908a31dd1cbd51cd488922b",
+      "publishedSha256": "e42bcea812a71e619e44cf1945b171a82dca054d8908a31dd1cbd51cd488922b",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r11/T3-ACCEPTANCE-RECONCILIATION.csv",
+      "localMilestone": "f5d-r11",
+      "originalFileName": "T3-ACCEPTANCE-RECONCILIATION.csv",
+      "originalSha256": "5c65d26ab1ca19279a72cb4c5f66066cf404249b1e523ea616dd7cebe8ea276f",
+      "publishedSha256": "5c65d26ab1ca19279a72cb4c5f66066cf404249b1e523ea616dd7cebe8ea276f",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r11/REQUIREMENT-PROVENANCE.json",
+      "localMilestone": "f5d-r11",
+      "originalFileName": "REQUIREMENT-PROVENANCE.json",
+      "originalSha256": "dc5b975d819ff8af4457b7361d31e71a31a229cc702600ef36106b79a412efe1",
+      "publishedSha256": "dc5b975d819ff8af4457b7361d31e71a31a229cc702600ef36106b79a412efe1",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r11/OWNER-DECISION-REGISTER.md",
+      "localMilestone": "f5d-r11",
+      "originalFileName": "OWNER-DECISION-REGISTER.md",
+      "originalSha256": "bf2fbf1d1449155bb56ee943e34616f1e1fd246144ea7c0f2c50ef5a8708d34e",
+      "publishedSha256": "bf2fbf1d1449155bb56ee943e34616f1e1fd246144ea7c0f2c50ef5a8708d34e",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r11/R11-REPORT.txt",
+      "localMilestone": "f5d-r11",
+      "originalFileName": "R11-REPORT.txt",
+      "originalSha256": "65662d0c41d0f256bfd77a754753bc1ec206c3909543f41a8da44ebd161b354d",
+      "publishedSha256": "65662d0c41d0f256bfd77a754753bc1ec206c3909543f41a8da44ebd161b354d",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r12/T3-PROSPECTIVE-ACCEPTANCE-v1.0-DRAFT.md",
+      "localMilestone": "f5d-r12",
+      "originalFileName": "T3-PROSPECTIVE-ACCEPTANCE-v1.0-DRAFT.md",
+      "originalSha256": "837cdf49b8b41cb547ab2186c023b7914df75af77cb75b3e17b6d15b2f73797e",
+      "publishedSha256": "837cdf49b8b41cb547ab2186c023b7914df75af77cb75b3e17b6d15b2f73797e",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r12/T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+      "localMilestone": "f5d-r12",
+      "originalFileName": "T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+      "originalSha256": "abb89ec979f5c5892a46a878c058087257dad39d7cda768bb2f6832306a067dd",
+      "publishedSha256": "abb89ec979f5c5892a46a878c058087257dad39d7cda768bb2f6832306a067dd",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r12/OWNER-DECISION-BALLOT.md",
+      "localMilestone": "f5d-r12",
+      "originalFileName": "OWNER-DECISION-BALLOT.md",
+      "originalSha256": "fdc6b47e758f75d294a771314f91ab8b73c443eaab60e24cbe6dda1abd25ed57",
+      "publishedSha256": "fdc6b47e758f75d294a771314f91ab8b73c443eaab60e24cbe6dda1abd25ed57",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r12/REQUIREMENT-PROVENANCE.json",
+      "localMilestone": "f5d-r12",
+      "originalFileName": "REQUIREMENT-PROVENANCE.json",
+      "originalSha256": "dc5b975d819ff8af4457b7361d31e71a31a229cc702600ef36106b79a412efe1",
+      "publishedSha256": "dc5b975d819ff8af4457b7361d31e71a31a229cc702600ef36106b79a412efe1",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r12/FIX-005-REMAINING-GATES.md",
+      "localMilestone": "f5d-r12",
+      "originalFileName": "FIX-005-REMAINING-GATES.md",
+      "originalSha256": "e5d4333e9363498caf7b5848d1ff79f7d1486d69495786da146e809b3dcede9e",
+      "publishedSha256": "e5d4333e9363498caf7b5848d1ff79f7d1486d69495786da146e809b3dcede9e",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r12/FIX-006-DEPENDENCY-MAP.md",
+      "localMilestone": "f5d-r12",
+      "originalFileName": "FIX-006-DEPENDENCY-MAP.md",
+      "originalSha256": "21b852c4d6b992cc967ab0affa4b7c9429c06bad88a729d0a2cef988c92f8608",
+      "publishedSha256": "21b852c4d6b992cc967ab0affa4b7c9429c06bad88a729d0a2cef988c92f8608",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r12/R12-REPORT.txt",
+      "localMilestone": "f5d-r12",
+      "originalFileName": "R12-REPORT.txt",
+      "originalSha256": "6c737bac14e42bf8a5df35e1a53044779980a3fb85acbe1e7b0c765f5a47f7dd",
+      "publishedSha256": "6c737bac14e42bf8a5df35e1a53044779980a3fb85acbe1e7b0c765f5a47f7dd",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r12/ADOPTION-ARTIFACTS.json",
+      "localMilestone": "f5d-r12",
+      "originalFileName": "ADOPTION-ARTIFACTS.json",
+      "originalSha256": "8790f227cf645bd5f7e123250b8029958e41a27b207666f3740597b18d972575",
+      "publishedSha256": "8790f227cf645bd5f7e123250b8029958e41a27b207666f3740597b18d972575",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+      "localMilestone": "f5d-r13",
+      "originalFileName": "T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+      "originalSha256": "cc2df0a895dfda6b389558ed4366c6723237b4f7b6ab9b951155d858df47f24e",
+      "publishedSha256": "cc2df0a895dfda6b389558ed4366c6723237b4f7b6ab9b951155d858df47f24e",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r13/OWNER-DECISION-RECEIPT.json",
+      "localMilestone": "f5d-r13",
+      "originalFileName": "OWNER-DECISION-RECEIPT.json",
+      "originalSha256": "6945b373d98ecfbe913cecaa49c9cb170acb475d429328a548fe97f07a727870",
+      "publishedSha256": "d1fd5a7b2874aa54fa343c34c7954a7f7962bcc20a2e9772936184ce47f406ec",
+      "sanitized": true,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+      "localMilestone": "f5d-r13",
+      "originalFileName": "ADOPTED-REQUIREMENT-GATE-MAP.csv",
+      "originalSha256": "71b9839d224f85744cfb563b8ff0faba370439de1b410f991c11c551c5fb1f44",
+      "publishedSha256": "71b9839d224f85744cfb563b8ff0faba370439de1b410f991c11c551c5fb1f44",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r13/REMAINING-APPROVALS.md",
+      "localMilestone": "f5d-r13",
+      "originalFileName": "REMAINING-APPROVALS.md",
+      "originalSha256": "7985fdc2d40c88fca66f85036205c572990052d7e97c957cfde0a7c8e85cef7a",
+      "publishedSha256": "7985fdc2d40c88fca66f85036205c572990052d7e97c957cfde0a7c8e85cef7a",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r13/R13-REPORT.txt",
+      "localMilestone": "f5d-r13",
+      "originalFileName": "R13-REPORT.txt",
+      "originalSha256": "a74b91ada22b6dc326b084fdc12b68bef4a5c4872d70ba645e8aa1d5ecf0e7e5",
+      "publishedSha256": "a74b91ada22b6dc326b084fdc12b68bef4a5c4872d70ba645e8aa1d5ecf0e7e5",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r13/ADOPTED-ARTIFACT-MANIFEST.json",
+      "localMilestone": "f5d-r13",
+      "originalFileName": "ADOPTED-ARTIFACT-MANIFEST.json",
+      "originalSha256": "33045f11bf815ddfa38c5445df831a5f8cc3c7b21b462eb0dd80e1fe8dd699f1",
+      "publishedSha256": "33045f11bf815ddfa38c5445df831a5f8cc3c7b21b462eb0dd80e1fe8dd699f1",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r14/G02-WORKER-APPROVAL.md",
+      "localMilestone": "f5d-r14",
+      "originalFileName": "G02-WORKER-APPROVAL.md",
+      "originalSha256": "0cec6e1f74b77481fe33be77f573210d1d748d89a876a2e041005297578ab4bc",
+      "publishedSha256": "83af6f38862bb2e52bc1c1d425fd75a1b1d19270203c50b699f8e16be9bd40a4",
+      "sanitized": true,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r14/G03-INSTALLATION-AUTHORITY.md",
+      "localMilestone": "f5d-r14",
+      "originalFileName": "G03-INSTALLATION-AUTHORITY.md",
+      "originalSha256": "77164b56533e147a3dfd4b685e397384d1a9e6e4433bbc21a264b65bc3b3f89d",
+      "publishedSha256": "77164b56533e147a3dfd4b685e397384d1a9e6e4433bbc21a264b65bc3b3f89d",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r14/G04-SUPERVISION-CONFIGURATION.md",
+      "localMilestone": "f5d-r14",
+      "originalFileName": "G04-SUPERVISION-CONFIGURATION.md",
+      "originalSha256": "179392c6fd8975d3990ed6b88e4f9723c4de400243835b98d09b6807c4f342ca",
+      "publishedSha256": "179392c6fd8975d3990ed6b88e4f9723c4de400243835b98d09b6807c4f342ca",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r14/G02-G04-REQUIREMENT-TRACEABILITY.csv",
+      "localMilestone": "f5d-r14",
+      "originalFileName": "G02-G04-REQUIREMENT-TRACEABILITY.csv",
+      "originalSha256": "87f23e10f0ab394c4a4e28c398b19431242fb145aaf9c87fa397bd42821a98f6",
+      "publishedSha256": "87f23e10f0ab394c4a4e28c398b19431242fb145aaf9c87fa397bd42821a98f6",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r14/DEPLOYMENT-OWNER-BALLOT.md",
+      "localMilestone": "f5d-r14",
+      "originalFileName": "DEPLOYMENT-OWNER-BALLOT.md",
+      "originalSha256": "5d5e49e3529231ec8864fc5daa5cd5fee44cd5faa5fe38cca38463051c71df7e",
+      "publishedSha256": "5d5e49e3529231ec8864fc5daa5cd5fee44cd5faa5fe38cca38463051c71df7e",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r14/R14-REPORT.txt",
+      "localMilestone": "f5d-r14",
+      "originalFileName": "R14-REPORT.txt",
+      "originalSha256": "41c156ae4a6f1fb72a010d4065f03f86a0e80b9aef882629378b7f4b4e7e11bc",
+      "publishedSha256": "41c156ae4a6f1fb72a010d4065f03f86a0e80b9aef882629378b7f4b4e7e11bc",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/G02-WORKER-CANDIDATE-REVIEW.md",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "G02-WORKER-CANDIDATE-REVIEW.md",
+      "originalSha256": "506959d4eb65577b2d76198e1910442c6b8c2cdaca6e662abca1e6e7b980b859",
+      "publishedSha256": "506959d4eb65577b2d76198e1910442c6b8c2cdaca6e662abca1e6e7b980b859",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/G03-INSTALLATION-AUTHORITY-PROPOSAL.md",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "G03-INSTALLATION-AUTHORITY-PROPOSAL.md",
+      "originalSha256": "6192d8dfbd879f643fbc3eed24d89cac48b325940953b4a6b8a6fe68b769ce59",
+      "publishedSha256": "6192d8dfbd879f643fbc3eed24d89cac48b325940953b4a6b8a6fe68b769ce59",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/G04-SUPERVISION-CONFIGURATION-PROPOSAL.md",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "G04-SUPERVISION-CONFIGURATION-PROPOSAL.md",
+      "originalSha256": "86d5f97cb454765ec7e56c0ee228e24e7200c0debf79dd237f9c5e7bea6652e9",
+      "publishedSha256": "86d5f97cb454765ec7e56c0ee228e24e7200c0debf79dd237f9c5e7bea6652e9",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/FIXED-WORKER-OPERATION-SPECIFICATION.md",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "FIXED-WORKER-OPERATION-SPECIFICATION.md",
+      "originalSha256": "123a0deb190b4e0c6a25e76bc7d91e7b3af7cf1e4b77d359c316730cf7ead68a",
+      "publishedSha256": "123a0deb190b4e0c6a25e76bc7d91e7b3af7cf1e4b77d359c316730cf7ead68a",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/ADOPTED-OPERATION-EVIDENCE-MAP.csv",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "ADOPTED-OPERATION-EVIDENCE-MAP.csv",
+      "originalSha256": "db9905c9503ff927752e94c5d784a936c151dd26809f86c69a11c6727f578498",
+      "publishedSha256": "db9905c9503ff927752e94c5d784a936c151dd26809f86c69a11c6727f578498",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/WORKER-IMPLEMENTATION-GAP-REGISTER.md",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "WORKER-IMPLEMENTATION-GAP-REGISTER.md",
+      "originalSha256": "397533d5f7791af9440e59114ba69a160e373333d38688a3983d05d6c48cebfa",
+      "publishedSha256": "397533d5f7791af9440e59114ba69a160e373333d38688a3983d05d6c48cebfa",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/WORKER-BUILD-AND-VERIFICATION-PLAN.md",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "WORKER-BUILD-AND-VERIFICATION-PLAN.md",
+      "originalSha256": "a845d6437b81b0c14d15e6f65fc06648c16907007a6b93f1315ee1ff7e5e3c05",
+      "publishedSha256": "a845d6437b81b0c14d15e6f65fc06648c16907007a6b93f1315ee1ff7e5e3c05",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/OFFLINE-CONFIGURATION-VALIDATION.txt",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "OFFLINE-CONFIGURATION-VALIDATION.txt",
+      "originalSha256": "c9055b49e4ef9d8ead4f741e83f88c85ea70fd8b42d49b4b2e2c7ec36b8379ff",
+      "publishedSha256": "61c1a18b0a916e6d23995ab9bb8629ff2c447d2c39c07922b9a34ac1640eeb57",
+      "sanitized": true,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/DEPLOYMENT-OWNER-BALLOT.md",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "DEPLOYMENT-OWNER-BALLOT.md",
+      "originalSha256": "b388eaad94e96268b2a8cfe69d20e452ddf3a498c4d8ab5173a1dc0bed555ef9",
+      "publishedSha256": "b388eaad94e96268b2a8cfe69d20e452ddf3a498c4d8ab5173a1dc0bed555ef9",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/OWNER-PROFILE-DECISIONS.json",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "OWNER-PROFILE-DECISIONS.json",
+      "originalSha256": "cee03a570bb6afb59a6b0ff9c3f295a80ab64aa62d912a732d7cb88a2a2574ff",
+      "publishedSha256": "cee03a570bb6afb59a6b0ff9c3f295a80ab64aa62d912a732d7cb88a2a2574ff",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/R15-REPORT.txt",
+      "localMilestone": "f5d-r15",
+      "originalFileName": "R15-REPORT.txt",
+      "originalSha256": "e0276d8a6d63d0d58f453c963ad8ef3b68e5430ef3a7b0bdbd455b29c96bb14b",
+      "publishedSha256": "e0276d8a6d63d0d58f453c963ad8ef3b68e5430ef3a7b0bdbd455b29c96bb14b",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/CHANGED-FILES.json",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "CHANGED-FILES.json",
+      "originalSha256": "96ed40257b7b82ea3ab8ea72275820e3ae7d59a7dd3a9c9c919fc00ce400d028",
+      "publishedSha256": "96ed40257b7b82ea3ab8ea72275820e3ae7d59a7dd3a9c9c919fc00ce400d028",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/WORKER-CORE-REGRESSION-RESULTS.txt",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "WORKER-CORE-REGRESSION-RESULTS.txt",
+      "originalSha256": "8ea5da2a7be1979f1a8bd81c177a02d70a9b3eaf62a1fbbf55035389701486e1",
+      "publishedSha256": "8ea5da2a7be1979f1a8bd81c177a02d70a9b3eaf62a1fbbf55035389701486e1",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/PRODUCTION-PROTOCOL-COMPATIBILITY.md",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "PRODUCTION-PROTOCOL-COMPATIBILITY.md",
+      "originalSha256": "2e30c3cfee8525a190cbd1627122a1e8a793af949598294ef6d86e6af9b9d329",
+      "publishedSha256": "2e30c3cfee8525a190cbd1627122a1e8a793af949598294ef6d86e6af9b9d329",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/PRODUCTION-PROTOCOL-v2-PROPOSAL.json",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "PRODUCTION-PROTOCOL-v2-PROPOSAL.json",
+      "originalSha256": "79965caa93777a8a0d4487b28f40f380de75b90ef35b3b5dcb487b940eb4b2e6",
+      "publishedSha256": "79965caa93777a8a0d4487b28f40f380de75b90ef35b3b5dcb487b940eb4b2e6",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/IMPLEMENTATION-GAP-REGISTER.md",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "IMPLEMENTATION-GAP-REGISTER.md",
+      "originalSha256": "19d3ee2927d5350a6264f94c35f661c9616546429e23c7a9e71a8f0d719cce51",
+      "publishedSha256": "19d3ee2927d5350a6264f94c35f661c9616546429e23c7a9e71a8f0d719cce51",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/UPDATED-DEPENDENCY-MAP.md",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "UPDATED-DEPENDENCY-MAP.md",
+      "originalSha256": "7c3168f1ba6c6c929f3e4580555fa6facd7b2418aaa64d67b455cec0f38df325",
+      "publishedSha256": "7c3168f1ba6c6c929f3e4580555fa6facd7b2418aaa64d67b455cec0f38df325",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/UPDATED-OPERATION-DEPENDENCY-MAP.csv",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "UPDATED-OPERATION-DEPENDENCY-MAP.csv",
+      "originalSha256": "44249af3c9b068bbb043a747af63b8ad2710fe33345348ed34edeaffab2d0ee0",
+      "publishedSha256": "44249af3c9b068bbb043a747af63b8ad2710fe33345348ed34edeaffab2d0ee0",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/INDEPENDENT-REVIEW.md",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "INDEPENDENT-REVIEW.md",
+      "originalSha256": "aaeb71136506974fa9fc52e9adf1d45ac13bd8ceb2f65d34050bc40cb3f7a3ad",
+      "publishedSha256": "aaeb71136506974fa9fc52e9adf1d45ac13bd8ceb2f65d34050bc40cb3f7a3ad",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/R16A-REPORT.txt",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "R16A-REPORT.txt",
+      "originalSha256": "6c6ea62aea9e3cad818dbb26774cdc1db33425ef74f1a5dbe21514f1e17c92a0",
+      "publishedSha256": "6c6ea62aea9e3cad818dbb26774cdc1db33425ef74f1a5dbe21514f1e17c92a0",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r16a/PATCH-APPLICATION.txt",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "PATCH-APPLICATION.txt",
+      "originalSha256": "321b93ab6070b8ca96e5e45341a54039752b198d6f405a319bd4f7a54f25e559",
+      "publishedSha256": "321b93ab6070b8ca96e5e45341a54039752b198d6f405a319bd4f7a54f25e559",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r9/source-identity.json",
+      "localMilestone": "f5d-r9",
+      "originalFileName": "source-identity.json",
+      "originalSha256": "ffc5db7a64ea5e6e2a003c28b5c61e090bd32d6601a5f03401417864795d041d",
+      "publishedSha256": "ffc5db7a64ea5e6e2a003c28b5c61e090bd32d6601a5f03401417864795d041d",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r9/historical-runtime-manifest.json",
+      "localMilestone": "f5d-r9",
+      "originalFileName": "historical-runtime-manifest.json",
+      "originalSha256": "382732753982214579743dcf81e84da74ee587f3e4f6e41b7185e401e0e28d80",
+      "publishedSha256": "382732753982214579743dcf81e84da74ee587f3e4f6e41b7185e401e0e28d80",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r9/build-artifact-manifest.json",
+      "localMilestone": "f5d-r9",
+      "originalFileName": "build-artifact-manifest.json",
+      "originalSha256": "dd4f44d5f67a4d3698656df898f05b48991d12c57ebfdcf7a46ad9124667464f",
+      "publishedSha256": "dd4f44d5f67a4d3698656df898f05b48991d12c57ebfdcf7a46ad9124667464f",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/profiles/INSTALLATION-AUTHORITY-CANDIDATE.json",
+      "localMilestone": "profiles",
+      "originalFileName": "INSTALLATION-AUTHORITY-CANDIDATE.json",
+      "originalSha256": "57f0ee64b72319fe5449b462bbd2760207fc3371c09bc8ff8543ad00b3af90df",
+      "publishedSha256": "57f0ee64b72319fe5449b462bbd2760207fc3371c09bc8ff8543ad00b3af90df",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/profiles/SUPERVISION-CANDIDATE.json",
+      "localMilestone": "profiles",
+      "originalFileName": "SUPERVISION-CANDIDATE.json",
+      "originalSha256": "fcb5d8bb37fc37472ae74700cc74afd47dfe61eda2b833ce6187a4fb3c57e67b",
+      "publishedSha256": "7d1a74b4bcd6a977a742a34b7bbc3976026a500535b38f235f34e59ac5ea5c1a",
+      "sanitized": true,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-r15/profiles/PRODUCTION-CONFIGURATION-TEMPLATE.psd1",
+      "localMilestone": "profiles",
+      "originalFileName": "PRODUCTION-CONFIGURATION-TEMPLATE.psd1",
+      "originalSha256": "9a2a64fce438b0fce0c9a22c34a96f8f10e8bca5e2c5e2b4b16d675dd3ec415b",
+      "publishedSha256": "9a2a64fce438b0fce0c9a22c34a96f8f10e8bca5e2c5e2b4b16d675dd3ec415b",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/lineage/FIX_005D-R16A-source-tests.patch",
+      "localMilestone": "f5d-r16a",
+      "originalFileName": "FIX_005D-R16A-source-tests.patch",
+      "originalSha256": "a3c9b93564c509702ea9b61c17e5de51a0f7a7f6498536ae1b95f1643f479dcb",
+      "publishedSha256": "a3c9b93564c509702ea9b61c17e5de51a0f7a7f6498536ae1b95f1643f479dcb",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/lineage/R6.patch",
+      "localMilestone": "lineage",
+      "originalFileName": "R6.patch",
+      "originalSha256": "7ee0898fa59fda20fe1c3ab1f8e96de9406f729a8b42c79cc3d932d5accb3f83",
+      "publishedSha256": "7ee0898fa59fda20fe1c3ab1f8e96de9406f729a8b42c79cc3d932d5accb3f83",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/lineage/process.patch",
+      "localMilestone": "lineage",
+      "originalFileName": "process.patch",
+      "originalSha256": "af99a8ab75bb53e9de67808dc6be770de1909a2f6faac2e5047c6b8f5bbbddd5",
+      "publishedSha256": "af99a8ab75bb53e9de67808dc6be770de1909a2f6faac2e5047c6b8f5bbbddd5",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/lineage/R7.patch",
+      "localMilestone": "lineage",
+      "originalFileName": "R7.patch",
+      "originalSha256": "06c9d1e4ea0bccd66f33034f31b0c6184580459e1617baec2fdcd76eb44424d6",
+      "publishedSha256": "06c9d1e4ea0bccd66f33034f31b0c6184580459e1617baec2fdcd76eb44424d6",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/lineage/R8.patch",
+      "localMilestone": "lineage",
+      "originalFileName": "R8.patch",
+      "originalSha256": "8d25614081945fa591c12d60481c444ec6eebff9caee4ebd328f466df2bce861",
+      "publishedSha256": "8d25614081945fa591c12d60481c444ec6eebff9caee4ebd328f466df2bce861",
+      "sanitized": false,
+      "originalPreservedLocally": true
+    }
+  ]
+}

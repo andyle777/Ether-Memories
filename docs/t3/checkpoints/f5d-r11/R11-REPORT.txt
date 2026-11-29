@@ -1,0 +1,124 @@
+FIX_005D-R11 -- Historical acceptance contract recovery and reconciliation
+
+HISTORICAL_MATRIX_RECOVERED:
+NO -- not recovered within the bounded search. Partial historical requirements,
+proposals and review/adjudication records were recovered. Original adoption
+authority was not established. HISTORICAL_CONTRACT_CLOSURE: NOT_ESTABLISHED.
+See HISTORICAL-REQUIREMENTS-RECOVERY.md and SOURCE-CATALOG.json.
+
+AUTHORITATIVE_REQUIREMENTS:
+8 AUTHORITATIVE_RECOVERED rows, all scoped to direct current-thread owner
+instructions, approved R8 offline targets or current release selection.
+ZERO authoritative original-T3-matrix requirements recovered. No original
+matrix authority is inferred from commits, source, hashes, reviews or test PASS.
+
+PROVISIONAL_REQUIREMENTS:
+69-row prospective reconciliation supplied for explicit owner review. It includes
+50 CORROBORATED_HISTORICAL rows and 3 RECONSTRUCTED_PROVISIONAL outcome proposals,
+plus current-owner rows and the unresolved/conflicting entries below. Historical
+source/control existence does not establish original adoption. R11 identifiers
+are newly assigned; original control names and R9 native IDs are marked accurately.
+Original quotes, revisions, dates/hashes where available, components, mandatory/
+optional status, evidence, scope, disposition, dependencies and owner decisions
+are recorded in the CSV and REQUIREMENT-PROVENANCE.json.
+
+CONFLICTING_REQUIREMENTS:
+1 -- R11-C01, cleanup-dependent aggregate RED versus retaining a verified security
+FAIL across cleanup failure. The records may address different verdict dimensions;
+adopted semantics/precedence remain unverified. Owner adjudication D05 required.
+This document tension is not a newly demonstrated frozen implementation defect.
+No proven original mandatory legacy-500-ms clause was recovered.
+
+UNVERIFIED_REQUIREMENTS:
+7 INSUFFICIENT_EVIDENCE rows: original matrix/adoption, historical legacy watchdog
+mandatoriness, delete/rename scope, original-operation corroboration, job-closure
+sufficiency, LateAck historical acceptance impact and broader production/security
+scope. Original mandatory/optional status is not silently converted to optional.
+All native acceptance remains unverified. R9 source bridge counts and archived
+test results are not native PASS or proof of contractual approval.
+
+LEGACY_WATCHDOG_CONTRACT:
+Historical original mandate for legacy return before 500 ms: INSUFFICIENT_EVIDENCE.
+The original assertion and RED result remain preserved. R9 includes 1291 ms raw,
+757 ms reported and 1716 ms raw results; the earlier task's 801 ms report is also
+retained in the recovered sources. R4 explicitly permits retained callbacks as
+non-watchdog-capable and preserves the original RED, corroborating the R10 scope
+distinction. R2's 50 ms/500 ms blocked-worker example is not an authenticated
+universal legacy-release clause. COMPATIBILITY_ONLY_NON_WATCHDOG remains binding
+for R8 release scope only. A recovered conflicting historical mandate must remain
+a blocker until explicitly reconciled; no implicit waiver or threshold change.
+
+LATE_ACK_ACCEPTANCE_IMPACT:
+LATE_ACK_ROOT_CAUSE = INSUFFICIENT_EVIDENCE.
+Original failure and subsequent passing results are unchanged. No additional
+offline blocker was identified in R8/R10. Historical impact remains unverified
+because original authority is missing; no extrapolation or passing-rerun cause
+claim is made. R11-U06 / D06 records the remaining contract question.
+
+FIX_005_REMAINING_REQUIREMENTS:
+Native worker/deployment identity approval; independent protected installation
+authority; production factory/process/Job/session/configuration ownership;
+approved native environment and authorization; independent deadline, startup,
+request/response, process/group exit, pending-I/O and reconciliation evidence;
+retry and consumed-claim preservation; adopted final mandatory gate mapping.
+R9 N01-N16 remains the native-readiness evidence map, not the recovered original
+T3 matrix. No completed source component is reopened without a demonstrated defect.
+
+FIX_006_DEPENDENCIES:
+Authentic manager/launcher/token origin, one coordinator registration/reservation/
+publication/verifier authority, retained violation evidence and required independent
+review/adoption/native evidence remain dependencies where final T3 claims require
+them. FIX_006 remains INCOMPLETE; no code, tests, configuration or worktree state
+was modified. R11 does not certify its current integration or LIVE authority.
+
+OUTSTANDING_OWNER_APPROVALS:
+Single consolidated OWNER-DECISION-REGISTER.md separates RQ requirements approval,
+WA worker artifact approval, IA installation authority provisioning, PS supervision
+configuration, NV native validation authorization, FA final acceptance authorization
+and RA release authorization. D01-D07 identify the unresolved contract choices.
+Unavailable production values/artifacts/identities are NOT_PROVISIONED. None of
+these approval categories substitutes for another. No approval is newly issued.
+
+R9_FREEZE_PRESERVED:
+Expected and final SHA256:
+8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902.
+All 1892 frozen package members and 1891 manifest-listed live R9 files checked.
+All 442 source files, 130 reproduced dist outputs, 26 historical runtime artifacts,
+timing/failure/admission and independent-review records remain intact. The extra
+current offline fixture remains separately labeled. R10 review package and scoped
+compatibility decision remain preserved. Final preservation receipt under evidence/.
+
+PRODUCTION_SOURCE_CHANGES:
+ZERO. R11 adds only recovery/reconciliation documents, source copies, evidence
+inventories and review helpers in f5d-r11. No implementation, build, full test,
+timing or native campaign repeated. No historical document was edited. No production
+provisioning, account/permission changes, native activation, FIX_006 edits, commit,
+push, merge, repinning or release performed.
+
+NEXT_AUTHORIZED_ACTION:
+Owner review of the exact provisional replacement and D01-D07 decisions, or read-only
+authentication/reconciliation of a supplied original matrix/adoption record. If the
+original remains unavailable, explicitly adopt a prospective version only after
+resolving open scope choices; do not call it historical closure. Separate artifact,
+authority, configuration, native-validation, final-acceptance and release approvals
+remain necessary before their respective actions.
+
+SEARCH_BOUNDARY:
+3 local Git stores: 89 ref entries including duplicates across stores; 124/174/179
+history entries and 1054/1661/7097 reachable object/path entries. Selected historical
+blobs, acceptance-matrix pickaxe, 179 pasted records, 4 outer archives / 6139 member
+names plus one 48-member nested review archive, R9/R10 and selected FIX_006 records.
+135 source copies preserved with locations/revisions/dates/hashes. Three GitHub
+search queries, one direct 30-PR page and one bounded Pages search also examined.
+No authoritative original matrix found. Bounds and unexamined sources are explicit;
+absence is not asserted globally. v0.7.0 Dream Plan T3 is a different contract.
+
+ADMISSION: SOURCE_GREEN_OFFLINE -- FROZEN.
+PROCESS_SUPERVISION: SOURCE_VERIFIED_OFFLINE.
+INTEGRATED_CANDIDATE: OFFLINE_FREEZE_READY.
+FIX_005: BLOCKED.
+FIX_006: INCOMPLETE.
+NATIVE_EXECUTION: HOLD.
+LIVE: UNVERIFIED.
+T3_ACCEPTANCE: HOLD.
+RELEASE: NOT_AUTHORIZED.

@@ -1,0 +1,107 @@
+{
+  "recordType": "REVIEW_PROFILE_NOT_EXECUTABLE_CONFIGURATION",
+  "status": "PENDING_PS_APPROVAL",
+  "runtimeSchema": {
+    "value": "phasea.release.supervision.v1",
+    "classification": "VERIFIED_EXISTING"
+  },
+  "executionMode": {
+    "value": "FIXED_PROCESS_TRANSPORT",
+    "classification": "OWNER_PROPOSED"
+  },
+  "requireIndependentSupervision": {
+    "value": true,
+    "classification": "VERIFIED_EXISTING"
+  },
+  "legacyFallback": {
+    "value": "PROHIBITED",
+    "classification": "OWNER_PROPOSED"
+  },
+  "environment": {
+    "value": "PRODUCTION",
+    "classification": "OWNER_PROPOSED"
+  },
+  "workerArtifact": {
+    "value": "NOT_PROVISIONED",
+    "classification": "NOT_PROVISIONED"
+  },
+  "imageName": {
+    "value": "PhaseA.FixedWorker.exe",
+    "classification": "VERIFIED_EXISTING"
+  },
+  "version": {
+    "value": "NOT_PROVISIONED",
+    "classification": "NOT_PROVISIONED"
+  },
+  "sha256": {
+    "value": "NOT_PROVISIONED",
+    "classification": "NOT_PROVISIONED"
+  },
+  "aggregateBudgetMs": {
+    "value": 10000,
+    "classification": "OWNER_PROPOSED_PENDING_PS_APPROVAL_AND_NATIVE_VALIDATION",
+    "baseClassification": "OWNER_PROPOSED"
+  },
+  "attemptBudgetMs": {
+    "value": 1000,
+    "classification": "OWNER_PROPOSED_PENDING_PS_APPROVAL_AND_NATIVE_VALIDATION",
+    "baseClassification": "OWNER_PROPOSED"
+  },
+  "cleanupMs": {
+    "value": 150,
+    "classification": "OWNER_PROPOSED_PENDING_PS_APPROVAL_AND_NATIVE_VALIDATION",
+    "baseClassification": "OWNER_PROPOSED"
+  },
+  "verifiedOfflineCleanupMs": {
+    "value": 150,
+    "classification": "VERIFIED_EXISTING"
+  },
+  "runtime": {
+    "value": "WINDOWS_POWERSHELL_5_1",
+    "classification": "OWNER_PROPOSED"
+  },
+  "framework": {
+    "value": "EXISTING_COMPATIBLE_DOTNET_FRAMEWORK",
+    "classification": "OWNER_PROPOSED"
+  },
+  "discoveredHostRuntime": "LOCAL_ONLY_NOT_PUBLISHED",
+  "configurationOwner": {
+    "value": "ETHER_MEMORIES_PROJECT_OWNER",
+    "classification": "OWNER_PROPOSED"
+  },
+  "requestOwner": {
+    "value": "AUTHORIZED_REQUEST_MANAGER",
+    "classification": "OWNER_PROPOSED"
+  },
+  "sessionOwner": {
+    "value": "EXISTING_INDEPENDENT_SUPERVISION_CONTROLLER",
+    "classification": "OWNER_PROPOSED"
+  },
+  "recoveryOwner": {
+    "value": "DESIGNATED_INSTALLATION_ADMINISTRATOR",
+    "classification": "OWNER_PROPOSED"
+  },
+  "actualPrincipals": {
+    "value": "NOT_PROVISIONED",
+    "classification": "NOT_PROVISIONED"
+  },
+  "jobOwnerAndFactory": {
+    "value": "NOT_IMPLEMENTED",
+    "classification": "PENDING_APPROVAL"
+  },
+  "nativeExecution": {
+    "value": "HOLD",
+    "classification": "VERIFIED_EXISTING"
+  },
+  "timingDecision": "Direct OWNER DECISION 03 approves these proposed values only; PS PENDING, native HOLD",
+  "cleanupRequirements": [
+    "Expiry preserves original operation result",
+    "Expiry is not successful reconciliation",
+    "Pending IO/process ownership/resource accounting remain unresolved",
+    "Retain ownership and block incompatible execution until reconciliation",
+    "No extension of success eligibility",
+    "Persistent consumed attempts preserved",
+    "D05 adverse findings survive incomplete cleanup"
+  ],
+  "nativeCleanupValidation": "Only after separate NV, measure 150 ms under representative conditions; if insufficient report results and request separately approved evidence-supported adjustment; never silently increase or weaken assertions"
+}
