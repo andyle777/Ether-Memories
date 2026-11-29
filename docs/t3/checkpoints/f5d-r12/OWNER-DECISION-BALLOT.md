@@ -427,4 +427,3 @@ Owner selection: NOT_SELECTED. Approval reference: NOT_PROVIDED.
 **If deferred:** Affected native security claims and final T3 acceptance remain blocked; FIX_006 remains INCOMPLETE.
 
 Owner selection: NOT_SELECTED. Approval reference: NOT_PROVIDED.
-

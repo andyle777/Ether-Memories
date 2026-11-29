@@ -105,9 +105,11 @@
       "localMilestone": "f5d-r12",
       "originalFileName": "OWNER-DECISION-BALLOT.md",
       "originalSha256": "fdc6b47e758f75d294a771314f91ab8b73c443eaab60e24cbe6dda1abd25ed57",
-      "publishedSha256": "fdc6b47e758f75d294a771314f91ab8b73c443eaab60e24cbe6dda1abd25ed57",
+      "publishedSha256": "18a5d87d39213c6294f9985a97adb75b49857322f54a31c504a35f87ababbb93",
       "sanitized": false,
-      "originalPreservedLocally": true
+      "originalPreservedLocally": true,
+      "formatOnlyNormalization": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "originalSha256Unchanged": true
     },
     {
       "publishedPath": "docs/t3/checkpoints/f5d-r12/REQUIREMENT-PROVENANCE.json",
@@ -384,9 +386,11 @@
       "localMilestone": "f5d-r16a",
       "originalFileName": "PRODUCTION-PROTOCOL-COMPATIBILITY.md",
       "originalSha256": "2e30c3cfee8525a190cbd1627122a1e8a793af949598294ef6d86e6af9b9d329",
-      "publishedSha256": "2e30c3cfee8525a190cbd1627122a1e8a793af949598294ef6d86e6af9b9d329",
+      "publishedSha256": "2bf3316a7e128d5d606529105adf16bbda643a0d00a041f6f04ec3275026c414",
       "sanitized": false,
-      "originalPreservedLocally": true
+      "originalPreservedLocally": true,
+      "formatOnlyNormalization": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "originalSha256Unchanged": true
     },
     {
       "publishedPath": "docs/t3/checkpoints/f5d-r16a/PRODUCTION-PROTOCOL-v2-PROPOSAL.json",

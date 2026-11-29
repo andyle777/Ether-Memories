@@ -1,0 +1,24 @@
+{
+  "scope": "Publication formatting only; original frozen/local bytes preserved",
+  "changes": [
+    {
+      "branch": "sync/v0.8.0-t3-r16a",
+      "path": "docs/t3/checkpoints/f5d-r12/OWNER-DECISION-BALLOT.md",
+      "originalBytesSha256": "fdc6b47e758f75d294a771314f91ab8b73c443eaab60e24cbe6dda1abd25ed57",
+      "publishedBytesSha256": "18a5d87d39213c6294f9985a97adb75b49857322f54a31c504a35f87ababbb93",
+      "normalization": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "nonEOFBytesUnchanged": true,
+      "originalLocalSourceUntouched": true
+    },
+    {
+      "branch": "sync/v0.8.0-t3-r16a",
+      "path": "docs/t3/checkpoints/f5d-r16a/PRODUCTION-PROTOCOL-COMPATIBILITY.md",
+      "originalBytesSha256": "2e30c3cfee8525a190cbd1627122a1e8a793af949598294ef6d86e6af9b9d329",
+      "publishedBytesSha256": "2bf3316a7e128d5d606529105adf16bbda643a0d00a041f6f04ec3275026c414",
+      "normalization": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "nonEOFBytesUnchanged": true,
+      "originalLocalSourceUntouched": true
+    }
+  ],
+  "runtimeOrAssertionChanges": false
+}
