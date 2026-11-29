@@ -133,9 +133,11 @@ public sealed class EtherPhaseAAtomic : IDisposable {
   [DllImport("kernel32.dll", SetLastError=true)] static extern bool TerminateProcess(IntPtr process, uint code);
   [DllImport("kernel32.dll", SetLastError=true)] static extern bool CloseHandle(IntPtr handle);
   readonly IntPtr job; IntPtr process, thread; readonly PhaseAHandleCloseState closeState;
+  readonly object processLock=new object();
   public int Pid { get; private set; }
   EtherPhaseAAtomic(IntPtr j, ProcessInfo p) { job=j; process=p.process; thread=p.thread; Pid=p.pid; closeState=new PhaseAHandleCloseState(CloseOwned); }
   int CloseOwned(string role) {
+    lock(processLock) {
     IntPtr handle;
     if(role=="thread") { handle=thread; thread=IntPtr.Zero; }
     else if(role=="process") { handle=process; process=IntPtr.Zero; }
@@ -143,6 +145,30 @@ public sealed class EtherPhaseAAtomic : IDisposable {
     if(handle==IntPtr.Zero) return -1;
     if(CloseHandle(handle)) return 0;
     int error=Marshal.GetLastWin32Error(); return error==0 ? -1 : error;
+    }
+  }
+  public object InspectRetainedProcessToken() {
+    lock(processLock) {
+      if(process==IntPtr.Zero) throw new InvalidOperationException("PROCESS_HANDLE_INVALID");
+      if(Exited()) throw new InvalidOperationException("Process exited");
+      Type inspector=null;
+      foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies()) {
+        Type candidate=assembly.GetType("EtherPhaseANative",false);
+        if(candidate!=null) { if(inspector!=null && inspector!=candidate) throw new InvalidOperationException("PROCESS_INSPECTOR_AMBIGUOUS"); inspector=candidate; }
+      }
+      if(inspector==null) throw new InvalidOperationException("PROCESS_INSPECTOR_UNAVAILABLE");
+      var method=inspector.GetMethod("InspectRetainedHandle",new Type[]{typeof(IntPtr),typeof(int)});
+      if(method==null) throw new InvalidOperationException("PROCESS_INSPECTOR_UNAVAILABLE");
+      try {
+        object result=method.Invoke(null,new object[]{process,Pid});
+        if(Exited()) throw new InvalidOperationException("Process exited");
+        return result;
+      }
+      catch(System.Reflection.TargetInvocationException ex) {
+        if(ex.InnerException!=null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+        throw;
+      }
+    }
   }
   static void Require(bool success) { if (!success) throw new Win32Exception(Marshal.GetLastWin32Error()); }
   public static EtherPhaseAAtomic CreateCurrentUser(IntPtr job, string app, string command) {

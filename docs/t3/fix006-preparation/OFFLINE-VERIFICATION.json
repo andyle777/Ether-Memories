@@ -1,0 +1,12 @@
+{
+  "scope": "INCOMPLETE_PREPARATION_SNAPSHOT",
+  "parsedPowerShellFiles": 133,
+  "testFiles": 20,
+  "passed": 19,
+  "failed": 1,
+  "failedTest": "PhaseA.Cont4R7RaceModel.Tests.ps1",
+  "failure": "SIMULATED_CAPACITY_OVERSUBSCRIBED_129",
+  "unchangedOriginalModel": "The modeled check/publish count is outside a common lock. Both work items publish from127 and produce129. The counterexample remains RED; it is not silently waived or repaired. No inference about untested production integration follows.",
+  "nativeExecution": "NOT_ACTIVATED",
+  "finalAcceptance": "NOT_GRANTED"
+}

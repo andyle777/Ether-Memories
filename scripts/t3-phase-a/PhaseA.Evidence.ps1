@@ -15,10 +15,44 @@ if(-not (Get-Variable -Name PhaseATokenOwners -Scope Script -ErrorAction Silentl
 if(-not (Get-Variable -Name PhaseATrustedActorBackends -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorBackends=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
 if(-not (Get-Variable -Name PhaseATrustedActorRecords -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorRecords=New-Object 'System.Collections.Generic.HashSet[object]'}
 if(-not (Get-Variable -Name PhaseATrustedProcessTokenRecords -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedProcessTokenRecords=New-Object 'System.Collections.Generic.HashSet[object]'}
+if(-not (Get-Variable -Name PhaseACompletedProcessTokenRecords -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseACompletedProcessTokenRecords=New-Object 'System.Collections.Generic.Dictionary[object,string]'}
+function Get-PhaseAProcessTokenCanonical($r) {
+  try {
+    if($r -isnot [hashtable]){return $null}
+    # Deliberately exclude mutable cleanup/lifecycle fields. They must never
+    # change the captured facts of a corroborated token-property violation.
+    $fields=@('source','experiment','attempt','role','accountSid','launchAttempted','launchResult','inspectionAttempted','inspectionResult','contained','pid','createdAt','launchTokenId','launchAuthenticationId','launchModifiedId','postTokenId','postAuthenticationId','postModifiedId')
+    $copy=[ordered]@{}
+    foreach($key in $fields){if(-not $r.ContainsKey($key) -or $null -eq $r[$key]){return $null};$copy[$key]=$r[$key]}
+    foreach($key in @('source','experiment','attempt','role','accountSid','launchResult','inspectionResult','createdAt','launchTokenId','launchAuthenticationId','launchModifiedId','postTokenId','postAuthenticationId','postModifiedId')){if($r[$key] -isnot [string]){return $null}}
+    foreach($key in @('launchAttempted','inspectionAttempted','contained')){if($r[$key] -isnot [bool]){return $null}}
+    if($r.pid -isnot [int]){return $null}
+    foreach($section in @('first','second')){
+      if(-not $r.ContainsKey($section) -or $r[$section] -isnot [hashtable]){return $null}
+      $nested=[ordered]@{}
+      foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){
+        if(-not $r[$section].ContainsKey($key) -or $null -eq $r[$section][$key]){return $null}
+        if($key -eq 'pid' -and $r[$section][$key] -isnot [int]){return $null}
+        if($key -in @('primary','admin','elevated','standard') -and $r[$section][$key] -isnot [bool]){return $null}
+        if($key -in @('createdAt','sid','tokenId','authenticationId','modifiedId') -and $r[$section][$key] -isnot [string]){return $null}
+        $nested[$key]=$r[$section][$key]
+      }
+      $copy[$section]=$nested
+    }
+    return (ConvertTo-Json -InputObject $copy -Compress -Depth 5)
+  }catch{return $null}
+}
+function Test-PhaseACompletedProcessTokenRecord($r) {
+  if($r -isnot [hashtable] -or -not $script:PhaseACompletedProcessTokenRecords.ContainsKey($r)){return $false}
+  $canonical=Get-PhaseAProcessTokenCanonical $r
+  return ($null -ne $canonical -and [string]::Equals($canonical,$script:PhaseACompletedProcessTokenRecords[$r],[StringComparison]::Ordinal))
+}
 function Get-PhaseAProcessTokenObservation($item,$r,[string]$source) {
   try {
     if($r -isnot [hashtable] -or $r.source -cne $source -or $r.role -cne $item.role -or $r.accountSid -cne $item.accountSid){return 'UNVERIFIED'}
-    if($source -ceq 'LIVE' -and -not $script:PhaseATrustedProcessTokenRecords.Contains($r)){return 'UNVERIFIED'}
+    # B2: the legacy registry cannot prove coordinator-backed native origin.
+    # Until the origin-preserving coordinator reader exists, fail closed.
+    if($source -ceq 'LIVE'){return 'UNVERIFIED'}
     if($r.launchAttempted -isnot [bool] -or -not $r.launchAttempted -or $r.launchResult -cne 'CREATED' -or $r.inspectionAttempted -isnot [bool] -or -not $r.inspectionAttempted -or $r.inspectionResult -cne 'OBSERVED'){return 'UNVERIFIED'}
     if($r.contained -isnot [bool] -or -not $r.contained -or $r.pid -isnot [int] -or $r.pid -le 0){return 'UNVERIFIED'}
     $t=[DateTimeOffset]::MinValue;if(-not [DateTimeOffset]::TryParse($r.createdAt,[ref]$t)){return 'UNVERIFIED'}
@@ -92,12 +126,16 @@ function New-PhaseAActorJournalBackend([hashtable]$Backend,[Collections.Generic.
   }.GetNewClosure()
   return @{Run=$wrapped}
 }
-function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[bool]$ProvenanceVerified,[bool]$LiveAuthorized,[string]$EvidenceClass,$TokenJournal=@(),$HostedJournal=@{},$FilesystemJournal=@{}) {
+function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[bool]$ProvenanceVerified,[bool]$LiveAuthorized,[string]$EvidenceClass,$TokenJournal=@(),$HostedJournal=@{},$FilesystemJournal=@{},$Coordinator=$null) {
   $boundAudience=Get-PhaseAEvidenceAudience $BoundRecord $RunAttempt
   $items=@($Journal)
   return {
     param($kind,$entry,$context)
     try {
+      if($EvidenceClass -ceq 'LIVE_OBSERVED') {
+        $coordinatorType='PhaseAEvidenceCoordinator' -as [type]
+        if($null -eq $coordinatorType -or $null -eq $Coordinator -or $Coordinator.GetType() -ne $coordinatorType){return $false}
+      }
       if ($context -isnot [Collections.IDictionary]) { return $false }
       if ($context.schema -ceq 'ether.t3.phase-a.final.v1') {
         if ($context.repository -cne 'andyle777/Ether-Memories' -or $context.workflowRef -cne 'andyle777/Ether-Memories/.github/workflows/t3-windows-phase-a.yml@refs/heads/test/t3-windows-enforcement-run' -or $context.ref -cne 'refs/heads/test/t3-windows-enforcement-run' -or $context.event -cne 'push' -or $context.runner -cne 'github-hosted' -or $context.runAttempt -cne $RunAttempt) { return $false }

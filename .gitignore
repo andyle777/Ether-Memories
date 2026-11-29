@@ -5,3 +5,11 @@ dist/
 
 *.tgz
 /round11-report-*.json
+
+**/bin/
+**/obj/
+*.zip
+*.exe
+*.dll
+*.pdb
+.local-checkpoint-evidence/

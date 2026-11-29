@@ -1,0 +1,166 @@
+{
+  "baseCommit": "2a6ee20fbf1142e06813278916dbcf9ac221596a",
+  "status": "INCOMPLETE_PREPARATION_ONLY",
+  "sourceFiles": [
+    {
+      "path": "scripts/t3-phase-a/Invoke-PhaseA.ps1",
+      "sha256": "a86b92ee87cf8ca546e7bc3f5b6423142b832b34683bf6ecbd00e53f38f278a8",
+      "bytes": 10126,
+      "status": " M"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Atomic.ps1",
+      "sha256": "a2915c15202ed11f49b0c249defe322bcb67b4275c530e8435f2a6ae6ab67c38",
+      "bytes": 16737,
+      "status": " M"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+      "sha256": "238263c767c30efb5b6ec1da93e8d484bc6ed608aa72428e1f27f05d6fc445c6",
+      "bytes": 68255,
+      "status": " M"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Native.ps1",
+      "sha256": "496932ed0305b4dbe8008373a6fd7941b6ed80744c06946075147d386b3e358d",
+      "bytes": 12680,
+      "status": " M"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
+      "sha256": "282bfcc73497b58e0208649616239bfd48914bb86dc95ac7cb8a3cdc466c28a0",
+      "bytes": 46212,
+      "status": " M"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.B2LegacyBypass.Tests.ps1",
+      "sha256": "ba1af9db850526faebe8d42627baf4bf93805886a8442b5adc7cd996c14c4b6e",
+      "bytes": 2038,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.B2Reservation.Tests.ps1",
+      "sha256": "9c022b2b2243f006e6199a59fe9ee31a207aaee0633a1be879c9d2ed9da0ddf4",
+      "bytes": 3924,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4CleanupVerdict.Tests.ps1",
+      "sha256": "1abc541d978ab728bf704eb4ab398e466da7ee90f386db4b6d2dbe2da383a0fc",
+      "bytes": 842,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4EvidenceCapacity.Tests.ps1",
+      "sha256": "09c16dea1d1d2fd70c13e4e875d31fc63c5ce5bcfdfc836a3f810132c95927aa",
+      "bytes": 3316,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4EvidenceLifecycle.Tests.ps1",
+      "sha256": "8897c75606f0c9c32ada19315136974ffc30696770619ecf373aeec474e4aec0",
+      "bytes": 877,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4FinalizationCleanup.Tests.ps1",
+      "sha256": "0c14a98d3d0a14c448914911deed6f9355f03349eb832104e2c7e8ac5545d560",
+      "bytes": 588,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4Guard.Tests.ps1",
+      "sha256": "25cf0cd56ce76333ae10f8df4354d3b385cdcab81cc174c6bf5a43e188dfa949",
+      "bytes": 649,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4LaunchBinding.Tests.ps1",
+      "sha256": "ec6813553b1238001dd92b5b253a7858e2c4927ba4b04d9a46319f1d80e382ac",
+      "bytes": 1970,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4Origin.Tests.ps1",
+      "sha256": "014f1ed3ec14327095a971a3518464c96ffdbd79db9dffa42ec15d6324e13b44",
+      "bytes": 1316,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
+      "sha256": "90f639374aabc17303cdc87ee3fb805b1aadb1007f3e039f8618580fb0a37fbc",
+      "bytes": 1079,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4RetainedHandle.Tests.ps1",
+      "sha256": "0604bd66b54bb4209b18f2f2102eec7257fa45bee152cc27556337a7eaf090a8",
+      "bytes": 374,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4RetainedHandleOffline.Tests.ps1",
+      "sha256": "8864b1f73beeb0fdfd6b623952ce544648766fde06502f47b23cd4e696e60725",
+      "bytes": 1891,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4Snapshot.Tests.ps1",
+      "sha256": "851b51d49aab49dbb56ed473993c088fa19d36d63e03132dc35f57da5e1e4bdf",
+      "bytes": 1599,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4SyntheticViolation.Tests.ps1",
+      "sha256": "f085a875ced22710defcf842538f606546e4ceb13f8aa03859db15e0b60fe5d2",
+      "bytes": 1862,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4UntrustedOwner.Tests.ps1",
+      "sha256": "7d6c8a7882734a158f6f8add94545056247b02371a8d94ae0a90e5f8e9ecd81f",
+      "bytes": 1026,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoordinatorReducedLimits.Tests.ps1",
+      "sha256": "5b1111c6e594c90b26457f1a33323411c8adfe8e0974f7c9aa7440cd46aaaa34",
+      "bytes": 2536,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoordinatorSyntheticOrigin.Tests.ps1",
+      "sha256": "d8b02662aa684fffbd4ce7287729a04061fa299b567a166e5d0938f18c651ae3",
+      "bytes": 1964,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoordinatorWiring.Tests.ps1",
+      "sha256": "24c6ca4bf0209c55894440e8c098a55aaedd0514fa4777ce6969e9d38a3d7cce",
+      "bytes": 3143,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.Tests.ps1",
+      "sha256": "068aa38bb3106f33b04c4fd0e926581baeabaf13be95dc547d18065269c7a314",
+      "bytes": 4957,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
+      "sha256": "42f29526681534dba5c764bbc22b2c60d7777f840f3e577cbab0cc808535ea12",
+      "bytes": 5013,
+      "status": "??"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinatorConcurrency.Tests.ps1",
+      "sha256": "b07c62bcb68fc8f9b90ed4ec041a1a8518aadacd27e033788d1bf5b62083b8ba",
+      "bytes": 5658,
+      "status": "??"
+    }
+  ],
+  "unrelatedMissingFilesNotDeleted": true,
+  "productionIntegrationApproved": false,
+  "nativeExecution": "HOLD",
+  "release": "NOT_AUTHORIZED"
+}
