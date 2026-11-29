@@ -6,161 +6,270 @@
       "path": "scripts/t3-phase-a/Invoke-PhaseA.ps1",
       "sha256": "a86b92ee87cf8ca546e7bc3f5b6423142b832b34683bf6ecbd00e53f38f278a8",
       "bytes": 10126,
-      "status": " M"
+      "status": " M",
+      "originalSha256": "a86b92ee87cf8ca546e7bc3f5b6423142b832b34683bf6ecbd00e53f38f278a8",
+      "publishedSha256": "a86b92ee87cf8ca546e7bc3f5b6423142b832b34683bf6ecbd00e53f38f278a8",
+      "originalBytes": 10126,
+      "publishedBytes": 10126
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Atomic.ps1",
       "sha256": "a2915c15202ed11f49b0c249defe322bcb67b4275c530e8435f2a6ae6ab67c38",
       "bytes": 16737,
-      "status": " M"
+      "status": " M",
+      "originalSha256": "a2915c15202ed11f49b0c249defe322bcb67b4275c530e8435f2a6ae6ab67c38",
+      "publishedSha256": "a2915c15202ed11f49b0c249defe322bcb67b4275c530e8435f2a6ae6ab67c38",
+      "originalBytes": 16737,
+      "publishedBytes": 16737
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
       "sha256": "238263c767c30efb5b6ec1da93e8d484bc6ed608aa72428e1f27f05d6fc445c6",
       "bytes": 68255,
-      "status": " M"
+      "status": " M",
+      "originalSha256": "238263c767c30efb5b6ec1da93e8d484bc6ed608aa72428e1f27f05d6fc445c6",
+      "publishedSha256": "238263c767c30efb5b6ec1da93e8d484bc6ed608aa72428e1f27f05d6fc445c6",
+      "originalBytes": 68255,
+      "publishedBytes": 68255
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Native.ps1",
       "sha256": "496932ed0305b4dbe8008373a6fd7941b6ed80744c06946075147d386b3e358d",
       "bytes": 12680,
-      "status": " M"
+      "status": " M",
+      "originalSha256": "496932ed0305b4dbe8008373a6fd7941b6ed80744c06946075147d386b3e358d",
+      "publishedSha256": "496932ed0305b4dbe8008373a6fd7941b6ed80744c06946075147d386b3e358d",
+      "originalBytes": 12680,
+      "publishedBytes": 12680
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
       "sha256": "282bfcc73497b58e0208649616239bfd48914bb86dc95ac7cb8a3cdc466c28a0",
       "bytes": 46212,
-      "status": " M"
+      "status": " M",
+      "originalSha256": "282bfcc73497b58e0208649616239bfd48914bb86dc95ac7cb8a3cdc466c28a0",
+      "publishedSha256": "282bfcc73497b58e0208649616239bfd48914bb86dc95ac7cb8a3cdc466c28a0",
+      "originalBytes": 46212,
+      "publishedBytes": 46212
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.B2LegacyBypass.Tests.ps1",
       "sha256": "ba1af9db850526faebe8d42627baf4bf93805886a8442b5adc7cd996c14c4b6e",
       "bytes": 2038,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "ba1af9db850526faebe8d42627baf4bf93805886a8442b5adc7cd996c14c4b6e",
+      "publishedSha256": "530e4cdcfd5ed09c27d7c7a966c8a24748e5d260069ec2b5394cdbeb59d918c6",
+      "publicationFormatting": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "originalBytes": 2038,
+      "publishedBytes": 2036
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.B2Reservation.Tests.ps1",
       "sha256": "9c022b2b2243f006e6199a59fe9ee31a207aaee0633a1be879c9d2ed9da0ddf4",
       "bytes": 3924,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "9c022b2b2243f006e6199a59fe9ee31a207aaee0633a1be879c9d2ed9da0ddf4",
+      "publishedSha256": "9c022b2b2243f006e6199a59fe9ee31a207aaee0633a1be879c9d2ed9da0ddf4",
+      "originalBytes": 3924,
+      "publishedBytes": 3924
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4CleanupVerdict.Tests.ps1",
       "sha256": "1abc541d978ab728bf704eb4ab398e466da7ee90f386db4b6d2dbe2da383a0fc",
       "bytes": 842,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "1abc541d978ab728bf704eb4ab398e466da7ee90f386db4b6d2dbe2da383a0fc",
+      "publishedSha256": "1abc541d978ab728bf704eb4ab398e466da7ee90f386db4b6d2dbe2da383a0fc",
+      "originalBytes": 842,
+      "publishedBytes": 842
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4EvidenceCapacity.Tests.ps1",
       "sha256": "09c16dea1d1d2fd70c13e4e875d31fc63c5ce5bcfdfc836a3f810132c95927aa",
       "bytes": 3316,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "09c16dea1d1d2fd70c13e4e875d31fc63c5ce5bcfdfc836a3f810132c95927aa",
+      "publishedSha256": "09c16dea1d1d2fd70c13e4e875d31fc63c5ce5bcfdfc836a3f810132c95927aa",
+      "originalBytes": 3316,
+      "publishedBytes": 3316
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4EvidenceLifecycle.Tests.ps1",
       "sha256": "8897c75606f0c9c32ada19315136974ffc30696770619ecf373aeec474e4aec0",
       "bytes": 877,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "8897c75606f0c9c32ada19315136974ffc30696770619ecf373aeec474e4aec0",
+      "publishedSha256": "8897c75606f0c9c32ada19315136974ffc30696770619ecf373aeec474e4aec0",
+      "originalBytes": 877,
+      "publishedBytes": 877
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4FinalizationCleanup.Tests.ps1",
       "sha256": "0c14a98d3d0a14c448914911deed6f9355f03349eb832104e2c7e8ac5545d560",
       "bytes": 588,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "0c14a98d3d0a14c448914911deed6f9355f03349eb832104e2c7e8ac5545d560",
+      "publishedSha256": "0c14a98d3d0a14c448914911deed6f9355f03349eb832104e2c7e8ac5545d560",
+      "originalBytes": 588,
+      "publishedBytes": 588
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4Guard.Tests.ps1",
       "sha256": "25cf0cd56ce76333ae10f8df4354d3b385cdcab81cc174c6bf5a43e188dfa949",
       "bytes": 649,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "25cf0cd56ce76333ae10f8df4354d3b385cdcab81cc174c6bf5a43e188dfa949",
+      "publishedSha256": "25cf0cd56ce76333ae10f8df4354d3b385cdcab81cc174c6bf5a43e188dfa949",
+      "originalBytes": 649,
+      "publishedBytes": 649
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4LaunchBinding.Tests.ps1",
       "sha256": "ec6813553b1238001dd92b5b253a7858e2c4927ba4b04d9a46319f1d80e382ac",
       "bytes": 1970,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "ec6813553b1238001dd92b5b253a7858e2c4927ba4b04d9a46319f1d80e382ac",
+      "publishedSha256": "ec6813553b1238001dd92b5b253a7858e2c4927ba4b04d9a46319f1d80e382ac",
+      "originalBytes": 1970,
+      "publishedBytes": 1970
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4Origin.Tests.ps1",
       "sha256": "014f1ed3ec14327095a971a3518464c96ffdbd79db9dffa42ec15d6324e13b44",
       "bytes": 1316,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "014f1ed3ec14327095a971a3518464c96ffdbd79db9dffa42ec15d6324e13b44",
+      "publishedSha256": "014f1ed3ec14327095a971a3518464c96ffdbd79db9dffa42ec15d6324e13b44",
+      "originalBytes": 1316,
+      "publishedBytes": 1316
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
       "sha256": "90f639374aabc17303cdc87ee3fb805b1aadb1007f3e039f8618580fb0a37fbc",
       "bytes": 1079,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "90f639374aabc17303cdc87ee3fb805b1aadb1007f3e039f8618580fb0a37fbc",
+      "publishedSha256": "3483e339483b5e6dae34bb6db1dd0e6ff89e0a19d3ffcbdbf40401fb09466160",
+      "publicationFormatting": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "originalBytes": 1079,
+      "publishedBytes": 1075
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4RetainedHandle.Tests.ps1",
       "sha256": "0604bd66b54bb4209b18f2f2102eec7257fa45bee152cc27556337a7eaf090a8",
       "bytes": 374,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "0604bd66b54bb4209b18f2f2102eec7257fa45bee152cc27556337a7eaf090a8",
+      "publishedSha256": "0604bd66b54bb4209b18f2f2102eec7257fa45bee152cc27556337a7eaf090a8",
+      "originalBytes": 374,
+      "publishedBytes": 374
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4RetainedHandleOffline.Tests.ps1",
       "sha256": "8864b1f73beeb0fdfd6b623952ce544648766fde06502f47b23cd4e696e60725",
       "bytes": 1891,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "8864b1f73beeb0fdfd6b623952ce544648766fde06502f47b23cd4e696e60725",
+      "publishedSha256": "8864b1f73beeb0fdfd6b623952ce544648766fde06502f47b23cd4e696e60725",
+      "originalBytes": 1891,
+      "publishedBytes": 1891
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4Snapshot.Tests.ps1",
       "sha256": "851b51d49aab49dbb56ed473993c088fa19d36d63e03132dc35f57da5e1e4bdf",
       "bytes": 1599,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "851b51d49aab49dbb56ed473993c088fa19d36d63e03132dc35f57da5e1e4bdf",
+      "publishedSha256": "851b51d49aab49dbb56ed473993c088fa19d36d63e03132dc35f57da5e1e4bdf",
+      "originalBytes": 1599,
+      "publishedBytes": 1599
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4SyntheticViolation.Tests.ps1",
       "sha256": "f085a875ced22710defcf842538f606546e4ceb13f8aa03859db15e0b60fe5d2",
       "bytes": 1862,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "f085a875ced22710defcf842538f606546e4ceb13f8aa03859db15e0b60fe5d2",
+      "publishedSha256": "f085a875ced22710defcf842538f606546e4ceb13f8aa03859db15e0b60fe5d2",
+      "originalBytes": 1862,
+      "publishedBytes": 1862
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.Cont4UntrustedOwner.Tests.ps1",
       "sha256": "7d6c8a7882734a158f6f8add94545056247b02371a8d94ae0a90e5f8e9ecd81f",
       "bytes": 1026,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "7d6c8a7882734a158f6f8add94545056247b02371a8d94ae0a90e5f8e9ecd81f",
+      "publishedSha256": "7d6c8a7882734a158f6f8add94545056247b02371a8d94ae0a90e5f8e9ecd81f",
+      "originalBytes": 1026,
+      "publishedBytes": 1026
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.CoordinatorReducedLimits.Tests.ps1",
       "sha256": "5b1111c6e594c90b26457f1a33323411c8adfe8e0974f7c9aa7440cd46aaaa34",
       "bytes": 2536,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "5b1111c6e594c90b26457f1a33323411c8adfe8e0974f7c9aa7440cd46aaaa34",
+      "publishedSha256": "5b1111c6e594c90b26457f1a33323411c8adfe8e0974f7c9aa7440cd46aaaa34",
+      "originalBytes": 2536,
+      "publishedBytes": 2536
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.CoordinatorSyntheticOrigin.Tests.ps1",
       "sha256": "d8b02662aa684fffbd4ce7287729a04061fa299b567a166e5d0938f18c651ae3",
       "bytes": 1964,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "d8b02662aa684fffbd4ce7287729a04061fa299b567a166e5d0938f18c651ae3",
+      "publishedSha256": "0ef8c60815b6f1385d7022ea1283ef9e94fd66db87b9244eefce13b453ba8d42",
+      "publicationFormatting": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "originalBytes": 1964,
+      "publishedBytes": 1962
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.CoordinatorWiring.Tests.ps1",
       "sha256": "24c6ca4bf0209c55894440e8c098a55aaedd0514fa4777ce6969e9d38a3d7cce",
       "bytes": 3143,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "24c6ca4bf0209c55894440e8c098a55aaedd0514fa4777ce6969e9d38a3d7cce",
+      "publishedSha256": "c3e306be01dec48fe359686de91fe4585246147dd79e57f9ad9ee1842d500090",
+      "publicationFormatting": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "originalBytes": 3143,
+      "publishedBytes": 3141
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.Tests.ps1",
       "sha256": "068aa38bb3106f33b04c4fd0e926581baeabaf13be95dc547d18065269c7a314",
       "bytes": 4957,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "068aa38bb3106f33b04c4fd0e926581baeabaf13be95dc547d18065269c7a314",
+      "publishedSha256": "068aa38bb3106f33b04c4fd0e926581baeabaf13be95dc547d18065269c7a314",
+      "originalBytes": 4957,
+      "publishedBytes": 4957
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
       "sha256": "42f29526681534dba5c764bbc22b2c60d7777f840f3e577cbab0cc808535ea12",
       "bytes": 5013,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "42f29526681534dba5c764bbc22b2c60d7777f840f3e577cbab0cc808535ea12",
+      "publishedSha256": "42f29526681534dba5c764bbc22b2c60d7777f840f3e577cbab0cc808535ea12",
+      "originalBytes": 5013,
+      "publishedBytes": 5013
     },
     {
       "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinatorConcurrency.Tests.ps1",
       "sha256": "b07c62bcb68fc8f9b90ed4ec041a1a8518aadacd27e033788d1bf5b62083b8ba",
       "bytes": 5658,
-      "status": "??"
+      "status": "??",
+      "originalSha256": "b07c62bcb68fc8f9b90ed4ec041a1a8518aadacd27e033788d1bf5b62083b8ba",
+      "publishedSha256": "b07c62bcb68fc8f9b90ed4ec041a1a8518aadacd27e033788d1bf5b62083b8ba",
+      "originalBytes": 5658,
+      "publishedBytes": 5658
     }
   ],
   "unrelatedMissingFilesNotDeleted": true,
   "productionIntegrationApproved": false,
   "nativeExecution": "HOLD",
-  "release": "NOT_AUTHORIZED"
+  "release": "NOT_AUTHORIZED",
+  "sourceIdentityPolicy": "Original byte hashes retained; four published tests trim only trailing empty EOF lines. No assertion or non-EOF byte changes."
 }

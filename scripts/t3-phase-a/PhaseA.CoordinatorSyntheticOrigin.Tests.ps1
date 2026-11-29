@@ -18,4 +18,3 @@ if([string]::IsNullOrEmpty($canonical) -or -not $coordinator.PublishEvidence($le
 $result=Get-PhaseAProcessTokenObservation $owner $record 'LIVE'
 if($result -cne 'UNVERIFIED'){throw "SYNTHETIC_RECORD_ACCEPTED_AS_LIVE_$result"}
 'PASS generic synthetic publication does not establish LIVE provenance'
-

@@ -1,0 +1,42 @@
+{
+  "scope": "Publication formatting only; original frozen/local bytes preserved",
+  "changes": [
+    {
+      "branch": "fix/t3-fix006-cont4-actor-token-evidence",
+      "path": "scripts/t3-phase-a/PhaseA.B2LegacyBypass.Tests.ps1",
+      "originalBytesSha256": "ba1af9db850526faebe8d42627baf4bf93805886a8442b5adc7cd996c14c4b6e",
+      "publishedBytesSha256": "530e4cdcfd5ed09c27d7c7a966c8a24748e5d260069ec2b5394cdbeb59d918c6",
+      "normalization": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "nonEOFBytesUnchanged": true,
+      "originalLocalSourceUntouched": true
+    },
+    {
+      "branch": "fix/t3-fix006-cont4-actor-token-evidence",
+      "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
+      "originalBytesSha256": "90f639374aabc17303cdc87ee3fb805b1aadb1007f3e039f8618580fb0a37fbc",
+      "publishedBytesSha256": "3483e339483b5e6dae34bb6db1dd0e6ff89e0a19d3ffcbdbf40401fb09466160",
+      "normalization": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "nonEOFBytesUnchanged": true,
+      "originalLocalSourceUntouched": true
+    },
+    {
+      "branch": "fix/t3-fix006-cont4-actor-token-evidence",
+      "path": "scripts/t3-phase-a/PhaseA.CoordinatorSyntheticOrigin.Tests.ps1",
+      "originalBytesSha256": "d8b02662aa684fffbd4ce7287729a04061fa299b567a166e5d0938f18c651ae3",
+      "publishedBytesSha256": "0ef8c60815b6f1385d7022ea1283ef9e94fd66db87b9244eefce13b453ba8d42",
+      "normalization": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "nonEOFBytesUnchanged": true,
+      "originalLocalSourceUntouched": true
+    },
+    {
+      "branch": "fix/t3-fix006-cont4-actor-token-evidence",
+      "path": "scripts/t3-phase-a/PhaseA.CoordinatorWiring.Tests.ps1",
+      "originalBytesSha256": "24c6ca4bf0209c55894440e8c098a55aaedd0514fa4777ce6969e9d38a3d7cce",
+      "publishedBytesSha256": "c3e306be01dec48fe359686de91fe4585246147dd79e57f9ad9ee1842d500090",
+      "normalization": "TRAILING_EMPTY_LINES_AT_EOF_ONLY",
+      "nonEOFBytesUnchanged": true,
+      "originalLocalSourceUntouched": true
+    }
+  ],
+  "runtimeOrAssertionChanges": false
+}

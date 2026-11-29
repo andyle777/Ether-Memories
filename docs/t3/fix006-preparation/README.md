@@ -20,3 +20,6 @@ Fresh offline check: **19 test files passed, 1 failed**. The unchanged
 `SIMULATED_CAPACITY_OVERSUBSCRIBED_129`. It is retained for review, not hidden,
 reclassified as acceptance, or repaired by synchronization. General project CI does
 not replace this preparation-specific evidence.
+
+PUBLICATION-FORMATTING.json distinguishes four EOF-only public test copies from
+their exact original local bytes. No non-EOF source or assertion bytes changed.

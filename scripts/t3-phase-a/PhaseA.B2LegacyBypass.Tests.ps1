@@ -19,4 +19,3 @@ $script:PhaseACompletedProcessTokenRecords.Add($record,$canonical)
 $result=Get-PhaseAProcessTokenObservation $owner $record 'LIVE'
 if($result -cne 'UNVERIFIED'){throw "SYNTHETIC_RECORD_ACCEPTED_AS_LIVE_$result"}
 'PASS generic and legacy synthetic publication cannot establish LIVE provenance'
-

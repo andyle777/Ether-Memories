@@ -29,4 +29,3 @@ $after={param($coord)
 for($i=0;$i -lt 2;$i++){$out=& "$PSScriptRoot/Invoke-PhaseA.ps1" -RequiredBase $base -OutputFile 'unused' -TestHooks @{Checkout=$checkout;AfterCheckout=$after};if($out.reason -cne 'PROBE_COMPLETE'){throw ('MANAGER_HOOK_FAILED_'+$out.reason)}}
 if($global:CoordinatorWiringResults.Count -ne 2 -or [object]::ReferenceEquals($global:CoordinatorWiringResults[0],$global:CoordinatorWiringResults[1])){throw 'MANAGER_INSTANCE_REUSED'}
 'PASS manager coordinator identity through Stage 2 and verifier; fresh per invocation'
-

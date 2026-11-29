@@ -25,5 +25,3 @@ public static class PhaseAR6RaceModel {
 $count=[PhaseAR6RaceModel]::Run($script:PhaseACompletedProcessTokenRecords)
 if($count -gt 128){throw "SIMULATED_CAPACITY_OVERSUBSCRIBED_$count"}
 'PASS modeled concurrent capacity admission'
-
-
