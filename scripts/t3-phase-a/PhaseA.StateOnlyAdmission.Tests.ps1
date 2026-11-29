@@ -12,7 +12,7 @@ function Rejected($d){try{$o=Initialize-PhaseAAdmissionStore $d;Close-PhaseAAdmi
 $script:t=[long]0;$clock={return $script:t};$script:starts=0
 $backend=@{
  Start={param($a,$mode) $script:starts++;$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true}
- Wait={param($a,$ms) return $true};Terminate={param($a)};Close={param($a) return $true}
+ Wait={param($a,$ms) return $true};Terminate={param($a)};Close={param($a) return $true};ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}
 }
 foreach($point in @('MARKER_CREATED','MARKER_PARTIAL','MARKER_WRITTEN','MARKER_FLUSHED','INTENT_JOURNAL_BEFORE_OPEN','INTENT_JOURNAL_BEFORE_WRITE','INTENT_JOURNAL_PARTIAL','INTENT_JOURNAL_WRITTEN','INTENT_JOURNAL_FLUSHED')){
  $d=NewRoot;$script:starts=0;$script:faultPoint=$point
@@ -69,7 +69,7 @@ $verifyBackend=@{
   try{$probe=New-Object IO.FileStream((Join-Path $script:integrationDir 'admission.lock'),[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None);$probe.Dispose()}catch{$script:lockRejected=$true}
   $a.pid=[int]321;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true
  }
- Wait={param($a,$ms) $true};Terminate={param($a)};Close={param($a) $true}
+ Wait={param($a,$ms) $true};Terminate={param($a)};Close={param($a) $true};ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}
 }
 $r=Invoke-PhaseAStateOnlyAttempt $script:integrationDir ('c'*32) 1000 $verifyBackend $clock
 Need ($r.status -ceq 'SIMULATED_COMPLETE' -and $script:observedIntent -and $script:lockRejected) 'CALLBACK_PRECEDED_INTENT'

@@ -1,0 +1,18 @@
+$ErrorActionPreference='Stop'
+. "$PSScriptRoot/PhaseA.AggregateSupervisor.ps1"
+$entered=New-Object Threading.ManualResetEventSlim($false);$release=New-Object Threading.ManualResetEventSlim($false);$box=@{session=$null}
+$sw=[Diagnostics.Stopwatch]::StartNew();$clock={return [long]$sw.Elapsed.Ticks}.GetNewClosure()
+$start={param($a,$m) $entered.Set();[void]$release.Wait(3000);$box.session.halted=$false;$a.pid=123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true}.GetNewClosure()
+$b=@{Start=$start;Wait={param($a,$ms) $true};Terminate={param($a)};Close={param($a) $true};ObserveResources={param($a) @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}}
+$s=New-PhaseAAggregateSession 5000 $b $clock;$box.session=$s;$retained=$null
+try {
+ $r=Invoke-PhaseAAggregateAttempt $s 200 100 'NORMAL';$retained=$s.retained
+ if(-not $entered.IsSet -or $r.reason -cne 'ATTEMPT_TIMEOUT' -or $null -eq $retained){throw 'FIRST_TIMEOUT_NOT_ESTABLISHED'}
+ $release.Set();if(-not $retained.async.AsyncWaitHandle.WaitOne(3000)){throw 'WORKER_NOT_FINISHED'}
+ $null=$retained.pipeline.EndInvoke($retained.async)
+ $again=Invoke-PhaseAAggregateAttempt $s 200 100 'NORMAL'
+ if($again.reason -cne 'RESOURCE_UNRESOLVED'){throw ('WORKER_RESET_ADMISSION_'+$again.reason)}
+ 'PASS worker cannot reset unresolved admission'
+} finally {
+ $release.Set();if($null -ne $retained -and $retained.async.AsyncWaitHandle.WaitOne(3500)){$retained.pipeline.Dispose();$retained.signal.Dispose()};$entered.Dispose();$release.Dispose()
+}

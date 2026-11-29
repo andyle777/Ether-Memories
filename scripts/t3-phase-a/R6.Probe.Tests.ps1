@@ -12,7 +12,7 @@ function Run([string]$root,[string]$nonce,[string]$sourcePath=$source){
  try{if(-not $c.WaitForExit(15000)){try{$c.Kill()}catch{throw 'PROBE_TERMINATION_UNCONFIRMED'};if(-not $c.WaitForExit(5000)){throw 'PROBE_TERMINATION_UNCONFIRMED'};throw 'PROBE_TIMEOUT'};return @{code=$c.ExitCode;output=$c.StandardOutput.ReadToEnd();errors=$c.StandardError.ReadToEnd()}}finally{$c.Dispose()}
 }
 $n=[guid]::NewGuid().ToString('N');$d=NewRoot;$script:p01Callbacks=0
-$backend=@{Start={param($a,$m) $script:p01Callbacks++;$a.pid=123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$ms) $true};Terminate={param($a)};Close={param($a) $true}}
+$backend=@{Start={param($a,$m) $script:p01Callbacks++;$a.pid=123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$ms) $true};Terminate={param($a)};Close={param($a) $true};ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}}
 $completed=Invoke-PhaseAStateOnlyAttempt $d ('a'*32) 1000 $backend {return [long]0}
 Need ($completed.status -ceq 'SIMULATED_COMPLETE' -and $script:p01Callbacks -eq 1) 'P01_NO_COMPLETED_ATTEMPT'
 $r=Run $d $n;Need (Test-PhaseARestartProbeResult $r.output $r.code $n) 'P01_SEALED';'PASS P01 completed synthetic attempt stays sealed'

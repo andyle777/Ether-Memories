@@ -8,6 +8,7 @@ function Run([string]$mode){
   Start={param($a,$m) $script:starts++;$a.created=$true;$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true;if($script:mode -ceq 'CONTAIN'){$a.contained=$false};if($script:mode -ceq 'EXCEPTION'){throw 'failure'}}
   Wait={param($a,$ms) $script:waits.Add([int]$ms);if($script:waits.Count -eq 1){if($script:mode -cin @('TIMEOUT','AGGREGATE','UNCONFIRMED','TERM_FAIL','CLEANUP_LIMIT')){$script:t+=([long]$ms*10000);return $false};if($script:mode -ceq 'LATE'){$script:t+=100000000};if($script:mode -ceq 'IO'){$a.io='UNCONFIRMED'};return $true};if($script:mode -cin @('UNCONFIRMED','CLEANUP_LIMIT')){return $false};return $true}
   Terminate={param($a) $script:terms++;if($script:mode -ceq 'TERM_FAIL'){throw 'failure'}}
+  ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}
   Close={param($a) return ($script:mode -cne 'CLOSE_FAIL')}
  }
  $s=New-PhaseAAggregateSession 10000 $b $clock

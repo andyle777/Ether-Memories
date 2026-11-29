@@ -8,7 +8,7 @@ foreach($stage in @('INIT_EMPTY','INIT_JOURNAL','RECEIPT','MARKER','INTENT_JOURN
  foreach($kind in @('NORMAL','THROW','ERROR','CONTINUE','ERROR_OUTPUT','OUTPUT','VISIBLE')){
   $root=Join-Path $env:TEMP ('orion-r6-test-'+[guid]::NewGuid().ToString('N'));[void][IO.Directory]::CreateDirectory($root)
   $script:stage=$stage;$script:kind=$kind;$script:called=0;$script:reached=0;$script:leases=0
-  $backend=@{Start={param($a,$m) $script:called++;$a.pid=123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$n) $true};Terminate={param($a)};Close={param($a) $true}}
+  $backend=@{Start={param($a,$m) $script:called++;$a.pid=123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$n) $true};Terminate={param($a)};Close={param($a) $true};ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}}
   $flush={param($s,$op) if($op -cne $script:stage){$s.Flush($true);return};$script:reached++;switch($script:kind){'NORMAL'{$s.Flush($true)} 'THROW'{throw [IO.IOException]::new('R6_THROW')} 'ERROR'{Write-Error 'R6_ERROR'} 'CONTINUE'{Write-Error 'R6_ERROR' -ErrorAction Continue} 'ERROR_OUTPUT'{Write-Error 'R6_ERROR' -ErrorAction Continue; 'unexpected'} 'OUTPUT'{'unexpected'} 'VISIBLE'{$s.Flush($true);Write-Error 'R6_ERROR' -ErrorAction Continue}}}
   $ErrorActionPreference='Continue';$r=Invoke-PhaseAStateOnlyAttempt $root ('a'*32) 1000 $backend {return [long]0} $null $flush
   Need ($ErrorActionPreference -ceq 'Continue') 'PREFERENCE_CHANGED'

@@ -13,7 +13,7 @@ if($Mode -cin @('probe','claim')){
 }
 if($Mode -ceq 'crash_CLEAN'){
  . (Join-Path (Split-Path -Parent $Source) 'PhaseA.StateOnlyAdmission.ps1')
- $backend=@{Start={param($a,$m) [IO.File]::WriteAllText((Join-Path $Root 'callback-observed'),'1');$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$n) $true};Terminate={param($a)};Close={param($a) $true}}
+ $backend=@{Start={param($a,$m) [IO.File]::WriteAllText((Join-Path $Root 'callback-observed'),'1');$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$n) $true};Terminate={param($a)};Close={param($a) $true};ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}}
  $null=Invoke-PhaseAStateOnlyAttempt $Root ('a'*32) 1000 $backend {return [long]0} {param($p) if($p -ceq 'CLEAN_JOURNAL_FLUSHED'){[Environment]::Exit(7)}}
  exit 8
 }
@@ -66,7 +66,7 @@ foreach($point in @('INIT_RECEIPT_FLUSHED','INIT_RECEIPT_WRITTEN')){
 . (Join-Path (Split-Path -Parent $Source) 'PhaseA.StateOnlyAdmission.ps1')
 function Root { $d=Join-Path $env:TEMP ('orion-r4-more-'+[guid]::NewGuid().ToString('N'));[void][IO.Directory]::CreateDirectory($d);return $d }
 function NewBackend {
- return @{Start={param($a,$mode) $script:callbackCount++;$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$ms) $true};Terminate={param($a)};Close={param($a) $true}}
+ return @{Start={param($a,$mode) $script:callbackCount++;$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$ms) $true};Terminate={param($a)};Close={param($a) $true};ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}}
 }
 $d=Root;$script:callbackCount=0;$r=Invoke-PhaseAStateOnlyAttempt $d ('a'*32) 1000 (NewBackend) {return [long]0}
 Need ($r.status -ceq 'SIMULATED_COMPLETE' -and $script:callbackCount -eq 1) 'ORIGINAL_OWNER_DID_NOT_EXECUTE'

@@ -17,6 +17,12 @@ function Get-PhaseAEtlNativeCategory([Exception]$Exception) {
  }
  return 'UNCLASSIFIED'
 }
+# Preserve the first terminal operation outcome; stream faults are separate evidence.
+function Set-PhaseAEtlPipeOutcome([hashtable]$Result,$Pipes) {
+ $category=if($Pipes.Overflow){'OUTPUT_TOO_LARGE'}elseif($Pipes.ReadFailed){'PIPE_READ_FAILED'}else{'NONE'}
+ $Result.pipeDiagnostic=$category
+ if($category -cne 'NONE' -and $Result.classification -ceq 'UNVERIFIED'){$Result.classification=$category}
+}
 function Invoke-PhaseAEtlWait($Child,[uint32]$Milliseconds) {return $Child.Wait($Milliseconds)}
 function Close-PhaseAEtlJob($Job) {[EtherPhaseAJob]::Close($Job)}
 function Close-PhaseAEtlChildHandles($Child) {return $Child.CloseObserved()}
@@ -28,7 +34,7 @@ function Invoke-PhaseAEtlWorker {
   [int]$TimeoutMs=10000,[int]$TerminationMs=5000,[int]$MaximumOutputBytes=65536,
   [Threading.CancellationToken]$Cancellation=[Threading.CancellationToken]::None
  )
- $r=@{classification='UNVERIFIED';operationClassification=$null;pid=0;createdAt=$null;sid=$null;tokenProperties=$null;contained=$false;terminationConfirmed=$false;exitCode=$null;stdout='NOT_CAPTURED';stderr='NOT_CAPTURED';outputJson=$null;transfer='NOT_ESTABLISHED';dependencyState='NOT_ATTESTED';dependencyCount=0;cleanup='NOT_CONFIRMED';cleanupDiagnostic='NONE';close=$null;diagnostic='NONE';source='CAPTURED_UNTRUSTED';experiment=[Guid]::NewGuid().ToString('N');journal='NOT_ESTABLISHED'}
+ $r=@{classification='UNVERIFIED';operationClassification=$null;pid=0;createdAt=$null;sid=$null;tokenProperties=$null;contained=$false;terminationConfirmed=$false;exitCode=$null;stdout='NOT_CAPTURED';stderr='NOT_CAPTURED';outputJson=$null;transfer='NOT_ESTABLISHED';dependencyState='NOT_ATTESTED';dependencyCount=0;cleanup='NOT_CONFIRMED';cleanupDiagnostic='NONE';pipeDiagnostic='NONE';close=$null;diagnostic='NONE';source='CAPTURED_UNTRUSTED';experiment=[Guid]::NewGuid().ToString('N');journal='NOT_ESTABLISHED'}
  $job=[IntPtr]::Zero;$child=$null;$proc=$null;$root=$null;$inputHandle=$null;$exeHandle=$null;$outputHandle=$null;$pipes=$null;$pipeUnconfirmed=$false;$journal=$null;$preCleanup=$false;$journalFailed=$false;$cleanupAttempted=$false
  $dependencyHandles=New-Object 'System.Collections.Generic.List[System.IO.FileStream]'
  try {
@@ -98,7 +104,7 @@ function Invoke-PhaseAEtlWorker {
   if ($r.terminationConfirmed) {
    $r.exitCode=$child.ExitCode()
    if (-not $pipes.WaitReaders($TerminationMs)) {$pipeUnconfirmed=$true;if($r.classification -ceq 'UNVERIFIED'){$r.classification='PIPE_UNCONFIRMED'}}
-   else {$r.stdout=$pipes.StdoutText();$r.stderr=$pipes.StderrText();if($pipes.Overflow){$r.classification='OUTPUT_TOO_LARGE'}elseif($pipes.ReadFailed){$r.classification='PIPE_READ_FAILED'}}
+   else {$r.stdout=$pipes.StdoutText();$r.stderr=$pipes.StderrText();Set-PhaseAEtlPipeOutcome $r $pipes}
    if ($r.classification -ceq 'UNVERIFIED') {
     if ($r.exitCode -ne 0) {$r.classification='WORKER_FAILED'}
     elseif ([string]::IsNullOrEmpty($r.stdout)) {$r.classification='OUTPUT_MISSING'}

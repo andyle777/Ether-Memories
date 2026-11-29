@@ -78,7 +78,7 @@ function New-PhaseAHostedSupervisorBackend {
         $acl.AddAccessRule($rule)
       }
       Set-Acl -LiteralPath $root -AclObject $acl -ErrorAction Stop
-      foreach ($name in @('PhaseA.HostedSupervisor.ps1','PhaseA.Native.ps1','PhaseA.Atomic.ps1')) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $root $name) -ErrorAction Stop }
+      foreach ($name in @('PhaseA.HostedSupervisor.ps1','PhaseA.Native.ps1','PhaseA.Atomic.ps1','PhaseA.CanonicalLoader.ps1','PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs')) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $root $name) -ErrorAction Stop }
       $exe=Join-Path $PSHOME 'powershell.exe'
       foreach ($path in @($root,$script,$ready,$gate,$receiptPath,$exe)) { if ($path.Contains('"')) { throw 'invalid path' } }
       $command='"'+$exe+'" -NoProfile -NonInteractive -File "'+$script+'" -Ready "'+$ready+'" -Gate "'+$gate+'" -Mode '+$mode+' -Receipt "'+$receiptPath+'" -Attempt '+$attempt
@@ -173,7 +173,7 @@ function New-PhaseAHostedSupervisorBackend {
       if ($created) {
         try {
           if (((Get-Item -LiteralPath $root -Force -ErrorAction Stop).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'reparse point' }
-          foreach ($name in @('ready.json','gate','close.json','PhaseA.HostedSupervisor.ps1','PhaseA.Native.ps1','PhaseA.Atomic.ps1')) {
+          foreach ($name in @('ready.json','gate','close.json','PhaseA.HostedSupervisor.ps1','PhaseA.Native.ps1','PhaseA.Atomic.ps1','PhaseA.CanonicalLoader.ps1','PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs')) {
             $path=Join-Path $root $name
             if (Test-Path -LiteralPath $path) { $entry=Get-Item -LiteralPath $path -Force -ErrorAction Stop; if (($entry.Attributes -band ([IO.FileAttributes]::Directory -bor [IO.FileAttributes]::ReparsePoint)) -ne 0) { throw 'unexpected entry' }; [IO.File]::Delete($path) }
           }

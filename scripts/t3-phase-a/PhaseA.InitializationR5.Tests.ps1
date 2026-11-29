@@ -31,7 +31,7 @@ if($Mode -clike 'crash_*'){
   [Environment]::Exit(7)
  }
  if($crashPoint -ceq 'CLEAN_JOURNAL_FLUSHED'){
-  $b=@{Start={param($a,$m) $script:callbacks++;[IO.File]::WriteAllText((Join-Path $Root 'observed-callbacks'),[string]$script:callbacks);$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$n) $true};Terminate={param($a)};Close={param($a) $true}}
+  $b=@{Start={param($a,$m) $script:callbacks++;[IO.File]::WriteAllText((Join-Path $Root 'observed-callbacks'),[string]$script:callbacks);$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$n) $true};Terminate={param($a)};Close={param($a) $true};ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}}
   $null=Invoke-PhaseAStateOnlyAttempt $Root ('a'*32) 1000 $b {return [long]0} {param($point) if($point -ceq 'CLEAN_JOURNAL_FLUSHED'){[Environment]::Exit(7)}}
   exit 8
  }
@@ -66,7 +66,7 @@ function RejectRestart($d){
   }finally{$c.Dispose()}
  }catch{if($_.Exception.GetBaseException().Message -cin @('PROBE_TERMINATION_UNCONFIRMED','PROBE_TIMEOUT')){throw};return $false}
 }
-function Backend {return @{Start={param($a,$m) $script:callbacks++;$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$n) $true};Terminate={param($a)};Close={param($a) $true}}}
+function Backend {return @{Start={param($a,$m) $script:callbacks++;$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true};Wait={param($a,$n) $true};Terminate={param($a)};Close={param($a) $true};ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}}}
 foreach($spec in @(
  @{id='F01';stage='RECEIPT';visible=$false;callbacks=0},
  @{id='F02';stage='RECEIPT';visible=$true;callbacks=0},
