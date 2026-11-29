@@ -185,7 +185,7 @@ function Invoke-PhaseAStage3($Accounts,$Tokens,[hashtable]$FixtureBackend,[hasht
     elseif ($base -ceq 'STAGE3_CLEANUP_FAILED') { $status='STAGE3_CLEANUP_FAILED' }
   } finally {
     if ($null -ne $fixture -and $FixtureBackend.ContainsKey('CleanupObservation')) {
-      $evidence['fixtureCleanup']=@{fixtureId='';rootIdentity='';parentIdentity='';identityAssurance='PATH_ONLY';expected=@('.','protected','control','protected/original.bin','protected/committed.bin','protected/rejected.bin','protected/original.bin.renamed','control/original.bin','protected/witness-authorized.bin','control/witness-permissive.bin');authorized=(-not ($unconfirmed -or $cleanupBlocked));attempted=$false;returned=$false;reason=$(if($unconfirmed){'CHILD_UNCONFIRMED'}elseif($cleanupBlocked){'PROCESS_CLEANUP_FAILED'}else{'NOT_ATTEMPTED'});before=$null;after=$null}
+      $evidence['fixtureCleanup']=@{fixtureId='';rootIdentity='';parentIdentity='';identityAssurance='PATH_ONLY';expected=@('.','protected','control','protected/original.bin','protected/committed.bin','protected/rejected.bin','protected/original.bin.renamed','control/original.bin','protected/witness-authorized.bin','control/witness-permissive.bin','control/original.bin.renamed');authorized=(-not ($unconfirmed -or $cleanupBlocked));attempted=$false;returned=$false;reason=$(if($unconfirmed){'CHILD_UNCONFIRMED'}elseif($cleanupBlocked){'PROCESS_CLEANUP_FAILED'}else{'NOT_ATTEMPTED'});before=$null;after=$null}
       try {$evidence.fixtureCleanup.rootIdentity=[IO.Path]::GetFullPath($fixture.root).TrimEnd('\');$evidence.fixtureCleanup.parentIdentity=[IO.Path]::GetFullPath($fixture.parent).TrimEnd('\');$evidence.fixtureCleanup.fixtureId=[IO.Path]::GetFileName($evidence.fixtureCleanup.rootIdentity)} catch {}
     }
     if ($null -ne $fixture -and -not $unconfirmed -and -not $cleanupBlocked) {
@@ -222,14 +222,14 @@ function Get-PhaseAFixtureCleanupObservation($Fixture,[string]$Phase,[string]$So
     $expected=[ordered]@{root='.';protectedDir='protected';controlDir='control';protectedFile='protected/original.bin';newFile='protected/committed.bin';deniedFile='protected/rejected.bin';controlFile='control/original.bin';authorizedProbeFile='protected/witness-authorized.bin';controlProbeFile='control/witness-permissive.bin'}
     foreach($key in $expected.Keys){if($key -ceq 'root'){continue};$path=[IO.Path]::GetFullPath($Fixture[$key]);$want=[IO.Path]::GetFullPath((Join-Path $root $expected[$key].Replace('/','\')));if($path -cne $want){return $result}}
     $result.fixtureId=$id;$result.rootIdentity=$root;$result.parentIdentity=$parent;$existing=New-Object 'System.Collections.Generic.List[string]'
-    foreach($relative in @('.','protected','control','protected/original.bin','protected/committed.bin','protected/rejected.bin','protected/original.bin.renamed','control/original.bin','protected/witness-authorized.bin','control/witness-permissive.bin')) {
+    foreach($relative in @('.','protected','control','protected/original.bin','protected/committed.bin','protected/rejected.bin','protected/original.bin.renamed','control/original.bin','protected/witness-authorized.bin','control/witness-permissive.bin','control/original.bin.renamed')) {
       $path=if($relative -ceq '.'){$root}else{Join-Path $root $relative.Replace('/','\')};$item=$null
       try {$item=Get-Item -LiteralPath $path -Force -ErrorAction Stop} catch [System.Management.Automation.ItemNotFoundException] {continue}
       if(($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0){$result.reason='REPARSE_REJECTED';return $result}
       $existing.Add($relative)
     }
     $result.existing=$existing.ToArray();$result.rootExists=($result.existing -ccontains '.')
-    if($result.rootExists){foreach($relative in @('.','protected','control')){$dir=if($relative -ceq '.'){$root}else{Join-Path $root $relative};if([IO.Directory]::Exists($dir)){foreach($entry in [IO.Directory]::EnumerateFileSystemEntries($dir)){$name=[IO.Path]::GetFileName($entry);$rel=if($relative -ceq '.') {$name}else{$relative+'/'+$name};if($rel -cnotin @('protected','control','protected/original.bin','protected/committed.bin','protected/rejected.bin','protected/original.bin.renamed','control/original.bin','protected/witness-authorized.bin','control/witness-permissive.bin')){$result.unexpected++};if($result.unexpected -gt 128){$result.reason='ENTRY_LIMIT';return $result}}}}}
+    if($result.rootExists){foreach($relative in @('.','protected','control')){$dir=if($relative -ceq '.'){$root}else{Join-Path $root $relative};if([IO.Directory]::Exists($dir)){foreach($entry in [IO.Directory]::EnumerateFileSystemEntries($dir)){$name=[IO.Path]::GetFileName($entry);$rel=if($relative -ceq '.') {$name}else{$relative+'/'+$name};if($rel -cnotin @('protected','control','protected/original.bin','protected/committed.bin','protected/rejected.bin','protected/original.bin.renamed','control/original.bin','protected/witness-authorized.bin','control/witness-permissive.bin','control/original.bin.renamed')){$result.unexpected++};if($result.unexpected -gt 128){$result.reason='ENTRY_LIMIT';return $result}}}}}
     $result.status='OBSERVED';$result.reason='NONE';return $result
   }catch{return $result}
 }
@@ -274,7 +274,7 @@ function Remove-PhaseAFixture($Fixture) {
   foreach ($dir in @($root,$Fixture.protectedDir,$Fixture.controlDir)) {
     if ([IO.Directory]::Exists($dir) -and ((Get-Item -LiteralPath $dir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'fixture reparse point rejected' }
   }
-  foreach ($file in @($Fixture.protectedFile,$Fixture.newFile,$Fixture.deniedFile,($Fixture.protectedFile+'.renamed'),$Fixture.controlFile,$Fixture.authorizedProbeFile,$Fixture.controlProbeFile)) {
+  foreach ($file in @($Fixture.protectedFile,$Fixture.newFile,$Fixture.deniedFile,($Fixture.protectedFile+'.renamed'),$Fixture.controlFile,$Fixture.authorizedProbeFile,$Fixture.controlProbeFile,(Join-Path $root 'control\original.bin.renamed'))) {
     if (Test-Path -LiteralPath $file) {
       $entry=Get-Item -LiteralPath $file -Force -ErrorAction Stop
       if (($entry.Attributes -band ([IO.FileAttributes]::Directory -bor [IO.FileAttributes]::ReparsePoint)) -ne 0) { throw 'unexpected fixture entry' }
@@ -290,7 +290,7 @@ function Invoke-PhaseASetupCreation($Records,[string]$Role,[scriptblock]$Operati
 }
 function Invoke-PhaseAEarlyFixtureCleanup($Fixture,[hashtable]$Evidence,$Creation,[bool]$RootCreated,[bool]$ChildUnconfirmed,[string]$SetupReason,[scriptblock]$Observe,[scriptblock]$Cleanup) {
   $root=[IO.Path]::GetFullPath($Fixture.root).TrimEnd('\');$parent=[IO.Path]::GetFullPath($Fixture.parent).TrimEnd('\')
-  $c=@{route='SETUP_FAILURE';fixtureId=[IO.Path]::GetFileName($root);rootIdentity=$root;parentIdentity=$parent;identityAssurance='PATH_ONLY';expected=@('.','protected','control','protected/original.bin','protected/committed.bin','protected/rejected.bin','protected/original.bin.renamed','control/original.bin','protected/witness-authorized.bin','control/witness-permissive.bin');authorized=($RootCreated -and -not $ChildUnconfirmed);attempted=$false;returned=$false;reason=$(if($ChildUnconfirmed){'CHILD_UNCONFIRMED'}elseif(-not $RootCreated){'ROOT_UNCONFIRMED'}else{'NOT_ATTEMPTED'});setupReason=$SetupReason;creation=$Creation;before=$null;after=$null}
+  $c=@{route='SETUP_FAILURE';fixtureId=[IO.Path]::GetFileName($root);rootIdentity=$root;parentIdentity=$parent;identityAssurance='PATH_ONLY';expected=@('.','protected','control','protected/original.bin','protected/committed.bin','protected/rejected.bin','protected/original.bin.renamed','control/original.bin','protected/witness-authorized.bin','control/witness-permissive.bin','control/original.bin.renamed');authorized=($RootCreated -and -not $ChildUnconfirmed);attempted=$false;returned=$false;reason=$(if($ChildUnconfirmed){'CHILD_UNCONFIRMED'}elseif(-not $RootCreated){'ROOT_UNCONFIRMED'}else{'NOT_ATTEMPTED'});setupReason=$SetupReason;creation=$Creation;before=$null;after=$null}
   $Evidence['fixtureCleanup']=$c;$Evidence.cleanupVerified=$false
   if($ChildUnconfirmed){return}
   if(-not $RootCreated){if($Creation.Count -gt 0 -and $null -ne $Observe){try{$c.after=& $Observe $Fixture 'AFTER'}catch{$c.after=$null}};return}

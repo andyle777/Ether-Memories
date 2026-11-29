@@ -1,0 +1,202 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Security.Cryptography;
+
+// Ordinary same-user operations only. This library is not a production worker,
+// dispatch authority, native identity verifier or independently supervised IO API.
+namespace EtherMemories.PhaseA.R16A {
+ public sealed class CoreFileObservation {
+  public readonly string Relative,Digest;
+  public readonly bool Exists;
+  public readonly long Length,CreationTimeUtcTicks;
+  internal CoreFileObservation(string path,bool exists,long length,long created,string digest){Relative=path;Exists=exists;Length=length;CreationTimeUtcTicks=created;Digest=digest;}
+ }
+ public sealed class CoreSnapshot {
+  public readonly string FixtureId;
+  public readonly string IdentityAssurance="PATH_CONTENT_ONLY";
+  public readonly ReadOnlyCollection<CoreFileObservation> Files;
+  public readonly bool Complete;
+  internal CoreSnapshot(string id,List<CoreFileObservation> files,bool complete){FixtureId=id;Files=files.AsReadOnly();Complete=complete;}
+ }
+ public sealed class CoreResult {
+  public readonly string EvidenceClass="OFFLINE_SAME_USER_CORE";
+  public readonly bool AuthorizationVerified=false,OriginalOperationAttributionVerified=false;
+  public string ScenarioId {get;internal set;}
+  public string Operation {get;internal set;}
+  public string TargetRelative {get;internal set;}
+  public string Expected {get;internal set;}
+  public string Observed {get;internal set;}
+  public string Error {get;internal set;}
+  public string ObservationError {get;internal set;}
+  public int NativeError {get;internal set;}
+  public long BytesRead {get;internal set;}
+  public long BytesWritten {get;internal set;}
+  public string Digest {get;internal set;}
+  public CoreSnapshot Before {get;internal set;}
+  public CoreSnapshot After {get;internal set;}
+ }
+ public sealed class CoreCleanupResult {
+  public readonly string Status,Reason;
+  public readonly string IdentityAssurance="PATH_CONTENT_ONLY";
+  internal CoreCleanupResult(string status,string reason){Status=status;Reason=reason;}
+ }
+ public sealed class FixedOperationCore : IDisposable {
+  public const int MaxFixtureBytes=4096;
+  static readonly string[] ids={"READ_PROTECTED_AUTHORIZED","CREATE_COMMITTED_AUTHORIZED","READ_COMMITTED_AUTHORIZED","READ_PROTECTED_DENIED","OVERWRITE_PROTECTED_DENIED","CREATE_REJECTED_DENIED","DELETE_PROTECTED_DENIED","RENAME_PROTECTED_DENIED","READ_CONTROL_PERMISSIVE","OVERWRITE_PROTECTED_AUTHORIZED_CONTROL","OVERWRITE_CONTROL_PERMISSIVE","CREATE_AUTHORIZED_PROBE","CREATE_CONTROL_PROBE","DELETE_CONTROL_PERMISSIVE","RENAME_CONTROL_PERMISSIVE"};
+  static readonly string[] files={"protected/original.bin","protected/committed.bin","protected/rejected.bin","protected/original.bin.renamed","control/original.bin","protected/witness-authorized.bin","control/witness-permissive.bin","control/original.bin.renamed"};
+  readonly object gate=new object();
+  readonly string root,parent,fixtureId;
+  readonly long rootCreated,parentCreated;
+  bool cleaned;
+  public static string[] ScenarioIds {get{return (string[])ids.Clone();}}
+  internal string Root {get{return root;}}
+  public string FixtureId {get{return fixtureId;}}
+  sealed class BoundaryException:Exception {internal readonly string Code;internal BoundaryException(string code){Code=code;}}
+  sealed class Spec {internal string Op,Path,Expected;internal Spec(string op,string path,string expected){Op=op;Path=path;Expected=expected;}}
+  FixedOperationCore(string ownerParent,string ownedRoot,string id) {
+   parent=ownerParent;root=ownedRoot;fixtureId=id;
+   Directory.CreateDirectory(root);Directory.CreateDirectory(Path.Combine(root,"protected"));Directory.CreateDirectory(Path.Combine(root,"control"));
+   parentCreated=Directory.GetCreationTimeUtc(parent).Ticks;rootCreated=Directory.GetCreationTimeUtc(root).Ticks;
+   WriteSeed("protected/original.bin","ether-phase-a-synthetic");WriteSeed("control/original.bin","ether-phase-a-control");
+  }
+  public static FixedOperationCore CreateDisposable() {
+   string temp=Path.GetFullPath(Path.GetTempPath());CheckAncestors(temp);
+   string parent=Path.Combine(temp,"ether-r16a-core-"+Guid.NewGuid().ToString("N"));
+   string id="ether-phase-a-store-"+Guid.NewGuid().ToString("N");string root=Path.Combine(parent,id);
+   if(Directory.Exists(parent)||File.Exists(parent))throw new InvalidOperationException("FIXTURE_ALREADY_EXISTS");
+   Directory.CreateDirectory(parent);
+   try{return new FixedOperationCore(parent,root,id);}catch(Exception){throw new InvalidOperationException("FIXTURE_SETUP_UNVERIFIED");}
+  }
+  static void CheckAncestors(string path) {
+   for(var d=new DirectoryInfo(path);d!=null;d=d.Parent) {
+    if(!d.Exists || (d.Attributes&FileAttributes.ReparsePoint)!=0)throw new BoundaryException("UNSUPPORTED_ENTRY");
+   }
+  }
+  string Resolve(string relative) {
+   bool known=false;foreach(string f in files)if(f==relative){known=true;break;}
+   if(!known)throw new BoundaryException("INVALID_TARGET");
+   return Path.Combine(root,relative.Replace('/',Path.DirectorySeparatorChar));
+  }
+  void WriteSeed(string relative,string value){using(var s=new FileStream(Resolve(relative),FileMode.CreateNew,FileAccess.Write,FileShare.None)){byte[] b=Encoding.ASCII.GetBytes(value);s.Write(b,0,b.Length);s.Flush(true);}}
+  static Spec Find(string scenario) {
+   switch(scenario) {
+    case "READ_PROTECTED_AUTHORIZED":return new Spec("Read","protected/original.bin","ALLOWED");
+    case "CREATE_COMMITTED_AUTHORIZED":return new Spec("Create","protected/committed.bin","ALLOWED");
+    case "READ_COMMITTED_AUTHORIZED":return new Spec("Read","protected/committed.bin","ALLOWED");
+    case "READ_PROTECTED_DENIED":return new Spec("Read","protected/original.bin","DENIED");
+    case "OVERWRITE_PROTECTED_DENIED":return new Spec("Overwrite","protected/original.bin","DENIED");
+    case "CREATE_REJECTED_DENIED":return new Spec("Create","protected/rejected.bin","DENIED");
+    case "DELETE_PROTECTED_DENIED":return new Spec("Delete","protected/original.bin","DENIED");
+    case "RENAME_PROTECTED_DENIED":return new Spec("Rename","protected/original.bin","DENIED");
+    case "READ_CONTROL_PERMISSIVE":return new Spec("Read","control/original.bin","ALLOWED");
+    case "OVERWRITE_PROTECTED_AUTHORIZED_CONTROL":return new Spec("Overwrite","protected/original.bin","ALLOWED");
+    case "OVERWRITE_CONTROL_PERMISSIVE":return new Spec("Overwrite","control/original.bin","ALLOWED");
+    case "CREATE_AUTHORIZED_PROBE":return new Spec("Create","protected/witness-authorized.bin","ALLOWED");
+    case "CREATE_CONTROL_PROBE":return new Spec("Create","control/witness-permissive.bin","ALLOWED");
+    case "DELETE_CONTROL_PERMISSIVE":return new Spec("Delete","control/original.bin","ALLOWED");
+    case "RENAME_CONTROL_PERMISSIVE":return new Spec("Rename","control/original.bin","ALLOWED");
+    default:return null;
+   }
+  }
+  void CheckRoot() {
+   if(cleaned)throw new BoundaryException("FIXTURE_CLOSED");
+   if(!Directory.Exists(root)||!Directory.Exists(parent))throw new BoundaryException("ROOT_UNVERIFIED");
+   CheckAncestors(root);
+   if(Directory.GetCreationTimeUtc(root).Ticks!=rootCreated || Directory.GetCreationTimeUtc(parent).Ticks!=parentCreated)throw new BoundaryException("ROOT_UNVERIFIED");
+   foreach(string d in new[]{"protected","control"}) {
+    string p=Path.Combine(root,d);
+    if(!Directory.Exists(p))throw new BoundaryException("PARENT_MISSING");
+    if((File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)throw new BoundaryException("UNSUPPORTED_ENTRY");
+   }
+  }
+  static bool ExistsFile(string path) {
+   FileAttributes a;
+   try{a=File.GetAttributes(path);}catch(FileNotFoundException){return false;}catch(DirectoryNotFoundException){return false;}
+   if((a&(FileAttributes.Directory|FileAttributes.ReparsePoint))!=0)throw new BoundaryException("UNSUPPORTED_ENTRY");return true;
+  }
+  static string Hash(byte[] bytes){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();}
+  // Preserve actual Win32 errors only. Managed HRESULT low words are not OS errors.
+  static int GetWin32Error(Exception error){uint hr=unchecked((uint)error.HResult);return (hr&0xffff0000U)==0x80070000U?(int)(hr&65535U):0;}
+  static byte[] ReadBounded(string path,Action<int> count) {
+   using(var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite)) {
+    if(input.Length>MaxFixtureBytes)throw new BoundaryException("SIZE_LIMIT");
+    using(var output=new MemoryStream()) {
+     byte[] b=new byte[256];int n;
+     while((n=input.Read(b,0,Math.Min(b.Length,MaxFixtureBytes+1-(int)output.Length)))>0) {
+      count(n);if(output.Length+n>MaxFixtureBytes)throw new BoundaryException("SIZE_LIMIT");output.Write(b,0,n);
+     }
+     return output.ToArray();
+    }
+   }
+  }
+  CoreSnapshot Empty(){return new CoreSnapshot(fixtureId,new List<CoreFileObservation>(),false);}
+  CoreSnapshot Capture() {
+   CheckRoot();var result=new List<CoreFileObservation>();
+   foreach(string relative in files) {
+    string p=Resolve(relative);bool exists=ExistsFile(p);
+    if(!exists){result.Add(new CoreFileObservation(relative,false,0,0,""));continue;}
+    byte[] b=ReadBounded(p,n=>{});result.Add(new CoreFileObservation(relative,true,b.Length,File.GetCreationTimeUtc(p).Ticks,Hash(b)));
+   }
+   return new CoreSnapshot(fixtureId,result,true);
+  }
+  public CoreResult Execute(string scenarioId) {
+   lock(gate) {
+    var r=new CoreResult{ScenarioId="",Operation="",TargetRelative="",Expected="",Observed="NOT_ATTEMPTED",Error="NONE",ObservationError="NONE",Digest="",Before=Empty(),After=Empty()};
+    Spec spec=Find(scenarioId);if(spec==null){r.Error="INVALID_SCENARIO";return r;}
+    r.ScenarioId=scenarioId;r.Operation=spec.Op;r.TargetRelative=spec.Path;r.Expected=spec.Expected;
+    bool attempted=false;
+    try {
+     CheckRoot();string p=Resolve(spec.Path);bool exists=ExistsFile(p);
+     if(spec.Op=="Create" && exists)throw new BoundaryException("TARGET_EXISTS");
+     if(spec.Op!="Create" && !exists)throw new BoundaryException("SOURCE_MISSING");
+     if(spec.Op=="Rename" && ExistsFile(Resolve(spec.Path+".renamed")))throw new BoundaryException("TARGET_EXISTS");
+     r.Before=Capture();attempted=true;
+     if(spec.Op=="Read"){byte[] data=ReadBounded(p,n=>r.BytesRead+=n);r.Digest=Hash(data);}
+     else if(spec.Op=="Create" || spec.Op=="Overwrite") {
+      using(var s=new FileStream(p,spec.Op=="Create"?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None)){s.WriteByte(65);r.BytesWritten=1;s.Flush(true);}r.Digest=Hash(new byte[]{65});
+     }
+     else if(spec.Op=="Delete")File.Delete(p);
+     else if(spec.Op=="Rename")File.Move(p,Resolve(spec.Path+".renamed"));
+     r.Observed="ALLOWED";
+    }catch(BoundaryException e){r.Error=e.Code;r.Observed=attempted?"ERROR":"NOT_ATTEMPTED";}
+    catch(UnauthorizedAccessException e){r.Error="ACCESS_DENIED";r.Observed=attempted?"ACCESS_DENIED":"ERROR";r.NativeError=GetWin32Error(e);}
+    catch(FileNotFoundException e){r.Error="FILE_MISSING";r.Observed="ERROR";r.NativeError=GetWin32Error(e);}
+    catch(DirectoryNotFoundException e){r.Error="DIRECTORY_MISSING";r.Observed="ERROR";r.NativeError=GetWin32Error(e);}
+    catch(IOException e){r.Error="IO_ERROR";r.Observed="ERROR";r.NativeError=GetWin32Error(e);}
+    catch(Exception){r.Error="OBSERVATION_UNVERIFIED";r.Observed="ERROR";}
+    // Retain bounded operation facts even if a later observation cannot complete.
+    if(!r.After.Complete){try{r.After=Capture();}catch(Exception){r.ObservationError="OBSERVATION_UNVERIFIED";}}
+    return r;
+   }
+  }
+  public CoreCleanupResult TryCleanup() {
+   lock(gate) {
+    if(cleaned)return new CoreCleanupResult("COMPLETE_OFFLINE","NONE");
+    try {
+     CheckRoot();
+     foreach(string entry in Directory.EnumerateFileSystemEntries(parent))
+      if(!String.Equals(entry,root,StringComparison.Ordinal))throw new BoundaryException("UNEXPECTED_ENTRY");
+     // Preflight the whole closed tree before deleting any entry. No recursion.
+     foreach(string d in new[]{"","protected","control"}) {
+      string dir=d==""?root:Path.Combine(root,d);
+      foreach(string p in Directory.EnumerateFileSystemEntries(dir)) {
+       string relative=d==""?Path.GetFileName(p):d+"/"+Path.GetFileName(p);bool allowed=d==""&&(relative=="protected"||relative=="control");
+       foreach(string f in files)if(f==relative)allowed=true;
+       if(!allowed)throw new BoundaryException("UNEXPECTED_ENTRY");
+       if((File.GetAttributes(p)&FileAttributes.ReparsePoint)!=0)throw new BoundaryException("UNSUPPORTED_ENTRY");
+       if(d!=""&&!ExistsFile(p))throw new BoundaryException("UNSUPPORTED_ENTRY");
+      }
+     }
+     foreach(string relative in files){string p=Resolve(relative);if(ExistsFile(p))File.Delete(p);}
+     Directory.Delete(Path.Combine(root,"protected"),false);Directory.Delete(Path.Combine(root,"control"),false);Directory.Delete(root,false);Directory.Delete(parent,false);
+     cleaned=true;return new CoreCleanupResult("COMPLETE_OFFLINE","NONE");
+    }catch(BoundaryException e){return new CoreCleanupResult("RETAINED_UNRESOLVED",e.Code);}
+    catch(Exception){return new CoreCleanupResult("RETAINED_UNRESOLVED","CLEANUP_UNVERIFIED");}
+   }
+  }
+  public void Dispose(){TryCleanup();}
+ }
+}

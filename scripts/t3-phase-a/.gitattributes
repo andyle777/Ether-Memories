@@ -84,3 +84,9 @@ PhaseA.TransportProtocol.cs -text whitespace=blank-at-eol,blank-at-eof,space-bef
 PhaseA.UnifiedAggregate.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 R6.FlushMatrix.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 R6.Probe.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+PhaseA.CleanupCompatibility.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.ControlRenameCleanup.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.FixedOperationCore.Tests.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.FixedOperationCore.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.FixedOperationCore.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
