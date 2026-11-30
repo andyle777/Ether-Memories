@@ -1,0 +1,458 @@
+diff --git a/scripts/t3-phase-a/.gitattributes b/scripts/t3-phase-a/.gitattributes
+index b6cfada..d729654 100644
+--- a/scripts/t3-phase-a/.gitattributes
++++ b/scripts/t3-phase-a/.gitattributes
+@@ -90,3 +90,6 @@ PhaseA.ControlRenameCleanup.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof
+ PhaseA.FixedOperationCore.Tests.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+ PhaseA.FixedOperationCore.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+ PhaseA.FixedOperationCore.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
++PhaseA.OperationProtocolV2.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
++PhaseA.OperationProtocolV2.Tests.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
++PhaseA.OperationProtocolV2.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+diff --git a/scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.cs b/scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.cs
+new file mode 100644
+index 0000000..4e1062b
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.cs
+@@ -0,0 +1,206 @@
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.Security.Cryptography;
++using System.Text;
++
++// Synthetic wire values and association expectations only. No fixture or authority issuer.
++namespace EtherMemories.PhaseA.R16B {
++ public static class ProtocolV2Tests {
++  static int passed, failed, assertions;
++  static readonly byte[] ReadA=Hex("559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd");
++  static readonly byte[] Empty=Hex("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
++  static void Need(bool value,string message){assertions++;if(!value)throw new Exception(message);}
++  static void Reject(Action action){bool rejected=false;try{action();}catch(ArgumentException){rejected=true;}Need(rejected,"invalid wire data accepted");}
++  static void Test(string name,Action body){try{body();passed++;Console.WriteLine("PASS "+name);}catch(Exception e){failed++;Console.WriteLine("FAIL "+name+": "+e.Message);}}
++  static byte[] Fill(byte value){var b=new byte[32];for(int i=0;i<b.Length;i++)b[i]=value;return b;}
++  static byte[] Hex(string text){var b=new byte[text.Length/2];for(int i=0;i<b.Length;i++)b[i]=Convert.ToByte(text.Substring(i*2,2),16);return b;}
++  static string HexText(byte[] b){return BitConverter.ToString(b).Replace("-","").ToLowerInvariant();}
++  static byte[] Copy(byte[] b){return (byte[])b.Clone();}
++  static byte[] Join(byte[] a,byte[] b){var c=new byte[a.Length+b.Length];Buffer.BlockCopy(a,0,c,0,a.Length);Buffer.BlockCopy(b,0,c,a.Length,b.Length);return c;}
++  static WireRequest Request(int scenario){return new WireRequest((Scenario)scenario,new string('a',32),new string('b',32),new string('c',32),new string('d',32),Fill(17),1000);}
++  static ResponseExpectation Expect(WireRequest q){return new ResponseExpectation(q,4096,false);}
++  static WireResult Result(WireRequest q,Outcome o,Reason reason,uint error,ulong count,byte[] digest,Facts facts){return new WireResult(q,o,reason,error,count,digest,facts);}
++  static WireResult Allowed(WireRequest q){
++   Operation op=OperationProtocolV2.OperationOf(q.Scenario);
++   if(op==Operation.Read)return Result(q,Outcome.ALLOWED,Reason.NONE,0,1,ReadA,(Facts)23);
++   if(op==Operation.Create||op==Operation.Overwrite)return Result(q,Outcome.ALLOWED,Reason.NONE,0,1,new byte[32],(Facts)27);
++   return Result(q,Outcome.ALLOWED,Reason.NONE,0,0,new byte[32],(Facts)3);
++  }
++  static byte[] RequestBytes(){return OperationProtocolV2.EncodeRequest(Request(1));}
++  static byte[] ResultBytes(){var q=Request(1);return OperationProtocolV2.EncodeResult(Allowed(q),Expect(q));}
++  static void BadResult(WireRequest q,Outcome o,Reason r,uint error,ulong count,byte[] digest,Facts flags){Reject(()=>OperationProtocolV2.EncodeResult(Result(q,o,r,error,count,digest,flags),Expect(q)));}
++  public static void Run(){
++   passed=failed=assertions=0;
++   Test("closed enum tables and operation mapping",()=>{
++    string[] ids={"READ_PROTECTED_AUTHORIZED","CREATE_COMMITTED_AUTHORIZED","READ_COMMITTED_AUTHORIZED","READ_PROTECTED_DENIED","OVERWRITE_PROTECTED_DENIED","CREATE_REJECTED_DENIED","DELETE_PROTECTED_DENIED","RENAME_PROTECTED_DENIED","READ_CONTROL_PERMISSIVE","OVERWRITE_PROTECTED_AUTHORIZED_CONTROL","OVERWRITE_CONTROL_PERMISSIVE","CREATE_AUTHORIZED_PROBE","CREATE_CONTROL_PROBE","DELETE_CONTROL_PERMISSIVE","RENAME_CONTROL_PERMISSIVE"};
++    Operation[] ops={Operation.Read,Operation.Create,Operation.Read,Operation.Read,Operation.Overwrite,Operation.Create,Operation.Delete,Operation.Rename,Operation.Read,Operation.Overwrite,Operation.Overwrite,Operation.Create,Operation.Create,Operation.Delete,Operation.Rename};
++    Need(Enum.GetValues(typeof(Scenario)).Length==15&&Enum.GetValues(typeof(Outcome)).Length==5&&Enum.GetValues(typeof(Reason)).Length==14&&Enum.GetValues(typeof(Facts)).Length==5,"closed table size");
++    for(int i=0;i<15;i++)Need(((Scenario)(i+1)).ToString()==ids[i]&&OperationProtocolV2.OperationOf((Scenario)(i+1))==ops[i],"selector mapping");
++    Reject(()=>OperationProtocolV2.OperationOf((Scenario)0));Reject(()=>OperationProtocolV2.OperationOf((Scenario)16));
++   });
++   for(int i=1;i<=15;i++){int selector=i;
++    Test("selector "+selector+" request and actual ALLOWED/denied round trips",()=>{
++     var q=Request(selector);var frame=OperationProtocolV2.EncodeRequest(q);var decoded=OperationProtocolV2.DecodeRequest(frame,q);
++     Need(frame.Length==172&&frame[0]==168&&frame[4]==2&&frame[5]==1&&frame[6]==selector&&frame[7]==0,"request boundaries");
++     Need(decoded.Scenario==q.Scenario&&decoded.Installation==q.Installation&&decoded.Experiment==q.Experiment&&decoded.Attempt==q.Attempt&&decoded.Run==q.Run&&decoded.BudgetMs==1000&&HexText(decoded.ContextDigest)==HexText(q.ContextDigest),"request fields");
++     var e=Expect(q);var bytes=OperationProtocolV2.EncodeResult(Allowed(q),e);var r=OperationProtocolV2.DecodeResult(bytes,e);
++     Need(bytes.Length==220&&bytes[0]==216&&bytes[4]==2&&bytes[5]==2&&bytes[6]==selector&&r.Outcome==Outcome.ALLOWED,"actual outcome must not be replaced by expected denial");
++     var denial=Result(q,Outcome.ACCESS_DENIED,Reason.ACCESS_DENIED,5,0,new byte[32],(Facts)3);
++     r=OperationProtocolV2.DecodeResult(OperationProtocolV2.EncodeResult(denial,e),e);
++     Need(r.Outcome==Outcome.ACCESS_DENIED&&r.NativeError==5,"actual denied result, including authorized control selectors");
++    });
++   }
++   Test("independent golden request/result byte vectors",()=>{
++    const string request="a80000000201010061616161616161616161616161616161616161616161616161616161616161616262626262626262626262626262626262626262626262626262626262626262636363636363636363636363636363636363636363636363636363636363636364646464646464646464646464646464646464646464646464646464646464641111111111111111111111111111111111111111111111111111111111111111e8030000";
++    const string result="d8000000020201016161616161616161616161616161616161616161616161616161616161616161626262626262626262626262626262626262626262626262626262626262626263636363636363636363636363636363636363636363636363636363636363636464646464646464646464646464646464646464646464646464646464646464111111111111111111111111111111111111111111111111111111111111111100000000000000000100000000000000559aead08264d5795d3909718cdd05abd49572e84fe55590eef31a88a08fdffd17000000";
++    Need(HexText(RequestBytes())==request,"request golden vector");Need(HexText(ResultBytes())==result,"result golden vector");
++    Need(OperationProtocolV2.DecodeRequest(Hex(request),Request(1)).BudgetMs==1000,"golden request parse");Need(OperationProtocolV2.DecodeResult(Hex(result),Expect(Request(1))).ByteCount==1,"golden result parse");
++   });
++   Test("exact nonzero outcome reason flag codes and unsigned little-endian fields",()=>{
++    string[] outcomes={"ALLOWED","ACCESS_DENIED","UNVERIFIED","PRECONDITION_FAILED","OPERATION_ERROR"};
++    string[] reasons={"NONE","INVALID_REQUEST","CONTEXT_UNAVAILABLE","CONTEXT_MISMATCH","SOURCE_MISSING","TARGET_EXISTS","PARENT_MISSING","UNSUPPORTED_ENTRY","SIZE_LIMIT","ACCESS_DENIED","IO_ERROR","OBSERVATION_UNVERIFIED","DEADLINE_EXPIRED","OWNER_UNRESOLVED"};
++    string[] facts={"OPERATION_STARTED","OPERATION_COMPLETED","READ_DIGEST_PRESENT","WRITE_FLUSH_COMPLETED","EXPLICIT_STREAM_CLOSE_COMPLETED"};
++    for(int i=0;i<outcomes.Length;i++)Need(((Outcome)(i+1)).ToString()==outcomes[i],"outcome code");
++    for(int i=0;i<reasons.Length;i++)Need(((Reason)i).ToString()==reasons[i],"reason code");
++    for(int i=0;i<facts.Length;i++)Need(((Facts)(1U<<i)).ToString()==facts[i],"fact bit");
++    var q=Request(1);var e=Expect(q);var r=Result(q,Outcome.UNVERIFIED,Reason.IO_ERROR,0x12345678U,37,new byte[32],(Facts)1);
++    var b=OperationProtocolV2.EncodeResult(r,e);
++    Need(b[7]==3&&b[168]==10&&b[169]==0&&b[172]==0x78&&b[173]==0x56&&b[174]==0x34&&b[175]==0x12&&b[176]==37&&b[177]==0&&b[183]==0&&b[216]==1,"nonzero wire field byte order");
++    var d=OperationProtocolV2.DecodeResult(b,e);Need(d.NativeError==0x12345678U&&d.ByteCount==37&&d.Reason==Reason.IO_ERROR,"nonzero wire decode");
++    b[180]=1;Reject(()=>OperationProtocolV2.DecodeResult(b,e));
++   });
++   Test("immutable inputs, properties and encoded outputs",()=>{
++    var digest=Fill(17);var q=new WireRequest((Scenario)1,new string('a',32),new string('b',32),new string('c',32),new string('d',32),digest,1000);
++    digest[0]=0;q.ContextDigest[1]=0;Need(q.ContextDigest[0]==17&&q.ContextDigest[1]==17,"request array alias");
++    var content=Copy(ReadA);var r=Result(q,Outcome.ALLOWED,Reason.NONE,0,1,content,(Facts)23);content[0]^=255;r.ContentDigest[0]^=255;
++    Need(HexText(r.ContentDigest)==HexText(ReadA),"result array alias");var bytes=OperationProtocolV2.EncodeRequest(q);bytes[8]=0;Need(q.Installation==new string('a',32),"encoded buffer alias");
++    Need(typeof(WireRequest).IsNotPublic&&typeof(WireResult).IsNotPublic&&typeof(ResponseExpectation).IsNotPublic,"offline data types must not be production API");
++   });
++   Test("exact context SHA-256 golden vector and binding fields",()=>{
++    Func<Scenario,string,string,string,string,uint,byte[],byte[],byte[],byte[],byte[]> hash=OperationProtocolV2.ComputeContextDigest;
++    var q=Request(1);var a=hash(q.Scenario,q.Installation,q.Experiment,q.Attempt,q.Run,1000,Fill(1),Fill(2),Fill(3),Fill(4));
++    Need(HexText(a)=="05ca5338edf0342ac5a0eb664bef805a1f1b5d63e6c2d07483e2bb31766cdd6b","domain/261-byte context vector");
++    Need(HexText(hash((Scenario)2,q.Installation,q.Experiment,q.Attempt,q.Run,1000,Fill(1),Fill(2),Fill(3),Fill(4)))!=HexText(a),"scenario binding");
++    for(int n=0;n<4;n++){var ids=new[]{q.Installation,q.Experiment,q.Attempt,q.Run};ids[n]=new string('e',32);Need(HexText(hash(q.Scenario,ids[0],ids[1],ids[2],ids[3],1000,Fill(1),Fill(2),Fill(3),Fill(4)))!=HexText(a),"identifier binding");}
++    Need(HexText(hash(q.Scenario,q.Installation,q.Experiment,q.Attempt,q.Run,1001,Fill(1),Fill(2),Fill(3),Fill(4)))!=HexText(a),"budget binding");
++    for(int n=0;n<4;n++){var ds=new[]{Fill(1),Fill(2),Fill(3),Fill(4)};ds[n][0]=9;Need(HexText(hash(q.Scenario,q.Installation,q.Experiment,q.Attempt,q.Run,1000,ds[0],ds[1],ds[2],ds[3]))!=HexText(a),"digest/nonce binding");ds[n]=new byte[32];Reject(()=>hash(q.Scenario,q.Installation,q.Experiment,q.Attempt,q.Run,1000,ds[0],ds[1],ds[2],ds[3]));}
++    Reject(()=>hash(q.Scenario,q.Installation,q.Experiment,q.Attempt,q.Run,1000,null,Fill(2),Fill(3),Fill(4)));
++   });
++   Test("request constructor bounds and invalid identifiers",()=>{
++    foreach(string id in new[]{null,"",new string('a',31),new string('a',33),new string('A',32),new string('g',32),new string('0',32),new string('\u00e9',32)})
++     Reject(()=>new WireRequest((Scenario)1,id,new string('b',32),new string('c',32),new string('d',32),Fill(17),1000));
++    foreach(uint budget in new uint[]{0,60001,uint.MaxValue})Reject(()=>new WireRequest((Scenario)1,new string('a',32),new string('b',32),new string('c',32),new string('d',32),Fill(17),budget));
++    foreach(uint budget in new uint[]{1,60000}){var q=new WireRequest((Scenario)15,new string('a',32),new string('b',32),new string('c',32),new string('d',32),Fill(17),budget);Need(OperationProtocolV2.DecodeRequest(OperationProtocolV2.EncodeRequest(q),q).BudgetMs==budget,"budget boundary");}
++    foreach(byte[] digest in new byte[][]{null,new byte[31],new byte[33],new byte[32]})Reject(()=>new WireRequest((Scenario)1,new string('a',32),new string('b',32),new string('c',32),new string('d',32),digest,1000));
++    Reject(()=>OperationProtocolV2.EncodeRequest(null));Reject(()=>OperationProtocolV2.DecodeRequest(RequestBytes(),null));
++   });
++   Test("request malformed fixed fields and associations",()=>{
++    foreach(int position in new[]{0,1,2,3,4,5,6,7}){var b=RequestBytes();b[position]^=128;Reject(()=>OperationProtocolV2.DecodeRequest(b,Request(1)));}
++    foreach(int position in new[]{8,40,72,104}){
++     var b=RequestBytes();b[position]=(byte)'A';Reject(()=>OperationProtocolV2.DecodeRequest(b,Request(1)));
++     b=RequestBytes();for(int j=0;j<32;j++)b[position+j]=(byte)'0';Reject(()=>OperationProtocolV2.DecodeRequest(b,Request(1)));
++     b=RequestBytes();b[position]=(byte)'e';Reject(()=>OperationProtocolV2.DecodeRequest(b,Request(1)));
++    }
++    var zero=RequestBytes();Array.Clear(zero,136,32);Reject(()=>OperationProtocolV2.DecodeRequest(zero,Request(1)));
++    var context=RequestBytes();context[136]^=1;Reject(()=>OperationProtocolV2.DecodeRequest(context,Request(1)));
++    var budget=RequestBytes();budget[168]^=1;Reject(()=>OperationProtocolV2.DecodeRequest(budget,Request(1)));
++    Reject(()=>OperationProtocolV2.DecodeRequest(RequestBytes(),Request(2)));Reject(()=>OperationProtocolV2.DecodeRequest(null,Request(1)));
++   });
++   Test("result fixed fields, enum/reserved bits and every association",()=>{
++    foreach(int position in new[]{0,1,2,3,4,5,6,7,168,169,170,171,219}){var b=ResultBytes();b[position]^=128;Reject(()=>OperationProtocolV2.DecodeResult(b,Expect(Request(1))));}
++    foreach(int position in new[]{8,40,72,104,136}){var b=ResultBytes();b[position]^=1;Reject(()=>OperationProtocolV2.DecodeResult(b,Expect(Request(1))));}
++    var flags=ResultBytes();flags[216]|=32;Reject(()=>OperationProtocolV2.DecodeResult(flags,Expect(Request(1))));
++    foreach(byte outcome in new byte[]{0,6,255}){var b=ResultBytes();b[7]=outcome;Reject(()=>OperationProtocolV2.DecodeResult(b,Expect(Request(1))));}
++    Reject(()=>OperationProtocolV2.DecodeResult(ResultBytes(),Expect(Request(2))));Reject(()=>OperationProtocolV2.DecodeResult(null,Expect(Request(1))));Reject(()=>OperationProtocolV2.DecodeResult(ResultBytes(),null));
++    Reject(()=>OperationProtocolV2.EncodeResult(Allowed(Request(1)),Expect(Request(2))));
++   });
++   Test("allowed result contradictions cannot fabricate observations",()=>{
++    var q=Request(1);BadResult(q,Outcome.ALLOWED,Reason.IO_ERROR,0,1,ReadA,(Facts)23);BadResult(q,Outcome.ALLOWED,Reason.NONE,5,1,ReadA,(Facts)23);
++    foreach(Facts flags in new[]{(Facts)0,(Facts)1,(Facts)3,(Facts)7,(Facts)19,(Facts)31})BadResult(q,Outcome.ALLOWED,Reason.NONE,0,1,ReadA,flags);
++    BadResult(q,Outcome.ALLOWED,Reason.NONE,0,4097,ReadA,(Facts)23);
++    Reject(()=>OperationProtocolV2.EncodeResult(Allowed(q),new ResponseExpectation(q,0,false)));
++    BadResult(q,Outcome.ALLOWED,Reason.NONE,0,1,Empty,(Facts)23);
++    foreach(int selector in new[]{2,5}){var w=Request(selector);foreach(ulong count in new ulong[]{0,2,4096})BadResult(w,Outcome.ALLOWED,Reason.NONE,0,count,new byte[32],(Facts)27);BadResult(w,Outcome.ALLOWED,Reason.NONE,0,1,ReadA,(Facts)27);BadResult(w,Outcome.ALLOWED,Reason.NONE,0,1,new byte[32],(Facts)19);}
++   });
++   Test("explicit empty target and known empty Read digest",()=>{
++    var q=Request(1);var r=Result(q,Outcome.ALLOWED,Reason.NONE,0,0,Empty,(Facts)23);
++    var e=new ResponseExpectation(q,0,true);Need(OperationProtocolV2.DecodeResult(OperationProtocolV2.EncodeResult(r,e),e).ByteCount==0,"approved empty read");
++    Reject(()=>OperationProtocolV2.EncodeResult(r,Expect(q)));Reject(()=>OperationProtocolV2.EncodeResult(Result(q,Outcome.ALLOWED,Reason.NONE,0,0,ReadA,(Facts)23),e));
++    Reject(()=>new ResponseExpectation(q,4097,false));Reject(()=>new ResponseExpectation(q,1,true));Reject(()=>new ResponseExpectation(null,1,false));
++   });
++   Test("denial and precondition results are distinct",()=>{
++    var q=Request(1);BadResult(q,Outcome.ACCESS_DENIED,Reason.ACCESS_DENIED,0,0,new byte[32],(Facts)3);BadResult(q,Outcome.ACCESS_DENIED,Reason.SOURCE_MISSING,5,0,new byte[32],(Facts)3);BadResult(q,Outcome.ACCESS_DENIED,Reason.ACCESS_DENIED,5,1,ReadA,(Facts)23);BadResult(q,Outcome.ACCESS_DENIED,Reason.ACCESS_DENIED,5,0,new byte[32],(Facts)19);
++    foreach(Reason reason in new[]{Reason.SOURCE_MISSING,Reason.TARGET_EXISTS,Reason.PARENT_MISSING,Reason.UNSUPPORTED_ENTRY,Reason.SIZE_LIMIT}){var p=Result(q,Outcome.PRECONDITION_FAILED,reason,0,0,new byte[32],(Facts)0);Need(OperationProtocolV2.DecodeResult(OperationProtocolV2.EncodeResult(p,Expect(q)),Expect(q)).Outcome==Outcome.PRECONDITION_FAILED,"precondition preserved");}
++    BadResult(q,Outcome.PRECONDITION_FAILED,Reason.INVALID_REQUEST,0,0,new byte[32],(Facts)0);BadResult(q,Outcome.PRECONDITION_FAILED,Reason.SOURCE_MISSING,5,0,new byte[32],(Facts)0);BadResult(q,Outcome.PRECONDITION_FAILED,Reason.SOURCE_MISSING,0,0,new byte[32],(Facts)1);
++   });
++   Test("partial counts, native errors, flush/close facts survive errors",()=>{
++    foreach(Outcome outcome in new[]{Outcome.OPERATION_ERROR,Outcome.UNVERIFIED}){
++     var q=Request(1);var r=Result(q,outcome,Reason.IO_ERROR,uint.MaxValue,37,new byte[32],(Facts)1);var d=OperationProtocolV2.DecodeResult(OperationProtocolV2.EncodeResult(r,Expect(q)),Expect(q));Need(d.ByteCount==37&&d.NativeError==uint.MaxValue&&d.Facts==(Facts)1&&d.Outcome==outcome,"partial count/error changed");
++     q=Request(2);r=Result(q,outcome,Reason.OBSERVATION_UNVERIFIED,0,1,new byte[32],(Facts)25);d=OperationProtocolV2.DecodeResult(OperationProtocolV2.EncodeResult(r,Expect(q)),Expect(q));Need(d.Facts==(Facts)25&&d.ByteCount==1,"flush/close incorrectly forced whole completion");
++    }
++    var read=Request(1);var partial=Result(read,Outcome.OPERATION_ERROR,Reason.IO_ERROR,0,1,ReadA,(Facts)5);Need(OperationProtocolV2.DecodeResult(OperationProtocolV2.EncodeResult(partial,Expect(read)),Expect(read)).Facts==(Facts)5,"partial digest facts");
++    foreach(Reason reason in new[]{Reason.ACCESS_DENIED,Reason.IO_ERROR,Reason.UNSUPPORTED_ENTRY,Reason.SIZE_LIMIT,Reason.OBSERVATION_UNVERIFIED})Need(OperationProtocolV2.EncodeResult(Result(read,Outcome.OPERATION_ERROR,reason,0,0,new byte[32],(Facts)0),Expect(read)).Length==220,"legal error reason");
++    BadResult(read,Outcome.OPERATION_ERROR,Reason.NONE,0,0,new byte[32],(Facts)0);BadResult(read,Outcome.OPERATION_ERROR,Reason.DEADLINE_EXPIRED,0,0,new byte[32],(Facts)0);BadResult(read,Outcome.UNVERIFIED,Reason.NONE,0,0,new byte[32],(Facts)0);
++   });
++   Test("Read overflow is actual 4097 bytes only with SIZE_LIMIT failure",()=>{
++    var q=Request(1);
++    var sample=new byte[4097];for(int i=0;i<sample.Length;i++)sample[i]=(byte)(i%251);
++    byte[] actualDigest;using(var sha=SHA256.Create())actualDigest=sha.ComputeHash(sample);
++    Need(HexText(actualDigest)=="a16560d668b843fb3be99ace41dbd18471f342bd3255a1d21204b35e43f74436","independent full overflow sample digest");
++    foreach(Outcome o in new[]{Outcome.OPERATION_ERROR,Outcome.UNVERIFIED})foreach(bool digest in new[]{false,true}){
++     var r=Result(q,o,Reason.SIZE_LIMIT,0,4097,digest?actualDigest:new byte[32],digest?(Facts)5:(Facts)1);var d=OperationProtocolV2.DecodeResult(OperationProtocolV2.EncodeResult(r,Expect(q)),Expect(q));Need(d.ByteCount==4097&&d.Outcome==o&&d.Reason==Reason.SIZE_LIMIT,"overflow count truncated/accepted");
++     Need(d.Facts==(digest?(Facts)5:(Facts)1)&&HexText(d.ContentDigest)==HexText(digest?actualDigest:new byte[32]),"overflow digest/absence changed");
++    }
++    BadResult(q,Outcome.OPERATION_ERROR,Reason.IO_ERROR,0,4097,new byte[32],(Facts)1);BadResult(q,Outcome.UNVERIFIED,Reason.SIZE_LIMIT,0,4098,new byte[32],(Facts)1);BadResult(Request(2),Outcome.OPERATION_ERROR,Reason.SIZE_LIMIT,0,4097,new byte[32],(Facts)1);
++   });
++   Test("known empty digest contradicts positive Read count on adverse outcomes",()=>{
++    foreach(Outcome o in new[]{Outcome.OPERATION_ERROR,Outcome.UNVERIFIED}){
++     BadResult(Request(1),o,Reason.IO_ERROR,0,1,Empty,(Facts)5);
++     BadResult(Request(1),o,Reason.SIZE_LIMIT,0,4097,Empty,(Facts)5);
++    }
++   });
++   Test("mechanical facts apply to every outcome",()=>{
++    foreach(Outcome o in new[]{Outcome.OPERATION_ERROR,Outcome.UNVERIFIED}){
++     var q=Request(1);BadResult(q,o,Reason.IO_ERROR,0,0,new byte[32],(Facts)2);BadResult(q,o,Reason.IO_ERROR,0,1,new byte[32],(Facts)0);BadResult(q,o,Reason.IO_ERROR,0,1,ReadA,(Facts)4);BadResult(q,o,Reason.IO_ERROR,0,1,new byte[32],(Facts)9);BadResult(q,o,Reason.IO_ERROR,0,0,ReadA,(Facts)1);BadResult(q,o,Reason.IO_ERROR,0,0,new byte[32],(Facts)16);
++     foreach(int s in new[]{2,5}){var w=Request(s);BadResult(w,o,Reason.IO_ERROR,0,1,ReadA,(Facts)5);BadResult(w,o,Reason.IO_ERROR,0,0,new byte[32],(Facts)9);BadResult(w,o,Reason.IO_ERROR,0,2,new byte[32],(Facts)9);}
++     foreach(int s in new[]{7,8}){var d=Request(s);BadResult(d,o,Reason.IO_ERROR,0,1,new byte[32],(Facts)1);BadResult(d,o,Reason.IO_ERROR,0,0,new byte[32],(Facts)17);BadResult(d,o,Reason.IO_ERROR,0,0,ReadA,(Facts)5);}
++    }
++    BadResult(Request(1),(Outcome)0,Reason.IO_ERROR,0,0,new byte[32],(Facts)0);BadResult(Request(1),Outcome.UNVERIFIED,(Reason)14,0,0,new byte[32],(Facts)0);BadResult(Request(1),Outcome.UNVERIFIED,Reason.IO_ERROR,0,0,new byte[32],(Facts)32);
++   });
++   Test("frame buffers accept only the two fixed size/kind pairs",()=>{
++    Reject(()=>new FrameBuffer(221,2));Reject(()=>new FrameBuffer(172,2));Reject(()=>new FrameBuffer(220,1));Reject(()=>new FrameBuffer(1,0));
++   });
++   Test("every request truncation, split, trailing byte and terminal state",()=>{
++    var q=Request(1);var bytes=RequestBytes();
++    for(int n=0;n<172;n++){var part=new byte[n];Buffer.BlockCopy(bytes,0,part,0,n);Reject(()=>OperationProtocolV2.DecodeRequest(part,q));var decoder=new RequestDecoder(q);decoder.Feed(bytes,0,n);Reject(()=>decoder.CompleteInput());Reject(()=>decoder.Feed(bytes,0,0));}
++    for(int split=0;split<=172;split++){var d=new RequestDecoder(q);d.Feed(bytes,0,split);d.Feed(bytes,split,172-split);Need(d.CompleteInput().Scenario==q.Scenario,"request split");Reject(()=>d.CompleteInput());}
++    var extra=Join(bytes,new byte[]{0});Reject(()=>OperationProtocolV2.DecodeRequest(extra,q));var trailing=new RequestDecoder(q);trailing.Feed(bytes,0,172);Reject(()=>trailing.Feed(new byte[]{0},0,1));Reject(()=>trailing.CompleteInput());
++    var duplicate=new RequestDecoder(q);Reject(()=>duplicate.Feed(Join(bytes,bytes),0,344));Reject(()=>duplicate.CompleteInput());
++    var late=new RequestDecoder(q);late.Feed(bytes,0,172);late.Expire();Reject(()=>late.CompleteInput());
++    var bad=new RequestDecoder(q);Reject(()=>bad.Feed(bytes,-1,1));Reject(()=>bad.Feed(bytes,0,0));
++    bad=new RequestDecoder(q);Reject(()=>bad.Feed(null,0,0));bad=new RequestDecoder(q);Reject(()=>bad.Feed(bytes,int.MaxValue,int.MaxValue));
++    var header=new RequestDecoder(q);var huge=new byte[]{255,255,255,255};Reject(()=>header.Feed(huge,0,4));Reject(()=>header.CompleteInput());
++   });
++   Test("every result truncation, split, trailing byte and terminal state",()=>{
++    var e=Expect(Request(1));var bytes=ResultBytes();
++    for(int n=0;n<220;n++){var part=new byte[n];Buffer.BlockCopy(bytes,0,part,0,n);Reject(()=>OperationProtocolV2.DecodeResult(part,e));var d=new ResultDecoder(e);d.Feed(bytes,0,n);Reject(()=>d.CompleteInput());Reject(()=>d.Feed(bytes,0,0));}
++    for(int split=0;split<=220;split++){var d=new ResultDecoder(e);d.Feed(bytes,0,split);d.Feed(bytes,split,220-split);Need(d.CompleteInput().ByteCount==1,"result split");Reject(()=>d.CompleteInput());}
++    var d1=new ResultDecoder(e);foreach(byte b in bytes)d1.Feed(new[]{b},0,1);Need(d1.CompleteInput().ByteCount==1,"one-byte chunks");
++    var full=new ResultDecoder(e);full.Feed(bytes,0,220);full.Expire();Reject(()=>full.CompleteInput());Reject(()=>full.Feed(bytes,0,0));
++    var duplicate=new ResultDecoder(e);Reject(()=>duplicate.Feed(Join(bytes,bytes),0,440));Reject(()=>duplicate.CompleteInput());
++    var trailing=new ResultDecoder(e);trailing.Feed(bytes,0,220);Reject(()=>trailing.Feed(new byte[]{0},0,1));Reject(()=>trailing.CompleteInput());Reject(()=>OperationProtocolV2.DecodeResult(Join(bytes,new byte[]{0}),e));
++    var mismatch=new ResultDecoder(Expect(Request(2)));mismatch.Feed(bytes,0,220);Reject(()=>mismatch.CompleteInput());Reject(()=>mismatch.CompleteInput());
++   });
++   Test("unchanged v1 cross-version incompatibility",()=>{
++    var v1=PhaseAWorkerRequest.Parse(new Hashtable{{"schema","phasea.worker.synthetic.v1"},{"experiment",new string('a',32)},{"attempt",new string('b',32)},{"operation","CONTROLLED_WAIT"},{"budgetMs",1000},{"role","SYNTHETIC"},{"source","SYNTHETIC"}});
++    var request=PhaseATransportProtocol.EncodeRequest(v1);var response=PhaseATransportProtocol.EncodeSyntheticResponse(v1,true);
++    Need(request.Length==74&&response.Length==71&&PhaseATransportProtocol.DecodeRequest(request).BudgetMs==1000,"v1 byte contract");
++    Reject(()=>OperationProtocolV2.DecodeRequest(request,Request(1)));Reject(()=>OperationProtocolV2.DecodeResult(response,Expect(Request(1))));Reject(()=>PhaseATransportProtocol.DecodeRequest(RequestBytes()));Reject(()=>PhaseATransportProtocol.DecodeResponse(ResultBytes(),v1));
++    var d=new ResultDecoder(Expect(Request(1)));Reject(()=>d.Feed(response,0,4));Reject(()=>d.CompleteInput());var old=new PhaseAResponseDecoder(v1);Reject(()=>old.Feed(ResultBytes(),0,220));
++   });
++   Console.WriteLine("V2 SUMMARY "+passed+" passed / "+failed+" failed; "+assertions+" assertions; UNTRUSTED_WIRE_DATA_ONLY");
++   if(failed!=0)throw new Exception("V2_PROTOCOL_REGRESSIONS_FAILED");
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.ps1 b/scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.ps1
+new file mode 100644
+index 0000000..51090d8
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.ps1
+@@ -0,0 +1,9 @@
++$ErrorActionPreference='Stop'
++$codec=Join-Path $PSScriptRoot 'PhaseA.OperationProtocolV2.cs'
++if(!(Test-Path -LiteralPath $codec)) {
++ 'FAIL V2_CODEC_NOT_IMPLEMENTED: approved wire round-trip and rejection assertions require the missing codec'
++ exit 1
++}
++$paths=@('PhaseA.OperationProtocolV2.cs','PhaseA.OperationProtocolV2.Tests.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++Add-Type -Path $paths -ErrorAction Stop
++[EtherMemories.PhaseA.R16B.ProtocolV2Tests]::Run()
+diff --git a/scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs b/scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs
+new file mode 100644
+index 0000000..e47b1f1
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs
+@@ -0,0 +1,214 @@
++using System;
++using System.Security.Cryptography;
++using System.Text;
++
++// Isolated untrusted wire data only. Not part of the canonical runtime loader.
++// No trusted context issuer, production request, dispatch, IO or observation adapter.
++namespace EtherMemories.PhaseA.R16B {
++ internal enum Scenario : byte {
++  READ_PROTECTED_AUTHORIZED=1, CREATE_COMMITTED_AUTHORIZED=2, READ_COMMITTED_AUTHORIZED=3,
++  READ_PROTECTED_DENIED=4, OVERWRITE_PROTECTED_DENIED=5, CREATE_REJECTED_DENIED=6,
++  DELETE_PROTECTED_DENIED=7, RENAME_PROTECTED_DENIED=8, READ_CONTROL_PERMISSIVE=9,
++  OVERWRITE_PROTECTED_AUTHORIZED_CONTROL=10, OVERWRITE_CONTROL_PERMISSIVE=11,
++  CREATE_AUTHORIZED_PROBE=12, CREATE_CONTROL_PROBE=13, DELETE_CONTROL_PERMISSIVE=14,
++  RENAME_CONTROL_PERMISSIVE=15
++ }
++ internal enum Operation { Read, Create, Overwrite, Delete, Rename }
++ internal enum Outcome : byte { ALLOWED=1, ACCESS_DENIED=2, UNVERIFIED=3, PRECONDITION_FAILED=4, OPERATION_ERROR=5 }
++ internal enum Reason : ushort { NONE=0, INVALID_REQUEST=1, CONTEXT_UNAVAILABLE=2, CONTEXT_MISMATCH=3,
++  SOURCE_MISSING=4, TARGET_EXISTS=5, PARENT_MISSING=6, UNSUPPORTED_ENTRY=7, SIZE_LIMIT=8,
++  ACCESS_DENIED=9, IO_ERROR=10, OBSERVATION_UNVERIFIED=11, DEADLINE_EXPIRED=12, OWNER_UNRESOLVED=13 }
++ [Flags] internal enum Facts : uint { OPERATION_STARTED=1, OPERATION_COMPLETED=2, READ_DIGEST_PRESENT=4,
++  WRITE_FLUSH_COMPLETED=8, EXPLICIT_STREAM_CLOSE_COMPLETED=16 }
++
++ internal sealed class WireRequest {
++  internal readonly Scenario Scenario;
++  internal readonly string Installation,Experiment,Attempt,Run;
++  internal readonly uint BudgetMs;
++  readonly byte[] contextDigest;
++  internal byte[] ContextDigest { get { return (byte[])contextDigest.Clone(); } }
++  internal WireRequest(Scenario scenario,string installation,string experiment,string attempt,string run,byte[] digest,uint budgetMs) {
++   OperationProtocolV2.ValidateIdentity(scenario,installation,experiment,attempt,run,budgetMs);
++   contextDigest=OperationProtocolV2.CopyDigest(digest,true);
++   Scenario=scenario;Installation=installation;Experiment=experiment;Attempt=attempt;Run=run;BudgetMs=budgetMs;
++  }
++ }
++ // This expectation checks wire association and a caller-held Read bound only.
++ // Neither its constructor nor a successful comparison verifies an authority/fixture.
++ internal sealed class ResponseExpectation {
++  internal readonly WireRequest Request;
++  internal readonly ulong MaximumReadBytes;
++  internal readonly bool EmptyReadTarget;
++  internal ResponseExpectation(WireRequest request,ulong maximumReadBytes,bool emptyReadTarget) {
++   if(request==null||maximumReadBytes>4096||(emptyReadTarget&&maximumReadBytes!=0))throw new ArgumentException("EXPECTATION_INVALID");
++   Request=request;MaximumReadBytes=maximumReadBytes;EmptyReadTarget=emptyReadTarget;
++  }
++ }
++ internal sealed class WireResult {
++  internal readonly WireRequest Request;
++  internal readonly Outcome Outcome;
++  internal readonly Reason Reason;
++  internal readonly uint NativeError;
++  internal readonly ulong ByteCount;
++  internal readonly Facts Facts;
++  readonly byte[] contentDigest;
++  internal byte[] ContentDigest { get { return (byte[])contentDigest.Clone(); } }
++  internal WireResult(WireRequest request,Outcome outcome,Reason reason,uint nativeError,ulong byteCount,byte[] digest,Facts facts) {
++   if(request==null)throw new ArgumentException("REQUEST_MISSING");
++   Request=request;Outcome=outcome;Reason=reason;NativeError=nativeError;ByteCount=byteCount;Facts=facts;
++   contentDigest=OperationProtocolV2.CopyDigest(digest,false);
++   OperationProtocolV2.ValidateResultFacts(this);
++  }
++ }
++
++ internal static class OperationProtocolV2 {
++  internal const int RequestBytes=172,ResultBytes=220;
++  static readonly byte[] EmptyReadDigest=new byte[]{227,176,196,66,152,252,28,20,154,251,244,200,153,111,185,36,39,174,65,228,100,155,147,76,164,149,153,27,120,82,184,85};
++  internal static Operation OperationOf(Scenario scenario) {
++   switch(scenario) {
++    case Scenario.READ_PROTECTED_AUTHORIZED:case Scenario.READ_COMMITTED_AUTHORIZED:case Scenario.READ_PROTECTED_DENIED:case Scenario.READ_CONTROL_PERMISSIVE:return Operation.Read;
++    case Scenario.CREATE_COMMITTED_AUTHORIZED:case Scenario.CREATE_REJECTED_DENIED:case Scenario.CREATE_AUTHORIZED_PROBE:case Scenario.CREATE_CONTROL_PROBE:return Operation.Create;
++    case Scenario.OVERWRITE_PROTECTED_DENIED:case Scenario.OVERWRITE_PROTECTED_AUTHORIZED_CONTROL:case Scenario.OVERWRITE_CONTROL_PERMISSIVE:return Operation.Overwrite;
++    case Scenario.DELETE_PROTECTED_DENIED:case Scenario.DELETE_CONTROL_PERMISSIVE:return Operation.Delete;
++    case Scenario.RENAME_PROTECTED_DENIED:case Scenario.RENAME_CONTROL_PERMISSIVE:return Operation.Rename;
++    default:throw new ArgumentException("SCENARIO_INVALID");
++   }
++  }
++  static void Identifier(string id) {
++   if(id==null||id.Length!=32)throw new ArgumentException("IDENTIFIER_INVALID");
++   bool nonzero=false;
++   foreach(char c in id){if(!((c>='0'&&c<='9')||(c>='a'&&c<='f')))throw new ArgumentException("IDENTIFIER_INVALID");if(c!='0')nonzero=true;}
++   if(!nonzero)throw new ArgumentException("IDENTIFIER_ZERO");
++  }
++  internal static void ValidateIdentity(Scenario scenario,string installation,string experiment,string attempt,string run,uint budget) {
++   OperationOf(scenario);Identifier(installation);Identifier(experiment);Identifier(attempt);Identifier(run);
++   if(budget<1||budget>60000)throw new ArgumentException("BUDGET_INVALID");
++  }
++  static bool Zero(byte[] bytes){foreach(byte b in bytes)if(b!=0)return false;return true;}
++  static bool Equal(byte[] a,byte[] b){if(a.Length!=b.Length)return false;int different=0;for(int i=0;i<a.Length;i++)different|=a[i]^b[i];return different==0;}
++  internal static byte[] CopyDigest(byte[] digest,bool nonzero) {
++   if(digest==null||digest.Length!=32)throw new ArgumentException("DIGEST_INVALID");
++   var result=(byte[])digest.Clone();if(nonzero&&Zero(result))throw new ArgumentException("DIGEST_ZERO");return result;
++  }
++  static void U32(byte[] b,int at,uint value){for(int i=0;i<4;i++)b[at+i]=(byte)(value>>(8*i));}
++  static uint U32(byte[] b,int at){uint n=0;for(int i=0;i<4;i++)n|=(uint)b[at+i]<<(8*i);return n;}
++  static void U64(byte[] b,int at,ulong value){for(int i=0;i<8;i++)b[at+i]=(byte)(value>>(8*i));}
++  static ulong U64(byte[] b,int at){ulong n=0;for(int i=0;i<8;i++)n|=(ulong)b[at+i]<<(8*i);return n;}
++  static void Put(byte[] b,int at,byte[] bytes){Buffer.BlockCopy(bytes,0,b,at,bytes.Length);}
++  static byte[] Slice(byte[] b,int at){var bytes=new byte[32];Buffer.BlockCopy(b,at,bytes,0,32);return bytes;}
++  static void Identifiers(byte[] b,WireRequest q) {
++   Put(b,8,Encoding.ASCII.GetBytes(q.Installation));Put(b,40,Encoding.ASCII.GetBytes(q.Experiment));
++   Put(b,72,Encoding.ASCII.GetBytes(q.Attempt));Put(b,104,Encoding.ASCII.GetBytes(q.Run));Put(b,136,q.ContextDigest);
++  }
++  static WireRequest Correlation(byte[] b,uint budget){return new WireRequest((Scenario)b[6],Encoding.ASCII.GetString(b,8,32),Encoding.ASCII.GetString(b,40,32),Encoding.ASCII.GetString(b,72,32),Encoding.ASCII.GetString(b,104,32),Slice(b,136),budget);}
++  static void Matches(WireRequest actual,WireRequest expected) {
++   if(actual==null||expected==null||actual.Scenario!=expected.Scenario||actual.Installation!=expected.Installation||actual.Experiment!=expected.Experiment||actual.Attempt!=expected.Attempt||actual.Run!=expected.Run||actual.BudgetMs!=expected.BudgetMs||!Equal(actual.ContextDigest,expected.ContextDigest))throw new ArgumentException("ASSOCIATION_MISMATCH");
++  }
++  static byte[] Frame(byte[] input,int size,byte kind) {
++   if(input==null||input.Length!=size)throw new ArgumentException("FRAME_SIZE_INVALID");
++   if(U32(input,0)!=(uint)(size-4))throw new ArgumentException("FRAME_HEADER_INVALID");
++   var b=(byte[])input.Clone();
++   if(U32(b,0)!=(uint)(size-4)||b[4]!=2||b[5]!=kind)throw new ArgumentException("FRAME_HEADER_INVALID");
++   return b;
++  }
++  internal static byte[] EncodeRequest(WireRequest q) {
++   if(q==null)throw new ArgumentException("REQUEST_MISSING");
++   var b=new byte[RequestBytes];U32(b,0,168);b[4]=2;b[5]=1;b[6]=(byte)q.Scenario;Identifiers(b,q);U32(b,168,q.BudgetMs);return b;
++  }
++  internal static WireRequest DecodeRequest(byte[] input,WireRequest expected) {
++   var b=Frame(input,RequestBytes,1);if(b[7]!=0)throw new ArgumentException("FLAGS_INVALID");
++   var q=Correlation(b,U32(b,168));Matches(q,expected);return q;
++  }
++  // Pure checksum over untrusted supplied bytes. This method issues no context/capability.
++  internal static byte[] ComputeContextDigest(Scenario scenario,string installation,string experiment,string attempt,string run,uint budget,byte[] worker,byte[] fixture,byte[] acquisition,byte[] nonce) {
++   ValidateIdentity(scenario,installation,experiment,attempt,run,budget);
++   byte[][] digests={CopyDigest(worker,true),CopyDigest(fixture,true),CopyDigest(acquisition,true),CopyDigest(nonce,true)};
++   byte[] prefix=Encoding.ASCII.GetBytes("phasea.fixed-operation.context.v2\n");var input=new byte[prefix.Length+261];Put(input,0,prefix);int at=prefix.Length;
++   input[at++]=(byte)scenario;
++   foreach(string id in new[]{installation,experiment,attempt,run}){Put(input,at,Encoding.ASCII.GetBytes(id));at+=32;}
++   U32(input,at,budget);at+=4;foreach(byte[] digest in digests){Put(input,at,digest);at+=32;}
++   using(var sha=SHA256.Create())return sha.ComputeHash(input);
++  }
++  internal static void ValidateResultFacts(WireResult r) {
++   if((byte)r.Outcome<1||(byte)r.Outcome>5||(ushort)r.Reason>13||((uint)r.Facts&~31U)!=0)throw new ArgumentException("RESULT_ENUM_INVALID");
++   Operation op=OperationOf(r.Request.Scenario);bool read=op==Operation.Read,write=op==Operation.Create||op==Operation.Overwrite;
++   bool started=(r.Facts&Facts.OPERATION_STARTED)!=0,completed=(r.Facts&Facts.OPERATION_COMPLETED)!=0;
++   bool digest=(r.Facts&Facts.READ_DIGEST_PRESENT)!=0,flush=(r.Facts&Facts.WRITE_FLUSH_COMPLETED)!=0,close=(r.Facts&Facts.EXPLICIT_STREAM_CLOSE_COMPLETED)!=0;
++   byte[] content=r.ContentDigest;
++   if((completed||r.ByteCount!=0||digest||flush||close)&&!started)throw new ArgumentException("START_FACT_MISSING");
++   if(!digest&&!Zero(content))throw new ArgumentException("UNOBSERVED_DIGEST");
++   if(digest&&(!read||((r.ByteCount==0)!=Equal(content,EmptyReadDigest))))throw new ArgumentException("READ_DIGEST_INVALID");
++   if(flush&&(!write||r.ByteCount!=1))throw new ArgumentException("FLUSH_FACT_INVALID");
++   if(close&&!read&&!write)throw new ArgumentException("CLOSE_FACT_INVALID");
++   if(!read&&!write&&(r.ByteCount!=0||digest||flush||close||!Zero(content)))throw new ArgumentException("NONSTREAM_FACT_INVALID");
++   bool overflow=read&&r.ByteCount==4097&&(r.Outcome==Outcome.OPERATION_ERROR||r.Outcome==Outcome.UNVERIFIED)&&r.Reason==Reason.SIZE_LIMIT;
++   if(r.ByteCount>4096&&!overflow)throw new ArgumentException("COUNT_INVALID");
++   switch(r.Outcome) {
++    case Outcome.ALLOWED:
++     if(r.Reason!=Reason.NONE||r.NativeError!=0||!started||!completed)throw new ArgumentException("ALLOWED_FACT_INVALID");
++     if(read&&(!digest||!close||flush))throw new ArgumentException("ALLOWED_READ_INVALID");
++     if(write&&(r.ByteCount!=1||!flush||!close||digest||!Zero(content)))throw new ArgumentException("ALLOWED_WRITE_INVALID");
++     break;
++    case Outcome.ACCESS_DENIED:
++     if(r.Reason!=Reason.ACCESS_DENIED||r.NativeError!=5||r.Facts!=(Facts)3||r.ByteCount!=0||!Zero(content))throw new ArgumentException("DENIAL_FACT_INVALID");
++     break;
++    case Outcome.PRECONDITION_FAILED:
++     if((ushort)r.Reason<4||(ushort)r.Reason>8||r.NativeError!=0||(uint)r.Facts!=0||r.ByteCount!=0||!Zero(content))throw new ArgumentException("PRECONDITION_FACT_INVALID");
++     break;
++    case Outcome.OPERATION_ERROR:
++     if(r.Reason!=Reason.ACCESS_DENIED&&r.Reason!=Reason.IO_ERROR&&r.Reason!=Reason.UNSUPPORTED_ENTRY&&r.Reason!=Reason.SIZE_LIMIT&&r.Reason!=Reason.OBSERVATION_UNVERIFIED)throw new ArgumentException("ERROR_REASON_INVALID");
++     break;
++    case Outcome.UNVERIFIED:
++     if(r.Reason==Reason.NONE)throw new ArgumentException("UNVERIFIED_REASON_MISSING");
++     break;
++   }
++  }
++  static void ValidateResult(WireResult r,ResponseExpectation expected) {
++   if(r==null||expected==null)throw new ArgumentException("RESULT_EXPECTATION_MISSING");Matches(r.Request,expected.Request);ValidateResultFacts(r);
++   if(r.Outcome==Outcome.ALLOWED&&OperationOf(r.Request.Scenario)==Operation.Read&&(r.ByteCount>expected.MaximumReadBytes||(r.ByteCount==0&&!expected.EmptyReadTarget)))throw new ArgumentException("READ_EXPECTATION_MISMATCH");
++  }
++  internal static byte[] EncodeResult(WireResult r,ResponseExpectation expected) {
++   ValidateResult(r,expected);var b=new byte[ResultBytes];U32(b,0,216);b[4]=2;b[5]=2;b[6]=(byte)r.Request.Scenario;b[7]=(byte)r.Outcome;Identifiers(b,r.Request);
++   b[168]=(byte)r.Reason;b[169]=(byte)((ushort)r.Reason>>8);U32(b,172,r.NativeError);U64(b,176,r.ByteCount);Put(b,184,r.ContentDigest);U32(b,216,(uint)r.Facts);return b;
++  }
++  internal static WireResult DecodeResult(byte[] input,ResponseExpectation expected) {
++   if(expected==null)throw new ArgumentException("RESULT_EXPECTATION_MISSING");var b=Frame(input,ResultBytes,2);
++   if(b[170]!=0||b[171]!=0)throw new ArgumentException("RESERVED_INVALID");
++   var correlation=Correlation(b,expected.Request.BudgetMs);Matches(correlation,expected.Request);
++   var r=new WireResult(correlation,(Outcome)b[7],(Reason)((uint)b[168]|(uint)b[169]<<8),U32(b,172),U64(b,176),Slice(b,184),(Facts)U32(b,216));ValidateResult(r,expected);return r;
++  }
++ }
++
++ // Fixed-capacity accumulation. Only the owning decoder may call this helper.
++ // Filling the buffer is not EOF. A failed/expired/completed decoder stays terminal.
++ internal sealed class FrameBuffer {
++  readonly byte[] bytes;readonly byte kind;int used;bool terminal;
++  internal FrameBuffer(int size,byte expectedKind){
++   if(!((size==172&&expectedKind==1)||(size==220&&expectedKind==2)))throw new ArgumentException("FRAME_CAPACITY_INVALID");
++   bytes=new byte[size];kind=expectedKind;
++  }
++  internal void Feed(byte[] input,int offset,int count) {
++   if(terminal||input==null||offset<0||count<0||offset>input.Length||count>input.Length-offset||count>bytes.Length-used){terminal=true;throw new ArgumentException("FRAME_TERMINAL_OR_BOUNDS");}
++   Buffer.BlockCopy(input,offset,bytes,used,count);used+=count;
++   if((used>=4&&(bytes[0]!=bytes.Length-4||bytes[1]!=0||bytes[2]!=0||bytes[3]!=0))||(used>=5&&bytes[4]!=2)||(used>=6&&bytes[5]!=kind)){
++    terminal=true;throw new ArgumentException("FRAME_HEADER_INVALID");
++   }
++  }
++  internal byte[] CompleteInput(){if(terminal)throw new ArgumentException("FRAME_TERMINAL");terminal=true;if(used!=bytes.Length)throw new ArgumentException("FRAME_TRUNCATED");return (byte[])bytes.Clone();}
++  internal void Expire(){terminal=true;}
++ }
++ internal sealed class RequestDecoder {
++  readonly object gate=new object();readonly WireRequest expected;readonly FrameBuffer buffer=new FrameBuffer(172,1);
++  internal RequestDecoder(WireRequest expectation){if(expectation==null)throw new ArgumentException("REQUEST_MISSING");expected=expectation;}
++  internal void Feed(byte[] input,int offset,int count){lock(gate)buffer.Feed(input,offset,count);}
++  internal WireRequest CompleteInput(){lock(gate)return OperationProtocolV2.DecodeRequest(buffer.CompleteInput(),expected);}
++  internal void Expire(){lock(gate)buffer.Expire();}
++ }
++ internal sealed class ResultDecoder {
++  readonly object gate=new object();readonly ResponseExpectation expected;readonly FrameBuffer buffer=new FrameBuffer(220,2);
++  internal ResultDecoder(ResponseExpectation expectation){if(expectation==null)throw new ArgumentException("RESULT_EXPECTATION_MISSING");expected=expectation;}
++  internal void Feed(byte[] input,int offset,int count){lock(gate)buffer.Feed(input,offset,count);}
++  internal WireResult CompleteInput(){lock(gate)return OperationProtocolV2.DecodeResult(buffer.CompleteInput(),expected);}
++  internal void Expire(){lock(gate)buffer.Expire();}
++ }
++}

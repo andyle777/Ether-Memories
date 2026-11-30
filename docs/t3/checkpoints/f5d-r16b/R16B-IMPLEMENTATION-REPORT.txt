@@ -1,0 +1,45 @@
+R16B-IMPLEMENTATION-REPORT
+DISPOSITION: PROTOCOL_V2_CODEC_VERIFIED_OFFLINE
+SCOPE: isolated untrusted v2 serialization/parsing/validation/framing only.
+STARTING_REVIEW_COMMIT: 779138d4fb2a61103a78bd0592c2e71301410388
+RUNTIME_BASELINE: 8143b121ac9a68e770313d62d022493e56322952
+BRANCH: dev/v0.8.0-t3-r16b-protocol-review
+APPROVED_JSON_SHA256: 79965CAA93777A8A0D4487B28F40F380DE75B90EF35B3B5DCB487B940EB4B2E6
+APPROVED_PUBLISHED_COMPANION_SHA256: 2BF3316A7E128D5D606529105ADF16BBDA643A0D00A041F6F04EC3275026C414
+FROZEN_ORIGINAL_COMPANION: preserved; original EOF provenance unchanged.
+CODEC_SOURCE_SHA256: 27300FC883351CE09B46AB40A3E13AB4BC7CC5EE3609E729DA65674182704619
+SOURCE_REGRESSION_PATCH_SHA256: 8546F712F03DD8175EAD725DC7E1620AECEDC13921DBEBE2019D5EFAF942DCF6
+OFFLINE_LIBRARY_SHA256: 719436DB81FE6B27B73C51D6DFE982B94C432E8198695DA962C85E433540CEB7
+PRIVATE_EVIDENCE_ARCHIVE_SHA256: 4FC206E70C1AE928D6E3A2A04288ABBBCE011D014E5055E007547E5D7D38B8E7
+PUBLIC_BINARIES_OR_RAW_PRIVATE_EVIDENCE: NONE
+SOURCE: 3 new source/test/runner files; 3 per-file attribute lines; no existing runtime source changed.
+PROTOCOL: 172-byte request;220-byte result;15 selectors;5 outcomes;14 reasons;5 flags.
+OBSERVATION_INTEGRITY: counts/partial flags preserved; no expected-outcome or known-payload inference; core adapter absent.
+CODEC_REGRESSIONS: 34 groups PASS;0 FAIL;2304 assertions, independently rerun.
+SENSITIVITY: 7 isolated source mutants produce EXPECTED_RED; original source unchanged.
+V1: unchanged16 regression checks plus in-memory CONTROLLED_WAIT/startup;74/71 bytes; cross-version rejection both directions.
+CORE: unchanged30 PASS/0 FAIL.
+CANONICAL_COMPILE: PASS; original loader/type set unchanged; codec not loaded by production.
+POWERSHELL_PARSE: PASS163 files.
+PRODUCTION_GUARDS: PASS authority/native factory denial; no launch/fallback.
+TYPECHECK: PASS. BUILD: PASS.
+PROJECT_REGRESSIONS: PASS61 files;1260 tests;1 skipped;exit0;526.34s.
+SOURCE_PATCH_REPLAY: PASS3 new files byte-exact; .gitattributes content equivalent after EOL normalization (exact Git blob bytes). Command-scoped core.autocrlf=false; initial EOL failure retained.
+INDEPENDENT_REVIEW: no open critical/important/minor findings; reviewed source identity pinned.
+FAILURES_REPAIRS: see PROTOCOL-IMPLEMENTATION-VERIFICATION.json; original RED/control/failure logs retained privately.
+PRESERVATION: CHECKPOINT_4 unchanged;26 runtime pins;8 R9-R16A archives; approved pair; core/admission/controller/v1 unchanged.
+TIMING: no campaign repeated, budgets/thresholds unchanged.
+STANDARD_CI: unchanged workflows; exact post-push commit/run verification belongs to the handoff receipt.
+NEXT_REVIEW_REQUIRES_SEPARATE_SCOPE: R16C or later review of actual issuer/authority/factory/fixture/stage-observation dependencies. Neither that review nor implementation is authorized by this R16B approval.
+WA=PENDING
+IA=PENDING
+PS=PENDING
+TRUSTED_CONTEXT_ISSUER=NOT_IMPLEMENTED
+PRODUCTION_INTEGRATION=HOLD
+FIX_005=BLOCKED
+FIX_006=INCOMPLETE
+NATIVE_EXECUTION=HOLD
+LIVE=UNVERIFIED
+T3_ACCEPTANCE=HOLD
+RELEASE=NOT_AUTHORIZED
+No merge, force-push, native activation, provisioning, release, runtime repinning or FIX006 expansion.
