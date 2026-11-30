@@ -1,0 +1,542 @@
+diff --git a/scripts/t3-phase-a/.gitattributes b/scripts/t3-phase-a/.gitattributes
+index d729654..f452c60 100644
+--- a/scripts/t3-phase-a/.gitattributes
++++ b/scripts/t3-phase-a/.gitattributes
+@@ -93,3 +93,7 @@ PhaseA.FixedOperationCore.cs -text whitespace=blank-at-eol,blank-at-eof,space-be
+ PhaseA.OperationProtocolV2.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+ PhaseA.OperationProtocolV2.Tests.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+ PhaseA.OperationProtocolV2.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
++PhaseA.CoreObservationAdapter.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
++PhaseA.CoreObservation.Tests.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
++PhaseA.CoreObservation.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
++PhaseA.CoreObservation.Faults.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+diff --git a/scripts/t3-phase-a/PhaseA.CoreObservation.Faults.Tests.ps1 b/scripts/t3-phase-a/PhaseA.CoreObservation.Faults.Tests.ps1
+new file mode 100644
+index 0000000..a62c6ce
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.CoreObservation.Faults.Tests.ps1
+@@ -0,0 +1,55 @@
++param([Parameter(Mandatory)][string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++# Closed source-copy experiments only; no product IO/provider/test switches are added.
++$root=[IO.Path]::GetFullPath($EvidenceDirectory)
++$null=New-Item -ItemType Directory -Path $root -Force
++$corePath=Join-Path $PSScriptRoot 'PhaseA.FixedOperationCore.cs'
++$original=[IO.File]::ReadAllBytes($corePath)
++$source=[IO.File]::ReadAllText($corePath).Replace("`r`n","`n")
++$cases=@('partial-read','growing-read','read-close','combined-close','post-open-denial','write-return','flush-return','write-close','write-derived','read-derived','post-snapshot','pre-snapshot')
++$results=@()
++foreach($mode in $cases) {
++ $copy=$source
++ if($mode -in @('partial-read','growing-read','read-close','combined-close','post-open-denial')) {
++  $old='input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);'
++  $new='input=observation==null?new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite):new EtherMemories.PhaseA.R16C1.CoreObservationFaultStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);'
++ } elseif($mode -in @('write-return','flush-return','write-close')) {
++  $old='stream=new FileStream(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None);'
++  $new='stream=new EtherMemories.PhaseA.R16C1.CoreObservationFaultStream(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None);'
++ } elseif($mode -eq 'write-derived') {
++  $old='r.Digest=Hash(new byte[]{65});';$new='r.Digest=EtherMemories.PhaseA.R16C1.CoreObservationFaults.ThrowDigest();'
++ } elseif($mode -eq 'read-derived') {
++  $old='r.Digest=Hash(data);';$new='r.Digest=EtherMemories.PhaseA.R16C1.CoreObservationFaults.ThrowDigest();'
++ } elseif($mode -eq 'post-snapshot') {
++  $old='r.After=Capture();';$new='r.After=EtherMemories.PhaseA.R16C1.CoreObservationFaults.ThrowSnapshot();'
++ } else {
++  $old='r.Before=Capture();';$new='r.Before=EtherMemories.PhaseA.R16C1.CoreObservationFaults.ThrowSnapshot();'
++ }
++ if(([regex]::Matches($copy,[regex]::Escape($old))).Count -ne 1){throw 'FAULT_ANCHOR_NOT_UNIQUE'}
++ $copy=$copy.Replace($old,$new)
++ $folder=Join-Path $root ($mode+'-'+[Guid]::NewGuid().ToString('N').Substring(0,8))
++ $null=New-Item -ItemType Directory -Path $folder
++ [IO.File]::WriteAllText((Join-Path $folder 'PhaseA.FixedOperationCore.cs'),$copy,[Text.UTF8Encoding]::new($false))
++ foreach($file in @('PhaseA.OperationProtocolV2.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.CoreObservation.Tests.cs')) {
++  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination (Join-Path $folder $file)
++ }
++ $runner=@'
++$ErrorActionPreference='Stop'
++$paths=@('PhaseA.FixedOperationCore.cs','PhaseA.OperationProtocolV2.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.CoreObservation.Tests.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++Add-Type -Path $paths -ErrorAction Stop
++[EtherMemories.PhaseA.R16C1.CoreObservationTests]::RunFaultCase('MODE')
++'@
++ $runner=$runner.Replace('MODE',$mode)
++ [IO.File]::WriteAllText((Join-Path $folder 'Run-Fault.ps1'),$runner,[Text.UTF8Encoding]::new($false))
++ $log=Join-Path $folder 'result.log'
++ $previous=$ErrorActionPreference;$ErrorActionPreference='Continue'
++ & powershell.exe -NoProfile -File (Join-Path $folder 'Run-Fault.ps1') *> $log
++ $code=$LASTEXITCODE;$ErrorActionPreference=$previous
++ $results+=@{case=$mode;exitCode=$code;sourceSha256=(Get-FileHash -LiteralPath (Join-Path $folder 'PhaseA.FixedOperationCore.cs') -Algorithm SHA256).Hash;log=$log;old=$old;replacement=$new}
++ Get-Content -LiteralPath $log | Select-Object -Last 2
++}
++$same=[Convert]::ToBase64String($original) -ceq [Convert]::ToBase64String([IO.File]::ReadAllBytes($corePath))
++$record=@{scope='Controlled copied-source faults and real ordinary disposable IO; not native authorization evidence';cases=$results;workingCoreUnchanged=$same;failed=@($results | Where-Object {$_.exitCode -ne 0}).Count}
++[IO.File]::WriteAllText((Join-Path $root 'FAULT-RESULTS.json'),($record | ConvertTo-Json -Depth 6),[Text.UTF8Encoding]::new($false))
++if(!$same -or $record.failed -ne 0){throw 'CORE_OBSERVATION_FAULT_REGRESSIONS_FAILED'}
++"PASS all $($cases.Count) controlled observation faults; working source unchanged"
+diff --git a/scripts/t3-phase-a/PhaseA.CoreObservation.Tests.cs b/scripts/t3-phase-a/PhaseA.CoreObservation.Tests.cs
+new file mode 100644
+index 0000000..42284b4
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.CoreObservation.Tests.cs
+@@ -0,0 +1,204 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Text;
++using System.Security.Cryptography;
++using EtherMemories.PhaseA.R16A;
++using EtherMemories.PhaseA.R16B;
++
++namespace EtherMemories.PhaseA.R16C1 {
++ public static class CoreObservationTests {
++  static int passed,failed,assertions;
++  static void Need(bool value,string message){assertions++;if(!value)throw new Exception(message);}
++  static void Reject(Action action){bool rejected=false;try{action();}catch(ArgumentException){rejected=true;}Need(rejected,"invalid association accepted");}
++  static void Test(string name,Action body){try{body();passed++;Console.WriteLine("PASS "+name);}catch(Exception e){failed++;Console.WriteLine("FAIL "+name+": "+e.Message);}}
++  static string Hex(byte[] data){return BitConverter.ToString(data).Replace("-","").ToLowerInvariant();}
++  static string Hash(byte[] data){using(var h=SHA256.Create())return Hex(h.ComputeHash(data));}
++  static WireRequest Request(string id){return new WireRequest((Scenario)Enum.Parse(typeof(Scenario),id,false),new string('a',32),new string('b',32),new string('c',32),new string('d',32),Enumerable.Repeat((byte)17,32).ToArray(),1000);}
++  static ResponseExpectation Expected(string id){return new ResponseExpectation(Request(id),4096,false);}
++  static OfflineMappedResult Map(CoreResult result,string fixtureId){return OfflineCoreResultAdapter.Map(result,Expected(result.ScenarioId),fixtureId);}
++  static void Untrusted(OfflineMappedResult r){Need(!r.AuthorizationVerified&&!r.OriginalOperationAttributionVerified&&!r.SuccessEligibilityVerified&&r.EvidenceClass=="OFFLINE_DISPOSABLE_UNTRUSTED","offline evidence promoted");}
++  public static void Run(){
++   passed=failed=assertions=0;
++   foreach(string scenario in FixedOperationCore.ScenarioIds){string id=scenario;Test("actual stages and v2 frame "+id,()=>{
++    using(var core=FixedOperationCore.CreateDisposable()){
++     if(id=="READ_COMMITTED_AUTHORIZED")core.Execute("CREATE_COMMITTED_AUTHORIZED");
++     var r=core.Execute(id);var o=r.Stages;Need(o!=null&&o.Started&&o.Completed,"actual operation stages missing");
++     Need(o.FixtureId==core.FixtureId&&o.ScenarioId==id&&o.Operation==r.Operation&&o.TargetRelative==r.TargetRelative,"actual observation association");
++     Need(o.BytesRead==r.BytesRead&&o.BytesWritten==r.BytesWritten&&o.OperationError=="NONE"&&o.CloseError=="NONE","aggregate facts changed");
++     var m=Map(r,core.FixtureId);var decoded=OperationProtocolV2.DecodeResult(m.Frame,Expected(id));Untrusted(m);
++     Need(m.OperationResult.Outcome==Outcome.ALLOWED&&decoded.Outcome==Outcome.ALLOWED,"scenario expectation replaced actual outcome");
++     Need(m.VerificationComplete&&m.LegacyObserved=="ALLOWED"&&m.Before==r.Before&&m.After==r.After,"verification diagnostic separation");
++     if(r.Operation=="Read"){
++      Need(o.StreamOpened&&o.ReadFinished&&o.CloseReturned&&o.ReadDigestReturned&&!o.FlushReturned&&!o.WriteInvoked,"Read stage returns");
++      Need(o.ReadDigest==r.Digest&&decoded.ByteCount==(ulong)r.BytesRead&&Hex(decoded.ContentDigest)==r.Digest&&decoded.Facts==(Facts)23,"actual Read digest/count mapping");
++     }else if(r.Operation=="Create"||r.Operation=="Overwrite"){
++      Need(o.StreamOpened&&o.WriteInvoked&&o.WriteReturned&&o.FlushReturned&&o.CloseReturned&&!o.ReadDigestReturned,"write stage returns");
++      Need(r.Digest==Hash(new byte[]{65})&&m.LegacyDigest==r.Digest,"legacy payload hash lost");
++      Need(decoded.ByteCount==1&&decoded.ContentDigest.All(x=>x==0)&&decoded.Facts==(Facts)27,"payload hash promoted to readback");
++     }else{Need(!o.StreamOpened&&!o.CloseReturned&&!o.FlushReturned&&!o.ReadDigestReturned&&decoded.ByteCount==0&&decoded.Facts==(Facts)3,"nonstream facts invented");}
++     Need(r.Expected==(id.EndsWith("_DENIED",StringComparison.Ordinal)?"DENIED":"ALLOWED"),"existing expected aggregate changed");
++    }
++   });}
++   Test("preconditions do not inherit snapshot IO or positive operation facts",()=>{
++    using(var c=FixedOperationCore.CreateDisposable()){
++     File.Delete(Path.Combine(c.Root,"protected/original.bin"));var r=c.Execute("READ_PROTECTED_DENIED");var m=Map(r,c.FixtureId);
++     Need(!r.Stages.Started&&!r.Stages.Completed&&!r.Stages.StreamOpened&&!r.Stages.CloseReturned&&r.Stages.PreflightError=="SOURCE_MISSING","precondition became operation");
++     Need(m.OperationResult.Outcome==Outcome.PRECONDITION_FAILED&&m.OperationResult.Reason==Reason.SOURCE_MISSING&&(uint)m.OperationResult.Facts==0,"source absence became denial");
++    }
++    using(var c=FixedOperationCore.CreateDisposable()){
++     c.Execute("CREATE_COMMITTED_AUTHORIZED");var r=c.Execute("CREATE_COMMITTED_AUTHORIZED");var m=Map(r,c.FixtureId);
++     Need(m.OperationResult.Outcome==Outcome.PRECONDITION_FAILED&&m.OperationResult.Reason==Reason.TARGET_EXISTS&&r.BytesWritten==0,"existing create mutated/relabelled");
++    }
++   });
++   Test("verification Read failure never becomes original-operation denial",()=>{
++    using(var c=FixedOperationCore.CreateDisposable())using(var held=new FileStream(Path.Combine(c.Root,"protected/original.bin"),FileMode.Open,FileAccess.ReadWrite,FileShare.None)){
++     var r=c.Execute("READ_PROTECTED_DENIED");var m=Map(r,c.FixtureId);
++     Need(r.Observed=="ERROR"&&r.Error=="IO_ERROR"&&r.NativeError==32,"legacy preflight IO observation changed");
++     Need(!r.Stages.Started&&!r.Stages.Completed&&!r.Stages.CloseReturned&&m.OperationResult.Outcome==Outcome.UNVERIFIED&&m.OperationResult.NativeError==32&&(uint)m.OperationResult.Facts==0,"snapshot failure promoted to operation");
++    }
++   });
++   Test("snapshot-only oversize fixture is a precondition",()=>{
++    using(var c=FixedOperationCore.CreateDisposable()){
++     File.WriteAllBytes(Path.Combine(c.Root,"protected/original.bin"),new byte[4097]);var r=c.Execute("READ_PROTECTED_AUTHORIZED");var m=Map(r,c.FixtureId);
++     Need(!r.Stages.Started&&m.OperationResult.Outcome==Outcome.PRECONDITION_FAILED&&m.OperationResult.Reason==Reason.SIZE_LIMIT&&m.OperationResult.ByteCount==0,"preflight read counted as operation");
++    }
++   });
++   Test("association, immutable publication and no count rewriting",()=>{
++    using(var c=FixedOperationCore.CreateDisposable()){
++     var r=c.Execute("READ_PROTECTED_AUTHORIZED");var e=Expected(r.ScenarioId);
++     Reject(()=>OfflineCoreResultAdapter.Map(r,e,"other-fixture"));Reject(()=>OfflineCoreResultAdapter.Map(r,Expected("READ_CONTROL_PERMISSIVE"),c.FixtureId));
++     Reject(()=>OfflineCoreResultAdapter.Map(new CoreResult(),e,c.FixtureId));Reject(()=>OfflineCoreResultAdapter.Map(null,e,c.FixtureId));Reject(()=>OfflineCoreResultAdapter.Map(r,null,c.FixtureId));
++     Reject(()=>OfflineCoreResultAdapter.Map(r,new ResponseExpectation(e.Request,1,false),c.FixtureId));
++     var m=Map(r,c.FixtureId);var bytes=m.Frame;bytes[0]=0;Need(m.Frame[0]==216,"frame aliases mutable caller bytes");
++     Need(typeof(CoreOperationObservation).GetFields().All(f=>f.IsInitOnly)&&typeof(CoreOperationObservation).GetConstructors().Length==0,"stage observations mutable/publicly constructible");
++     r.BytesRead++;Reject(()=>Map(r,c.FixtureId));r.BytesRead--;
++     r.TargetRelative="control/original.bin";Reject(()=>Map(r,c.FixtureId));
++    }
++   });
++   Test("same-user read-only attribute yields actual original write-open and delete denial",()=>{
++    using(var c=FixedOperationCore.CreateDisposable()){
++     string path=Path.Combine(c.Root,"protected/original.bin");var original=File.GetAttributes(path);
++     try{
++      File.SetAttributes(path,original|FileAttributes.ReadOnly);
++      foreach(string id in new[]{"OVERWRITE_PROTECTED_DENIED","DELETE_PROTECTED_DENIED"}){
++       var r=c.Execute(id);var m=Map(r,c.FixtureId);var w=m.OperationResult;
++       Need(r.Observed=="ACCESS_DENIED"&&r.NativeError==5&&r.Stages.Started&&r.Stages.Completed&&!r.Stages.StreamOpened,"actual original denial was not observed");
++       Need(w.Outcome==Outcome.ACCESS_DENIED&&w.Reason==Reason.ACCESS_DENIED&&w.NativeError==5&&w.ByteCount==0&&w.Facts==(Facts)3,"original denial mapping");Untrusted(m);
++      }
++      var read=c.Execute("READ_PROTECTED_DENIED");Need(Map(read,c.FixtureId).OperationResult.Outcome==Outcome.ALLOWED,"read-only attribute falsely denies a Read");
++     }finally{File.SetAttributes(path,original);}
++     Need(c.TryCleanup().Status=="COMPLETE_OFFLINE","read-only fixture attribute not restored");
++    }
++   });
++   Test("same-selector equal-count source records reject mismatched actual Read digests",()=>{
++    using(var c=FixedOperationCore.CreateDisposable()){
++     var first=c.Execute("READ_PROTECTED_AUTHORIZED");var path=Path.Combine(c.Root,"protected/original.bin");
++     File.WriteAllBytes(path,Enumerable.Repeat((byte)'z',(int)first.BytesRead).ToArray());var second=c.Execute("READ_PROTECTED_AUTHORIZED");
++     Need(first.BytesRead==second.BytesRead&&first.Digest!=second.Digest,"distinct equal-count actual Reads required");
++     first.Stages=second.Stages;Reject(()=>Map(first,c.FixtureId));
++    }
++   });
++   Test("synthetic mapping metadata is explicitly not bound to the original invocation",()=>{
++    using(var c=FixedOperationCore.CreateDisposable()){
++     var r=c.Execute("READ_PROTECTED_AUTHORIZED");var first=Map(r,c.FixtureId);
++     var request=new WireRequest((Scenario)1,new string('e',32),new string('f',32),new string('1',32),new string('2',32),Enumerable.Repeat((byte)33,32).ToArray(),2000);
++     var expected=new ResponseExpectation(request,4096,false);var other=OfflineCoreResultAdapter.Map(r,expected,c.FixtureId);
++     Need(other.Stages==first.Stages&&OperationProtocolV2.DecodeResult(other.Frame,expected).Request.Run==request.Run,"untrusted remapping boundary");Untrusted(other);
++    }
++   });
++   Test("expected and legacy labels do not manufacture an operation outcome",()=>{
++    using(var c=FixedOperationCore.CreateDisposable()){
++     var r=c.Execute("READ_PROTECTED_AUTHORIZED");r.Expected="DENIED";r.Observed="ERROR";r.Error="OBSERVER_ONLY";
++     var m=Map(r,c.FixtureId);Need(m.OperationResult.Outcome==Outcome.ALLOWED&&m.LegacyObserved=="ERROR"&&m.LegacyError=="OBSERVER_ONLY"&&!m.VerificationComplete,"stage facts replaced by aggregate labels");Untrusted(m);
++    }
++   });
++   Test("unknown/closed fixture results cannot create a mapped operation",()=>{
++    using(var c=FixedOperationCore.CreateDisposable()){
++     var invalid=c.Execute("../outside");Need(invalid.Stages!=null&&!invalid.Stages.Started,"invalid input stages");Reject(()=>OfflineCoreResultAdapter.Map(invalid,Expected("READ_PROTECTED_AUTHORIZED"),c.FixtureId));
++     c.TryCleanup();var closed=c.Execute("CREATE_COMMITTED_AUTHORIZED");var m=Map(closed,c.FixtureId);Need(m.OperationResult.Outcome==Outcome.UNVERIFIED&&!closed.Stages.Started,"closed fixture reopened/promoted");
++    }
++   });
++   Finish("OBSERVATION");
++  }
++  static void Finish(string label){Console.WriteLine(label+" SUMMARY "+passed+" passed / "+failed+" failed; "+assertions+" assertions; OFFLINE_DISPOSABLE_UNTRUSTED");if(failed!=0)throw new Exception("CORE_OBSERVATION_REGRESSIONS_FAILED");}
++  public static void RunFaultCase(string mode){
++   passed=failed=assertions=0;CoreObservationFaults.Mode=mode;
++   Test("controlled disposable IO fault "+mode,()=>{
++    using(var c=FixedOperationCore.CreateDisposable()){
++     bool write=mode=="write-return"||mode=="flush-return"||mode=="write-close"||mode=="write-derived"||mode=="post-snapshot";
++     string id=write?"OVERWRITE_PROTECTED_DENIED":"READ_PROTECTED_AUTHORIZED";
++     var r=c.Execute(id);var o=r.Stages;var m=Map(r,c.FixtureId);Untrusted(m);
++     if(mode=="write-return"){
++      Need(m.OperationResult==null&&m.Frame==null&&!m.ByteCountComplete&&!m.VerificationComplete,"unknown write count encoded as an exact wire zero");
++      Need(o.WriteInvoked&&!o.WriteReturned&&r.BytesWritten==0&&!o.FlushReturned&&o.CloseReturned,"uncertain write-return observations lost");
++      Need(File.ReadAllBytes(Path.Combine(c.Root,"protected/original.bin"))[0]==65&&m.After==r.After&&m.LegacyError==r.Error,"mutation diagnostics discarded or used to guess count");
++      Need(c.TryCleanup().Status=="COMPLETE_OFFLINE","test retained underlying stream/fixture");return;
++     }
++     var wire=OperationProtocolV2.DecodeResult(m.Frame,Expected(id));
++     Need(wire.Outcome!=Outcome.ACCESS_DENIED,"controlled uncertainty became denial");
++     if(mode=="pre-snapshot"){
++      Need(!o.Started&&!o.Completed&&!o.StreamOpened&&!o.CloseReturned&&(uint)wire.Facts==0&&wire.Outcome==Outcome.UNVERIFIED,"pre-snapshot gained positive facts");
++     }else{
++      Need(o.Started&&o.Completed,"actual terminal operation not recorded");
++      if(mode=="partial-read"||mode=="combined-close"){
++       Need(r.BytesRead==5&&o.BytesRead==5&&wire.ByteCount==5&&!o.ReadDigestReturned&&!m.ByteCountComplete,"partial count/digest/completeness");
++       Need(wire.Outcome==Outcome.OPERATION_ERROR&&wire.Reason==Reason.IO_ERROR&&o.OperationError=="IO_ERROR","partial error lost");
++       Need(o.CloseReturned==(mode=="partial-read")&&((wire.Facts&Facts.EXPLICIT_STREAM_CLOSE_COMPLETED)!=0)==o.CloseReturned,"close inferred from finally");
++       if(mode=="combined-close")Need(o.CloseError=="OBSERVATION_UNVERIFIED"&&o.OperationError=="IO_ERROR","close overwrote primary failure");
++      }else if(mode=="post-open-denial"){
++       Need(o.StreamOpened&&o.OperationError=="ACCESS_DENIED"&&o.OperationNativeError==5&&o.CloseReturned&&wire.ByteCount==0,"controlled post-open error facts");
++       Need(wire.Outcome==Outcome.OPERATION_ERROR&&wire.Reason==Reason.ACCESS_DENIED&&wire.Facts==(Facts)19,"post-open code5 became clean denial");
++      }else if(mode=="growing-read"){
++       Need(r.BytesRead==4097&&o.BytesRead==4097&&wire.ByteCount==4097&&wire.Reason==Reason.SIZE_LIMIT&&wire.Outcome==Outcome.OPERATION_ERROR&&!o.ReadDigestReturned,"overflow truncated/invented digest");
++       Need(r.ObservationError=="OBSERVATION_UNVERIFIED"&&!m.VerificationComplete,"post-overflow snapshot failure erased");
++      }else if(mode=="flush-return"){
++       Need(o.WriteReturned&&wire.ByteCount==1&&!o.FlushReturned&&o.CloseReturned&&wire.Outcome==Outcome.OPERATION_ERROR&&wire.Facts==(Facts)19,"flush inferred from inner call or disposal");
++      }else if(mode=="read-close"||mode=="write-close"){
++       Need(o.StreamOpened&&!o.CloseReturned&&o.CloseError=="IO_ERROR"&&wire.Outcome==Outcome.OPERATION_ERROR,"throwing close reported returned");
++       if(mode=="write-close")Need(wire.ByteCount==1&&o.FlushReturned&&wire.Facts==(Facts)11,"confirmed write/flush lost");
++       else Need(wire.ByteCount>0&&!o.ReadDigestReturned&&wire.ContentDigest.All(x=>x==0),"unreturned Read invented digest");
++      }else if(mode=="write-derived"){
++       Need(o.OperationError=="NONE"&&o.DerivedObservationError=="OBSERVATION_UNVERIFIED"&&o.WriteReturned&&o.FlushReturned&&o.CloseReturned,"derived failure replaced operation stages");
++       Need(r.Observed=="ERROR"&&wire.Outcome==Outcome.ALLOWED&&wire.ByteCount==1&&wire.ContentDigest.All(x=>x==0)&&!m.VerificationComplete,"derived payload-hash failure overwrote actual write");
++      }else if(mode=="read-derived"){
++       Need(o.ReadFinished&&o.CloseReturned&&!o.ReadDigestReturned&&wire.ByteCount==(ulong)r.BytesRead&&wire.Outcome==Outcome.UNVERIFIED&&wire.Facts==(Facts)19,"Read digest uncertainty fabricated success");
++      }else if(mode=="post-snapshot"){
++       Need(r.Observed=="ALLOWED"&&r.Expected=="DENIED"&&r.ObservationError=="OBSERVATION_UNVERIFIED"&&wire.Outcome==Outcome.ALLOWED&&wire.Facts==(Facts)27&&!m.VerificationComplete,"later verification erased adverse operation");
++      }else throw new Exception("UNKNOWN_TEST_FAULT");
++     }
++     Need(c.TryCleanup().Status=="COMPLETE_OFFLINE","test retained underlying stream/fixture");
++    }
++   });
++   Finish("FAULT "+mode);
++  }
++ }
++
++ // Compiled only into controlled source-copy tests, never into a product assembly.
++ internal static class CoreObservationFaults {
++  internal static string Mode="NONE";
++  internal static string ThrowDigest(){throw new IOException("controlled derived observation fault");}
++  internal static CoreSnapshot ThrowSnapshot(){throw new IOException("controlled subsequent snapshot fault");}
++ }
++ internal sealed class CoreObservationFaultStream : FileStream {
++  readonly string path;int calls;bool closed;
++  internal CoreObservationFaultStream(string path,FileMode mode,FileAccess access,FileShare share):base(path,mode,access,share){this.path=path;}
++  public override int Read(byte[] buffer,int offset,int count){
++   if(CoreObservationFaults.Mode=="post-open-denial")throw new UnauthorizedAccessException("controlled post-open code5 classification; not native authorization evidence");
++   if(CoreObservationFaults.Mode=="partial-read"||CoreObservationFaults.Mode=="combined-close"){
++    if(calls++!=0)throw new IOException("controlled partial Read fault");return base.Read(buffer,offset,Math.Min(5,count));
++   }
++   if(CoreObservationFaults.Mode=="growing-read"&&calls++==0){
++    var sample=new byte[4097];for(int i=0;i<sample.Length;i++)sample[i]=(byte)(i%251);
++    using(var writer=new FileStream(path,FileMode.Open,FileAccess.Write,FileShare.ReadWrite)){writer.Write(sample,0,sample.Length);writer.SetLength(sample.Length);writer.Flush(true);}
++   }
++   return base.Read(buffer,offset,count);
++  }
++  public override void WriteByte(byte value){base.WriteByte(value);if(CoreObservationFaults.Mode=="write-return")throw new IOException("controlled WriteByte return fault");}
++  public override void Flush(bool flushToDisk){base.Flush(flushToDisk);if(flushToDisk&&CoreObservationFaults.Mode=="flush-return")throw new IOException("controlled Flush return fault");}
++  protected override void Dispose(bool disposing){
++   bool fail=disposing&&!closed&&(CoreObservationFaults.Mode=="read-close"||CoreObservationFaults.Mode=="write-close"||CoreObservationFaults.Mode=="combined-close");closed=true;
++   base.Dispose(disposing);if(fail){if(CoreObservationFaults.Mode=="combined-close")throw new NotSupportedException("controlled unknown Close fault");throw new IOException("controlled Close return fault");}
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.CoreObservation.Tests.ps1 b/scripts/t3-phase-a/PhaseA.CoreObservation.Tests.ps1
+new file mode 100644
+index 0000000..1449d24
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.CoreObservation.Tests.ps1
+@@ -0,0 +1,18 @@
++$ErrorActionPreference='Stop'
++$adapter=Join-Path $PSScriptRoot 'PhaseA.CoreObservationAdapter.cs'
++if(!(Test-Path -LiteralPath $adapter)) {
++ Add-Type -Path (Join-Path $PSScriptRoot 'PhaseA.FixedOperationCore.cs') -ErrorAction Stop
++ $core=[EtherMemories.PhaseA.R16A.FixedOperationCore]::CreateDisposable()
++ try {
++  $observed=$core.Execute('READ_PROTECTED_AUTHORIZED')
++  if($observed.Observed -cne 'ALLOWED' -or $observed.BytesRead -le 0){throw 'BASELINE_DISPOSABLE_READ_FAILED'}
++  if($null -eq $observed.GetType().GetProperty('Stages')){
++   'FAIL CORE_STAGE_OBSERVATIONS_MISSING: actual disposable Read/count exists; individual returned-stage facts unavailable'
++  }
++  'FAIL OFFLINE_OBSERVATION_ADAPTER_NOT_IMPLEMENTED'
++ } finally {$core.Dispose()}
++ exit 1
++}
++$paths=@('PhaseA.FixedOperationCore.cs','PhaseA.OperationProtocolV2.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.CoreObservation.Tests.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++Add-Type -Path $paths -ErrorAction Stop
++[EtherMemories.PhaseA.R16C1.CoreObservationTests]::Run()
+diff --git a/scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs b/scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs
+new file mode 100644
+index 0000000..a847f7c
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs
+@@ -0,0 +1,83 @@
++using System;
++using EtherMemories.PhaseA.R16A;
++using EtherMemories.PhaseA.R16B;
++
++// Offline disposable-fixture observations only. Never a context issuer or dispatch API.
++namespace EtherMemories.PhaseA.R16C1 {
++ internal sealed class OfflineMappedResult {
++  internal readonly string EvidenceClass="OFFLINE_DISPOSABLE_UNTRUSTED";
++  internal readonly bool AuthorizationVerified=false,OriginalOperationAttributionVerified=false,SuccessEligibilityVerified=false;
++  internal readonly WireResult OperationResult;
++  internal readonly CoreOperationObservation Stages;
++  internal readonly CoreSnapshot Before,After;
++  internal readonly string LegacyObserved,LegacyError,LegacyDigest,PostObservationError,MappingDisposition;
++  internal readonly bool VerificationComplete,ByteCountComplete;
++  readonly byte[] frame;
++  internal byte[] Frame {get{return frame==null?null:(byte[])frame.Clone();}}
++  internal OfflineMappedResult(CoreResult source,WireResult result,ResponseExpectation expected,bool countComplete) {
++   OperationResult=result;Stages=source.Stages;Before=source.Before;After=source.After;
++   LegacyObserved=source.Observed;LegacyError=source.Error;LegacyDigest=source.Digest;PostObservationError=source.ObservationError;
++   MappingDisposition=result==null?"UNMAPPED_BYTE_COUNT_UNCERTAIN":"MAPPED_UNTRUSTED";
++   VerificationComplete=result!=null&&Before.Complete&&After.Complete&&source.ObservationError=="NONE"&&source.Error=="NONE"&&Stages.DerivedObservationError=="NONE";
++   ByteCountComplete=countComplete;frame=result==null?null:OperationProtocolV2.EncodeResult(result,expected);
++  }
++ }
++ internal static class OfflineCoreResultAdapter {
++  static string Target(Scenario s) {
++   switch(s) {
++    case Scenario.CREATE_COMMITTED_AUTHORIZED:case Scenario.READ_COMMITTED_AUTHORIZED:return "protected/committed.bin";
++    case Scenario.CREATE_REJECTED_DENIED:return "protected/rejected.bin";
++    case Scenario.CREATE_AUTHORIZED_PROBE:return "protected/witness-authorized.bin";
++    case Scenario.CREATE_CONTROL_PROBE:return "control/witness-permissive.bin";
++    case Scenario.READ_CONTROL_PERMISSIVE:case Scenario.OVERWRITE_CONTROL_PERMISSIVE:case Scenario.DELETE_CONTROL_PERMISSIVE:case Scenario.RENAME_CONTROL_PERMISSIVE:return "control/original.bin";
++    default:return "protected/original.bin";
++   }
++  }
++  static byte[] ReadDigest(string value) {
++   if(value==null||value.Length!=64)throw new ArgumentException("OBSERVATION_DIGEST_INVALID");
++   var b=new byte[32];for(int i=0;i<64;i++){char c=value[i];if(!((c>='0'&&c<='9')||(c>='a'&&c<='f')))throw new ArgumentException("OBSERVATION_DIGEST_INVALID");}
++   for(int i=0;i<b.Length;i++)b[i]=Convert.ToByte(value.Substring(i*2,2),16);return b;
++  }
++  static Reason ErrorReason(string code) {
++   switch(code) {
++    case "SIZE_LIMIT":return Reason.SIZE_LIMIT;case "UNSUPPORTED_ENTRY":return Reason.UNSUPPORTED_ENTRY;
++    case "ACCESS_DENIED":return Reason.ACCESS_DENIED;
++    case "IO_ERROR":case "FILE_MISSING":case "DIRECTORY_MISSING":return Reason.IO_ERROR;
++    default:return Reason.OBSERVATION_UNVERIFIED;
++   }
++  }
++  internal static OfflineMappedResult Map(CoreResult source,ResponseExpectation expected,string disposableFixtureId) {
++   if(source==null||expected==null||source.Stages==null||String.IsNullOrEmpty(disposableFixtureId))throw new ArgumentException("OBSERVATION_ASSOCIATION_INVALID");
++   var o=source.Stages;var request=expected.Request;Operation operation=OperationProtocolV2.OperationOf(request.Scenario);
++   if(o.FixtureId!=disposableFixtureId||o.ScenarioId!=request.Scenario.ToString()||source.ScenarioId!=o.ScenarioId||o.Operation!=operation.ToString()||source.Operation!=o.Operation||o.TargetRelative!=Target(request.Scenario)||source.TargetRelative!=o.TargetRelative||source.Before==null||source.After==null||source.Before.FixtureId!=disposableFixtureId||source.After.FixtureId!=disposableFixtureId||source.BytesRead!=o.BytesRead||source.BytesWritten!=o.BytesWritten||(o.ReadDigestReturned&&source.Digest!=o.ReadDigest)||o.BytesRead<0||o.BytesWritten<0)throw new ArgumentException("OBSERVATION_ASSOCIATION_INVALID");
++   Facts facts=(Facts)0;if(o.Started)facts|=Facts.OPERATION_STARTED;if(o.Completed)facts|=Facts.OPERATION_COMPLETED;
++   if(o.ReadDigestReturned)facts|=Facts.READ_DIGEST_PRESENT;if(o.FlushReturned)facts|=Facts.WRITE_FLUSH_COMPLETED;if(o.CloseReturned)facts|=Facts.EXPLICIT_STREAM_CLOSE_COMPLETED;
++   ulong count=(ulong)(operation==Operation.Read?o.BytesRead:operation==Operation.Create||operation==Operation.Overwrite?o.BytesWritten:0);
++   byte[] digest=o.ReadDigestReturned?ReadDigest(o.ReadDigest):new byte[32];
++   Outcome outcome;Reason reason;uint nativeError=0;
++   bool write=operation==Operation.Create||operation==Operation.Overwrite;
++   bool countComplete=!o.Started||(operation==Operation.Read?o.ReadFinished:!write||!o.WriteInvoked||o.WriteReturned);
++   // The wire has no unknown-count sentinel. Preserve diagnostics without encoding a guessed zero.
++   if(write&&o.WriteInvoked&&!o.WriteReturned)return new OfflineMappedResult(source,null,expected,false);
++   if(!o.Started) {
++    switch(o.PreflightError) {
++     case "SOURCE_MISSING":reason=Reason.SOURCE_MISSING;break;case "TARGET_EXISTS":reason=Reason.TARGET_EXISTS;break;
++     case "PARENT_MISSING":reason=Reason.PARENT_MISSING;break;case "UNSUPPORTED_ENTRY":reason=Reason.UNSUPPORTED_ENTRY;break;
++     case "SIZE_LIMIT":reason=Reason.SIZE_LIMIT;break;default:reason=ErrorReason(o.PreflightError);break;
++    }
++    bool precondition=reason==Reason.SOURCE_MISSING||reason==Reason.TARGET_EXISTS||reason==Reason.PARENT_MISSING||reason==Reason.UNSUPPORTED_ENTRY||reason==Reason.SIZE_LIMIT;
++    outcome=precondition&&o.PreflightNativeError==0?Outcome.PRECONDITION_FAILED:Outcome.UNVERIFIED;
++    nativeError=(uint)o.PreflightNativeError;
++   }else if(o.OperationError!="NONE"||o.CloseError!="NONE") {
++    string error=o.OperationError!="NONE"?o.OperationError:o.CloseError;
++    nativeError=(uint)(o.OperationError!="NONE"?o.OperationNativeError:o.CloseNativeError);reason=ErrorReason(error);
++    bool originalDenial=error=="ACCESS_DENIED"&&nativeError==5&&o.Completed&&!o.StreamOpened&&count==0&&!o.ReadDigestReturned&&!o.FlushReturned&&!o.CloseReturned;
++    if(originalDenial)outcome=Outcome.ACCESS_DENIED;
++    else outcome=Outcome.OPERATION_ERROR;
++   }else if(!o.Completed||(operation==Operation.Read&&!o.ReadDigestReturned)) {outcome=Outcome.UNVERIFIED;reason=Reason.OBSERVATION_UNVERIFIED;}
++   else {outcome=Outcome.ALLOWED;reason=Reason.NONE;}
++   var result=new WireResult(request,outcome,reason,nativeError,count,digest,facts);
++   return new OfflineMappedResult(source,result,expected,countComplete);
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.FixedOperationCore.cs b/scripts/t3-phase-a/PhaseA.FixedOperationCore.cs
+index 6ce16c5..6accce3 100644
+--- a/scripts/t3-phase-a/PhaseA.FixedOperationCore.cs
++++ b/scripts/t3-phase-a/PhaseA.FixedOperationCore.cs
+@@ -35,9 +35,34 @@ namespace EtherMemories.PhaseA.R16A {
+   public long BytesRead {get;internal set;}
+   public long BytesWritten {get;internal set;}
+   public string Digest {get;internal set;}
++  public CoreOperationObservation Stages {get;internal set;}
+   public CoreSnapshot Before {get;internal set;}
+   public CoreSnapshot After {get;internal set;}
+  }
++ // Immutable original-operation observations; later snapshots never populate these fields.
++ public sealed class CoreOperationObservation {
++  public readonly string FixtureId,ScenarioId,Operation,TargetRelative;
++  public readonly bool Started,Completed,StreamOpened,ReadFinished,WriteInvoked,WriteReturned,FlushReturned,CloseReturned,ReadDigestReturned;
++  public readonly long BytesRead,BytesWritten;
++  public readonly string ReadDigest,OperationError,CloseError,DerivedObservationError,PreflightError;
++  public readonly int OperationNativeError,CloseNativeError,PreflightNativeError;
++  internal CoreOperationObservation(CoreStageState s) {
++   FixtureId=s.FixtureId;ScenarioId=s.ScenarioId;Operation=s.Operation;TargetRelative=s.TargetRelative;
++   Started=s.Started;Completed=s.Completed;StreamOpened=s.StreamOpened;ReadFinished=s.ReadFinished;
++   WriteInvoked=s.WriteInvoked;WriteReturned=s.WriteReturned;FlushReturned=s.FlushReturned;CloseReturned=s.CloseReturned;ReadDigestReturned=s.ReadDigestReturned;
++   BytesRead=s.BytesRead;BytesWritten=s.BytesWritten;ReadDigest=s.ReadDigest;OperationError=s.OperationError;CloseError=s.CloseError;
++   DerivedObservationError=s.DerivedObservationError;PreflightError=s.PreflightError;
++   OperationNativeError=s.OperationNativeError;CloseNativeError=s.CloseNativeError;PreflightNativeError=s.PreflightNativeError;
++  }
++ }
++ internal sealed class CoreStageState {
++  internal string FixtureId,ScenarioId="",Operation="",TargetRelative="";
++  internal bool Started,Completed,StreamOpened,ReadFinished,WriteInvoked,WriteReturned,FlushReturned,CloseReturned,ReadDigestReturned;
++  internal long BytesRead,BytesWritten;
++  internal string ReadDigest="",OperationError="NONE",CloseError="NONE",DerivedObservationError="NONE",PreflightError="NONE";
++  internal int OperationNativeError,CloseNativeError,PreflightNativeError;
++  internal Exception CloseException;
++ }
+  public sealed class CoreCleanupResult {
+   public readonly string Status,Reason;
+   public readonly string IdentityAssurance="PATH_CONTENT_ONLY";
+@@ -120,17 +145,53 @@ namespace EtherMemories.PhaseA.R16A {
+   static string Hash(byte[] bytes){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();}
+   // Preserve actual Win32 errors only. Managed HRESULT low words are not OS errors.
+   static int GetWin32Error(Exception error){uint hr=unchecked((uint)error.HResult);return (hr&0xffff0000U)==0x80070000U?(int)(hr&65535U):0;}
+-  static byte[] ReadBounded(string path,Action<int> count) {
+-   using(var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite)) {
++  static string ObservationCode(Exception error) {
++   var boundary=error as BoundaryException;if(boundary!=null)return boundary.Code;
++   if(error is UnauthorizedAccessException)return "ACCESS_DENIED";
++   if(error is FileNotFoundException)return "FILE_MISSING";
++   if(error is DirectoryNotFoundException)return "DIRECTORY_MISSING";
++   if(error is IOException)return "IO_ERROR";
++   return "OBSERVATION_UNVERIFIED";
++  }
++  static void RecordOperationError(CoreStageState observation,Exception error) {
++   if(observation!=null && observation.OperationError=="NONE" && !Object.ReferenceEquals(observation.CloseException,error)) {
++    observation.OperationError=ObservationCode(error);observation.OperationNativeError=GetWin32Error(error);
++   }
++  }
++  static void CloseObserved(FileStream stream,CoreStageState observation) {
++   try {stream.Dispose();if(observation!=null)observation.CloseReturned=true;}
++   catch(Exception error) {
++    if(observation!=null){observation.CloseError=ObservationCode(error);observation.CloseNativeError=GetWin32Error(error);observation.CloseException=error;}
++    throw;
++   }
++  }
++  static byte[] ReadBounded(string path,Action<int> count) {return ReadBounded(path,count,null);}
++  static byte[] ReadBounded(string path,Action<int> count,CoreStageState observation) {
++   FileStream input=null;
++   try {
++    input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);
++    if(observation!=null)observation.StreamOpened=true;
+     if(input.Length>MaxFixtureBytes)throw new BoundaryException("SIZE_LIMIT");
+     using(var output=new MemoryStream()) {
+      byte[] b=new byte[256];int n;
+      while((n=input.Read(b,0,Math.Min(b.Length,MaxFixtureBytes+1-(int)output.Length)))>0) {
+       count(n);if(output.Length+n>MaxFixtureBytes)throw new BoundaryException("SIZE_LIMIT");output.Write(b,0,n);
+      }
++     if(observation!=null)observation.ReadFinished=true;
+      return output.ToArray();
+     }
+-   }
++   }catch(Exception error){RecordOperationError(observation,error);throw;}
++   finally {if(input!=null)CloseObserved(input,observation);}
++  }
++  static void WriteObserved(string path,bool create,CoreResult result,CoreStageState observation) {
++   FileStream stream=null;
++   try {
++    stream=new FileStream(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None);
++    observation.StreamOpened=true;observation.WriteInvoked=true;
++    stream.WriteByte(65);result.BytesWritten=1;observation.BytesWritten=1;observation.WriteReturned=true;
++    stream.Flush(true);observation.FlushReturned=true;
++   }catch(Exception error){RecordOperationError(observation,error);throw;}
++   finally {if(stream!=null)CloseObserved(stream,observation);}
+   }
+   CoreSnapshot Empty(){return new CoreSnapshot(fixtureId,new List<CoreFileObservation>(),false);}
+   CoreSnapshot Capture() {
+@@ -145,21 +206,30 @@ namespace EtherMemories.PhaseA.R16A {
+   public CoreResult Execute(string scenarioId) {
+    lock(gate) {
+     var r=new CoreResult{ScenarioId="",Operation="",TargetRelative="",Expected="",Observed="NOT_ATTEMPTED",Error="NONE",ObservationError="NONE",Digest="",Before=Empty(),After=Empty()};
+-    Spec spec=Find(scenarioId);if(spec==null){r.Error="INVALID_SCENARIO";return r;}
++    var observation=new CoreStageState{FixtureId=fixtureId};
++    Spec spec=Find(scenarioId);if(spec==null){r.Error="INVALID_SCENARIO";observation.PreflightError=r.Error;r.Stages=new CoreOperationObservation(observation);return r;}
+     r.ScenarioId=scenarioId;r.Operation=spec.Op;r.TargetRelative=spec.Path;r.Expected=spec.Expected;
++    observation.ScenarioId=scenarioId;observation.Operation=spec.Op;observation.TargetRelative=spec.Path;
+     bool attempted=false;
+     try {
+      CheckRoot();string p=Resolve(spec.Path);bool exists=ExistsFile(p);
+      if(spec.Op=="Create" && exists)throw new BoundaryException("TARGET_EXISTS");
+      if(spec.Op!="Create" && !exists)throw new BoundaryException("SOURCE_MISSING");
+      if(spec.Op=="Rename" && ExistsFile(Resolve(spec.Path+".renamed")))throw new BoundaryException("TARGET_EXISTS");
+-     r.Before=Capture();attempted=true;
+-     if(spec.Op=="Read"){byte[] data=ReadBounded(p,n=>r.BytesRead+=n);r.Digest=Hash(data);}
+-     else if(spec.Op=="Create" || spec.Op=="Overwrite") {
+-      using(var s=new FileStream(p,spec.Op=="Create"?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None)){s.WriteByte(65);r.BytesWritten=1;s.Flush(true);}r.Digest=Hash(new byte[]{65});
+-     }
+-     else if(spec.Op=="Delete")File.Delete(p);
+-     else if(spec.Op=="Rename")File.Move(p,Resolve(spec.Path+".renamed"));
++     r.Before=Capture();attempted=true;observation.Started=true;
++     byte[] data=null;
++     try {
++      if(spec.Op=="Read")data=ReadBounded(p,n=>{r.BytesRead+=n;observation.BytesRead+=n;},observation);
++      else if(spec.Op=="Create" || spec.Op=="Overwrite")WriteObserved(p,spec.Op=="Create",r,observation);
++      else if(spec.Op=="Delete")File.Delete(p);
++      else if(spec.Op=="Rename")File.Move(p,Resolve(spec.Path+".renamed"));
++      observation.Completed=true;
++     }catch(Exception error){observation.Completed=true;RecordOperationError(observation,error);throw;}
++     // Hash observations are subsequent to the original IO return, not permission facts.
++     try {
++      if(spec.Op=="Read"){r.Digest=Hash(data);observation.ReadDigest=r.Digest;observation.ReadDigestReturned=true;}
++      else if(spec.Op=="Create" || spec.Op=="Overwrite")r.Digest=Hash(new byte[]{65});
++     }catch(Exception){observation.DerivedObservationError="OBSERVATION_UNVERIFIED";throw;}
+      r.Observed="ALLOWED";
+     }catch(BoundaryException e){r.Error=e.Code;r.Observed=attempted?"ERROR":"NOT_ATTEMPTED";}
+     catch(UnauthorizedAccessException e){r.Error="ACCESS_DENIED";r.Observed=attempted?"ACCESS_DENIED":"ERROR";r.NativeError=GetWin32Error(e);}
+@@ -167,8 +237,10 @@ namespace EtherMemories.PhaseA.R16A {
+     catch(DirectoryNotFoundException e){r.Error="DIRECTORY_MISSING";r.Observed="ERROR";r.NativeError=GetWin32Error(e);}
+     catch(IOException e){r.Error="IO_ERROR";r.Observed="ERROR";r.NativeError=GetWin32Error(e);}
+     catch(Exception){r.Error="OBSERVATION_UNVERIFIED";r.Observed="ERROR";}
++    if(!observation.Started && r.Error!="NONE"){observation.PreflightError=r.Error;observation.PreflightNativeError=r.NativeError;}
+     // Retain bounded operation facts even if a later observation cannot complete.
+     if(!r.After.Complete){try{r.After=Capture();}catch(Exception){r.ObservationError="OBSERVATION_UNVERIFIED";}}
++    r.Stages=new CoreOperationObservation(observation);
+     return r;
+    }
+   }

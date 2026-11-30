@@ -1,0 +1,41 @@
+R16C.1 IMPLEMENTATION REPORT
+DISPOSITION: CORE_OBSERVATION_ADAPTER_VERIFIED_OFFLINE
+BASELINE: 131fda90a3f9628ce76d8dad9894f5941d755c75
+BRANCH: dev/v0.8.0-t3-r16c-integration
+SCOPE: immutable actual-return/core-error observations and isolated untrusted result mapping.
+CORE_SHA256: 7D6B6BEE44ABDBD0982DCFD841C9A70311E52982EF113C178BA5405015AE2D67
+ADAPTER_SHA256: 3E8C60C5DA4C27C6C15072EEF7314526B45CCB8741F9C89B3D102A21F6B25DA8
+SOURCE_TEST_PATCH_SHA256: A2C18B25B518CAC1DFBA73693BE98615BE18F897576B982BC992F0F76CF52C3C
+OFFLINE_LIBRARY_SHA256: AA8F36B5B6EAEE04836BFB0D5504C7ABF94D43B23BA254280F6B1482939CC3A4
+PRIVATE_EVIDENCE_ARCHIVE_SHA256: D16F8C20B0FEE0822D2A0115AC8EDB437D78B2BBB0CE80241E4A9FCB1EE7FE1E
+SOURCE: core observation delta83added/11removed;4 new adapter/test/runner files;4 metadata attribute lines.
+OBSERVATIONS: actual call returns/terminal exceptions, confirmed counts, primary/close/derived/snapshot diagnostics retained; no expected/snapshot/finally inference.
+UNKNOWN_WRITE_COUNT: no result/frame; never guess0 or infer1 from snapshot.
+READ_DIGEST: actual Read only; duplicate digest consistency enforced; legacy write payload hash stays diagnostic and wire digest stayszero.
+OFFLINE_ADAPTER:24groups/171assertions PASS;12faults/69assertions PASS; independent fresh reruns PASS.
+CORE_COMPATIBILITY: original30/0 PASS, fifteen scenarios and existing aggregate/fixture/cleanup behavior preserved.
+V2_COMPATIBILITY: unchanged34groups/2304assertions PASS;172/220bytes.
+V1_COMPATIBILITY:16checks plusCONTROLLED_WAIT/startup and production-closed guards PASS;74/71bytes.
+COMPILATION_PARSE: canonical and standalone PASS;165PowerShell files parse;typecheck/build PASS.
+PROJECT_INITIAL:4 existing5000ms timeouts,1256passed1skipped;failure retained, root cause INSUFFICIENT_EVIDENCE.
+PROJECT_DIAGNOSTIC: unchanged isolated38/38 PASS.
+PROJECT_FULL_RETRY: standard npm test PASS61files/1260tests/1skipped;exit0;402.45s;no threshold/assertion changes.
+PATCH_REPLAY: all6 source/metadata paths byte-exact with command-scoped core.autocrlf=false.
+INDEPENDENT_REVIEW: R1/R2/R3 resolved;no open source findings; exact five source hashes in review.
+PRESERVATION: approved pair, v2/v1, controller/admission/canonical loader, CHECKPOINT_4, R16B private archive,26pins and8frozen archives unchanged.
+PROVENANCE_LIMIT: supplied synthetic request IDs/budget/digest are not invocation-bound; same-selector remapping is untrusted and confers no authority.
+REMAINING_SCOPE: seven proposed integration components map59 existing adopted IDs to exact R13 wording/gates; no requirements reconstructed and no future scope authorized.
+STANDARD_CI: unchanged project CI; exact post-push commit/run result belongs to the final handoff receipt.
+NEXT_REVIEW_REQUIRES_SEPARATE_SCOPE: actual authority/context producers, approved worker, held actor/factory/fixture/lifecycle composition and only relied-upon claim-specific FIX006 evidence.
+WA=PENDING
+IA=PENDING
+PS=PENDING
+TRUSTED_CONTEXT_ISSUER=NOT_IMPLEMENTED
+PRODUCTION_INTEGRATION=HOLD
+FIX_005=BLOCKED
+FIX_006=INCOMPLETE
+NATIVE_EXECUTION=HOLD
+LIVE=UNVERIFIED
+T3_ACCEPTANCE=HOLD
+RELEASE=NOT_AUTHORIZED
+No production provisioning/native activation/FIX006 expansion/runtime repin/force-push/merge/release.

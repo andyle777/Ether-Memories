@@ -1,0 +1,267 @@
+{
+  "disposition": "CORE_OBSERVATION_ADAPTER_VERIFIED_OFFLINE",
+  "baseline": "131fda90a3f9628ce76d8dad9894f5941d755c75",
+  "branch": "dev/v0.8.0-t3-r16c-integration",
+  "scope": "Actual managed synchronous operation observations on disposable fixtures and isolated untrusted wire mapping; no production/native authority",
+  "observationSuite": {
+    "groupsPassed": 24,
+    "failed": 0,
+    "assertions": 171
+  },
+  "controlledFaultSuite": {
+    "casesPassed": 12,
+    "failed": 0,
+    "assertions": 69,
+    "independentRerun": "PASS",
+    "workingSourceUnchanged": true,
+    "scope": "Actual ordinary disposable IO plus deliberately injected copied-source failures, not native authorization evidence"
+  },
+  "cases": [
+    "partial-read",
+    "growing-read",
+    "read-close",
+    "combined-close",
+    "post-open-denial",
+    "write-return",
+    "flush-return",
+    "write-close",
+    "write-derived",
+    "read-derived",
+    "post-snapshot",
+    "pre-snapshot"
+  ],
+  "unknownWriteCount": "UNMAPPED_BYTE_COUNT_UNCERTAIN; no wire result/frame, retained original diagnostics; no guessed0/1",
+  "partialRead": "Actual returned prefix and4097 overflow count preserved; digest absent unless actually computed",
+  "association": "Fixture/selector/fixed target/operation/count and present Read-digest consistency only; synthetic request metadata is supplied after IO and not invocation-bound",
+  "compatibility": {
+    "originalCoreCases": {
+      "passed": 30,
+      "failed": 0
+    },
+    "originalV2": {
+      "groupsPassed": 34,
+      "assertions": 2304,
+      "failed": 0
+    },
+    "v1": "16 unchanged checks plus in-memory CONTROLLED_WAIT/startup;74/71 bytes unchanged",
+    "productionGuards": "PASS; no launch/fallback",
+    "canonicalCompilation": "PASS original type set and loader unchanged",
+    "powerShellParsed": 165,
+    "standaloneCompilation": "PASS core+codec+adapter without test utilities"
+  },
+  "typecheck": "PASS",
+  "build": "PASS",
+  "project": {
+    "initial": {
+      "command": "npm test",
+      "exitCode": 1,
+      "durationSeconds": 525.25,
+      "filesPassed": 60,
+      "filesFailed": 1,
+      "testsPassed": 1256,
+      "testsFailed": 4,
+      "skipped": 1,
+      "file": "tests/recovery-mutation-index.test.ts",
+      "failures": [
+        "detects a duplicate whose first record is at the beginning",
+        "fails explicitly as a resource limit instead of silently forgetting records",
+        "sweeps stale artifacts, cleans only its own files and leaves foreign files alone",
+        "manifest watermark growth/update never exceeds the cap and never doubles physically"
+      ],
+      "reason": "Each exceeded its unchanged default 5000ms test timeout",
+      "rootCause": "INSUFFICIENT_EVIDENCE",
+      "contentionHypothesis": "Plausible during concurrent test/compilation IO, not demonstrated as root cause"
+    },
+    "diagnostic": {
+      "command": "npm test -- tests/recovery-mutation-index.test.ts",
+      "exitCode": 0,
+      "filesPassed": 1,
+      "testsPassed": 38,
+      "durationSeconds": 30.73
+    },
+    "fullRetry": {
+      "command": "npm test",
+      "exitCode": 0,
+      "filesPassed": 61,
+      "testsPassed": 1260,
+      "skipped": 1,
+      "durationSeconds": 402.45
+    },
+    "sourceTestsLockAndConfigUnchanged": true,
+    "testThresholdsAssertionsOperationBudgetsChanged": false,
+    "passingRerunsProveRootCause": false
+  },
+  "independentReview": {
+    "openCritical": 0,
+    "openImportant": 0,
+    "openMinor": 0,
+    "sha256": "7F7E6597D75E701E4F967F9A72A1238B4E58F761E88447D51A6B338A0702B200"
+  },
+  "failuresAndRepairs": [
+    {
+      "case": "Baseline missing stages/adapter",
+      "record": "baseline-observation-gap-red.log; specified-observation-red.log",
+      "repair": "Actual disposable Read demonstrated absence before source implementation; individual new suite assertions did not execute in these guard failures"
+    },
+    {
+      "case": "First test compile signed/unsigned count comparison",
+      "record": "first-observation-implementation.log",
+      "repair": "Test compares the known nonnegative core count as ulong; no assertion weakened"
+    },
+    {
+      "case": "Initial forcedCRLF edit",
+      "record": "CORE-EOL-CORRECTION.json",
+      "repair": "Restored exact baselineLF convention; no semantic change; bounded core diff83added/11removed"
+    },
+    {
+      "case": "R1 unknown write count serialized as zero",
+      "record": "r1-unknown-count-red; faults-r1-green; faults-final",
+      "repair": "Withhold standalone frame and wire result; retain uncertainty, confirmed counters and original/adverse diagnostics"
+    },
+    {
+      "case": "R2 clean-denial coverage",
+      "record": "r3-normal-green.log; faults-final",
+      "repair": "Actual DOS-readonly original write-open/Delete denial plus controlled post-open5 exclusion; restore attribute; no ACL/identity provisioning"
+    },
+    {
+      "case": "R3 equal-count Read records with mismatched digest",
+      "record": "r3-source-digest-red.log -> r3-normal-green.log",
+      "repair": "Reject stage/aggregate Read-digest disagreement only where the actual digest was returned; never use a write payload hash"
+    },
+    {
+      "case": "Initial four unchanged project timeouts",
+      "record": "PROJECT-RESULTS.json",
+      "repair": "Isolated38 and complete1260 rerun pass at unchanged thresholds; root cause INSUFFICIENT_EVIDENCE; no claim of a code repair"
+    }
+  ],
+  "preservation": {
+    "baseline": "131fda90a3f9628ce76d8dad9894f5941d755c75",
+    "onlyExistingTrackedContentChanges": [
+      "Four metadata attribute lines",
+      "Core observation additions (83 added/11 removed lines)"
+    ],
+    "runtimePinsVerified": 26,
+    "frozenArchivesVerified": 8,
+    "R16BPrivateArchivePreserved": true,
+    "unchangedFiles": [
+      {
+        "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs",
+        "sha256": "27300FC883351CE09B46AB40A3E13AB4BC7CC5EE3609E729DA65674182704619"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.cs",
+        "sha256": "B2B83918AF465409FA1BF98573480B91E936B0212B12DA1031F1B239811D24FF"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.TransportProtocol.cs",
+        "sha256": "855385B23E27039B017C74C3073BB4E1D7AEA5151036BBCD1E73E6E8B37F6B41"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "sha256": "AA9633A4B23653F4978E970E42E89AEA8F2A97D3ACA4EE63EDA946254465B65B"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.IndependentControl.cs",
+        "sha256": "5E58E1C92B8CD9CD5B2EF6E78FF8C278E5A7873886A29E6273912A4185626D20"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1",
+        "sha256": "B21B6B796D8611A1139D0FBCFCC8D0522CEC23A706DEAE51F52E11B05B017FF0"
+      },
+      {
+        "path": "scripts/t3-phase-a/GATE-B-003-BUILD-HASHES.sha256",
+        "sha256": "57BD1311D819301220263C506127C66FACE58808CA957777835CFC9B92DB671A"
+      },
+      {
+        "path": "docs/t3/checkpoints/CHECKPOINT-4.json",
+        "sha256": "5B5880B5CD92D865F4853E7E7B491E7A2C69B76F1B1F1E112F8566A9D7F1E831"
+      },
+      {
+        "path": "docs/t3/checkpoints/f5d-r16a/PRODUCTION-PROTOCOL-v2-PROPOSAL.json",
+        "sha256": "79965CAA93777A8A0D4487B28F40F380DE75B90EF35B3B5DCB487B940EB4B2E6"
+      },
+      {
+        "path": "docs/t3/checkpoints/f5d-r16a/PRODUCTION-PROTOCOL-COMPATIBILITY.md",
+        "sha256": "2BF3316A7E128D5D606529105ADF16BBDA643A0D00A041F6F04EC3275026C414"
+      }
+    ],
+    "typescriptTestsPackageLockAndConfigUnchanged": true,
+    "noRuntimeRepinning": true,
+    "noOriginalWorktreeResetOrClean": true
+  },
+  "sourcePatchReplay": {
+    "status": "PASS_SIX_FILES_BYTE_EXACT",
+    "base": "131fda90a3f9628ce76d8dad9894f5941d755c75",
+    "patchSha256": "A2C18B25B518CAC1DFBA73693BE98615BE18F897576B982BC992F0F76CF52C3C",
+    "application": "Canonical baseline Git blob bytes; command-scoped git -c core.autocrlf=false apply",
+    "files": [
+      {
+        "path": "scripts/t3-phase-a/.gitattributes",
+        "sha256": "40966C188B99EDE5922B8E4418B63E14371A5C0DBDEA57414234E9CBB50C3727",
+        "bytes": 9692,
+        "replayExact": true,
+        "workingAndPublishedBytesEqual": true
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "sha256": "7D6B6BEE44ABDBD0982DCFD841C9A70311E52982EF113C178BA5405015AE2D67",
+        "bytes": 18297,
+        "replayExact": true,
+        "workingAndPublishedBytesEqual": true
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "sha256": "3E8C60C5DA4C27C6C15072EEF7314526B45CCB8741F9C89B3D102A21F6B25DA8",
+        "bytes": 6650,
+        "replayExact": true,
+        "workingAndPublishedBytesEqual": true
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.CoreObservation.Tests.cs",
+        "sha256": "90795BB17939FA74C61D78860C798EAF620B859E85D02CD25E31FC6C8CAC26AA",
+        "bytes": 18042,
+        "replayExact": true,
+        "workingAndPublishedBytesEqual": true
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.CoreObservation.Tests.ps1",
+        "sha256": "D7E47CAC289D48DFCF18B25318E163E91F6B47EE6641E92864ABEC68CFFECB44",
+        "bytes": 1041,
+        "replayExact": true,
+        "workingAndPublishedBytesEqual": true
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.CoreObservation.Faults.Tests.ps1",
+        "sha256": "87FBC78B8C0468712219C1F8538B99F8A7291482A9EEC5FDF7114345FE21ECD6",
+        "bytes": 4225,
+        "replayExact": true,
+        "workingAndPublishedBytesEqual": true
+      }
+    ]
+  },
+  "runtime": {
+    "scope": "READ_ONLY_DEVELOPMENT_RUNTIME_NOT_PRODUCTION_HOST_APPROVAL",
+    "osVersion": "10.0.26300.0",
+    "powerShell": "5.1.26100.9818",
+    "node": "v24.19.0",
+    "npm": "11.17.0",
+    "clrVersion": "4.0.30319.42000"
+  },
+  "noR16BReimplementationOrProtocolChange": true,
+  "timingNativeCampaigns": "NOT_REPEATED",
+  "FIX006SourceChanges": false,
+  "standardCI": "Unchanged Node project workflows; post-push exact commit/run verification is recorded in the private handoff",
+  "states": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "TRUSTED_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX_005": "BLOCKED",
+    "FIX_006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

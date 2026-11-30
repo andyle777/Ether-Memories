@@ -35,8 +35,33 @@ namespace EtherMemories.PhaseA.R16A {
   public long BytesRead {get;internal set;}
   public long BytesWritten {get;internal set;}
   public string Digest {get;internal set;}
+  public CoreOperationObservation Stages {get;internal set;}
   public CoreSnapshot Before {get;internal set;}
   public CoreSnapshot After {get;internal set;}
+ }
+ // Immutable original-operation observations; later snapshots never populate these fields.
+ public sealed class CoreOperationObservation {
+  public readonly string FixtureId,ScenarioId,Operation,TargetRelative;
+  public readonly bool Started,Completed,StreamOpened,ReadFinished,WriteInvoked,WriteReturned,FlushReturned,CloseReturned,ReadDigestReturned;
+  public readonly long BytesRead,BytesWritten;
+  public readonly string ReadDigest,OperationError,CloseError,DerivedObservationError,PreflightError;
+  public readonly int OperationNativeError,CloseNativeError,PreflightNativeError;
+  internal CoreOperationObservation(CoreStageState s) {
+   FixtureId=s.FixtureId;ScenarioId=s.ScenarioId;Operation=s.Operation;TargetRelative=s.TargetRelative;
+   Started=s.Started;Completed=s.Completed;StreamOpened=s.StreamOpened;ReadFinished=s.ReadFinished;
+   WriteInvoked=s.WriteInvoked;WriteReturned=s.WriteReturned;FlushReturned=s.FlushReturned;CloseReturned=s.CloseReturned;ReadDigestReturned=s.ReadDigestReturned;
+   BytesRead=s.BytesRead;BytesWritten=s.BytesWritten;ReadDigest=s.ReadDigest;OperationError=s.OperationError;CloseError=s.CloseError;
+   DerivedObservationError=s.DerivedObservationError;PreflightError=s.PreflightError;
+   OperationNativeError=s.OperationNativeError;CloseNativeError=s.CloseNativeError;PreflightNativeError=s.PreflightNativeError;
+  }
+ }
+ internal sealed class CoreStageState {
+  internal string FixtureId,ScenarioId="",Operation="",TargetRelative="";
+  internal bool Started,Completed,StreamOpened,ReadFinished,WriteInvoked,WriteReturned,FlushReturned,CloseReturned,ReadDigestReturned;
+  internal long BytesRead,BytesWritten;
+  internal string ReadDigest="",OperationError="NONE",CloseError="NONE",DerivedObservationError="NONE",PreflightError="NONE";
+  internal int OperationNativeError,CloseNativeError,PreflightNativeError;
+  internal Exception CloseException;
  }
  public sealed class CoreCleanupResult {
   public readonly string Status,Reason;
@@ -120,17 +145,53 @@ namespace EtherMemories.PhaseA.R16A {
   static string Hash(byte[] bytes){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();}
   // Preserve actual Win32 errors only. Managed HRESULT low words are not OS errors.
   static int GetWin32Error(Exception error){uint hr=unchecked((uint)error.HResult);return (hr&0xffff0000U)==0x80070000U?(int)(hr&65535U):0;}
-  static byte[] ReadBounded(string path,Action<int> count) {
-   using(var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite)) {
+  static string ObservationCode(Exception error) {
+   var boundary=error as BoundaryException;if(boundary!=null)return boundary.Code;
+   if(error is UnauthorizedAccessException)return "ACCESS_DENIED";
+   if(error is FileNotFoundException)return "FILE_MISSING";
+   if(error is DirectoryNotFoundException)return "DIRECTORY_MISSING";
+   if(error is IOException)return "IO_ERROR";
+   return "OBSERVATION_UNVERIFIED";
+  }
+  static void RecordOperationError(CoreStageState observation,Exception error) {
+   if(observation!=null && observation.OperationError=="NONE" && !Object.ReferenceEquals(observation.CloseException,error)) {
+    observation.OperationError=ObservationCode(error);observation.OperationNativeError=GetWin32Error(error);
+   }
+  }
+  static void CloseObserved(FileStream stream,CoreStageState observation) {
+   try {stream.Dispose();if(observation!=null)observation.CloseReturned=true;}
+   catch(Exception error) {
+    if(observation!=null){observation.CloseError=ObservationCode(error);observation.CloseNativeError=GetWin32Error(error);observation.CloseException=error;}
+    throw;
+   }
+  }
+  static byte[] ReadBounded(string path,Action<int> count) {return ReadBounded(path,count,null);}
+  static byte[] ReadBounded(string path,Action<int> count,CoreStageState observation) {
+   FileStream input=null;
+   try {
+    input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite);
+    if(observation!=null)observation.StreamOpened=true;
     if(input.Length>MaxFixtureBytes)throw new BoundaryException("SIZE_LIMIT");
     using(var output=new MemoryStream()) {
      byte[] b=new byte[256];int n;
      while((n=input.Read(b,0,Math.Min(b.Length,MaxFixtureBytes+1-(int)output.Length)))>0) {
       count(n);if(output.Length+n>MaxFixtureBytes)throw new BoundaryException("SIZE_LIMIT");output.Write(b,0,n);
      }
+     if(observation!=null)observation.ReadFinished=true;
      return output.ToArray();
     }
-   }
+   }catch(Exception error){RecordOperationError(observation,error);throw;}
+   finally {if(input!=null)CloseObserved(input,observation);}
+  }
+  static void WriteObserved(string path,bool create,CoreResult result,CoreStageState observation) {
+   FileStream stream=null;
+   try {
+    stream=new FileStream(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None);
+    observation.StreamOpened=true;observation.WriteInvoked=true;
+    stream.WriteByte(65);result.BytesWritten=1;observation.BytesWritten=1;observation.WriteReturned=true;
+    stream.Flush(true);observation.FlushReturned=true;
+   }catch(Exception error){RecordOperationError(observation,error);throw;}
+   finally {if(stream!=null)CloseObserved(stream,observation);}
   }
   CoreSnapshot Empty(){return new CoreSnapshot(fixtureId,new List<CoreFileObservation>(),false);}
   CoreSnapshot Capture() {
@@ -145,21 +206,30 @@ namespace EtherMemories.PhaseA.R16A {
   public CoreResult Execute(string scenarioId) {
    lock(gate) {
     var r=new CoreResult{ScenarioId="",Operation="",TargetRelative="",Expected="",Observed="NOT_ATTEMPTED",Error="NONE",ObservationError="NONE",Digest="",Before=Empty(),After=Empty()};
-    Spec spec=Find(scenarioId);if(spec==null){r.Error="INVALID_SCENARIO";return r;}
+    var observation=new CoreStageState{FixtureId=fixtureId};
+    Spec spec=Find(scenarioId);if(spec==null){r.Error="INVALID_SCENARIO";observation.PreflightError=r.Error;r.Stages=new CoreOperationObservation(observation);return r;}
     r.ScenarioId=scenarioId;r.Operation=spec.Op;r.TargetRelative=spec.Path;r.Expected=spec.Expected;
+    observation.ScenarioId=scenarioId;observation.Operation=spec.Op;observation.TargetRelative=spec.Path;
     bool attempted=false;
     try {
      CheckRoot();string p=Resolve(spec.Path);bool exists=ExistsFile(p);
      if(spec.Op=="Create" && exists)throw new BoundaryException("TARGET_EXISTS");
      if(spec.Op!="Create" && !exists)throw new BoundaryException("SOURCE_MISSING");
      if(spec.Op=="Rename" && ExistsFile(Resolve(spec.Path+".renamed")))throw new BoundaryException("TARGET_EXISTS");
-     r.Before=Capture();attempted=true;
-     if(spec.Op=="Read"){byte[] data=ReadBounded(p,n=>r.BytesRead+=n);r.Digest=Hash(data);}
-     else if(spec.Op=="Create" || spec.Op=="Overwrite") {
-      using(var s=new FileStream(p,spec.Op=="Create"?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None)){s.WriteByte(65);r.BytesWritten=1;s.Flush(true);}r.Digest=Hash(new byte[]{65});
-     }
-     else if(spec.Op=="Delete")File.Delete(p);
-     else if(spec.Op=="Rename")File.Move(p,Resolve(spec.Path+".renamed"));
+     r.Before=Capture();attempted=true;observation.Started=true;
+     byte[] data=null;
+     try {
+      if(spec.Op=="Read")data=ReadBounded(p,n=>{r.BytesRead+=n;observation.BytesRead+=n;},observation);
+      else if(spec.Op=="Create" || spec.Op=="Overwrite")WriteObserved(p,spec.Op=="Create",r,observation);
+      else if(spec.Op=="Delete")File.Delete(p);
+      else if(spec.Op=="Rename")File.Move(p,Resolve(spec.Path+".renamed"));
+      observation.Completed=true;
+     }catch(Exception error){observation.Completed=true;RecordOperationError(observation,error);throw;}
+     // Hash observations are subsequent to the original IO return, not permission facts.
+     try {
+      if(spec.Op=="Read"){r.Digest=Hash(data);observation.ReadDigest=r.Digest;observation.ReadDigestReturned=true;}
+      else if(spec.Op=="Create" || spec.Op=="Overwrite")r.Digest=Hash(new byte[]{65});
+     }catch(Exception){observation.DerivedObservationError="OBSERVATION_UNVERIFIED";throw;}
      r.Observed="ALLOWED";
     }catch(BoundaryException e){r.Error=e.Code;r.Observed=attempted?"ERROR":"NOT_ATTEMPTED";}
     catch(UnauthorizedAccessException e){r.Error="ACCESS_DENIED";r.Observed=attempted?"ACCESS_DENIED":"ERROR";r.NativeError=GetWin32Error(e);}
@@ -167,8 +237,10 @@ namespace EtherMemories.PhaseA.R16A {
     catch(DirectoryNotFoundException e){r.Error="DIRECTORY_MISSING";r.Observed="ERROR";r.NativeError=GetWin32Error(e);}
     catch(IOException e){r.Error="IO_ERROR";r.Observed="ERROR";r.NativeError=GetWin32Error(e);}
     catch(Exception){r.Error="OBSERVATION_UNVERIFIED";r.Observed="ERROR";}
+    if(!observation.Started && r.Error!="NONE"){observation.PreflightError=r.Error;observation.PreflightNativeError=r.NativeError;}
     // Retain bounded operation facts even if a later observation cannot complete.
     if(!r.After.Complete){try{r.After=Capture();}catch(Exception){r.ObservationError="OBSERVATION_UNVERIFIED";}}
+    r.Stages=new CoreOperationObservation(observation);
     return r;
    }
   }

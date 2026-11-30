@@ -93,3 +93,7 @@ PhaseA.FixedOperationCore.cs -text whitespace=blank-at-eol,blank-at-eof,space-be
 PhaseA.OperationProtocolV2.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 PhaseA.OperationProtocolV2.Tests.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 PhaseA.OperationProtocolV2.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.CoreObservationAdapter.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.CoreObservation.Tests.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.CoreObservation.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.CoreObservation.Faults.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

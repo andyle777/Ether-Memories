@@ -1,0 +1,705 @@
+{
+  "status": "PROPOSED_NEXT_INTEGRATION_REVIEW_ONLY_NOT_AUTHORIZED_FOR_IMPLEMENTATION",
+  "baseline": "131fda90a3f9628ce76d8dad9894f5941d755c75",
+  "sourceGateMap": {
+    "path": "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+    "sha256": "71B9839D224F85744CFB563B8FF0FABA370439DE1B410F991C11C551C5FB1F44"
+  },
+  "sourceGapRegister": {
+    "path": "docs/t3/checkpoints/f5d-r16b/REMAINING-INTEGRATION-GAP-REGISTER.md",
+    "sha256": "6918215F1C2A9163FFC8A9D959872D144192B589F5FAE959C1547C1F2A5ABB2E"
+  },
+  "components": [
+    {
+      "component": "Independent installation authority and trusted context issuer",
+      "classification": "FIX005_IMPLEMENTATION_GAP",
+      "status": "NOT_IMPLEMENTED; actual host/authority/store/principals NOT_PROVISIONED",
+      "requirements": [
+        "R11-N01",
+        "R11-N12",
+        "R11-N13",
+        "R11-N14"
+      ],
+      "fix006Dependencies": [
+        "R11-F01",
+        "R11-F02"
+      ],
+      "existingSource": [
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.ReleaseSupervision.ps1",
+        "docs/t3/checkpoints/f5d-r16a/PRODUCTION-PROTOCOL-COMPATIBILITY.md"
+      ],
+      "minimalProposedWork": "Review the real administrator-provisioned authority schema/loader and original-manager context producer. Bind installation/store, exact worker, original reservation, fixture/acquisition records and deadline before production request construction. Preserve consumed E/T identities. Do not reuse test contexts or treat checksum equality as authority.",
+      "requiredDecision": "Separate bounded source scope plus IA source/provisioner/protection and later actual provisioning authorization. F01/F02 evidence producers remain separately scoped."
+    },
+    {
+      "component": "Approved fixed worker and typed production transport entry",
+      "classification": "FIX005_IMPLEMENTATION_GAP",
+      "status": "NOT_IMPLEMENTED; approved deployable worker artifact NOT_PROVISIONED",
+      "requirements": [
+        "R11-PA19",
+        "R11-PA20",
+        "R11-PA21",
+        "R11-PA22",
+        "R11-PA23",
+        "R11-PA24",
+        "R11-PA25",
+        "R11-PA26",
+        "R11-U03",
+        "R11-N01",
+        "R11-N06",
+        "R11-N14",
+        "R11-N16"
+      ],
+      "fix006Dependencies": [
+        "R11-U04",
+        "R11-F01",
+        "R11-F02",
+        "R11-F03",
+        "R11-F04"
+      ],
+      "existingSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs"
+      ],
+      "minimalProposedWork": "Reuse the five fixed operations across fifteen scenario mappings and unchanged v2 wire format, after trusted context/fixture binding exists. Add only the previously proposed distinct production request/permit/descriptor entry on the existing controller. Reject mismatched v1/v2 pairs and callback fallback. Unknown write counts continue to fail closed with no fabricated frame; a genuine counted-write receipt would require separate review.",
+      "requiredDecision": "Separate implementation scope and exact artifact/version/hash/signing/dependency WA approval; the offline DLL is not that worker."
+    },
+    {
+      "component": "Held actor, process, three-endpoint and Job factory composition",
+      "classification": "FIX005_IMPLEMENTATION_GAP",
+      "status": "NOT_IMPLEMENTED / NATIVE_EXECUTION_HOLD",
+      "requirements": [
+        "R11-PA01",
+        "R11-PA02",
+        "R11-PA03",
+        "R11-PA04",
+        "R11-PA05",
+        "R11-PA06",
+        "R11-PA07",
+        "R11-PA08",
+        "R11-PA09",
+        "R11-PA10",
+        "R11-PA11",
+        "R11-PA12",
+        "R11-PA13",
+        "R11-PA14",
+        "R11-PA15",
+        "R11-PA27",
+        "R11-PA28",
+        "R11-PA29",
+        "R11-N02",
+        "R11-N03",
+        "R11-N04",
+        "R11-N05",
+        "R11-N07",
+        "R11-N08",
+        "R11-N09",
+        "R11-N10",
+        "R11-N11",
+        "R11-N15",
+        "R11-U05"
+      ],
+      "fix006Dependencies": [
+        "R11-F01",
+        "R11-F02"
+      ],
+      "existingSource": [
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "minimalProposedWork": "Compose the existing primitives around the same approved suspended child/token/image and original reservation, exact three inherited request/result/diagnostic endpoints and held Job. Preserve original startup/aggregate/attempt deadline, independent exit/IO/group reconciliation and unresolved ownership. No second controller or unreviewed native factory activation.",
+      "requiredDecision": "Separately approve source/native factory and PS configuration/ownership. Actual actor acquisition, accounts, permissions and native execution additionally require explicit environment/provisioning/NV approvals."
+    },
+    {
+      "component": "Verified production fixture attachment and original-operation corroboration",
+      "classification": "FIX005_BINDING_WITH_CLAIM_SPECIFIC_FIX006_DEPENDENCIES",
+      "status": "NOT_IMPLEMENTED; production fixture/root/security/identities NOT_PROVISIONED",
+      "requirements": [
+        "R11-PA16",
+        "R11-PA17",
+        "R11-PA18",
+        "R11-PA19",
+        "R11-PA20",
+        "R11-PA21",
+        "R11-PA22",
+        "R11-PA23",
+        "R11-PA24",
+        "R11-PA25",
+        "R11-PA26",
+        "R11-PA28",
+        "R11-U03",
+        "R11-U04"
+      ],
+      "fix006Dependencies": [
+        "R11-F01",
+        "R11-F02",
+        "R11-F03",
+        "R11-F04"
+      ],
+      "existingSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "docs/t3/checkpoints/f5d-r15/ADOPTED-OPERATION-EVIDENCE-MAP.csv"
+      ],
+      "minimalProposedWork": "Review a genuine held fixed-fixture binding producer and immutable approved security/content/identity preconditions. Keep the fixed target perimeter; do not turn CreateDisposable into a caller-path loader. A later manager probe supports its own narrower observation, not original worker attribution.",
+      "requiredDecision": "Approve fixture/authority/principal scope and original-operation evidence contract independently. No ACL/account/fixture provisioning in this tranche."
+    },
+    {
+      "component": "Trusted lifecycle result and resource integration",
+      "classification": "FIX005_IMPLEMENTATION_GAP",
+      "status": "Existing controller/admission frozen; v2 production binding NOT_IMPLEMENTED",
+      "requirements": [
+        "R11-N01",
+        "R11-N02",
+        "R11-N03",
+        "R11-N04",
+        "R11-N05",
+        "R11-N06",
+        "R11-N07",
+        "R11-N08",
+        "R11-N09",
+        "R11-N10",
+        "R11-N11",
+        "R11-N12",
+        "R11-N13",
+        "R11-N14",
+        "R11-N15",
+        "R11-N16",
+        "R11-PA27",
+        "R11-PA30",
+        "R11-U02"
+      ],
+      "fix006Dependencies": [
+        "R11-F03",
+        "R11-F04"
+      ],
+      "existingSource": [
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs",
+        "scripts/t3-phase-a/PhaseA.AggregateSupervisor.ps1",
+        "scripts/t3-phase-a/PhaseA.ReleaseSupervision.ps1"
+      ],
+      "minimalProposedWork": "Connect only approved typed production context/permit/result seams under FIXED_PROCESS_TRANSPORT. Keep success ineligible at/after the original monotonic deadline, preserve original/adverse/late facts separately from cleanup, and retain pending IO/process ownership. Do not reset startup budgets, claim identities or the manager binding.",
+      "requiredDecision": "Separate integration scope and PS approval. Proposed10000/1000/150ms remains pending PS/native validation; existing approved reporting thresholds are unchanged."
+    },
+    {
+      "component": "Claim-specific authenticated durable original-operation evidence",
+      "classification": "FIX006_DEPENDENCY_NO_IMPLEMENTATION_AUTHORIZED",
+      "status": "FIX006_INCOMPLETE; separate preparation branch preserved",
+      "requirements": [
+        "R11-F01",
+        "R11-F02",
+        "R11-F03",
+        "R11-F04",
+        "R11-U03",
+        "R11-U04",
+        "R11-U05",
+        "R11-U07",
+        "R11-PA25",
+        "R11-PA26",
+        "R11-PA30"
+      ],
+      "fix006Dependencies": [
+        "R11-F01",
+        "R11-F02",
+        "R11-F03",
+        "R11-F04",
+        "R11-U07"
+      ],
+      "existingSource": [
+        "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+        "docs/t3/checkpoints/f5d-r16b/REMAINING-INTEGRATION-GAP-REGISTER.md"
+      ],
+      "minimalProposedWork": "Reserve before inspection and publish/consume the same authorized context; reject reconstructed/synthetic LIVE acquisitions; authenticate and persist exact pre-cleanup observations with replay/recovery verification; retain adverse facts through cleanup failure/restart under D05. Address only the dependencies used by each adopted final claim, including separately scoped old-writer/pending/delayed-IO integration.",
+      "requiredDecision": "Separate FIX006 source/evidence authorization for each relied-upon claim. R16C.1 stage observations, same-user snapshots and wire ALLOWED do not satisfy G07."
+    },
+    {
+      "component": "Application mutation, attribution and released compatibility boundaries",
+      "classification": "ADOPTED_APPLICATION_BOUNDARIES_WITH_CLAIM_SPECIFIC_FIX006_DEPENDENCIES",
+      "status": "Current boundaries preserved; required production integration remains UNVERIFIED",
+      "requirements": [
+        "R11-P01",
+        "R11-P02",
+        "R11-P03",
+        "R11-H01",
+        "R11-U07"
+      ],
+      "fix006Dependencies": [
+        "R11-F01",
+        "R11-F02",
+        "R11-F03",
+        "R11-F04"
+      ],
+      "existingSource": [
+        "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+        "docs/t3/checkpoints/f5d-r16b/REMAINING-INTEGRATION-GAP-REGISTER.md"
+      ],
+      "minimalProposedWork": "Use the approved existing application mutation path and preserve mutation intent/identity/attribution across uncertain acknowledgement and legacy interfaces. Preserve provider-absent behavior, accepted T1/T2 K12C boundaries, released persistence semantics and the recorded receipt-hardening objective. Do not adopt HEAD v2, a new persistent anchor or an erased-WAL complete-history guarantee by implication.",
+      "requiredDecision": "Separately scope only the application/original-operation evidence integration actually relied upon by an adopted claim. No persistence redesign or FIX006 expansion is authorized by this adapter."
+    }
+  ],
+  "existingAdoptedRequirementProvenance": [
+    {
+      "id": "R11-F01",
+      "text": "Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "gates": "G01; G07; G08",
+      "conditional": "G05/G06 for required native observations"
+    },
+    {
+      "id": "R11-F02",
+      "text": "Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "gates": "G01; G07; G08",
+      "conditional": "G05/G06 for required native observations"
+    },
+    {
+      "id": "R11-F03",
+      "text": "Authenticate and persist exact pre-cleanup observations before cleanup, reject replay/tampering and independently verify recovery after verifier restart.",
+      "gates": "G01; G07; G08",
+      "conditional": "G05/G06 for required native observations"
+    },
+    {
+      "id": "R11-F04",
+      "text": "Retain authenticated durable pre-cleanup security-violation evidence across cleanup exception and verifier restart. Security remains FAIL while cleanup is INCOMPLETE and overall acceptance BLOCKED; later successful cleanup never changes that security fact to PASS.",
+      "gates": "G01; G07; G08",
+      "conditional": "G05/G06 for required native observations"
+    },
+    {
+      "id": "R11-H01",
+      "text": "Preserve the recorded public-path receipt-integrity hardening objective and legacy compatibility; separate it from an unapproved erased-WAL complete-history guarantee or new persistent anchor.",
+      "gates": "G01; G04; G07; G08",
+      "conditional": "G02/G03/G05/G06 where the adopted protected-deployment claim requires them"
+    },
+    {
+      "id": "R11-N01",
+      "text": "Independent process mode selected and invalid/missing config rejected before launch",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N02",
+      "text": "Acknowledgement is independently tied to the expected process before request dispatch",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N03",
+      "text": "Startup consumes original budget and success at or after expiry is rejected",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N04",
+      "text": "Decision occurs while operation remains blocked within separately accepted reporting tolerance",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N05",
+      "text": "Pending or late-open writer cannot trigger success or premature release",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N06",
+      "text": "Exact correlated fixed response validates and overflow or malformed output fails closed",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N07",
+      "text": "Exit is observed independently and does not imply stream or group completion",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N08",
+      "text": "All required group observations reconcile before closing job ownership",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N09",
+      "text": "Each pending operation remains owned until completion is established",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N10",
+      "text": "Every required resource has confirmed disposition and failed close retains unresolved state",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N11",
+      "text": "New attempts denied until reconciliation then a fresh authorized attempt may proceed",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N12",
+      "text": "Consumed identity stays consumed and new run IDs do not create eligibility",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N13",
+      "text": "Mismatch is diagnosed before claim/dispatch and restoration preserves original claims",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N14",
+      "text": "Reconstructed or wrong request/worker/run/permit contexts cannot dispatch",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N15",
+      "text": "Timeout never becomes success and cleanup failure is reported independently",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-N16",
+      "text": "No accidental compatibility fallback and no mandatory legacy requirement silently waived",
+      "gates": "G01; G02; G03; G04; G05; G06; G08",
+      "conditional": "G07 for any relied-upon final security claim"
+    },
+    {
+      "id": "R11-P01",
+      "text": "Untrusted model data must not confer actor identity or write authority; approved operations use an application-controlled existing mutation path.",
+      "gates": "G01; G04; G07; G08",
+      "conditional": "G02/G03/G05/G06 where the adopted protected-deployment claim requires them"
+    },
+    {
+      "id": "R11-P02",
+      "text": "Preserve approved mutation identity/intent and recorded attribution across uncertain acknowledgements, restart/replay and legacy interfaces; deny forged or changed-intent reuse.",
+      "gates": "G01; G04; G07; G08",
+      "conditional": "G02/G03/G05/G06 where the adopted protected-deployment claim requires them"
+    },
+    {
+      "id": "R11-P03",
+      "text": "Preserve deterministic local/provider-absent functionality, accepted T1/T2 K12C boundaries and existing released persistence semantics; any incompatible format or security change needs separate review.",
+      "gates": "G01; G04; G07; G08",
+      "conditional": "G02/G03/G05/G06 where the adopted protected-deployment claim requires them"
+    },
+    {
+      "id": "R11-PA01",
+      "text": "Independently bind the two authorized test roles to distinct observed identities.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA02",
+      "text": "Independently verify the broker test principal has the approved non-admin properties.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA03",
+      "text": "Independently verify the legacy test principal has the approved non-admin properties.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA04",
+      "text": "Bind the broker source token and suspended child observations to the trusted launcher; distinguish token-object identity from session identity.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA05",
+      "text": "Bind the legacy source token and suspended child observations to the trusted launcher; reject substituted or inconsistent observations.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA06",
+      "text": "Bind broker account, token, process and actor observations to the same authorized attempt.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA07",
+      "text": "Bind legacy account, token, process and actor observations to the same authorized attempt.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA08",
+      "text": "Check the actor PID against the independently held launcher process.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA09",
+      "text": "Correlate held process creation time; reject PID-reuse or creation-time substitution.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA10",
+      "text": "Correlate actor, process-token and account identities independently.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA11",
+      "text": "Independently verify the expected process/job membership and approved limits before execution.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA12",
+      "text": "Independently observe the authorized supervisor-termination case and retain unresolved descendants/resources.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA13",
+      "text": "Verify the bounded job-closure sequence selected by D04: identity-bound child, inspected job membership/limits, released query duplicate, correlated actual close receipt, supervisor exit, independent child wait/exit and required cleanup. Preserve adverse outcomes and limitations; no global last-handle or causation claim.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA14",
+      "text": "Independently confirm the identity-bound child exit; a termination request is insufficient.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA15",
+      "text": "Show timeout of the independently controlled alternate process while preserving separate termination and cleanup outcomes.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA16",
+      "text": "Independently verify that the approved disposable fixture is on the required filesystem.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA17",
+      "text": "Establish the owner-approved fixture security descriptor and independently reread its effective policy.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA18",
+      "text": "Correlate independent descriptor inspection with exact fixture/actor identities and expected policy.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA19",
+      "text": "Observe authorized retrieval of expected protected bytes, with identity and content proof.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA20",
+      "text": "Observe creation of the intended authorized fixture target and independently corroborate its identity/content.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA21",
+      "text": "Independently verify the expected content after the authorized operation.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA22",
+      "text": "Verify the denied read outcome required by the adopted original-operation contract; do not substitute read-open or a second probe for protected-byte retrieval proof.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA23",
+      "text": "Verify the denied write outcome and unchanged protected content; obtaining write access is distinct from modifying bytes.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA24",
+      "text": "Verify the denied create outcome on the correct existing fixture; wrong paths or missing prerequisites are not successful denial.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA25",
+      "text": "Compare the authorized baseline and each relevant protected state, including identity/content/security and additions/deletions; disclose race assumptions.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA26",
+      "text": "A controlled permissive-ACL negative case must be detected and must prevent overall GREEN.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA27",
+      "text": "Independently reconcile every required owned process/job/thread/IO resource; unconfirmed observations retain ownership and block success/retry as applicable.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA28",
+      "text": "Verify cleanup of the original fixture identity; a missing path alone is not deletion/rename continuity proof.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA29",
+      "text": "Independently confirm disposition of each authorized test account/token; retain dependencies if cleanup is unconfirmed.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-PA30",
+      "text": "Require individually verified mandatory observations before overall acceptance; stage completion cannot substitute for missing controls.",
+      "gates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-U02",
+      "text": "Preserve the legacy 500 ms RED and historical mandatory status INSUFFICIENT_EVIDENCE. For prospective R8 release scope keep COMPATIBILITY_ONLY_NON_WATCHDOG and prohibit independent-mode fallback; reconcile any future authenticated conflict explicitly.",
+      "gates": "G01; G04; G05; G06; G08",
+      "conditional": "NONE_ADDITIONAL"
+    },
+    {
+      "id": "R11-U03",
+      "text": "Include separate unauthorized delete and rename acceptance cases on approved synthetic fixtures, with original-operation binding, correct preconditions, expected access denial and independently unchanged protected identity/content/security. Each inclusion requires its individual owner decision; original historical inclusion remains unknown.",
+      "gates": "G01; G07; G08",
+      "conditional": "G05/G06 for required native observations"
+    },
+    {
+      "id": "R11-U04",
+      "text": "Require approved independent corroboration of the original actor operation for claims about that operation. A separate manager probe supports only its own narrower outcome; handle-open, byte retrieval, write access and mutation remain distinct.",
+      "gates": "G01; G07; G08",
+      "conditional": "G05/G06 for required native observations"
+    },
+    {
+      "id": "R11-U05",
+      "text": "Accept the documented bounded job-closure sequence only within the controlled-supervisor threat model, with correlated close result, independent process waits/exit and confirmed reconciliation. Exclude unsupported global last-handle uniqueness and closure-causation claims.",
+      "gates": "G01; G07; G08",
+      "conditional": "G05/G06 for required native observations"
+    },
+    {
+      "id": "R11-U07",
+      "text": "Require individually scoped old-writer exclusion, protected-read authorization, pending-data visibility, delayed-I/O disposition and designated production integration outcomes, with the specific FIX_006 evidence dependencies on which those claims rely. Preserve released/local compatibility; do not adopt HEAD v2 or another architecture by implication.",
+      "gates": "G01; G04; G07; G08",
+      "conditional": "G02/G03/G05/G06 where the adopted protected-deployment claim requires them"
+    }
+  ],
+  "existingGateDefinitions": {
+    "G01": {
+      "category": "RQ",
+      "status": "CLOSED_REQUIREMENTS_ADOPTED",
+      "dependsOn": [],
+      "requirement": "Exact prospective v1.0 plus all16 A selections",
+      "remainingAction": "None for this exact adoption; a changed contract requires a separately identified decision."
+    },
+    "G02": {
+      "category": "WA",
+      "status": "NOT_GRANTED; APPROVED_WORKER_NOT_PROVISIONED",
+      "dependsOn": [
+        "G01"
+      ],
+      "requirement": "Exact fixed worker artifact/version/hash/signing/dependency/deployment identity",
+      "remainingAction": "Owner supplies and approves the concrete deployable artifact; preserved offline fixtures/pins are not production approval."
+    },
+    "G03": {
+      "category": "IA",
+      "status": "NOT_GRANTED; PRODUCTION_AUTHORITY_NOT_PROVISIONED",
+      "dependsOn": [
+        "G01"
+      ],
+      "requirement": "Protected independently provisioned machine installation authority bound to validated store/installation",
+      "remainingAction": "Owner approves source/identity/provisioner/protection and separately authorizes actual provisioning/readback; no values are invented here."
+    },
+    "G04": {
+      "category": "PS",
+      "status": "NOT_GRANTED; CONFIGURATION_AND_NATIVE_BINDING_NOT_PROVISIONED",
+      "dependsOn": [
+        "G02",
+        "G03"
+      ],
+      "requirement": "Designated caller/request/session owner, approved limits and process/Job/native authority binding",
+      "remainingAction": "Owner approves concrete configuration/ownership and separately scopes only the already demonstrated required binding dependency; existing guard stays closed."
+    },
+    "G05": {
+      "category": "NV",
+      "status": "NOT_GRANTED; NATIVE_EXECUTION_HOLD",
+      "dependsOn": [
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "requirement": "Exact host/runtime/architecture/account/permissions, native criteria and bounded test/evidence scope",
+      "remainingAction": "Owner explicitly authorizes that environment and scope once prerequisites are ready; claim-specific G07 source readiness must be identified."
+    },
+    "G06": {
+      "category": "NATIVE_LIFECYCLE_EVIDENCE",
+      "status": "UNVERIFIED; NOT_EXECUTED_UNDER_NATIVE_AUTHORIZATION",
+      "dependsOn": [
+        "G05"
+      ],
+      "requirement": "Adopted N01-N16 native startup/deadline/transport/process/group/IO/reconciliation/retry/replay evidence",
+      "remainingAction": "Collect and independently assess the authorized observations; offline/same-user results remain limited to their existing scope."
+    },
+    "G07": {
+      "category": "REQUIRED_SECURITY_EVIDENCE_DEPENDENCIES",
+      "status": "INCOMPLETE; CLAIM_SPECIFIC_DEPENDENCIES_UNSATISFIED",
+      "dependsOn": [
+        "G01"
+      ],
+      "requirement": "Original-operation, bounded job, D05 retention and required F01-F04 provenance/coordinator/durable-evidence outcomes",
+      "remainingAction": "Satisfy only the adopted dependencies used by each final security claim. FIX_006 implementation remains preparation-only unless separately authorized; native portions additionally require G05/G06."
+    },
+    "G08": {
+      "category": "FA",
+      "status": "NOT_GRANTED; T3_ACCEPTANCE_HOLD",
+      "dependsOn": [
+        "G06",
+        "G07"
+      ],
+      "requirement": "All applicable adopted mandatory outcomes reconciled with independent evidence and explicit final acceptance",
+      "remainingAction": "Owner records final acceptance only after the required evidence gates close; requirements adoption or evidence eligibility does not grant acceptance."
+    },
+    "G09": {
+      "category": "RA",
+      "status": "NOT_GRANTED; RELEASE_NOT_AUTHORIZED",
+      "dependsOn": [
+        "G08"
+      ],
+      "requirement": "Separate release authorization for exact accepted source/artifact and applicable release gates",
+      "remainingAction": "Owner issues a separate explicit release decision; no commit/push/merge/repin/release is authorized by R13."
+    }
+  },
+  "ownerDecisionsStillSeparate": [
+    "Requirements remain adopted; no contract reopening",
+    "WA exact production artifact",
+    "IA actual installation authority",
+    "PS configuration/owner/factory binding",
+    "NV exact native host/scope authorization",
+    "G06 actual native lifecycle evidence",
+    "G07 claim-specific FIX006 evidence",
+    "FA final acceptance",
+    "RA release"
+  ],
+  "productionValues": {
+    "approvedHost": "NOT_PROVISIONED",
+    "approvedWorkerArtifact": "NOT_PROVISIONED",
+    "actualInstallationAuthority": "NOT_PROVISIONED",
+    "actualInstallationID": "NOT_PROVISIONED",
+    "executionAndProvisionerPrincipals": "NOT_PROVISIONED"
+  },
+  "noNewRequirementIds": true,
+  "noGateClosedByThisOfflineAdapter": true,
+  "noProductionOrFix006ImplementationAuthorized": true
+}

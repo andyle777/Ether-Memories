@@ -1,0 +1,84 @@
+{
+  "base": "131fda90a3f9628ce76d8dad9894f5941d755c75",
+  "modified": 2,
+  "added": 15,
+  "deleted": 0,
+  "total": 17,
+  "files": [
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/CHANGED-FILES.json",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/COMPATIBILITY-REGRESSION-RESULTS.md",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/IMPLEMENTATION-PLAN.md",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/INDEPENDENT-REVIEW.md",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/OBSERVATION-MAPPING-SPECIFICATION.md",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/OFFLINE-ADAPTER-VERIFICATION.json",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/PROPOSED-NEXT-INTEGRATION-SCOPE.json",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/R16C1-IMPLEMENTATION-REPORT.txt",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/SOURCE-AND-ARTIFACT-SHA256.json",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/UPDATED-INTEGRATION-GAP-REGISTER.md",
+      "status": "A"
+    },
+    {
+      "path": "docs/t3/checkpoints/lineage/R16C1-core-observation-source-tests.patch",
+      "status": "A"
+    },
+    {
+      "path": "scripts/t3-phase-a/.gitattributes",
+      "status": "M"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservation.Faults.Tests.ps1",
+      "status": "A"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservation.Tests.cs",
+      "status": "A"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservation.Tests.ps1",
+      "status": "A"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+      "status": "A"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "status": "M"
+    }
+  ],
+  "privateExclusions": [
+    "Raw logs and failure/fault source copies",
+    "Standalone DLL",
+    "Private ZIP",
+    "Machine-specific evidence/configuration"
+  ],
+  "noExistingDocumentOrContractModified": true
+}

@@ -1,0 +1,70 @@
+{
+  "source": [
+    {
+      "path": "scripts/t3-phase-a/.gitattributes",
+      "sha256": "40966C188B99EDE5922B8E4418B63E14371A5C0DBDEA57414234E9CBB50C3727",
+      "bytes": 9692,
+      "replayExact": true,
+      "workingAndPublishedBytesEqual": true
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "sha256": "7D6B6BEE44ABDBD0982DCFD841C9A70311E52982EF113C178BA5405015AE2D67",
+      "bytes": 18297,
+      "replayExact": true,
+      "workingAndPublishedBytesEqual": true
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+      "sha256": "3E8C60C5DA4C27C6C15072EEF7314526B45CCB8741F9C89B3D102A21F6B25DA8",
+      "bytes": 6650,
+      "replayExact": true,
+      "workingAndPublishedBytesEqual": true
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservation.Tests.cs",
+      "sha256": "90795BB17939FA74C61D78860C798EAF620B859E85D02CD25E31FC6C8CAC26AA",
+      "bytes": 18042,
+      "replayExact": true,
+      "workingAndPublishedBytesEqual": true
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservation.Tests.ps1",
+      "sha256": "D7E47CAC289D48DFCF18B25318E163E91F6B47EE6641E92864ABEC68CFFECB44",
+      "bytes": 1041,
+      "replayExact": true,
+      "workingAndPublishedBytesEqual": true
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservation.Faults.Tests.ps1",
+      "sha256": "87FBC78B8C0468712219C1F8538B99F8A7291482A9EEC5FDF7114345FE21ECD6",
+      "bytes": 4225,
+      "replayExact": true,
+      "workingAndPublishedBytesEqual": true
+    }
+  ],
+  "sourcePatch": {
+    "path": "docs/t3/checkpoints/lineage/R16C1-core-observation-source-tests.patch",
+    "sha256": "A2C18B25B518CAC1DFBA73693BE98615BE18F897576B982BC992F0F76CF52C3C",
+    "bytes": 42275
+  },
+  "offlineLibrary": {
+    "name": "PhaseA.CoreObservationAdapter.offline.dll",
+    "sha256": "AA8F36B5B6EAEE04836BFB0D5504C7ABF94D43B23BA254280F6B1482939CC3A4",
+    "bytes": 32256,
+    "published": false,
+    "productionWorkerApproved": false
+  },
+  "privateEvidenceArchive": {
+    "name": "R16C1-core-observation-offline-evidence.zip",
+    "sha256": "D16F8C20B0FEE0822D2A0115AC8EDB437D78B2BBB0CE80241E4A9FCB1EE7FE1E",
+    "bytes": 882571,
+    "members": 312,
+    "published": false
+  },
+  "independentReview": {
+    "path": "INDEPENDENT-REVIEW.md",
+    "sha256": "7F7E6597D75E701E4F967F9A72A1238B4E58F761E88447D51A6B338A0702B200"
+  },
+  "notes": "Source rows match working/staged/replayed bytes. Private archive excludes final public delivery reports to avoid hash cycles. Library is offline and not a production worker; no deterministic DLL/ZIP reproduction guarantee."
+}
