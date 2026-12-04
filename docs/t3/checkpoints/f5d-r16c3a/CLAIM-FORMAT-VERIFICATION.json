@@ -1,0 +1,164 @@
+{
+  "baseline": "328b279231f1edf0f36646d53a1d48574b5591f1",
+  "claimBodyDisposition": "CLAIM_BODY_COMPONENTS_VERIFIED_OFFLINE",
+  "receiptDisposition": "RECEIPT_CONTRACT_PROPOSALS_READY_FOR_OWNER_REVIEW",
+  "focused": {
+    "groups": 10,
+    "assertions": 436,
+    "failed": 0,
+    "independentRerun": "10 groups/436 assertions/0 failures",
+    "all15ScenarioRoundTrips": true,
+    "disposableFixtureRead": true,
+    "immutableCopies": true
+  },
+  "legacyReaderProbe": {
+    "bodies": 20,
+    "result": "Existing file => ATTEMPT_CONSUMED; exact bytes unchanged; no permit or dispatch",
+    "evidenceScope": "New untrusted sample bodies in isolated existing synthetic test store, not production claim writes or protection/durability proof"
+  },
+  "existingRegressions": {
+    "authorityContext": "14 groups/513 assertions PASS",
+    "core": "30 cases PASS",
+    "v2": "34 groups/2304 assertions PASS",
+    "v1": "16 checks PASS",
+    "adapter": "24 groups/171 assertions PASS",
+    "observationFaults": "12 cases PASS; unknown-write no-frame preserved",
+    "componentGroups": [
+      {
+        "exitCode": 0,
+        "name": "claim-format-final",
+        "log": "claim-format-final.log"
+      },
+      {
+        "exitCode": 0,
+        "name": "authority-context",
+        "log": "authority-context.log"
+      },
+      {
+        "exitCode": 0,
+        "name": "worker-core",
+        "log": "worker-core.log"
+      },
+      {
+        "exitCode": 0,
+        "name": "protocol-v2",
+        "log": "protocol-v2.log"
+      },
+      {
+        "exitCode": 0,
+        "name": "protocol-v1",
+        "log": "protocol-v1.log"
+      },
+      {
+        "exitCode": 0,
+        "name": "observation-adapter",
+        "log": "observation-adapter.log"
+      },
+      {
+        "exitCode": 0,
+        "name": "observation-faults",
+        "log": "observation-faults.log"
+      },
+      {
+        "exitCode": 0,
+        "name": "canonical-loader",
+        "log": "canonical-loader.log"
+      },
+      {
+        "exitCode": 0,
+        "name": "release-mode",
+        "log": "release-mode.log"
+      },
+      {
+        "exitCode": 0,
+        "name": "release-configuration",
+        "log": "release-configuration.log"
+      }
+    ],
+    "admissionGroups": [
+      {
+        "name": "unprovisioned",
+        "exitCode": 0
+      },
+      {
+        "name": "provision",
+        "exitCode": 0
+      },
+      {
+        "name": "Store",
+        "exitCode": 0
+      },
+      {
+        "name": "Permit",
+        "exitCode": 0
+      },
+      {
+        "name": "CrossProcess",
+        "exitCode": 0
+      },
+      {
+        "name": "Race",
+        "exitCode": 0
+      },
+      {
+        "name": "Corrupt",
+        "exitCode": 0
+      },
+      {
+        "name": "Adapter",
+        "exitCode": 0
+      },
+      {
+        "name": "production-guards",
+        "exitCode": 0
+      },
+      {
+        "name": "authority-faults",
+        "exitCode": 0
+      }
+    ]
+  },
+  "parseAndBuild": {
+    "powershellFiles": 167,
+    "parseFailures": 0,
+    "standaloneLibrary": "PASS; zero public exports",
+    "typecheckExit": 0,
+    "buildExit": 0
+  },
+  "projectMatrix": "PENDING_POST_PUSH_STANDARD_CI; final external receipt records actual result; no unnecessary repeat of unchanged local full project/timing campaign",
+  "sourceArtifacts": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.cs",
+      "bytes": 6781,
+      "sha256": "307A373EE109083FE6927F34868F31AF86086865CC1276063FE080F494839E94"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.cs",
+      "bytes": 9197,
+      "sha256": "8B10A0FA8CE0BFA184B069D60B8AAFC2DD6831652F467F6724D425C3007E779B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.ps1",
+      "bytes": 421,
+      "sha256": "A01F168F5D5D2EEA717A849B26519C39B19E3D850D1D4ED7945E731427972CA9"
+    }
+  ],
+  "failureHistory": [
+    "01-missing-component-red.log: component absent; preserved",
+    "02-first-implementation.log: 10 groups/436 assertions PASS",
+    "No demonstrated source defect or assertion weakening; old failures retain original classifications"
+  ],
+  "patchReplay": {
+    "baseline": "328b279231f1edf0f36646d53a1d48574b5591f1",
+    "patch": "docs/t3/checkpoints/lineage/R16C3A-claim-body-source-tests.patch",
+    "sha256": "8E50FCD3A77F9A8FAD7235641040DC4B7AB6B1DA35B4958D04BCD39963DBD081",
+    "paths": [
+      "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.cs",
+      "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.cs",
+      "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.ps1"
+    ],
+    "replayedFiles": 3,
+    "byteExact": true
+  },
+  "rawEvidence": "LOCAL_ONLY_OUTSIDE_PUBLIC_REPOSITORY"
+}

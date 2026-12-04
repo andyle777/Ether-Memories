@@ -1,0 +1,73 @@
+R16C.3A -- bounded claim compatibility and receipt contract closure
+Date: 2026-12-05 Australia/Sydney
+BASELINE: 328b279231f1edf0f36646d53a1d48574b5591f1
+BRANCH: dev/v0.8.0-t3-r16c-integration
+CLAIM_BODY_DISPOSITION: CLAIM_BODY_COMPONENTS_VERIFIED_OFFLINE
+RECEIPT_CONTRACT_DISPOSITION: RECEIPT_CONTRACT_PROPOSALS_READY_FOR_OWNER_REVIEW
+
+IMPLEMENTED: isolated exact nine-field claim serialization/parsing, immutable data
+and bounded conservative compatibility classification. Three additive source/test
+files; no existing source changed. New components are internal, outside canonical
+loading, and export zero public product types. No file/path/claim writer, lease,
+issuer, authentic receipt producer, worker launch or dispatch capability is added.
+
+VERIFICATION: focused10 groups/436 assertions/0 failures; independent identical run
+and no blocking findings. Twenty disposable-body samples through the unchanged
+legacy reader remained consumed with identical bytes and no permit. Authority/
+context14/513,core30,v234/2304,v116,adapter24/171,12 faults,canonical/release/production
+denial and isolated admission/fault/manager/cross-process/race regressions pass.
+PowerShell167/0 parse failures; standalone compilation, typecheck/build pass. Initial
+missing-component RED and original historical failures retained. No threshold,
+budget, protocol or assertion changed; no unnecessary full local timing campaign.
+
+LEGACY: existing claim keys/names/eligibility and bytes preserved. Valid legacy stays
+synthetic/untrusted; unknown/partial/unreadable data never restores eligibility.
+Successful parsing establishes neither authorization, completion, replay prevention
+nor durability. Production-format marker in a test body is not production evidence.
+
+RECEIPTS: RECEIPT-CONTRACT-OWNER-REVIEW.md consolidates exact fixture/acquisition local
+schemas, ordered canonical JSON, partial/error/adverse observations, original owner/
+verifier retrieval, pre-resume acquisition publication, exact existing15 target/role
+mapping, lifecycle and F01/F02/F03/F04/D05 dependencies. No record codec or trusted
+placeholder producer implemented. No new worker wire or persistence architecture.
+
+COORDINATOR_PROPOSAL: keep current preparation key meanings unchanged. A future
+separately approved typed adapter forwards original experimentE and attemptT to the
+current first/second slots while binding fullI/E/T/R/session/reservation/managerEpoch
+and original resources/coordinator. The parameter named run is not reinterpreted as
+controllerRun. Existing generated preparation IDs/strings are not relabeled. Actual
+producer/reader/schema/type integration still requires separate approval and proof.
+
+PRESERVATION: all567 baseline tracked files; R9 archive
+8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902;
+all26 runtime pins; R13/CHECKPOINT_4; R16A/R16B/R16C.1/R16C.2 and v1/v2; old denial
+guards; unknown-write no-frame; old failures/timings; separate FIX006
+d3b837fc75754c388586b4f922fab2af6b679223 and original race-model RED.
+
+ARTIFACTS: actual source/test patch in ../lineage/R16C3A-claim-body-source-tests.patch;
+CLAIM-FORMAT-VERIFICATION.json; LEGACY-COMPATIBILITY-ASSESSMENT.md;
+RECEIPT-CONTRACT-OWNER-REVIEW.md; UPDATED-DEPENDENCY-REGISTER.json;
+INDEPENDENT-REVIEW.md; SOURCE-REFERENCE-HASHES.json; PRESERVATION.json;
+CHANGED-FILES.json; SHA256-MANIFEST.json. Raw fixture/source/build evidence stays local.
+Reviewed commit/push will use the existing branch. Exact remote head and standard CI
+result are recorded after push in the external delivery receipt, not presumed here.
+
+NEXT_AUTHORIZED_ACTION: owner review of consolidated exact receipt schemas/canonical
+rules, producer/verifier/lifetime and explicit coordinator association proposal; then
+separately authorize any bounded future producer/reader/context integration scope.
+No production writes, production provisioning or production permission changes;
+no native activation/FIX006 source expansion/runtime repin/force-push/merge/release.
+Only disposable synthetic test-fixture ACL setup/negative controls are exercised.
+
+WA: PENDING
+IA: PENDING
+PS: PENDING
+PRODUCTION_AUTHORITY: NOT_PROVISIONED
+PRODUCTION_CONTEXT_ISSUER: NOT_IMPLEMENTED
+PRODUCTION_INTEGRATION: HOLD
+FIX_005: BLOCKED
+FIX_006: INCOMPLETE
+NATIVE_EXECUTION: HOLD
+LIVE: UNVERIFIED
+T3_ACCEPTANCE: HOLD
+RELEASE: NOT_AUTHORIZED
