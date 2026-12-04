@@ -1,0 +1,67 @@
+R16C.2 implementation -- approved initial offline tranche
+Date: 2026-12-04 Australia/Sydney
+DISPOSITION: AUTHORITY_CONTEXT_COMPONENTS_VERIFIED_OFFLINE
+BASELINE: d598e1c22cfff388a771bd572fcab0854ea40b65
+BRANCH: dev/v0.8.0-t3-r16c-integration
+
+IMPLEMENTED: isolated strict authority-record parser, immutable parsed and supplied-
+association-validated data, immutable offline binding/state and predecessor/order
+validation. Four new source/test files; no old runtime source modified. All new
+product types internal, no canonical loader registration and zero standalone public
+exports. Positive disposable inputs and model progression verified; no blanket denial
+used as component success. All authority/protection/object-identity/dispatch flags
+remain false. Deterministic model reevaluation is not a single-use capability.
+
+VERIFICATION: 14 groups/513 assertions; independent rerun identical, no confirmed
+review defect. Core30, v234/2304, v1, adapter24/171, twelve observation faults,
+canonical/release/production guards and isolated admission fault/replay/race/manager
+regressions pass. PowerShell166/0 parse errors; standalone compiler, typecheck/build
+pass. Full project61 files/1260 passed/1 skipped, exit0,438.73s. Initial RED/source
+repair and sandbox/harness failures retained; assertions and budgets unchanged.
+
+NOT_IMPLEMENTED: protected bootstrap/OS authority loader and lease, production claim
+writer/reader, production context issuer, authentic fixture/acquisition producers,
+typed production dispatch/factory/worker integration. No production-capable context
+or synthetic trusted receipt is constructed. No production provisioning/permissions,
+native activation, FIX006 port/merge/expansion, runtime repin or release.
+
+REMAINING_COMPATIBILITY_DECISIONS: CLAIM-BODY-COMPATIBILITY-PROPOSAL.md provides the
+exact proposed nine-field production audit body and same-filename/legacy deny rules,
+for separate approval before production writes. RECEIPT-INTERFACE-DECISIONS.md defines
+minimum original producer/reader/canonicalization/association contracts without
+implementing placeholders. F01/F02 completion and depended-upon D05 durable retention
+remain separate FIX006 work. The current coordinator key mapping also needs explicit
+integration approval. A hash, caller identity, label or passed model is not authority.
+
+PRESERVATION: all549 old baseline files; accepted R16C2 document hashes; R9 archive
+8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902; 26 runtime pins;
+R13/CHECKPOINT_4 and separate d3b837fc75754c388586b4f922fab2af6b679223; original
+race-model/legacy RED, LateAck INSUFFICIENT_EVIDENCE, timings and prior failures.
+
+ARTIFACTS: source/test patch in ../lineage/R16C2-authority-context-source-tests.patch;
+CHANGED-FILES.json; VERIFICATION-RESULTS.json; COMPATIBILITY-REGRESSION-RESULTS.md;
+INDEPENDENT-REVIEW.md; UPDATED-DEPENDENCY-REGISTER.json; SHA256-MANIFEST.json.
+The private archive/receipt retain exact source/test/output/failure identities.
+Reviewed checkpoint will be committed/pushed; final remote head/four-job CI readback
+is recorded separately after publication, not inferred from local tests.
+
+NEXT_AUTHORIZED_ACTION: owner review of outstanding production claim-body and
+authentic receipt-interface proposals and separately bounded next integration scope.
+No production integration or FIX006 implementation is authorized by this completion.
+
+ADMISSION: SOURCE_GREEN_OFFLINE -- FROZEN
+PROCESS_SUPERVISION: SOURCE_VERIFIED_OFFLINE
+INTEGRATED_CANDIDATE: OFFLINE_FREEZE_READY
+WA: PENDING
+IA: PENDING
+PS: PENDING
+PRODUCTION_AUTHORITY: NOT_PROVISIONED
+TRUSTED_CONTEXT_ISSUER: NOT_IMPLEMENTED
+PRODUCTION_CONTEXT_ISSUER: NOT_IMPLEMENTED
+PRODUCTION_INTEGRATION: HOLD
+FIX_005: BLOCKED
+FIX_006: INCOMPLETE
+NATIVE_EXECUTION: HOLD
+LIVE: UNVERIFIED
+T3_ACCEPTANCE: HOLD
+RELEASE: NOT_AUTHORIZED
