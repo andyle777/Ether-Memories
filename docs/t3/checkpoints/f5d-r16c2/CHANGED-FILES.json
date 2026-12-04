@@ -1,0 +1,24 @@
+{
+  "baseline": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+  "classification": "DOCUMENTATION_ONLY",
+  "sourceChanges": [],
+  "existingFilesModified": [],
+  "addedFiles": [
+    "docs/t3/checkpoints/f5d-r16c2/ADOPTED-REQUIREMENT-DEPENDENCIES.json",
+    "docs/t3/checkpoints/f5d-r16c2/CHANGED-FILES.json",
+    "docs/t3/checkpoints/f5d-r16c2/COMPATIBILITY-VERIFICATION.md",
+    "docs/t3/checkpoints/f5d-r16c2/EXISTING-COMPONENT-REUSE-INVENTORY.json",
+    "docs/t3/checkpoints/f5d-r16c2/INDEPENDENT-REVIEW.md",
+    "docs/t3/checkpoints/f5d-r16c2/INSTALLATION-AUTHORITY-CONTRACT-PROPOSAL.md",
+    "docs/t3/checkpoints/f5d-r16c2/MINIMAL-SOURCE-CHANGE-PROPOSAL.md",
+    "docs/t3/checkpoints/f5d-r16c2/OFFICIAL-TECHNICAL-REFERENCES.md",
+    "docs/t3/checkpoints/f5d-r16c2/OWNER-DECISION-REGISTER.md",
+    "docs/t3/checkpoints/f5d-r16c2/R16C2-REPORT.txt",
+    "docs/t3/checkpoints/f5d-r16c2/README.md",
+    "docs/t3/checkpoints/f5d-r16c2/REVIEW-INPUTS-SHA256.json",
+    "docs/t3/checkpoints/f5d-r16c2/SHA256-MANIFEST.json",
+    "docs/t3/checkpoints/f5d-r16c2/TRUSTED-CONTEXT-INTEGRATION-CONTRACT-PROPOSAL.md"
+  ],
+  "count": 14,
+  "privateEvidence": "Raw research, check logs, packaging and post-push identity/CI receipts stay outside the repository."
+}

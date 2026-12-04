@@ -1,0 +1,182 @@
+{
+  "sourceBaseline": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+  "fix006Reference": "d3b837fc75754c388586b4f922fab2af6b679223",
+  "components": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "AA9633A4B23653F4978E970E42E89AEA8F2A97D3ACA4EE63EDA946254465B65B",
+      "component": "PhaseASyntheticAdmissionStore; ClaimForWorker/ClaimCore; Permit; OpenChecked; ProtectedAcl",
+      "reuse": "Reuse independent expected-ID-before-observed-ID sequence, held identity leases, create-once key/claim verification, one-shot reference-bound factory/pipe/writer stages.",
+      "limit": "Synthetic current-user ACL/pipe-delimited authority/body and CONTROLLED_WAIT only; cannot become production authority by path change."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "AA9633A4B23653F4978E970E42E89AEA8F2A97D3ACA4EE63EDA946254465B65B",
+      "component": "PhaseAIndependentControl.FixedReservation; RunFixedTransportCore; PhaseAFixedTransportAdapter",
+      "reuse": "Original gate/start timestamp, request/worker/run association and retained process lane/reconciliation.",
+      "limit": "Currently typed to v1 synthetic request/worker/permit; production issuer missing."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "AA9633A4B23653F4978E970E42E89AEA8F2A97D3ACA4EE63EDA946254465B65B",
+      "component": "PhaseAFixedAdmission.RequireAuthoritativeClaim; PhaseAAggregateBinding",
+      "reuse": "Preserve fail-closed production guard and same-instance session binding.",
+      "limit": "Guard always denies; binding is in-process logical association, not hostile equivalent-code boundary."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReleaseSupervision.ps1",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "39D37573B57FB31A11352E5D4E9493675A7C64AA2DCF5F36F22D6A14BACA8224",
+      "component": "New-PhaseAReleaseSession; Invoke-PhaseAReleaseAttempt",
+      "reuse": "Strict five-key config, fixed image descriptor, exact request/adapter and independent process lane; no callback fallback.",
+      "limit": "PRODUCTION explicitly AUTHORITY_NOT_PROVISIONED. Descriptor strings or v2 DTO cannot authorize/replace this branch."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.IndependentControl.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "5E58E1C92B8CD9CD5B2EF6E78FF8C278E5A7873886A29E6273912A4185626D20",
+      "component": "PhaseAWorkerRequest; PhaseAIndependentControl",
+      "reuse": "Immutable request snapshot, effective monotonic deadline, timeout terminality and controller hooks.",
+      "limit": "V1 CONTROLLED_WAIT parser is not production scenario context."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Atomic.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "FC14215AAD8952CF67334E2CFB69DB4F57A579B51DB79F8285017E55725089CB",
+      "component": "PhaseAAtomicFixedProcessOperations; PhaseAEtlPipes; EtherPhaseAAtomic; IPhaseAFixedJobOwner",
+      "reuse": "Existing suspended process, token/Job/pipe/handle primitives and typed guarded seams.",
+      "limit": "No approved held-actor/three-endpoint/native Job composition; guard remains closed; no arbitrary executable interface added."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.RequestChannel.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "5F39FDBB84D8CCCE59E450592EF7730D365E7DAF986E426099B69D046CD2386E",
+      "component": "PhaseARequestWriter",
+      "reuse": "One exact bound request writer and controlled entry.",
+      "limit": "Current permit/signature is synthetic/v1; distinct future typed consumption requires approval."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "B21B6B796D8611A1139D0FBCFCC8D0522CEC23A706DEAE51F52E11B05B017FF0",
+      "component": "Initialize-PhaseACanonicalTypes",
+      "reuse": "Closed seven-file type set; partial/duplicate/stale assembly checks.",
+      "limit": "Core, codec and adapter are not in this loader; adding types needs compatibility review."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CanonicalBinding.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "8F544607203E7F98C05353C75B90548218E5929487A011993CB00805DF324027",
+      "component": "PhaseACanonicalBinding",
+      "reuse": "Preserve phase-a-canonical-v3 and exact reflected types.",
+      "limit": "Marker is compatibility, never evidence authority."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "7D6B6BEE44ABDBD0982DCFD841C9A70311E52982EF113C178BA5405015AE2D67",
+      "component": "FixedOperationCore; CoreResult; CoreOperationObservation",
+      "reuse": "Preserve 15 fixed scenarios, existing operations, real stage observations and partial errors.",
+      "limit": "Disposable fixture factory only; no approved production attachment or authentic invocation context."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "27300FC883351CE09B46AB40A3E13AB4BC7CC5EE3609E729DA65674182704619",
+      "component": "WireRequest; WireResult; ResponseExpectation; OperationProtocolV2.ComputeContextDigest",
+      "reuse": "Reuse unchanged 172/220-byte closed protocol and exact correlation algorithm.",
+      "limit": "Immutable untrusted DTOs/checksum only, no issuer or authorization."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "3E8C60C5DA4C27C6C15072EEF7314526B45CCB8741F9C89B3D102A21F6B25DA8",
+      "component": "OfflineCoreResultAdapter.Map; OfflineMappedResult",
+      "reuse": "Preserve observed stage semantics, actual Read digest and null frame for uncertain writes.",
+      "limit": "Post hoc synthetic context remapping permitted; cannot supply invocation authenticity or security verdict."
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r15/profiles/INSTALLATION-AUTHORITY-CANDIDATE.json",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "57F0EE64B72319FE5449B462BBD2760207FC3371C09BC8FF8543AD00B3AF90DF",
+      "component": "R15 IA review profile",
+      "reuse": "Single-host scope, once-only assignment, proposed paths/roles.",
+      "limit": "Review profile, not runtime schema or actual production authority."
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r15/profiles/SUPERVISION-CANDIDATE.json",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "7D1A74B4BCD6A977A742A34B7BBC3976026A500535B38F235F34E59AC5EA5C1A",
+      "component": "R15 PS review profile",
+      "reuse": "Owner-proposed 10000/1000/150ms, runtime and owner roles; no fallback.",
+      "limit": "Actual artifacts/principals/profile NOT_PROVISIONED; PS/native validation pending."
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/PROPOSED-NEXT-INTEGRATION-SCOPE.json",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "525F3F44FD63CEE4969D728439431A099B150DF73658354905629B31E872B8D3",
+      "component": "First component",
+      "reuse": "Focus original-authority/context gap and exact adopted IDs.",
+      "limit": "No implementation authorization inferred from design."
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/UPDATED-INTEGRATION-GAP-REGISTER.md",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+      "sha256": "AD80CA1C75C14881E9421DACA32559C04479F43137EFBA760FE10D647653A977",
+      "component": "Existing integration gap register",
+      "reuse": "Retain subsequent worker/factory/fixture/result/durable evidence components.",
+      "limit": "No reopening verified worker/core/codec/adapter campaign."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "42F29526681534DBA5C764BBC22B2C60D7777F840F3E577CBAB0CC808535EA12",
+      "component": "PhaseAEvidenceCoordinator",
+      "reuse": "Locked original-reference reservation/publication state API; pending/completed capacity model.",
+      "limit": "Separate preparation only; no LIVE provenance by itself; not merged into FIX005."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "282BFCC73497B58E0208649616239BFD48914BB86DC95AC7CB8A3CDC466C28A0",
+      "component": "Start-PhaseAProcessEvidenceReservation; Complete-PhaseAActorProcessEvidence",
+      "reuse": "Original owner/child/token registry checks and retained-handle inspection pattern.",
+      "limit": "Finalizer deliberately throws STAGE2_COORDINATOR_PUBLICATION_UNAVAILABLE; legacy registry checks are not complete publication."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "238263C767C30EFB5B6EC1DA93E8D484BC6ED608AA72428E1F27F05D6FC445C6",
+      "component": "Get-PhaseAProcessTokenObservation; New-PhaseAEvidenceVerifier",
+      "reuse": "Preserve LIVE denial and existing origin/observation distinctions.",
+      "limit": "LIVE token reader UNVERIFIED; merely supplying a coordinator type does not authenticate producer or arbitrary canonical bytes."
+    },
+    {
+      "path": "scripts/t3-phase-a/Invoke-PhaseA.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "A86B92EE87CF8CA546E7BC3F5B6423142B832B34683BF6ECBD00E53F38F278A8",
+      "component": "Original manager evidenceCoordinator injection",
+      "reuse": "Same instance is supplied to backend and verifier in preparation.",
+      "limit": "Wiring tests do not establish completed native evidence or approval."
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "3483E339483B5E6DAE34BB6DB1DD0E6FF89E0A19D3FFCBDBF40401FB09466160",
+      "component": "PhaseAR6RaceModel",
+      "reuse": "Original RED model retained unchanged: SIMULATED_CAPACITY_OVERSUBSCRIBED_129.",
+      "limit": "No new test execution or fix; model is not proof of a FIX005 runtime defect."
+    },
+    {
+      "path": "docs/t3/fix006-preparation/README.md",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "811117F7839B5F98C14B2E7AA0FCC87B125B06D7716E1AC4E434E4B2B3071E83",
+      "component": "Preparation disposition",
+      "reuse": "19 pass/1 RED checkpoint evidence retained, distinct from generic CI.",
+      "limit": "Incomplete; no producer bridge or merge approval."
+    }
+  ]
+}
