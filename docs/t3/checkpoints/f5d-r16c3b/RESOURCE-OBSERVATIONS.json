@@ -1,0 +1,102 @@
+{
+  "classification": "OFFLINE_RESOURCE_OBSERVATIONS_NOT_PS_APPROVAL",
+  "runtime": "4.0.30319.42000",
+  "osVersion": "10.0.26300.0",
+  "is64BitProcess": true,
+  "individualLimitBytes": 1048576,
+  "existingCoordinatorCountsChanged": false,
+  "maxDepth": 16,
+  "maxNodes": 4096,
+  "maxObjectMembers": 32,
+  "maxArrayItems": 8,
+  "allocationMetric": "AppDomain.MonitoringTotalAllocatedMemorySize delta; allocation blocks can produce zero deltas, not zero-allocation proof",
+  "profiles": [
+    {
+      "profile": "fixture-small",
+      "encodedBytes": 7982,
+      "parsedNodes": 334,
+      "parseAllocatedBytes": [
+        261824,
+        261824,
+        253632
+      ],
+      "serializeAllocatedBytes": [
+        98352,
+        90160,
+        90160
+      ],
+      "defensiveCopyAllocatedBytes": [
+        8192,
+        8192,
+        8192
+      ],
+      "retainedCount": 128,
+      "baselineHeapBytes": 5451168,
+      "retainedHeapDeltaBytes": 7717952,
+      "afterReleaseHeapBytes": 5451192,
+      "processPeakWorkingSetBytes": 93569024,
+      "processPrivateBytes": 66428928
+    },
+    {
+      "profile": "acquisition-complete",
+      "encodedBytes": 5733,
+      "parsedNodes": 292,
+      "parseAllocatedBytes": [
+        216368,
+        208176,
+        216368
+      ],
+      "serializeAllocatedBytes": [
+        73776,
+        81968,
+        73776
+      ],
+      "defensiveCopyAllocatedBytes": [
+        8192,
+        0,
+        8192
+      ],
+      "retainedCount": 128,
+      "baselineHeapBytes": 5433576,
+      "retainedHeapDeltaBytes": 6149160,
+      "afterReleaseHeapBytes": 5433552,
+      "processPeakWorkingSetBytes": 93569024,
+      "processPrivateBytes": 64847872
+    },
+    {
+      "profile": "fixture-near-limit",
+      "encodedBytes": 968150,
+      "parsedNodes": 334,
+      "parseAllocatedBytes": [
+        20632240,
+        20635960,
+        20627768
+      ],
+      "serializeAllocatedBytes": [
+        14706928,
+        14706864,
+        14700472
+      ],
+      "defensiveCopyAllocatedBytes": [
+        968176,
+        968176,
+        968176
+      ],
+      "retainedCount": 128,
+      "baselineHeapBytes": 9471152,
+      "retainedHeapDeltaBytes": 376422464,
+      "afterReleaseHeapBytes": 9471152,
+      "processPeakWorkingSetBytes": 747671552,
+      "processPrivateBytes": 717250560
+    }
+  ],
+  "oversizeRejectAllocatedBytes": [
+    0,
+    0,
+    0
+  ],
+  "oversizeRejectBatchCount": 1000,
+  "oversizeRejectBatchAllocatedBytes": 417792,
+  "elapsedSeconds": 6.572,
+  "aggregateProductionMemoryApproval": "PENDING_PS"
+}

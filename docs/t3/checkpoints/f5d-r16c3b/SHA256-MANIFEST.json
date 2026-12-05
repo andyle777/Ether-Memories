@@ -1,0 +1,114 @@
+{
+  "algorithm": "SHA-256",
+  "baseline": "0028af5632cfe48a2f0446ccb8c30b614281b11d",
+  "scope": "Final exact source/test/document/patch bytes; manifest excludes itself. External receipt identifies final manifest/archive and publication.",
+  "files": [
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/CHANGED-FILES.json",
+      "bytes": 1788,
+      "sha256": "6D1C2CE8EA328EDC309146A1242649844A71FEC128970F6609DAED91DF6BB494"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/COMPATIBILITY-AND-FAILURE-ASSESSMENT.md",
+      "bytes": 3816,
+      "sha256": "E6BD68DEFC747FB30826FC7B0129BFAFE0F4D9151599F411724C6EC2DA3CC1BE"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/FINITE-INTEGRATION-SEQUENCE.md",
+      "bytes": 10152,
+      "sha256": "D54540880EAC91A52D756A3D4E9D355FCA1B87E1B7C34175E0609CE955943DD3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/IMPLEMENTATION-PLAN.md",
+      "bytes": 3986,
+      "sha256": "BCC89845844247B59FAC8881A5CDBD2150D60DE1FFC8F79C664B7F780414A795"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/INDEPENDENT-REVIEW.md",
+      "bytes": 17443,
+      "sha256": "F9C0F10F55B25F8440D50CF50944AC3BC1A7D6D32C90A256487E5DBB0EAE3ABB"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/PRESERVATION.json",
+      "bytes": 5928,
+      "sha256": "34939B1A58C344E02D8B7C7F020849E557CF523119AA401B700C7013AB60E2A3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/R16C3B-REPORT.txt",
+      "bytes": 4930,
+      "sha256": "C4199E6ACC0C6B3B5054F0859E7462C2451F7A2A6159BC3C5EFF73FB9443C098"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/README.md",
+      "bytes": 1593,
+      "sha256": "D9FBC55FFE47CBDF84D160E8C532C4286EBBF230E8336C9E04531B9B7811F77E"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/RECEIPT-OBSERVATION-MAPPING.md",
+      "bytes": 5144,
+      "sha256": "19E79010317C78A0FEE54A72AA1286124BED83FBFA3872A7CF546E8FF0441D22"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/RESOURCE-ASSESSMENT-AND-PS-DECISIONS.md",
+      "bytes": 5425,
+      "sha256": "F6337BD93B9BA053D2DD2E4F6935EC0F20DE5D07E63123CF1C5AE42F1F2C54F2"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/RESOURCE-OBSERVATIONS.json",
+      "bytes": 2535,
+      "sha256": "167711ED0F59A148F9316907595C0210319A30AC88B12135761B89A621ECEBB0"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/SOURCE-REFERENCE-HASHES.json",
+      "bytes": 2157,
+      "sha256": "9F14320A088A335B5B2E9FC88941C44AE9716BA7AD191E3C827B5707495E2116"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/UPDATED-DEPENDENCY-REGISTER.json",
+      "bytes": 17704,
+      "sha256": "AACD077B5E62AEEA1D0C161253094876864A13943E4D494CDCD4C8B9BB8F6277"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/VERIFICATION-RESULTS.json",
+      "bytes": 5899,
+      "sha256": "E99739CE816AC060A09B8906EDF2902CE03EB0CFD4CFA25B3202C00461F106FB"
+    },
+    {
+      "path": "docs/t3/checkpoints/lineage/R16C3B-receipt-format-source-tests.patch",
+      "bytes": 50114,
+      "sha256": "99787C83D37B009B8FF3DB8A790589535CCD02C2C1DCB11D707E13B7B80B06DA"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs",
+      "bytes": 9015,
+      "sha256": "2DCF67A6D685A37E34A047106380726E9A53A932CE4D6BC523A4CF1D91077241"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.cs",
+      "bytes": 25343,
+      "sha256": "159D6C445AC59A2DF6AD5EA00BEC4F1264D093C99098202555B2870262A45270"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1",
+      "bytes": 916,
+      "sha256": "E0D8472B7A3FC0B38FFB123C915D68248F413928A74D9ECC040C7A2F3CC04415"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptFormats.cs",
+      "bytes": 13512,
+      "sha256": "B35441B77E0FF71C40BA2821F7274D48BE977FF511AC5AD1E37A4A84E0DBE615"
+    }
+  ],
+  "privateArtifacts": [
+    {
+      "name": "PhaseA.ReceiptFormats.Final.Offline.dll",
+      "sha256": "2CC47E3BD2612161334B093C4B7C2D2A80CB93E5BDE571AAAA572F893782759B",
+      "classification": "ISOLATED_UNTRUSTED_OFFLINE_LIBRARY_NOT_WORKER"
+    },
+    {
+      "name": "INDEPENDENT-REVIEW.md",
+      "sha256": "34551BC325DFA167490E294B1B7F395C54C6510B0EC17155EE114BBB1DFC3D82",
+      "classification": "Original review; public copy sanitizes development path"
+    }
+  ]
+}

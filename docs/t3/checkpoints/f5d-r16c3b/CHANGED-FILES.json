@@ -1,0 +1,34 @@
+{
+  "baseline": "0028af5632cfe48a2f0446ccb8c30b614281b11d",
+  "existingFileChanges": [],
+  "sourceTestAdditions": [
+    "scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs",
+    "scripts/t3-phase-a/PhaseA.ReceiptFormats.cs",
+    "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.cs",
+    "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1"
+  ],
+  "addedFiles": [
+    "docs/t3/checkpoints/f5d-r16c3b/CHANGED-FILES.json",
+    "docs/t3/checkpoints/f5d-r16c3b/COMPATIBILITY-AND-FAILURE-ASSESSMENT.md",
+    "docs/t3/checkpoints/f5d-r16c3b/FINITE-INTEGRATION-SEQUENCE.md",
+    "docs/t3/checkpoints/f5d-r16c3b/IMPLEMENTATION-PLAN.md",
+    "docs/t3/checkpoints/f5d-r16c3b/INDEPENDENT-REVIEW.md",
+    "docs/t3/checkpoints/f5d-r16c3b/PRESERVATION.json",
+    "docs/t3/checkpoints/f5d-r16c3b/R16C3B-REPORT.txt",
+    "docs/t3/checkpoints/f5d-r16c3b/README.md",
+    "docs/t3/checkpoints/f5d-r16c3b/RECEIPT-OBSERVATION-MAPPING.md",
+    "docs/t3/checkpoints/f5d-r16c3b/RESOURCE-ASSESSMENT-AND-PS-DECISIONS.md",
+    "docs/t3/checkpoints/f5d-r16c3b/RESOURCE-OBSERVATIONS.json",
+    "docs/t3/checkpoints/f5d-r16c3b/SHA256-MANIFEST.json",
+    "docs/t3/checkpoints/f5d-r16c3b/SOURCE-REFERENCE-HASHES.json",
+    "docs/t3/checkpoints/f5d-r16c3b/UPDATED-DEPENDENCY-REGISTER.json",
+    "docs/t3/checkpoints/f5d-r16c3b/VERIFICATION-RESULTS.json",
+    "docs/t3/checkpoints/lineage/R16C3B-receipt-format-source-tests.patch",
+    "scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs",
+    "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.cs",
+    "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1",
+    "scripts/t3-phase-a/PhaseA.ReceiptFormats.cs"
+  ],
+  "count": 20,
+  "privateEvidence": "Raw logs, actual development paths, compiled DLL, original review, resource trials and archive stay outside public repository"
+}

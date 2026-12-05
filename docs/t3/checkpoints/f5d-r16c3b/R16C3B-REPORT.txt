@@ -1,0 +1,83 @@
+R16C.3B -- receipt contracts and bounded offline format implementation
+Date: 2026-12-05 Australia/Sydney
+BASELINE: 0028af5632cfe48a2f0446ccb8c30b614281b11d
+BRANCH: dev/v0.8.0-t3-r16c-integration
+BASELINE_ACKNOWLEDGED: CLAIM_BODY_COMPONENTS_VERIFIED_OFFLINE
+DISPOSITION: RECEIPT_FORMAT_COMPONENTS_VERIFIED_OFFLINE
+ACCEPTED_CONTRACT_SHA256:
+53FF8310B687C3596D02B77503759C83C2D8534EB4544C166E493B6EBF182138
+
+IMPLEMENTED: four additive source/test files; isolated immutable receipt values,
+both exact schemas, project-specific canonical encoding/parsing, closed shared
+types, observation/clock consistency and supplied-context pair checks. Private
+construction preserves root/bytes agreement; snapshots resist caller mutation.
+No RFC8785 assertion, authentic producer, original-ref authority, coordinator,
+launcher/verifier bridge, claim writer, factory activation or dispatch is added.
+All receipt authority/authenticity/dispatch flags remain false.
+
+VERIFICATION: focused14 groups/111 assertions/0 failures; independent fresh rerun
+same result. No unresolved review finding after RED-first private-construction
+repair. Complete/partial/failed/adverse facts, actual false/zero, null error/write
+uncertainty and late observations retained. Canonical/malformed/bounds/association
+negative tests pass. v1/v2 cross-format rejection and zero-launch production denial
+pass; all168 PowerShell files parse; exact standalone compile0 public exports;
+project typecheck/build pass. Prior full campaigns reused without unnecessary
+repetition. Standard post-push CI/remote identity are pending publication at this
+report boundary; final external receipt records exact run and four-job outcome.
+
+RESOURCES: provisional individual encoded bound1048576 bytes. Final measured
+near-limit fixture968150 bytes; parse allocation20627768..20635960 bytes/trial;
+128 retained objects add376422464 managed-heap bytes. Peak working set747671552
+bytes in this test process. Getter clone968176 allocated bytes. Oversize1000
+rejections allocate417792 bytes at CLR-counter granularity, no payload copying.
+Not worst-case/native guarantees. All observations and earlier runs preserved.
+Aggregate byte/heap/concurrency/copy/lifetime/recovery/headroom approval PENDING_PS;
+existing coordinator32/128/128 limits unchanged. No truncation to successful data.
+
+INTEGRATION: FINITE-INTEGRATION-SEQUENCE.md consolidates the existing seven
+components into eight ordered milestones. M1-M4 FIX005 consumer/type/resource/
+fixture work and fail-closed M6 seams can proceed under separate bounded approval.
+Authentic acquisition/coordinator publication/reader/origin F01/F02 require separate
+FIX006 authorization (M5); relied-upon authenticated durable pre-cleanup/restart
+and adverse FAIL-preservation F03/F04/D05 need separate work (M7). Successful
+production context/dispatch cannot precede those dependencies. Provisioning,
+native validation, final acceptance and release remain separate approvals (M8).
+Exact adopted wording/provenance and original seven component records retained
+in UPDATED-DEPENDENCY-REGISTER.json; no new requirement or protected perimeter.
+
+PRESERVATION: all583 baseline tracked files, exact accepted contract, R9 archive
+8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902,
+all26 historical runtime pins and separate FIX006 d3b837fc75754c388586b4f922fab2af6b679223
+freshly verified unchanged. Legacy500ms RED, LateAck INSUFFICIENT_EVIDENCE, original
+FIX006 RED and all historical partial/adverse/timing evidence retain classification.
+
+ARTIFACTS: actual source/test patch ../lineage/R16C3B-receipt-format-source-tests.patch;
+RECEIPT-OBSERVATION-MAPPING.md; VERIFICATION-RESULTS.json;
+COMPATIBILITY-AND-FAILURE-ASSESSMENT.md; RESOURCE-OBSERVATIONS.json;
+RESOURCE-ASSESSMENT-AND-PS-DECISIONS.md; FINITE-INTEGRATION-SEQUENCE.md;
+UPDATED-DEPENDENCY-REGISTER.json; INDEPENDENT-REVIEW.md; PRESERVATION.json;
+SOURCE-REFERENCE-HASHES.json; CHANGED-FILES.json; SHA256-MANIFEST.json.
+Exact source/test patch replay verifies all4 files byte-for-byte. Raw logs, original
+review, development paths, compiled offline library and evidence ZIP stay private.
+
+NEXT_AUTHORIZED_ACTION: reviewed commit/non-destructive push and remote/four-job
+standard CI verification, then owner selects bounded next source milestone and
+resolves PS resource decisions. Remaining roadmap is a proposal, not authorization
+to implement authentic producers, production context or separate FIX006 work.
+
+WA: PENDING
+IA: PENDING
+PS: PENDING
+PRODUCTION_AUTHORITY: NOT_PROVISIONED
+PRODUCTION_CONTEXT_ISSUER: NOT_IMPLEMENTED
+AUTHENTIC_FIXTURE_ACQUISITION_PRODUCERS: NOT_IMPLEMENTED
+PRODUCTION_INTEGRATION: HOLD
+FIX005: BLOCKED
+FIX006: INCOMPLETE
+NATIVE_EXECUTION: HOLD
+LIVE: UNVERIFIED
+T3_ACCEPTANCE: HOLD
+RELEASE: NOT_AUTHORIZED
+
+No production provisioning/claim writes/permission changes/native activation/
+FIX006 port or scope expansion/runtime repin/force-push/merge/release.

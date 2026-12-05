@@ -1,0 +1,123 @@
+{
+  "baseline": "0028af5632cfe48a2f0446ccb8c30b614281b11d",
+  "disposition": "RECEIPT_FORMAT_COMPONENTS_VERIFIED_OFFLINE",
+  "contractSha256": "53FF8310B687C3596D02B77503759C83C2D8534EB4544C166E493B6EBF182138",
+  "focused": {
+    "groups": 14,
+    "assertions": 111,
+    "failed": 0,
+    "independentFreshRerun": "14 groups/111 assertions/0 failures",
+    "schemas": [
+      "phasea.fixture-binding.receipt.v1",
+      "phasea.acquisition-binding.receipt.v1"
+    ],
+    "scope": "Explicitly untrusted in-memory complete/partial/failed/adverse records and supplied-data association; no authentic acquisition"
+  },
+  "resourceEvidence": "RESOURCE-OBSERVATIONS.json; final fresh-process campaign after reviewed constructor repair; all earlier trials retained privately",
+  "compatibility": {
+    "v1v2": "New focused cross-format negative tests PASS; existing layouts untouched",
+    "admissionRelease": "Existing release-mode/configuration/native-factory denial checks PASS; launch count zero; no claim write or admission eligibility change",
+    "all583BaselineFiles": "Preserved exact source bytes/blob identities; includes old protocol/admission/authority/claim tests and historical evidence",
+    "previousFullCampaigns": "Reused exact verified baseline evidence; not rerun or represented as fresh results"
+  },
+  "parseAndBuild": {
+    "powershellFiles": 168,
+    "parseFailures": 0,
+    "standaloneLibrary": "PASS; exact product/internal dependencies; zero public exports",
+    "typecheckExit": 0,
+    "buildExit": 0
+  },
+  "sourceArtifacts": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs",
+      "bytes": 9015,
+      "sha256": "2DCF67A6D685A37E34A047106380726E9A53A932CE4D6BC523A4CF1D91077241"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptFormats.cs",
+      "bytes": 13512,
+      "sha256": "B35441B77E0FF71C40BA2821F7274D48BE977FF511AC5AD1E37A4A84E0DBE615"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.cs",
+      "bytes": 25343,
+      "sha256": "159D6C445AC59A2DF6AD5EA00BEC4F1264D093C99098202555B2870262A45270"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1",
+      "bytes": 916,
+      "sha256": "E0D8472B7A3FC0B38FFB123C915D68248F413928A74D9ECC040C7A2F3CC04415"
+    }
+  ],
+  "failureHistory": [
+    {
+      "artifact": "01-missing-components-red.log",
+      "classification": "EXPECTED_RED",
+      "observation": "Both receipt components absent before implementation."
+    },
+    {
+      "artifact": "02-first-implementation.log",
+      "classification": "COMPILE_REPAIR",
+      "observation": "ReceiptValue.String name shadowed System.String; qualified call."
+    },
+    {
+      "artifact": "03-qualified-type-repair.log",
+      "classification": "COMPILE_REPAIR",
+      "observation": "Missing existing R16C2 validator namespace import; added import."
+    },
+    {
+      "artifact": "04-first-focused-results.log",
+      "classification": "TEST_COMPILE_REPAIR",
+      "observation": "Legacy compiler lambda-local name collided with field; renamed local."
+    },
+    {
+      "artifact": "05-first-focused-pass.log",
+      "classification": "TEST_ASSUMPTION_REPAIR_NOT_PASS",
+      "observation": "Filename notwithstanding, run failed: naive backslash-u substring misread escaped path. Replaced with actual canonical decoding/roundtrip checks."
+    },
+    {
+      "artifact": "06-constructor-alias-red.log",
+      "classification": "DEMONSTRATED_SOURCE_DEFECT_REPAIRED",
+      "observation": "Raw constructor retained caller byte alias; added defensive clone."
+    },
+    {
+      "artifact": "10-constructor-size-red.log",
+      "classification": "DEMONSTRATED_SOURCE_DEFECT_REPAIRED",
+      "observation": "Raw constructor lacked size guard; added bounds before clone."
+    },
+    {
+      "artifact": "13-malformed-descriptor-scalar-tests.log",
+      "classification": "TEST_ASSUMPTION_REPAIR",
+      "observation": "Absent SACL offset is not an active section; removed assertion on inactive offset. Invalid active owner/group/DACL offsets remain tested. No binary normal form or SACL observation invented."
+    },
+    {
+      "artifact": "16-construction-invariant-red.log",
+      "classification": "INDEPENDENT_REVIEW_SOURCE_DEFECT_REPAIRED",
+      "observation": "Raw internal construction could pair valid root with unrelated bytes. Made constructor private and moved validated factories inside representation. Only validated factories construct it; tests preserve copies/bounds via supported paths and require private construction."
+    },
+    {
+      "artifact": "19-standalone-input-selection-repair.txt",
+      "classification": "VERIFICATION_HARNESS_REPAIR",
+      "observation": "Final standalone probe initially included unrelated existing public v1/controller classes and failed zero-public-export assertion. Recompiled exact two new product files and unchanged internal v2/authority dependencies; zero exports. Product source unchanged."
+    }
+  ],
+  "patchReplay": {
+    "baseline": "0028af5632cfe48a2f0446ccb8c30b614281b11d",
+    "patch": "docs/t3/checkpoints/lineage/R16C3B-receipt-format-source-tests.patch",
+    "sha256": "99787C83D37B009B8FF3DB8A790589535CCD02C2C1DCB11D707E13B7B80B06DA",
+    "paths": [
+      "scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs",
+      "scripts/t3-phase-a/PhaseA.ReceiptFormats.cs",
+      "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.cs",
+      "scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1"
+    ],
+    "replayedFiles": 4,
+    "byteExact": true
+  },
+  "independentReview": "No unresolved findings after private-construction repair; exact source hashes match",
+  "standardCI": "PENDING_POST_PUSH_STANDARD_CI; final external delivery receipt records actual run/head/four jobs",
+  "authorityVerified": false,
+  "authenticProducerVerified": false,
+  "canDispatch": false,
+  "rawEvidence": "LOCAL_ONLY_OUTSIDE_PUBLIC_REPOSITORY"
+}
