@@ -1,0 +1,95 @@
+M1 -- Integrated authority, admission consumption and prelaunch binding
+Date: 2026-12-07 Australia/Sydney
+BASELINE: e76df1a98310c8cad64eeb20e2d0284acaadbfc5
+BRANCH: dev/v0.8.0-t3-r16c-integration
+BASELINE_ACKNOWLEDGED: RECEIPT_FORMAT_COMPONENTS_VERIFIED_OFFLINE
+DISPOSITION: M1_AUTHORITY_ADMISSION_PRELAUNCH_VERIFIED_OFFLINE
+
+IMPLEMENTATION: two additive product files and four source/test runners. Actual
+fixed offline bootstrap/independent profile-authority loading and held NTFS lease;
+real root-relative create-once claim/Flush(true)/readback; original existing
+controller reservation, monotonic deadline and retained-thread ownership;
+registered immutable offline prelaunch binding and original-owner reconciliation.
+No existing source/design/protocol/claim namespace changed. All603 baseline files
+and six completed milestones preserved. Actual production bootstrap/protection
+is absent; no synthetic label/checksum becomes production authority.
+
+VERIFICATION: exact-final13 groups/145 assertions/0 failures. Eight-process race:
+one consumption, seven denials, restart/replay and B rejection before another
+claim, restored A consumed with original bytes identical. Distinct fresh offline
+installation first unused attempt succeeds. Four actual filesystem negatives:
+authority hardlink, store/authority-ancestor junctions and replaced root;0 claims.
+Partial7-byte write, flush/read exceptions and readback mismatch retain actual
+failed files; subsequent consumption denied, no deletion/refund. Context and
+cleanup substitution reject; actual held authority survives in-flight timeout
+until preparation exit; no late binding/claim. No operation worker is launched.
+
+Independent source/static plus raw-evidence review found and closed P1 M1-IR-01:
+foreign controller cleanup could release another controller's lease. RED evidence
+preserved; original registered manager/session/preparation and exact retainedWorker
+are now required before waiting/closing; failed rebind does not grant ownership.
+Exact final six hashes reviewed; no remaining blocking source finding. Reviewer
+did not independently execute tests. All intermediate source/harness/environment
+failures and actual limitations are listed in VERIFICATION-RESULTS.json.
+
+PROJECT:171 PowerShell files parse; combined canonical+M1 product compilation
+passes, zero new public M1 types; typecheck/build pass. Full local npm test passes
+61 files/1260 tests;1 skipped,417.48s. Initial sandbox esbuild/ancestor-read denials
+preserved; outside-sandbox runs did not alter permissions or weaken checks.
+Only an npm update-availability notice occurred; no toolchain update/repin made.
+Existing release/native-factory denial passes with operation launch count0.
+Remote/standard CI is PENDING at report creation and recorded after publication
+in the final external delivery receipt; source verification is not native proof.
+
+INTEGRATION: owner adopts existing finite M1-M8 roadmap; only M1 source authorized.
+M2 fixed worker/type entry, M3 suspended resource composition, M4 authentic fixture
+attachment and M6 successful final context/result path remain separate source
+tranches. Protected deployment bootstrap/policy/principal configuration remains
+unavailable, not verified. Missing genuine dependencies always deny setup/final
+context/dispatch. M5 F01/F02 and relied-upon M7 F03/F04/D05 remain required separate
+FIX006 implementation. No port/merge/expansion or new architecture is selected.
+
+RESOURCE: individual receipt cap1048576 bytes retained. Prior20.6MB parse,
+376422464 heap/128 records and747671552 peak are acknowledged, not remeasured or
+approved as production limits. M3/M5 recommendations propose16MiB encoded aggregate,
+one concurrent parse,2MiB worst-case pair reservation, charged defensive copies,
+no TTL/eviction of required evidence and authenticated recovery accounting.
+These are PENDING_PS proposals, not active settings or heap guarantees; existing
+32/128/128 count caps, evidence retention and all approved timings unchanged.
+
+PRESERVATION: exact R9 archive
+8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902;
+all26 runtime pins; source/evidence of six completed components; original legacy
+500ms RED; LateAck INSUFFICIENT_EVIDENCE; independent FIX006
+d3b837fc75754c388586b4f922fab2af6b679223 and original RED preserved. Disposable
+claim fixtures and raw evidence stay private and are not reset/overwritten/deleted.
+
+DELIVERABLES: actual six-file patch in ../lineage/
+M1-authority-admission-prelaunch-source-tests.patch; exit-criteria CSV;
+VERIFICATION-RESULTS.json; IMPLEMENTED-BOUNDARIES.md; independent review;
+RESOURCE-RECOMMENDATIONS-M3-M5.md; owner authorization/source-reference/preservation
+records; exact CHANGED-FILES.json and SHA256-MANIFEST.json. Byte-exact replay of
+all6 patch files passed. Raw fixtures/logs/compiled library/archive stay private.
+
+NEXT_AUTHORIZED_ACTION: reviewed checkpoint commit/non-destructive push and exact
+remote/standard CI readback; then owner may separately authorize bounded M2 or
+other appropriate next roadmap source scope and resolve PS proposals. This
+report authorizes none of those future implementations, provisioning or native
+acceptance. Final publication receipt supplies actual commit/run/hash outcome.
+
+WA: PENDING
+IA: PENDING
+PS: PENDING
+PRODUCTION_AUTHORITY: NOT_PROVISIONED
+AUTHENTIC_RECEIPT_PRODUCERS: NOT_IMPLEMENTED
+PRODUCTION_CONTEXT_ISSUER: NOT_IMPLEMENTED
+PRODUCTION_INTEGRATION: HOLD
+FIX005: BLOCKED
+FIX006: INCOMPLETE
+NATIVE_EXECUTION: HOLD
+LIVE: UNVERIFIED
+T3_ACCEPTANCE: HOLD
+RELEASE: NOT_AUTHORIZED
+
+No production provisioning/claim writes/permission changes/privileged activation/
+FIX006 expansion/runtime repin/force-push/merge/release.

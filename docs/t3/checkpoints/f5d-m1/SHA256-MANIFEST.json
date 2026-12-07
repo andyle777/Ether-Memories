@@ -1,0 +1,119 @@
+{
+  "algorithm": "SHA-256",
+  "baseline": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+  "scope": "Exact final public source/test/document/patch bytes; self excluded; external final delivery receipt identifies manifest/archive/publication.",
+  "files": [
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/CHANGED-FILES.json",
+      "bytes": 1803,
+      "sha256": "D80CE9028DA78D4249FD58E5DA187CF3A96B8869355D70C0B125EC6668CABE2C"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/IMPLEMENTATION-PLAN.md",
+      "bytes": 5550,
+      "sha256": "89594D0F2D4C9193BABA7CE8A3EA8D8E7D5BDEE3B330D432B088453C7438BA1E"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/IMPLEMENTED-BOUNDARIES.md",
+      "bytes": 7399,
+      "sha256": "97EF4FB53022DC012F0F64F3B10166972C1C044AB35C5A23D807D68E9ACAF189"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/INDEPENDENT-REVIEW.md",
+      "bytes": 16605,
+      "sha256": "0ACAA6BC5D04A616C5ABF74FCBF6A1AD9207B5B2BD83CD8A03159BBBA372E43B"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/M1-EXIT-CRITERIA-VERIFICATION.csv",
+      "bytes": 3676,
+      "sha256": "A62655A12A0542655AC1BFB4958788C9D9BBE15B55A5E01142B22C930FFA9D7C"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/M1-IMPLEMENTATION-REPORT.txt",
+      "bytes": 5699,
+      "sha256": "C595572932F536C4A9CBFA6A3957A8C604C681ED28401FBDD8ABB15C829F6446"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/OFFICIAL-TECHNICAL-REFERENCES.md",
+      "bytes": 1791,
+      "sha256": "73EAAF19BC87E6993E43AA45D71BA4E6A9DA93F73F1DBB134E4415733FC16717"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/OWNER-DECISION-RECORD.json",
+      "bytes": 1556,
+      "sha256": "164CF2EE113C31BCEE61A3F35AE3FD139B21676ACAF0B763D3F502E15A7AE73A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/PRESERVATION.json",
+      "bytes": 5908,
+      "sha256": "FB671301EF4B7B1BDE45CB1759FC4D133A3FF4E7F0990584AB4C4278EDFD540D"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/README.md",
+      "bytes": 1476,
+      "sha256": "4C7185859FC7349D320B2661A71F384A25093EE876D5FCE7CD15813F2FFB32F0"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/RESOURCE-RECOMMENDATIONS-M3-M5.md",
+      "bytes": 5524,
+      "sha256": "905BAAB436810D980D11868B16F5B0E6131875A1F45346FFA9F3375BEB4A959E"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/SOURCE-REFERENCE-HASHES.json",
+      "bytes": 3975,
+      "sha256": "A178CB7AB43A03E9D4E62810C93C33BB63D119846A43514F749B1E4F95A4DBBE"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/VERIFICATION-RESULTS.json",
+      "bytes": 7303,
+      "sha256": "C0E0B32298ECC5336FB270106953FD76FF3D3C6105348B9ADE9D74D63363D2EB"
+    },
+    {
+      "path": "docs/t3/checkpoints/lineage/M1-authority-admission-prelaunch-source-tests.patch",
+      "bytes": 51476,
+      "sha256": "F06958E3BB5EE0D2B9AFAE429B1FA154F8E104D0FE0E84D18D61404D06C94820"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1.CrossProcess.Tests.ps1",
+      "bytes": 4634,
+      "sha256": "9F422CB8EBF5B778D76A2DA6042D1F34798068719FE8A130D42A45775BFE2431"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1.Filesystem.Tests.ps1",
+      "bytes": 2201,
+      "sha256": "D09EC2DFF60CE84B5BE08D27ACD88930F33845CADFE2405EA69A84E730A35A11"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1.Tests.cs",
+      "bytes": 15986,
+      "sha256": "DA5227285EEA529C9C1C122D64CE296557D3BE8F83DFE7B3DE5E496E139E0877"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1.Tests.ps1",
+      "bytes": 1144,
+      "sha256": "C8C898ECE95ADC3C0B10FB76D09AAE747DCA41C785910E2BFE06C35B09C6B578"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+      "bytes": 14174,
+      "sha256": "D1CBC3615A6463358DD7B3A3017188AD78CBF7551A54116AB40F2BEFC671E42B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+      "bytes": 11582,
+      "sha256": "A86596EAFC0EC8AB5DD68E781D66427A8061E019A3A2D078217F44E9E342D3BE"
+    }
+  ],
+  "privateArtifacts": [
+    {
+      "name": "PhaseA.M1.Offline.dll",
+      "sha256": "909EECD72BB54A9FBF3DB5B8C32ECC8962DE427DF2C1E4A7E8D0AC46C3D72CAE",
+      "classification": "OFFLINE_COMBINED_SOURCE_LIBRARY_NOT_WORKER"
+    },
+    {
+      "name": "INDEPENDENT-REVIEW.md",
+      "sha256": "B411B94D99EA28CA2E95011AC0182D09DC65A6E147654FC053CC02D7AA812D3F",
+      "classification": "Original review; public copy sanitizes actual paths"
+    }
+  ]
+}
