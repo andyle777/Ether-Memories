@@ -1,0 +1,75 @@
+M2 -- Fixed worker and typed transport integration
+Date: 2026-12-07 Australia/Sydney
+BASELINE: c639686ba88fa160445cb965efcfbb3c66b3a3a1
+BRANCH: dev/v0.8.0-t3-r16c-integration
+ACKNOWLEDGED: M1_AUTHORITY_ADMISSION_PRELAUNCH_VERIFIED_OFFLINE
+DISPOSITION: M2_FIXED_WORKER_TYPED_TRANSPORT_VERIFIED_OFFLINE
+
+SOURCE: three new product files (fixed offline worker, controller typed transport,
+strict offline loader), four source/test runners and one minimal M1 extension.
+The two optional M1 partial hooks preserve its exact original start and prevent
+cleanup during M2 ownership; hooks erase without M2. Original M1-IR-01 remains.
+623/624 baseline blobs are byte-identical; the only original source modification
+is this explicit extension. Core, v1/v2, adapter, authority/claim/receipt,
+canonical loader and production release remain unchanged.
+
+ACTUAL COMPOSITION: original M1 reservation, immutable binding and request,
+original descriptor/worker and untrusted receipt pair correlate one disposable
+fixed core invocation. Exact bounded v2 request EOF precedes core entry. Actual
+source return is registered by private envelope reference on original retained
+execution thread; arbitrary same-field records cannot replace it. Actual stage,
+partial, adverse and late diagnostics survive map/channel/deadline failures.
+Unknown write count remains unknown and emits no result frame. Observations and
+hash equality are neither authentic acquisition nor final authorization.
+
+Existing RunWorker observes exact original M1 deadline; success is ineligible
+at/after it. Actual managed thread exit plus ordinary fixture reconciliation are
+required before original M1 state can be restored. No second controller, native
+child, Job, token or process endpoints are created. Atomic Bind/Dispose and
+original-thread entry guards prevent fixture ownership races/preauthorization.
+
+VERIFICATION: final25 groups/487 assertions/0failures, all15 scenario vectors;
+six copied-source partial/error/late cases with real disposable IO and unchanged
+working core. Nine fresh-process loader cases, exact final18-source product
+compile/strict loader with zero exported M2 types. Twelve existing-component
+groups pass: core30, v2 34groups/2304assertions, v1 existing16 checks, adapter
+24/171+12faults, authority/context14/513, claim10/436, receipt14/111,
+M1 standalone13/145 and combined13/145, canonical11 and release denial.
+175 PowerShell files parse. Typecheck/build pass; project61 files/1260tests pass,
+one skipped. Remote identity and standard CI remain pending until post-push
+verification, recorded in the private delivery receipt; this snapshot claims no
+remote/CI result. Standard CI is not native/security acceptance.
+
+RED HISTORY: missing components/hooks; sandbox READ_CONTROL denial without
+check weakening; exact-key configuration defect; two reproduced P2 review
+findings (fake competing envelope and Bind/Dispose race); premature entry guard.
+All source defects repaired and original failures retained privately. Review is
+independent source/static plus raw-evidence inspection, not independent suite
+execution. Exact inventory, patch replay, exit map, source hashes and sanitized
+review accompany this report. Raw identities/config/claims/vectors stay private.
+
+PRESERVATION: R9 archive8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902;
+26 historical runtime pins and all prior tracked evidence unchanged. Original
+legacy500ms RED, LateAck INSUFFICIENT_EVIDENCE and separate FIX006 original RED
+remain. No full timing or receipt-memory campaign repeated; thresholds unchanged.
+
+REMAINING: separately authorize adopted M3 factory/resource/Job/actor/three-
+endpoint ownership composition; M4 authentic fixture binding; M5 F01/F02 and
+relied-upon M7 F03/F04/D05 remain separate FIX006 dependencies. Exact worker WA,
+installation IA, PS configuration/resources and genuine producers/context are
+missing. No substitute producer, factory or final context is introduced by M2.
+1MiB individual/16MiB aggregate/2MiB pair/one parse/copy charging/no unresolved
+eviction are acknowledged offline engineering candidates only, PENDING_PS.
+
+NEXT_AUTHORIZED_ACTION: reviewed M2 checkpoint publication and evidence closure;
+present concrete M3 seams for separately bounded owner authorization. No M3,
+FIX006, production provisioning/claim writes/permissions/native activation,
+runtime repinning, force-push, merge or release is authorized by this checkpoint.
+
+WA=PENDING; IA=PENDING; PS=PENDING.
+PRODUCTION_AUTHORITY=NOT_PROVISIONED.
+AUTHENTIC_RECEIPT_PRODUCERS=NOT_IMPLEMENTED.
+PRODUCTION_CONTEXT_ISSUER=NOT_IMPLEMENTED.
+PRODUCTION_INTEGRATION=HOLD.
+FIX005=BLOCKED; FIX006=INCOMPLETE; NATIVE_EXECUTION=HOLD; LIVE=UNVERIFIED;
+T3_ACCEPTANCE=HOLD; RELEASE=NOT_AUTHORIZED.

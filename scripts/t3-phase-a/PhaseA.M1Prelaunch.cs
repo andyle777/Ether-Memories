@@ -70,6 +70,8 @@ public sealed partial class PhaseAIndependentControl {
  static readonly object m1Issuer=new object();readonly object m1Session=new object();
  readonly HashSet<M1Reservation> m1Reservations=new HashSet<M1Reservation>();
  readonly Dictionary<M1PrelaunchBinding,M1Reservation> m1Bindings=new Dictionary<M1PrelaunchBinding,M1Reservation>();
+ partial void OnM1ReservedForComposition(M1Reservation reservation,long originalStart);
+ partial void BeforeM1ReconcileForComposition(M1Preparation preparation,ref bool allow);
  internal sealed class M1Reservation {
   internal readonly PhaseAIndependentControl Manager;internal readonly M1Request Request;internal readonly M1Preparation Preparation;internal readonly object Session;internal readonly string RunId;
   readonly byte[] nonce;int used;
@@ -80,7 +82,7 @@ public sealed partial class PhaseAIndependentControl {
  internal string PrepareM1Offline(M1Request q,M1Preparation preparation){
   if(q==null||preparation==null||!Object.ReferenceEquals(q,preparation.Request))return "MANAGER_CONTEXT_INVALID";long started;
   lock(gate){string key=q.Experiment+":"+q.Attempt;if(attempts.Contains(key))return "ATTEMPT_REPLAY";if(state!="READY")return "RESOURCE_UNRESOLVED";attempts.Add(key);reservationTimestamp=Stopwatch.GetTimestamp();started=aggregate.ElapsedTicks;
-   var original=new M1Reservation(m1Issuer,this,m1Session,q,preparation);m1Reservations.Add(original);if(!preparation.Bind(this,original)){m1Reservations.Remove(original);state="OWNERSHIP_UNCONFIRMED";return state;}state="RESERVED";}
+   var original=new M1Reservation(m1Issuer,this,m1Session,q,preparation);m1Reservations.Add(original);if(!preparation.Bind(this,original)){m1Reservations.Remove(original);state="OWNERSHIP_UNCONFIRMED";return state;}OnM1ReservedForComposition(original,started);state="RESERVED";}
   return RunWorker(preparation,q.BudgetMs,true,true,started);
  }
  internal M1PrelaunchBinding RegisterM1Binding(M1Reservation original,M1Preparation worker,M1AuthorityLease lease,string path){
@@ -91,7 +93,7 @@ public sealed partial class PhaseAIndependentControl {
  internal string RequireM1Setup(M1PrelaunchBinding binding,M1Request q,M1Preparation worker,string run){string check=ValidateM1Binding(binding,q,worker,run);return check=="M1_BINDING_CURRENT"?"AUTHENTIC_DEPENDENCY_UNAVAILABLE":check;}
  internal bool ReconcileM1(M1Preparation worker,int milliseconds){
   if(worker==null||milliseconds<1||milliseconds>5000)return false;
-  lock(gate){bool owns=false;foreach(var r in m1Reservations)if(Object.ReferenceEquals(r.Manager,this)&&Object.ReferenceEquals(r.Session,m1Session)&&Object.ReferenceEquals(r.Preparation,worker))owns=true;if(!owns||!Object.ReferenceEquals(retainedWorker,worker))return false;}
+  lock(gate){bool owns=false;foreach(var r in m1Reservations)if(Object.ReferenceEquals(r.Manager,this)&&Object.ReferenceEquals(r.Session,m1Session)&&Object.ReferenceEquals(r.Preparation,worker))owns=true;if(!owns||!Object.ReferenceEquals(retainedWorker,worker))return false;bool allow=true;BeforeM1ReconcileForComposition(worker,ref allow);if(!allow)return false;}
   if(!WaitForFixedProcessWorker(worker,milliseconds))return false;
   lock(gate){var removed=new List<M1PrelaunchBinding>();foreach(var item in m1Bindings)if(Object.ReferenceEquals(item.Value.Preparation,worker))removed.Add(item.Key);foreach(var b in removed)m1Bindings.Remove(b);var reservations=new List<M1Reservation>();foreach(var r in m1Reservations)if(Object.ReferenceEquals(r.Preparation,worker))reservations.Add(r);foreach(var r in reservations)m1Reservations.Remove(r);}
   if(!worker.CloseOwned())return false;ReleaseFixedProcessWorker(worker);return true;
