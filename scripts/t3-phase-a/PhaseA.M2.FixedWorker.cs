@@ -84,6 +84,7 @@ namespace EtherMemories.PhaseA.M2 {
    if(Interlocked.CompareExchange(ref entry,-1,Thread.CurrentThread.ManagedThreadId)!=Thread.CurrentThread.ManagedThreadId||manager==null||!manager.OwnsM2Execution(invocation,this))throw new InvalidOperationException("M2_ENTRY_INVALID");
    executingThread=Thread.CurrentThread.ManagedThreadId;
    RequireCurrent();if(manager.ValidateM1Binding(invocation.Binding,invocation.OriginalRequest,invocation.Preparation,invocation.Binding.RunId)!="M1_BINDING_CURRENT")throw new InvalidOperationException("M2_CONTEXT_REVALIDATION_FAILED");RequireCurrent();
+   manager.PrepareM2ResourcesForComposition(invocation,this);RequireCurrent();
    Interlocked.Increment(ref calls);CoreResult actual=core.Execute(invocation.Request.Scenario.ToString());OfflineMappedResult mapped=null;
    try{mapped=OfflineCoreResultAdapter.Map(actual,invocation.Expected,core.FixtureId);}catch(ArgumentException){} // Actual observations survive mapping uncertainty.
    var returned=M2BoundObservation.AtOriginalReturn(invocation,actual,mapped);if(Interlocked.CompareExchange(ref originalReturn,returned,null)!=null)throw new InvalidOperationException("M2_RETURN_ALREADY_RECORDED");manager.RecordM2OriginalReturn(invocation,this,returned);

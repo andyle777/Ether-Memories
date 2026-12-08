@@ -1,0 +1,270 @@
+{
+  "baseline": "b712ebe556fc6870394fc0790f019f27c818aa91",
+  "disposition": "M3_FACTORY_RESOURCE_COMPOSITION_VERIFIED_OFFLINE",
+  "focused": {
+    "groups": 24,
+    "assertions": 178,
+    "failed": 0,
+    "exactFinalLog": "31-final-focus.log"
+  },
+  "deterministicRace": {
+    "result": "PASS",
+    "evidence": "32-final-race.log;race-final-freeze/RACE-RESULT.json",
+    "classification": "Copied source adds one scheduling barrier; actual original M2 disposable core used. Not native process evidence."
+  },
+  "loader": {
+    "freshProcessCases": 9,
+    "failed": 0,
+    "evidence": "13-loader-repaired.log;loader-02/LOADER-RESULTS.json",
+    "final20ProductCompilationAndStrictLoader": "PASS",
+    "newM3PublicProductTypes": 0
+  },
+  "existingRegressions": [
+    {
+      "name": "core",
+      "exitCode": 0,
+      "log": "core.log"
+    },
+    {
+      "name": "v2",
+      "exitCode": 0,
+      "log": "v2.log"
+    },
+    {
+      "name": "v1",
+      "exitCode": 0,
+      "log": "v1.log"
+    },
+    {
+      "name": "adapter",
+      "exitCode": 0,
+      "log": "adapter.log"
+    },
+    {
+      "name": "adapter-faults",
+      "exitCode": 0,
+      "log": "adapter-faults.log"
+    },
+    {
+      "name": "authority-context",
+      "exitCode": 0,
+      "log": "authority-context.log"
+    },
+    {
+      "name": "claim",
+      "exitCode": 0,
+      "log": "claim.log"
+    },
+    {
+      "name": "receipt",
+      "exitCode": 0,
+      "log": "receipt.log"
+    },
+    {
+      "name": "M1-standalone",
+      "exitCode": 0,
+      "log": "M1-standalone.log"
+    },
+    {
+      "name": "M1-in-M3",
+      "exitCode": 0,
+      "log": "M1-in-M3.log"
+    },
+    {
+      "name": "M2-standalone",
+      "exitCode": 0,
+      "log": "M2-standalone.log"
+    },
+    {
+      "name": "M2-in-M3",
+      "exitCode": 0,
+      "log": "23-M2-in-M3-corrected.log"
+    },
+    {
+      "name": "ownership",
+      "exitCode": 0,
+      "log": "ownership.log"
+    },
+    {
+      "name": "M2-faults",
+      "exitCode": 0,
+      "log": "M2-faults.log"
+    },
+    {
+      "name": "canonical",
+      "exitCode": 0,
+      "log": "canonical.log"
+    },
+    {
+      "name": "release-denial",
+      "exitCode": 0,
+      "log": "release-denial.log"
+    }
+  ],
+  "campaignOrdering": "16 old/component groups run after primary ownership fixes. Final M3-only cleanup deadline/reporting corrections followed exact24/178 focus, copied race and20-product compile/strict loader. Unchanged old sources were not needlessly retested.",
+  "parseAndProject": {
+    "powershellFiles": 179,
+    "parseFailures": 0,
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "localProjectTestExit": 0,
+    "filesPassed": 61,
+    "testsPassed": 1260,
+    "testsSkipped": 1,
+    "durationSeconds": 485.9,
+    "standardCI": "PENDING_POST_PUSH_EXACT_HEAD_AND_FOUR_JOBS_PRIVATE_DELIVERY_RECEIPT"
+  },
+  "evidenceClasses": {
+    "actual": "M1 disposable NTFS claim/lease and M2 fixed-core IO/observations; real managed thread/event lifecycle; actual codec/receipt/counter allocations",
+    "simulated": "Process creation/suspend/resume, actor/token/Job and endpoint-completion/termination states through closed symbolic factory backend",
+    "notVerified": "Windows process/token/Job/native IO containment, independently bounded native cleanup, production reconciliation/authentic acquisition/authorization/security verdict"
+  },
+  "cleanupBound": "Operation eligibility retains original independent controller deadline. Ordinary fixture cleanup is synchronously observed and may pend; overrun cannot return successful in-budget reconciliation. Actual late facts and expiry are distinct. No real-time native cleanup return guarantee.",
+  "failureHistory": [
+    {
+      "evidence": "01-missing-components-red.log;02-tests-before-implementation.log",
+      "classification": "EXPECTED_RED",
+      "result": "M3 source components absent before implementation."
+    },
+    {
+      "evidence": "03-first-focus.log",
+      "classification": "SANDBOX_INSPECTION_DENIAL",
+      "result": "Existing M1 READ_CONTROL ancestor inspection denied; authorized outside-sandbox disposable runs preserve checks and permissions."
+    },
+    {
+      "evidence": "04-outside-focus.log",
+      "classification": "INITIAL_SOURCE_AND_TEST_GAPS_REPAIRED",
+      "result": "17pass2fail132 assertions. Known nonempty Job did not gate composed publication; added group check. CloseFailure initially failed parent-close stage, correctly preventing core; separate ParentCloseFailure retains that case and fourth-close variant now tests failure after actual operation. 05 repaired20/147."
+    },
+    {
+      "evidence": "07-race-red.log;race-red",
+      "classification": "DEMONSTRATED_P1_M3_IR01_REPAIRED",
+      "result": "Stale pre-run reconcile closed model resources beneath actual core. Atomic original-controller closing intent plus pre-run/attachment guards; exact copied-scheduling32 final passes."
+    },
+    {
+      "evidence": "08-direct-cleanup-red.log",
+      "classification": "DEMONSTRATED_P2_M3_IR02_REPAIRED",
+      "result": "Partial M3 then direct successful M2 cleanup stranded active accounting; successful M2 cleanup now finalizes attached M3 outside controller gate."
+    },
+    {
+      "evidence": "09-signals-red.log",
+      "classification": "DEMONSTRATED_P2_M3_IR03_REPAIRED",
+      "result": "Successful cleanup retained both actual ManualResetEvent handles; final original-owner completion disposes them idempotently."
+    },
+    {
+      "evidence": "10-race-green.log",
+      "classification": "TEST_HARNESS_CONTENTION_REPAIRED",
+      "result": "Harness held core lock when correctly blocked run never started, obstructing legitimate fixture cleanup. Release if coreCalls0; original bad schedule remains tested when coreCalls1.14 and32 pass."
+    },
+    {
+      "evidence": "06-loader-first.log;loader-01",
+      "classification": "STRICT_PARTIAL_TYPE_DETECTION_REPAIRED",
+      "result": "Partial core rejected as compilation failure instead of early partial typeset; M3 now scans complete30 selected types.13 all9 strict cases pass."
+    },
+    {
+      "evidence": "21-applicable-regressions.log;COMPONENT-REGRESSION-RESULTS.initial.json",
+      "classification": "VOID_RETURN_WRAPPER_REPAIRED",
+      "result": "M2 combined25/487 all passed; wrapper compared void/$null to0. Correct direct invocation23 passes; initial index/log retained."
+    },
+    {
+      "evidence": "22-cleanup-budget-red.log",
+      "classification": "DEMONSTRATED_CLEANUP_BUDGET_DEFECT_REPAIRED",
+      "result": "Actual fixture cleanup finished after requested30ms budget but returnedtrue. Final post-M2 deadline check returnsfalse and retains expiry plus observed late reconciliation and original operation facts."
+    },
+    {
+      "evidence": "29-worker-wait-expiry-red.log",
+      "classification": "DEMONSTRATED_EXPIRY_REPORTING_GAP_REPAIRED",
+      "result": "Failed wait for paused original worker returnedfalse without retaining elapsed cleanup expiry. Exact final wait branch records actual expiry; final31 all24/178 pass."
+    },
+    {
+      "evidence": "Tool history;run-final-checks.ps1;project logs",
+      "classification": "ARTIFACT_PREPARATION_COMMAND_REPAIRS",
+      "result": "A complex inline Python quoting command failed before preparing private runner files; wrapper then stopped at missing run-regressions. Fixed using explicit Python files; no weakened assertions or production-source inference. Resource18 and original focused17 retained; complete corrected campaign and final focus separate."
+    }
+  ],
+  "sourceArtifacts": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.FixedWorker.cs",
+      "bytes": 11764,
+      "sha256": "E644C4A66F40777CE6871B3B6618DF4C3018AD280572036CA958758D51CA746C"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs",
+      "bytes": 12205,
+      "sha256": "A89509E82B1471C39CF70C5AA56DF1E0E6981FC0172A5A907D2628EBD21327E2"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "bytes": 5656,
+      "sha256": "5800224A72A9B4E3410259719C067EC6FD05D01CFF665A45BBB4993A6268E5FA"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs",
+      "bytes": 15865,
+      "sha256": "65E7E23B156B9B7976F302F88949E23EC933E2E04536152CBABCE3D5222CEB39"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.OfflineLoader.ps1",
+      "bytes": 5102,
+      "sha256": "120D65C0BA5F36CC1249F69E8FB51986D9D75B1BFD61DF26572475BA4CA9375A"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.Tests.cs",
+      "bytes": 21775,
+      "sha256": "D80A0692DA3853DB78FE21DC9346D53C07E7EB0E51CCE17DF6D67F5E7EF96D63"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.Tests.ps1",
+      "bytes": 1353,
+      "sha256": "9F7857A7167F2517D9620B40F1DFC5DDF8E874A7CA88AF833FD65AF338C94D11"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.Loader.Tests.ps1",
+      "bytes": 4416,
+      "sha256": "44C3543DD53635384EEC4E0878F71EAFD29FD5AD85399BC0C7F17DAC963C17B0"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.Race.Tests.ps1",
+      "bytes": 1743,
+      "sha256": "44A9908573F9C68DC15304BA1BFDDB35CEAED42300BA0865498B31DD35A4CEC6"
+    }
+  ],
+  "patchReplay": {
+    "baseline": "b712ebe556fc6870394fc0790f019f27c818aa91",
+    "patch": "docs/t3/checkpoints/lineage/M3-factory-resource-composition-source-tests.patch",
+    "sha256": "206C1E14EC432EC7466FB545C53E9A179A11646B577C3B52ADBD1F58C6ABA2D5",
+    "paths": [
+      "scripts/t3-phase-a/PhaseA.M2.FixedWorker.cs",
+      "scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs",
+      "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs",
+      "scripts/t3-phase-a/PhaseA.M3.OfflineLoader.ps1",
+      "scripts/t3-phase-a/PhaseA.M3.Tests.cs",
+      "scripts/t3-phase-a/PhaseA.M3.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M3.Loader.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M3.Race.Tests.ps1"
+    ],
+    "replayedFiles": 9,
+    "seededBaselineM2Paths": [
+      "scripts/t3-phase-a/PhaseA.M2.FixedWorker.cs",
+      "scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs"
+    ],
+    "byteExact": true
+  },
+  "independentReview": "Independent source/static and executor raw-evidence review; no independent suite rerun",
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "AUTHENTIC_RECEIPT_PRODUCERS": "NOT_IMPLEMENTED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

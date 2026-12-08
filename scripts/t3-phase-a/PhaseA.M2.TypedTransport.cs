@@ -9,6 +9,13 @@ using EtherMemories.PhaseA.R16B;
 // Disposable managed composition on the same original controller. No process,
 // Job, token, child handles, native factory or final production-context issuer.
 public sealed partial class PhaseAIndependentControl {
+ partial void BeforeM2CoreForComposition(M2OfflineInvocation invocation);
+ partial void BeforeM2RunForComposition(M2OfflineInvocation invocation,ref bool allow);
+ partial void AfterM2CoreForComposition(M2OfflineInvocation invocation,M2BoundObservation observation);
+ partial void BeforeM2PublicationForComposition(M2OfflineInvocation invocation,ref bool allow);
+ partial void BeforeM2CleanupForComposition(M2OfflineInvocation invocation,ref bool allow);
+ partial void AfterM2CleanupForComposition(M2OfflineInvocation invocation);
+ internal void PrepareM2ResourcesForComposition(M2OfflineInvocation invocation,M2FixedWorker worker){if(!OwnsM2Execution(invocation,worker))throw new InvalidOperationException("M2_ENTRY_INVALID");BeforeM2CoreForComposition(invocation);}
  sealed class M2ControllerSnapshot {
   internal string State;internal bool WorkerStarted,StartConfirmed,Released,DecisionCompleted;
   internal Thread Thread;internal IPhaseAControlledWorker Worker;internal ManualResetEvent Completion;
@@ -50,6 +57,7 @@ public sealed partial class PhaseAIndependentControl {
  internal string RunM2Offline(M2OfflineInvocation invocation){
   M2Owned owned;
   lock(gate){owned=OwnM2(invocation);if(owned.Phase!="RECEIVING")throw new InvalidOperationException("M2_REQUEST_TERMINAL");
+   bool allow=true;BeforeM2RunForComposition(invocation,ref allow);if(!allow)throw new InvalidOperationException("M2_RESOURCE_PREPARATION_UNAVAILABLE");
    try{invocation.Preparation.RequireCurrent();owned.Decoder.CompleteInput();}catch{owned.Phase="INPUT_REJECTED";throw;}
    if(!Object.ReferenceEquals(retainedWorker,invocation.Preparation)||retainedThread==null||retainedThread.IsAlive)throw new InvalidOperationException("M2_M1_OWNERSHIP_CHANGED");
    owned.Snapshot=SaveM2Controller();owned.Phase="RUNNING";state="RESERVED";workerStarted=false;threadStartConfirmed=false;retainedReleased=false;decisionCompleted=false;retainedThread=null;retainedWorker=null;retainedCompletion=null;
@@ -59,12 +67,13 @@ public sealed partial class PhaseAIndependentControl {
  }
  internal bool OwnsM2Execution(M2OfflineInvocation invocation,M2FixedWorker worker){lock(gate){try{var owned=OwnM2(invocation);return owned.Snapshot!=null&&(owned.Phase=="RUNNING"||owned.Phase=="RETAINED")&&Object.ReferenceEquals(Thread.CurrentThread,retainedThread)&&Object.ReferenceEquals(invocation.Configuration.Worker.Worker,worker)&&Object.ReferenceEquals(retainedWorker,worker);}catch{return false;}}}
  internal void RecordM2OriginalReturn(M2OfflineInvocation invocation,M2FixedWorker worker,M2BoundObservation observation){
-  lock(gate){var owned=OwnM2(invocation);if(!Object.ReferenceEquals(invocation.Configuration.Worker.Worker,worker)||!Object.ReferenceEquals(retainedWorker,worker)||!Object.ReferenceEquals(Thread.CurrentThread,retainedThread)||!worker.IsOriginalReturn(invocation,observation)||owned.Observation!=null||observation==null||!Object.ReferenceEquals(observation.Invocation,invocation))throw new InvalidOperationException("M2_SOURCE_ASSOCIATION_INVALID");owned.Observation=observation;}
+  lock(gate){var owned=OwnM2(invocation);if(!Object.ReferenceEquals(invocation.Configuration.Worker.Worker,worker)||!Object.ReferenceEquals(retainedWorker,worker)||!Object.ReferenceEquals(Thread.CurrentThread,retainedThread)||!worker.IsOriginalReturn(invocation,observation)||owned.Observation!=null||observation==null||!Object.ReferenceEquals(observation.Invocation,invocation))throw new InvalidOperationException("M2_SOURCE_ASSOCIATION_INVALID");owned.Observation=observation;AfterM2CoreForComposition(invocation,observation);}
  }
  internal M2BoundObservation ReadM2Observation(M2OfflineInvocation invocation){lock(gate)return OwnM2(invocation).Observation;}
  internal byte[] TakeM2ResultFrame(M2OfflineInvocation invocation,M2BoundObservation observation){
   byte[] frame;
   lock(gate){var owned=OwnM2(invocation);if(!Object.ReferenceEquals(owned.Observation,observation))throw new InvalidOperationException("M2_SOURCE_ASSOCIATION_INVALID");if(observation==null||observation.Mapped==null||observation.Mapped.Frame==null||!owned.RunReturned||owned.Decision!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"||owned.Phase!="RETAINED"||owned.OutputTerminal||owned.Published)return null;
+   bool allow=true;BeforeM2PublicationForComposition(invocation,ref allow);if(!allow)return null;
    try{invocation.Preparation.RequireCurrent();invocation.Configuration.Worker.Worker.RequireCurrent();}catch{return null;}frame=observation.Mapped.Frame;
   }
   VerifyM2OfflineResult(invocation,observation,frame);return frame;
@@ -72,7 +81,7 @@ public sealed partial class PhaseAIndependentControl {
  internal WireResult VerifyM2OfflineResult(M2OfflineInvocation invocation,M2BoundObservation observation,byte[] input){
   lock(gate){var owned=OwnM2(invocation);if(observation==null||!Object.ReferenceEquals(owned.Observation,observation)||!Object.ReferenceEquals(observation.Invocation,invocation))throw new InvalidOperationException("M2_SOURCE_ASSOCIATION_INVALID");
    if(owned.Phase!="RETAINED"||!owned.RunReturned||owned.Decision!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"||owned.OutputTerminal||owned.Published||observation.Mapped==null||observation.Mapped.Frame==null)throw new InvalidOperationException("M2_RESULT_UNAVAILABLE");
-   try{invocation.Preparation.RequireCurrent();invocation.Configuration.Worker.Worker.RequireCurrent();var decoder=new ResultDecoder(invocation.Expected);decoder.Feed(input,0,input==null?0:input.Length);WireResult result=decoder.CompleteInput();byte[] actual=observation.Mapped.Frame;
+   try{bool allow=true;BeforeM2PublicationForComposition(invocation,ref allow);if(!allow)throw new InvalidOperationException("M2_RESOURCE_OBSERVATION_UNRESOLVED");invocation.Preparation.RequireCurrent();invocation.Configuration.Worker.Worker.RequireCurrent();var decoder=new ResultDecoder(invocation.Expected);decoder.Feed(input,0,input==null?0:input.Length);WireResult result=decoder.CompleteInput();byte[] actual=observation.Mapped.Frame;
     if(actual.Length!=input.Length)throw new ArgumentException("M2_RESULT_SOURCE_MISMATCH");for(int i=0;i<actual.Length;i++)if(actual[i]!=input[i])throw new ArgumentException("M2_RESULT_SOURCE_MISMATCH");
     invocation.Preparation.RequireCurrent();invocation.Configuration.Worker.Worker.RequireCurrent();long accepted=aggregate.ElapsedTicks;long end=BoundedAttemptDeadline(owned.OriginalStart,MillisecondsToTicks(invocation.OriginalRequest.BudgetMs,Stopwatch.Frequency),budgetTicks);if(accepted>=end)throw new InvalidOperationException("M2_DEADLINE_EXPIRED");owned.AcceptedAt=accepted;owned.Published=true;return result;
    }catch{owned.OutputTerminal=true;throw;}
@@ -80,9 +89,10 @@ public sealed partial class PhaseAIndependentControl {
  }
  internal bool ReconcileM2Offline(M2OfflineInvocation invocation,int milliseconds){
   if(milliseconds<1||milliseconds>5000)return false;M2Owned owned;bool ran;
-  lock(gate){try{owned=OwnM2(invocation);}catch{return false;}if(owned.Phase=="RELEASED"||owned.Phase=="CLOSING"||owned.Phase=="RUNNING")return false;ran=owned.Snapshot!=null;if(ran&&!owned.RunReturned)return false;owned.Phase="CLOSING";}
+  lock(gate){try{owned=OwnM2(invocation);}catch{return false;}if(owned.Phase=="RELEASED"||owned.Phase=="CLOSING"||owned.Phase=="RUNNING")return false;bool allow=true;BeforeM2CleanupForComposition(invocation,ref allow);if(!allow)return false;ran=owned.Snapshot!=null;if(ran&&!owned.RunReturned)return false;owned.Phase="CLOSING";}
   if(ran&&!WaitForFixedProcessWorker(invocation.Configuration.Worker.Worker,milliseconds)){lock(gate)owned.Phase="RETAINED";return false;}
   var cleanup=invocation.Configuration.Worker.Worker.ReconcileFixture();if(cleanup.Status!="COMPLETE_OFFLINE"){lock(gate)owned.Phase=ran?"RETAINED":"INPUT_REJECTED";return false;}
-  lock(gate){if(ran){if(retainedWorker!=null&&!Object.ReferenceEquals(retainedWorker,invocation.Configuration.Worker.Worker)){owned.Phase="RETAINED";return false;}ReleaseFixedProcessWorker(invocation.Configuration.Worker.Worker);RestoreM2Controller(owned.Snapshot);}owned.Phase="RELEASED";owned.OutputTerminal=true;return true;}
+  lock(gate){if(ran){if(retainedWorker!=null&&!Object.ReferenceEquals(retainedWorker,invocation.Configuration.Worker.Worker)){owned.Phase="RETAINED";return false;}ReleaseFixedProcessWorker(invocation.Configuration.Worker.Worker);RestoreM2Controller(owned.Snapshot);}owned.Phase="RELEASED";owned.OutputTerminal=true;}
+  AfterM2CleanupForComposition(invocation);return true;
  }
 }

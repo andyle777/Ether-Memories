@@ -1,0 +1,398 @@
+{
+  "source": "Unchanged existing component3/component4 and adopted R13 map; exact hashes in SOURCE-REFERENCE-HASHES.json",
+  "requirements": [
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA01",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently bind the two authorized test roles to distinct observed identities.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA02",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently verify the broker test principal has the approved non-admin properties.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA03",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently verify the legacy test principal has the approved non-admin properties.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA04",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Bind the broker source token and suspended child observations to the trusted launcher; distinguish token-object identity from session identity.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA05",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Bind the legacy source token and suspended child observations to the trusted launcher; reject substituted or inconsistent observations.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA06",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Bind broker account, token, process and actor observations to the same authorized attempt.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA07",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Bind legacy account, token, process and actor observations to the same authorized attempt.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA08",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Check the actor PID against the independently held launcher process.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA09",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Correlate held process creation time; reject PID-reuse or creation-time substitution.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA10",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Correlate actor, process-token and account identities independently.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA11",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently verify the expected process/job membership and approved limits before execution.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA12",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently observe the authorized supervisor-termination case and retain unresolved descendants/resources.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA13",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Verify the bounded job-closure sequence selected by D04: identity-bound child, inspected job membership/limits, released query duplicate, correlated actual close receipt, supervisor exit, independent child wait/exit and required cleanup. Preserve adverse outcomes and limitations; no global last-handle or causation claim.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA14",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently confirm the identity-bound child exit; a termination request is insufficient.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA15",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Show timeout of the independently controlled alternate process while preserving separate termination and cleanup outcomes.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA27",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently reconcile every required owned process/job/thread/IO resource; unconfirmed observations retain ownership and block success/retry as applicable.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA28",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Verify cleanup of the original fixture identity; a missing path alone is not deletion/rename continuity proof.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-PA29",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently confirm disposition of each authorized test account/token; retain dependencies if cleanup is unconfirmed.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N02",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Acknowledgement is independently tied to the expected process before request dispatch",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N03",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Startup consumes original budget and success at or after expiry is rejected",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N04",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Decision occurs while operation remains blocked within separately accepted reporting tolerance",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N05",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Pending or late-open writer cannot trigger success or premature release",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N07",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Exit is observed independently and does not imply stream or group completion",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N08",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "All required group observations reconcile before closing job ownership",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N09",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Each pending operation remains owned until completion is established",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N10",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Every required resource has confirmed disposition and failed close retains unresolved state",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N11",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "New attempts denied until reconciliation then a fresh authorized attempt may proceed",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-N15",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Timeout never becomes success and cleanup failure is reported independently",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-U05",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Accept the documented bounded job-closure sequence only within the controlled-supervisor threat model, with correlated close result, independent process waits/exit and confirmed reconciliation. Exclude unsupported global last-handle uniqueness and closure-causation claims.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-F01",
+      "classification": "CLAIM_SPECIFIC_REQUIRED_FIX006_DEPENDENCY",
+      "exactAdoptedWording": "Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M3_CURRENT_SCOPED_OFFLINE",
+      "requirementId": "R11-F02",
+      "classification": "CLAIM_SPECIFIC_REQUIRED_FIX006_DEPENDENCY",
+      "exactAdoptedWording": "Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA16",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently verify that the approved disposable fixture is on the required filesystem.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA17",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Establish the owner-approved fixture security descriptor and independently reread its effective policy.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA18",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Correlate independent descriptor inspection with exact fixture/actor identities and expected policy.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA19",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Observe authorized retrieval of expected protected bytes, with identity and content proof.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA20",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Observe creation of the intended authorized fixture target and independently corroborate its identity/content.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA21",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently verify the expected content after the authorized operation.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA22",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Verify the denied read outcome required by the adopted original-operation contract; do not substitute read-open or a second probe for protected-byte retrieval proof.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA23",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Verify the denied write outcome and unchanged protected content; obtaining write access is distinct from modifying bytes.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA24",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Verify the denied create outcome on the correct existing fixture; wrong paths or missing prerequisites are not successful denial.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA25",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Compare the authorized baseline and each relevant protected state, including identity/content/security and additions/deletions; disclose race assumptions.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA26",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "A controlled permissive-ACL negative case must be detected and must prevent overall GREEN.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-PA28",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Verify cleanup of the original fixture identity; a missing path alone is not deletion/rename continuity proof.",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-U03",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Include separate unauthorized delete and rename acceptance cases on approved synthetic fixtures, with original-operation binding, correct preconditions, expected access denial and independently unchanged protected identity/content/security. Each inclusion requires its individual owner decision; original historical inclusion remains unknown.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-U04",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Require approved independent corroboration of the original actor operation for claims about that operation. A separate manager probe supports only its own narrower outcome; handle-open, byte retrieval, write access and mutation remain distinct.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-F01",
+      "classification": "CLAIM_SPECIFIC_REQUIRED_FIX006_DEPENDENCY",
+      "exactAdoptedWording": "Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-F02",
+      "classification": "CLAIM_SPECIFIC_REQUIRED_FIX006_DEPENDENCY",
+      "exactAdoptedWording": "Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-F03",
+      "classification": "CLAIM_SPECIFIC_REQUIRED_FIX006_DEPENDENCY",
+      "exactAdoptedWording": "Authenticate and persist exact pre-cleanup observations before cleanup, reject replay/tampering and independently verify recovery after verifier restart.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    },
+    {
+      "milestone": "M4_NEXT_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-F04",
+      "classification": "CLAIM_SPECIFIC_REQUIRED_FIX006_DEPENDENCY",
+      "exactAdoptedWording": "Retain authenticated durable pre-cleanup security-violation evidence across cleanup exception and verifier restart. Security remains FAIL while cleanup is INCOMPLETE and overall acceptance BLOCKED; later successful cleanup never changes that security fact to PASS.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NO_FULL_NATIVE_OR_SECURITY_ACCEPTANCE_CLAIM"
+    }
+  ],
+  "D05": "Adverse-dominant final verdict semantics unchanged; M3 publishes no final security verdict; native/genuine/persistence dependencies remain separate"
+}

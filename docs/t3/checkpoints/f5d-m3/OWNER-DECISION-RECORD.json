@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-08 Australia/Sydney",
+  "source": "Current owner M3 request attachment",
+  "sourceSha256": "6639E9839267C6EBB43AD266614AEA64A2777F796B60E311D086F98298CA0F87",
+  "baseline": "b712ebe556fc6870394fc0790f019f27c818aa91",
+  "acknowledged": "M2_FIXED_WORKER_TYPED_TRANSPORT_VERIFIED_OFFLINE",
+  "authorized": "M3_BOUNDED_OFFLINE_SOURCE_AND_REVIEWED_PUBLICATION",
+  "laterScopes": "M4-M8 and FIX006 require separate bounded authorization",
+  "resourceCandidates": "Offline evaluation only; no production configuration activation; aggregate/heap/retention/recovery/concurrency/timing PENDING_PS",
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "AUTHENTIC_RECEIPT_PRODUCERS": "NOT_IMPLEMENTED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

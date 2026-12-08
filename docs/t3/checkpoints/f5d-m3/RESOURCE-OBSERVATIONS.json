@@ -1,0 +1,52 @@
+{
+  "classification": "OFFLINE_ACCOUNTING_CANDIDATES_NOT_PS_APPROVAL",
+  "runtime": "4.0.30319.42000",
+  "osVersion": "10.0.26300.0",
+  "is64BitProcess": true,
+  "individualCeilingBytes": 1048576,
+  "encodedCapacityBytes": 16777216,
+  "pairReservationBytes": 2097152,
+  "encodedRetainedFirstPairBytes": 973883,
+  "chargedFirstPairBytes": 1947766,
+  "adoptAllocatedBytes": 968176,
+  "parseAllocatedBytes": [
+    20629816,
+    20644432,
+    20626408
+  ],
+  "copyAllocatedBytes": [
+    968176,
+    968176,
+    968176
+  ],
+  "managedHeapDeltaFirstPairBytes": 974712,
+  "fullyAdoptedPairsBeforeBackpressure": 7,
+  "retainedPlusConservativeReservationBytes": 15731514,
+  "activeTicketsAfterBackpressure": 8,
+  "processPeakWorkingSetBytes": 108670976,
+  "existingCoordinatorChanged": false,
+  "productionApproval": "PENDING_PS",
+  "limitations": "Original M2 parsed data and test model preexist the scope. Charges cover retained canonical bytes, M3 input clones, one exported copy per receipt and three maximum parser canonical copies; parsed trees, strings, GC and process memory exceed encoded accounting. Allocation deltas can be zero due to allocation-block sampling. No heap maximum or installation-wide authority implied.",
+  "scope": "New M3 accounting observation; earlier R16C3B campaign is preserved, not relabeled or repeated",
+  "candidateLimits": {
+    "individualEncoded": 1048576,
+    "aggregateEncoded": 16777216,
+    "worstPairReservation": 2097152,
+    "oneParse": true,
+    "parseCanonicalAllowanceBytes": 3145728,
+    "countCaps": [
+      32,
+      128,
+      128
+    ],
+    "oneLiveExportCopyPerReceipt": true,
+    "requiredEvidenceEviction": false
+  },
+  "sharedOriginalManagers": "PASS final focused two actual original-manager contexts share scope/parse gate; foreign owner rejects; both retained charges survive cleanup",
+  "limitationsAdditional": [
+    "The explicit offline scope can be instantiated for separate experiments; it is not installation-wide accounting or an authority boundary.",
+    "Preexisting M2 parsed trees/canonical bytes are not retroactively allocation-controlled. Existing canonical bytes are logically charged while retained through original invocation.",
+    "Counter rollback after disposable parse/copy lifetime is not immediate GC or zero retained-heap proof.",
+    "Conservative reservation after capacity/adoption failure remains charged; no required observation is truncated or evicted."
+  ]
+}
