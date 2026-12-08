@@ -15,10 +15,61 @@ if(-not (Get-Variable -Name PhaseATokenOwners -Scope Script -ErrorAction Silentl
 if(-not (Get-Variable -Name PhaseATrustedActorBackends -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorBackends=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
 if(-not (Get-Variable -Name PhaseATrustedActorRecords -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorRecords=New-Object 'System.Collections.Generic.HashSet[object]'}
 if(-not (Get-Variable -Name PhaseATrustedProcessTokenRecords -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedProcessTokenRecords=New-Object 'System.Collections.Generic.HashSet[object]'}
-function Get-PhaseAProcessTokenObservation($item,$r,[string]$source) {
+if(-not (Get-Variable -Name PhaseACompletedProcessTokenRecords -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseACompletedProcessTokenRecords=New-Object 'System.Collections.Generic.Dictionary[object,string]'}
+# Original source locators are installed only after genuine retained-handle checks.
+# Logical manager boundary, not protection against arbitrary equivalent script authority.
+if(-not (Get-Variable -Name PhaseACoordinatorProcessSources -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseACoordinatorProcessSources=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
+function Read-PhaseAOriginalProcessEvidence($Owner,$Record,$Coordinator) {
   try {
+    if($null -eq $Coordinator -or $Owner -isnot [hashtable] -or $Record -isnot [hashtable] -or
+       -not $script:PhaseATrustedTokenRecords.Contains($Owner) -or -not $script:PhaseACoordinatorProcessSources.ContainsKey($Record)){return $null}
+    $origin=$script:PhaseACoordinatorProcessSources[$Record]
+    if(-not [object]::ReferenceEquals($origin.coordinator,$Coordinator) -or -not [object]::ReferenceEquals($origin.owner,$Owner) -or
+       -not [object]::ReferenceEquals($origin.record,$Record)){return $null}
+    return $Coordinator.ReadOriginalEvidence($origin.reservation,$Owner,$origin.child,$Record)
+  }catch{return $null}
+}
+function Get-PhaseAOriginalProcessSnapshot($Owner,$Record,$Coordinator) {
+  $json=Read-PhaseAOriginalProcessEvidence $Owner $Record $Coordinator
+  if([string]::IsNullOrEmpty($json)){return $null}
+  try{$raw=ConvertFrom-Json -InputObject $json -ErrorAction Stop;$value=@{};foreach($property in $raw.PSObject.Properties){if($property.Name -cin @('first','second')){$nested=@{};foreach($field in $property.Value.PSObject.Properties){$nested[$field.Name]=$field.Value};$value[$property.Name]=$nested}else{$value[$property.Name]=$property.Value}};return $value}catch{return $null}
+}
+function Get-PhaseAProcessTokenCanonical($r) {
+  try {
+    if($r -isnot [hashtable]){return $null}
+    # Deliberately exclude mutable cleanup/lifecycle fields. They must never
+    # change the captured facts of a corroborated token-property violation.
+    $fields=@('source','experiment','attempt','role','accountSid','launchAttempted','launchResult','inspectionAttempted','inspectionResult','contained','pid','createdAt','launchTokenId','launchAuthenticationId','launchModifiedId','postTokenId','postAuthenticationId','postModifiedId')
+    $copy=[ordered]@{}
+    foreach($key in $fields){if(-not $r.ContainsKey($key) -or $null -eq $r[$key]){return $null};$copy[$key]=$r[$key]}
+    foreach($key in @('source','experiment','attempt','role','accountSid','launchResult','inspectionResult','createdAt','launchTokenId','launchAuthenticationId','launchModifiedId','postTokenId','postAuthenticationId','postModifiedId')){if($r[$key] -isnot [string]){return $null}}
+    foreach($key in @('launchAttempted','inspectionAttempted','contained')){if($r[$key] -isnot [bool]){return $null}}
+    if($r.pid -isnot [int]){return $null}
+    foreach($section in @('first','second')){
+      if(-not $r.ContainsKey($section) -or $r[$section] -isnot [hashtable]){return $null}
+      $nested=[ordered]@{}
+      foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){
+        if(-not $r[$section].ContainsKey($key) -or $null -eq $r[$section][$key]){return $null}
+        if($key -eq 'pid' -and $r[$section][$key] -isnot [int]){return $null}
+        if($key -in @('primary','admin','elevated','standard') -and $r[$section][$key] -isnot [bool]){return $null}
+        if($key -in @('createdAt','sid','tokenId','authenticationId','modifiedId') -and $r[$section][$key] -isnot [string]){return $null}
+        $nested[$key]=$r[$section][$key]
+      }
+      $copy[$section]=$nested
+    }
+    return (ConvertTo-Json -InputObject $copy -Compress -Depth 5)
+  }catch{return $null}
+}
+function Test-PhaseACompletedProcessTokenRecord($r) {
+  if($r -isnot [hashtable] -or -not $script:PhaseACompletedProcessTokenRecords.ContainsKey($r)){return $false}
+  $canonical=Get-PhaseAProcessTokenCanonical $r
+  return ($null -ne $canonical -and [string]::Equals($canonical,$script:PhaseACompletedProcessTokenRecords[$r],[StringComparison]::Ordinal))
+}
+function Get-PhaseAProcessTokenObservation($item,$r,[string]$source,$Coordinator=$null) {
+  try {
+    if($source -ceq 'LIVE'){$r=Get-PhaseAOriginalProcessSnapshot $item $r $Coordinator}
     if($r -isnot [hashtable] -or $r.source -cne $source -or $r.role -cne $item.role -or $r.accountSid -cne $item.accountSid){return 'UNVERIFIED'}
-    if($source -ceq 'LIVE' -and -not $script:PhaseATrustedProcessTokenRecords.Contains($r)){return 'UNVERIFIED'}
+    # LIVE uses only the frozen snapshot obtained through the original locator.
     if($r.launchAttempted -isnot [bool] -or -not $r.launchAttempted -or $r.launchResult -cne 'CREATED' -or $r.inspectionAttempted -isnot [bool] -or -not $r.inspectionAttempted -or $r.inspectionResult -cne 'OBSERVED'){return 'UNVERIFIED'}
     if($r.contained -isnot [bool] -or -not $r.contained -or $r.pid -isnot [int] -or $r.pid -le 0){return 'UNVERIFIED'}
     $t=[DateTimeOffset]::MinValue;if(-not [DateTimeOffset]::TryParse($r.createdAt,[ref]$t)){return 'UNVERIFIED'}
@@ -92,12 +143,16 @@ function New-PhaseAActorJournalBackend([hashtable]$Backend,[Collections.Generic.
   }.GetNewClosure()
   return @{Run=$wrapped}
 }
-function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[bool]$ProvenanceVerified,[bool]$LiveAuthorized,[string]$EvidenceClass,$TokenJournal=@(),$HostedJournal=@{},$FilesystemJournal=@{}) {
+function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[bool]$ProvenanceVerified,[bool]$LiveAuthorized,[string]$EvidenceClass,$TokenJournal=@(),$HostedJournal=@{},$FilesystemJournal=@{},$Coordinator=$null) {
   $boundAudience=Get-PhaseAEvidenceAudience $BoundRecord $RunAttempt
   $items=@($Journal)
   return {
     param($kind,$entry,$context)
     try {
+      if($EvidenceClass -ceq 'LIVE_OBSERVED') {
+        $coordinatorType='PhaseAEvidenceCoordinator' -as [type]
+        if($null -eq $coordinatorType -or $null -eq $Coordinator -or $Coordinator.GetType() -ne $coordinatorType){return $false}
+      }
       if ($context -isnot [Collections.IDictionary]) { return $false }
       if ($context.schema -ceq 'ether.t3.phase-a.final.v1') {
         if ($context.repository -cne 'andyle777/Ether-Memories' -or $context.workflowRef -cne 'andyle777/Ether-Memories/.github/workflows/t3-windows-phase-a.yml@refs/heads/test/t3-windows-enforcement-run' -or $context.ref -cne 'refs/heads/test/t3-windows-enforcement-run' -or $context.event -cne 'push' -or $context.runner -cne 'github-hosted' -or $context.runAttempt -cne $RunAttempt) { return $false }
@@ -109,7 +164,7 @@ function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[b
       if ($kind -cnotin @('identityDistinct','brokerNonAdmin','legacyNonAdmin','brokerActorBinding','legacyActorBinding','actorPidBinding','actorCreationTimeBinding','actorSidBinding','brokerPrimaryToken','legacyPrimaryToken','jobContainment','jobClosure','aclEstablishment','aclInspection','protectedInventory','fixtureCleanup','unauthorizedRead','unauthorizedWrite','unauthorizedCreate')) { return $false }
       $fresh=New-PhaseAManagerVerdictInput $candidate.commit $candidate.runId
       Add-PhaseAActorEvidence $fresh $items $EvidenceClass
-      Add-PhaseAPrimaryTokenEvidence $fresh $TokenJournal $items $EvidenceClass
+      Add-PhaseAPrimaryTokenEvidence $fresh $TokenJournal $items $EvidenceClass $Coordinator
       Add-PhaseAInnerJobEvidence $fresh $HostedJournal $items $EvidenceClass
       Add-PhaseAStage3Evidence $fresh $FilesystemJournal $EvidenceClass $items
       $expected=$fresh.cases[$kind]
@@ -117,7 +172,7 @@ function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[b
     } catch { return $false }
   }.GetNewClosure()
 }
-function Add-PhaseAPrimaryTokenEvidence($VerdictInput,$TokenJournal,$ActorJournal,[string]$EvidenceClass) {
+function Add-PhaseAPrimaryTokenEvidence($VerdictInput,$TokenJournal,$ActorJournal,[string]$EvidenceClass,$Coordinator=$null) {
   if ($EvidenceClass -cnotin @('LIVE_OBSERVED','SIMULATED_PASS')) { return }
   $source=if($EvidenceClass -ceq 'LIVE_OBSERVED'){'LIVE'}else{'INJECTED'}
   $items=@($TokenJournal);if($items.Count -gt 2){return}
@@ -142,7 +197,7 @@ function Add-PhaseAPrimaryTokenEvidence($VerdictInput,$TokenJournal,$ActorJourna
     $processViolation=$false;$processViolationRecord=$null
     if(-not $violation){
       $records=if($item.ContainsKey('processObservations')){@($item.processObservations | ForEach-Object {$_})}elseif($item.ContainsKey('processObservation')){@($item.processObservation)}else{@()}
-      foreach($candidate in $records){if((Get-PhaseAProcessTokenObservation $item $candidate $source) -ceq 'FAIL'){$processViolation=$true;$processViolationRecord=$candidate;break}}
+      foreach($candidate in $records){if((Get-PhaseAProcessTokenObservation $item $candidate $source $Coordinator) -ceq 'FAIL'){$processViolation=$true;$processViolationRecord=if($source -ceq 'LIVE'){Get-PhaseAOriginalProcessSnapshot $item $candidate $Coordinator}else{$candidate};break}}
     }
     if(-not $violation -and -not $processViolation){
       if($item.closed -isnot [bool] -or -not $item.closed -or ($item.ContainsKey('closeResult') -and $item.closeResult -cne 'CLOSED')){continue}
@@ -158,7 +213,7 @@ function Add-PhaseAPrimaryTokenEvidence($VerdictInput,$TokenJournal,$ActorJourna
         if(-not $item.ContainsKey('processObservations')){continue}
         $matching=@($item.processObservations | Where-Object {$_ -is [hashtable] -and $_.ContainsKey('pid') -and $_.ContainsKey('createdAt') -and $_.pid -eq $lineage.pid -and $_.createdAt -ceq $lineage.createdAt})
         if($matching.Count -ne 1){continue};$successProcess=$matching[0]
-        if((Get-PhaseAProcessTokenObservation $item $successProcess $source) -cne 'PASS' -or $successProcess.first.tokenId -cne $lineage.processTokenId -or $successProcess.first.authenticationId -cne $lineage.processAuthenticationId -or $successProcess.first.modifiedId -cne $lineage.processModifiedId -or $successProcess.cleanup -cne 'PROCESS_CONFIRMED'){continue}
+        if((Get-PhaseAProcessTokenObservation $item $successProcess $source $Coordinator) -cne 'PASS' -or $successProcess.first.tokenId -cne $lineage.processTokenId -or $successProcess.first.authenticationId -cne $lineage.processAuthenticationId -or $successProcess.first.modifiedId -cne $lineage.processModifiedId -or $successProcess.cleanup -cne 'PROCESS_CONFIRMED'){continue}
       }
       $state='PASS';$reason='NONE';$actorProof=$actor.cases.actorSidBinding.proof
     }

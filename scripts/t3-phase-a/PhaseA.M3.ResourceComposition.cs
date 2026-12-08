@@ -47,6 +47,7 @@ namespace EtherMemories.PhaseA.M3 {
   internal M3Composition(PhaseAIndependentControl manager,M2OfflineInvocation invocation,M3OfflineFault fault){Manager=manager;Invocation=invocation;backend=new M3OfflineBackend(fault);preparationRelease=new ManualResetEvent(fault!=M3OfflineFault.PausePreparation);}
   internal void ParseFixtureForAttachment(EtherMemories.PhaseA.R16C3B.OfflineReceipt receipt){if(!attachmentComplete||ticket==null||!Object.ReferenceEquals(receipt,Invocation.Data.Fixture))throw new InvalidOperationException("M4_ORIGINAL_RECEIPT_UNAVAILABLE");using(var parse=ticket.Pool.BeginParse(ticket)){if(!parse.ValidateFixture())throw new InvalidOperationException("M4_FIXTURE_PARSE_FAILED");}}
   internal void ReserveFixtureObservation(){if(!attachmentComplete||ticket==null)throw new InvalidOperationException("M4_ORIGINAL_TICKET_UNAVAILABLE");ticket.ReserveFixedObservation();}
+  internal string RetainOriginalEvidenceSource(){if(!attachmentComplete||ticket==null)throw new InvalidOperationException("M5_ORIGINAL_TICKET_UNAVAILABLE");return ticket.RetainOriginalSource();}
   internal void AttachAccounting(M3OfflineAccounting accounting){try{ticket=accounting.Reserve(Invocation);ticket.Adopt(Invocation.Data.Fixture,Invocation.Data.Acquisition);ready=true;phase="PREPARED_OFFLINE";}catch{phase="CAPACITY_OR_RECEIPT_UNRESOLVED";}finally{attachmentComplete=true;}}
   void Current(){Invocation.Preparation.RequireCurrent();if(cancel||!ready||cleanupAttempted)throw new InvalidOperationException("M3_PREPARATION_NOT_ELIGIBLE");}
   internal void Prepare(){
@@ -57,7 +58,7 @@ namespace EtherMemories.PhaseA.M3 {
     // Same reviewed ordering helper, exactly stdout/result, stderr/diagnostic,
     // stdin/request child endpoints. Only symbolic handles reach this call.
     IntPtr[] selected=pipes.ChildHandles();IntPtr[] inherited=EtherPhaseAAtomic.PipeHandlesForInheritance(selected[2],selected[0],selected[1]);
-    creationUnknown=true;child=backend.CreateSuspended(inherited);if(child==null)throw new InvalidOperationException("M3_CREATION_UNCONFIRMED");creationUnknown=false;Current();pipes.CloseParentWriters();Current();child.Resume();Current();phase="EXECUTION_ELIGIBLE_OFFLINE";
+    creationUnknown=true;child=backend.CreateSuspended(inherited);if(child==null)throw new InvalidOperationException("M3_CREATION_UNCONFIRMED");creationUnknown=false;Current();pipes.CloseParentWriters();Current();Manager.BeforeM3ResumeEvidence(this);Current();child.Resume();Current();phase="EXECUTION_ELIGIBLE_OFFLINE";
    }catch{phase="PREPARATION_UNRESOLVED";throw;}
   }
   internal void ActualReturn(M2BoundObservation actual){lock(sync){if(observation!=null||!started||!Object.ReferenceEquals(actual.Invocation,Invocation))throw new InvalidOperationException("M3_ORIGINAL_RETURN_INVALID");observation=actual;returned=true;backend.Returned();phase=cancel?"CANCEL_REQUESTED_OBSERVATIONS_RETAINED":"OPERATION_RETURNED_RESOURCES_RETAINED";}}
@@ -89,6 +90,9 @@ namespace EtherMemories.PhaseA.M3 {
  internal static class M3OfflineCompositionMarker {internal const string Version="phasea-m3-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type CompositionType{get{return typeof(M3Composition);}}internal static Type M2InvocationType{get{return typeof(M2OfflineInvocation);}}}
 }
 public sealed partial class PhaseAIndependentControl {
+ partial void AfterM3CleanupForEvidence(M3Composition resources);
+ partial void BeforeM3ResumeForEvidence(M3Composition resources);
+ internal void BeforeM3ResumeEvidence(M3Composition resources){BeforeM3ResumeForEvidence(resources);}
  partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow);
  partial void BeforeM3PrepareForAttachment(M3Composition resources);
  partial void AfterM3PrepareForAttachment(M3Composition resources);
@@ -112,7 +116,7 @@ public sealed partial class PhaseAIndependentControl {
  partial void AfterM2CoreForComposition(M2OfflineInvocation invocation,M2BoundObservation observation){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){composition.ActualReturn(observation);AfterM3OriginalForAttachment(composition,observation);}}
  partial void BeforeM2PublicationForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.CanPublish)allow=false;BeforeM3PublishForAttachment(composition,ref allow);}}
  partial void BeforeM2CleanupForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.ResourcesReconciled)allow=false;BeforeM3FixtureCleanupForAttachment(composition,ref allow);}}
- partial void AfterM2CleanupForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Complete();}
+ partial void AfterM2CleanupForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Complete();AfterM3CleanupForEvidence(composition);}
  internal bool ReconcileM3Offline(M3Composition composition,int milliseconds){
   if(milliseconds<1||milliseconds>5000)return false;bool ran;lock(gate){try{OwnM3(composition);if(composition.Finalized)return true;var owned=OwnM2(composition.Invocation);if(!composition.AttachmentComplete||owned.Phase=="RUNNING"||owned.Phase=="CLOSING"||owned.Phase=="RELEASED"||!m3Closing.Add(composition))return false;composition.BeginReconcile();ran=owned.Snapshot!=null;}catch{return false;}}
   try{

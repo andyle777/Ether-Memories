@@ -43,15 +43,17 @@ namespace EtherMemories.PhaseA.M4 {
  internal static class M4OfflineCompositionMarker {internal const string Version="phasea-m4-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type AttachmentType{get{return typeof(M4Attachment);}}internal static Type M3CompositionType{get{return typeof(M3Composition);}}}
 }
 public sealed partial class PhaseAIndependentControl {
+ partial void AfterM4OriginalForEvidence(M4Attachment attachment,M2BoundObservation original);
+ partial void BeforeM4RunForEvidence(M4Attachment attachment,ref bool allow);
  readonly Dictionary<M3Composition,M4Attachment> m4Attachments=new Dictionary<M3Composition,M4Attachment>();
  M4Attachment OwnM4(M4Attachment attachment){M4Attachment original;if(attachment==null||!Object.ReferenceEquals(attachment.Manager,this)||!m4Attachments.TryGetValue(attachment.Resources,out original)||!Object.ReferenceEquals(attachment,original))throw new InvalidOperationException("M4_ORIGINAL_OWNER_INVALID");return original;}
  internal M4Attachment AttachM4Offline(M3Composition resources,OfflineReceipt supplied){M4Attachment result;lock(gate){OwnM3(resources);var owned=OwnM2(resources.Invocation);if(owned.Phase!="RECEIVING"||!resources.CanStart||m3Closing.Contains(resources)||m4Attachments.ContainsKey(resources))throw new InvalidOperationException("M4_ATTACH_NOT_ELIGIBLE");result=new M4Attachment(this,resources,supplied);m4Attachments.Add(resources,result);}result.ValidateSupplied();return result;}
  internal M4AssociationView ReadM4Offline(M4Attachment attachment){lock(gate)OwnM4(attachment);return attachment.View();}
  internal M4Snapshot VerifyM4Offline(M4Attachment attachment){lock(gate){OwnM4(attachment);var owned=OwnM2(attachment.Invocation);if(owned.Phase!="RETAINED"||!owned.RunReturned||m3Closing.Contains(attachment.Resources)||!attachment.BeginVerification())throw new InvalidOperationException("M4_VERIFICATION_NOT_ELIGIBLE");}return attachment.Verify();}
- partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)&&!attachment.CanStart)allow=false;}
+ partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)){if(!attachment.CanStart)allow=false;BeforeM4RunForEvidence(attachment,ref allow);}}
  partial void BeforeM3PrepareForAttachment(M3Composition resources){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;attachment.Prepare();}
  partial void AfterM3PrepareForAttachment(M3Composition resources){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;attachment.Revalidate();}
- partial void AfterM3OriginalForAttachment(M3Composition resources,M2BoundObservation observed){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment))attachment.RecordOriginal(observed);}
+ partial void AfterM3OriginalForAttachment(M3Composition resources,M2BoundObservation observed){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)){attachment.RecordOriginal(observed);AfterM4OriginalForEvidence(attachment,observed);}}
  partial void BeforeM3PublishForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)&&!attachment.CanPublish)allow=false;}
  partial void ReconcileM3Attachment(M3Composition resources,ref bool allow){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;if(!attachment.AttachmentComplete||!attachment.ReleaseLease())allow=false;}
  partial void BeforeM3FixtureCleanupForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)&&!attachment.LeaseClosed)allow=false;}

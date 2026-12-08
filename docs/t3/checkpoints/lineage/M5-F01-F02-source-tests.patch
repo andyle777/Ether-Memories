@@ -1,0 +1,1621 @@
+diff --git a/scripts/t3-phase-a/Invoke-PhaseA.ps1 b/scripts/t3-phase-a/Invoke-PhaseA.ps1
+index 2b87080..d7adef8 100644
+--- a/scripts/t3-phase-a/Invoke-PhaseA.ps1
++++ b/scripts/t3-phase-a/Invoke-PhaseA.ps1
+@@ -17,6 +17,8 @@ $ErrorActionPreference = "Stop"
+ . "$PSScriptRoot/PhaseA.Accounts.ps1"
+ . "$PSScriptRoot/PhaseA.Stage2.ps1"
+ . "$PSScriptRoot/PhaseA.Stage3.ps1"
++# Same original manager-local coordinator injected into producer and verifier.
++$evidenceCoordinator=New-Object PhaseAEvidenceCoordinator
+ $config = @{
+   repository=[Environment]::GetEnvironmentVariable("GITHUB_REPOSITORY")
+   event=[Environment]::GetEnvironmentVariable("GITHUB_EVENT_NAME")
+@@ -33,7 +35,7 @@ $stage3Result=@{}; $hostedResult=@{}; $stage=$null; $adversarialStatus='NOT_RUN'
+ if($null -ne $TestHooks -and ($TestHooks.Count -ne 2 -or $TestHooks.Checkout -isnot [scriptblock] -or $TestHooks.AfterCheckout -isnot [scriptblock])){throw 'TEST_HOOKS_REJECTED'}
+ $checkoutCallback=if($null -ne $TestHooks){$TestHooks.Checkout}else{{param($repo,$sha,$base,$journal) Test-PhaseACheckout $repo $sha $base $journal}}
+ $reason = Invoke-PhaseAManagerPreflightGate $config $repository $RequiredBase $preflightJournal $checkoutCallback {
+-  if($null -ne $TestHooks){& $TestHooks.AfterCheckout}
++  if($null -ne $TestHooks){& $TestHooks.AfterCheckout $evidenceCoordinator}
+   elseif (($script:adversarialStatus=Get-PhaseAAdversarialStatus (Invoke-PhaseAAdversarialControls)) -ceq 'FAIL') { 'ADVERSARIAL_CONTROL_FAILED' }
+   elseif ($EnableSupervisorProbe -and (($script:supervision=Invoke-PhaseASupervisorEvidence { try { $null=& (Join-Path $PSScriptRoot 'PhaseA.Job.Tests.ps1') } catch { throw 'SUPERVISOR_JOB_PROBE_FAILED' }; try { $null=& (Join-Path $PSScriptRoot 'PhaseA.Supervisor.Tests.ps1') } catch { throw 'SUPERVISOR_DEATH_PROBE_FAILED' }; return $true }).sameIdentity -cne 'SAME_IDENTITY_PASS' -or $script:supervision.injected -cne 'SIMULATED_PASS')) { $script:supervision.reason }
+   elseif ($EnableAccountStage -and -not $EnableSupervisorProbe) { 'SUPERVISOR_PROBE_REQUIRED' }
+@@ -44,7 +46,7 @@ $reason = Invoke-PhaseAManagerPreflightGate $config $repository $RequiredBase $p
+     try {
+       $nativeBackend=New-PhaseAWindowsAccountBackend
+       $backend=New-PhaseATokenJournalBackend $nativeBackend $tokenJournal $nativeBackend.InspectToken 'LIVE'
+-      $launchBackend=if ($EnableActorStage) { New-PhaseAActorJournalBackend (New-PhaseAStage2Backend) $actorJournal 'LIVE' } else { @{} }
++      $launchBackend=if ($EnableActorStage) { New-PhaseAActorJournalBackend (New-PhaseAStage2Backend $evidenceCoordinator) $actorJournal 'LIVE' } else { @{} }
+       $fixtureBackend=if ($EnableFilesystemStage) { New-PhaseAStage3Backend } else { @{} }
+       $supervisorBackend=if ($EnableActorStage) { New-PhaseAHostedSupervisorBackend } else { @{} }
+       $script:stage=Invoke-PhaseAStages $true ([bool]$EnableActorStage) $backend $launchBackend ([bool]$EnableFilesystemStage) $fixtureBackend $stage3Result ([bool]$EnableActorStage) $supervisorBackend $hostedResult $true
+@@ -77,7 +79,7 @@ $runRef=if ($runId -cmatch '^[1-9][0-9]{0,19}$') { $runId } else { 'unknown' }
+ $attemptRaw=[Environment]::GetEnvironmentVariable('GITHUB_RUN_ATTEMPT'); $attempt=if ($attemptRaw -cmatch '^[1-9][0-9]{0,9}$') { $attemptRaw } else { 'unknown' }
+ $verdictInput=New-PhaseAManagerVerdictInput $commit $runRef
+ Add-PhaseAActorEvidence $verdictInput $actorJournal.ToArray() 'LIVE_OBSERVED'
+-Add-PhaseAPrimaryTokenEvidence $verdictInput $tokenJournal.ToArray() $actorJournal.ToArray() 'LIVE_OBSERVED'
++Add-PhaseAPrimaryTokenEvidence $verdictInput $tokenJournal.ToArray() $actorJournal.ToArray() 'LIVE_OBSERVED' $evidenceCoordinator
+ $innerJournal=if ($hostedResult.ContainsKey('processLifetime')) { $hostedResult.processLifetime } else { @{} }
+ Add-PhaseAInnerJobEvidence $verdictInput $innerJournal $actorJournal.ToArray() 'LIVE_OBSERVED'
+ $filesystemJournal=if ($stage3Result.ContainsKey('evidence')) { $stage3Result.evidence } else { @{} }
+@@ -87,7 +89,7 @@ $provenanceVerified=$false
+ if ($liveExecutionRequested -and $runRef -cne 'unknown' -and $attempt -cne 'unknown' -and $commit -cne 'unknown') { $provenanceVerified=Test-PhaseAGitHubOidcProvenance $verdictInput $attempt }
+ # Signed run provenance and explicit switches do not themselves prove owner approval.
+ $ownerAuthorizationVerified=$false
+-$evidenceVerifier=New-PhaseAEvidenceVerifier $actorJournal.ToArray() $verdictInput $attempt $provenanceVerified $ownerAuthorizationVerified 'LIVE_OBSERVED' $tokenJournal.ToArray() $innerJournal $filesystemJournal
++$evidenceVerifier=New-PhaseAEvidenceVerifier $actorJournal.ToArray() $verdictInput $attempt $provenanceVerified $ownerAuthorizationVerified 'LIVE_OBSERVED' $tokenJournal.ToArray() $innerJournal $filesystemJournal $evidenceCoordinator
+ $verdict=Get-PhaseAVerdict $verdictInput $evidenceVerifier
+ if ($verdict.status -ceq 'GREEN') { $reason='VERDICT_GREEN' }
+ elseif ($verdict.status -ceq 'RED') { $reason='VERDICT_RED' }
+diff --git a/scripts/t3-phase-a/PhaseA.Atomic.cs b/scripts/t3-phase-a/PhaseA.Atomic.cs
+index 6011eed..9803994 100644
+--- a/scripts/t3-phase-a/PhaseA.Atomic.cs
++++ b/scripts/t3-phase-a/PhaseA.Atomic.cs
+@@ -341,9 +341,11 @@ public sealed class EtherPhaseAAtomic : IDisposable {
+   [DllImport("kernel32.dll", SetLastError=true)] static extern bool TerminateProcess(IntPtr process, uint code);
+   [DllImport("kernel32.dll", SetLastError=true)] static extern bool CloseHandle(IntPtr handle);
+   readonly IntPtr job; IntPtr process, thread; readonly PhaseAHandleCloseState closeState;
++  readonly object processLock = new object();
+   public int Pid { get; private set; }
+   EtherPhaseAAtomic(IntPtr j, ProcessInfo p) { job=j; process=p.process; thread=p.thread; Pid=p.pid; closeState=new PhaseAHandleCloseState(CloseOwned); }
+   int CloseOwned(string role) {
++    lock(processLock) {
+     IntPtr handle;
+     if(role=="thread") { handle=thread; thread=IntPtr.Zero; }
+     else if(role=="process") { handle=process; process=IntPtr.Zero; }
+@@ -351,6 +353,30 @@ public sealed class EtherPhaseAAtomic : IDisposable {
+     if(handle==IntPtr.Zero) return -1;
+     if(CloseHandle(handle)) return 0;
+     int error=Marshal.GetLastWin32Error(); return error==0 ? -1 : error;
++    }
++  }
++  public object InspectRetainedProcessToken() {
++    lock(processLock) {
++      if(process==IntPtr.Zero) throw new InvalidOperationException("PROCESS_HANDLE_INVALID");
++      if(Exited()) throw new InvalidOperationException("Process exited");
++      Type inspector=null;
++      foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies()) {
++        Type candidate=assembly.GetType("EtherPhaseANative",false);
++        if(candidate!=null) { if(inspector!=null && inspector!=candidate) throw new InvalidOperationException("PROCESS_INSPECTOR_AMBIGUOUS"); inspector=candidate; }
++      }
++      if(inspector==null) throw new InvalidOperationException("PROCESS_INSPECTOR_UNAVAILABLE");
++      var method=inspector.GetMethod("InspectRetainedHandle",new Type[]{typeof(IntPtr),typeof(int)});
++      if(method==null) throw new InvalidOperationException("PROCESS_INSPECTOR_UNAVAILABLE");
++      try {
++        object result=method.Invoke(null,new object[]{process,Pid});
++        if(Exited()) throw new InvalidOperationException("Process exited");
++        return result;
++      }
++      catch(System.Reflection.TargetInvocationException ex) {
++        if(ex.InnerException!=null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
++        throw;
++      }
++    }
+   }
+   static void Require(bool success) { if (!success) throw new Win32Exception(Marshal.GetLastWin32Error()); }
+   public static EtherPhaseAAtomic CreateCurrentUser(IntPtr job, string app, string command) {
+diff --git a/scripts/t3-phase-a/PhaseA.B2LegacyBypass.Tests.ps1 b/scripts/t3-phase-a/PhaseA.B2LegacyBypass.Tests.ps1
+new file mode 100644
+index 0000000..8ed18e4
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.B2LegacyBypass.Tests.ps1
+@@ -0,0 +1,21 @@
++$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Evidence.ps1"
++. "$PSScriptRoot/PhaseA.Stage2.ps1"
++$owner=@{role='broker';accountSid='S-1-5-21-1';first=@{tokenId='0000000000000001';authenticationId='0000000000000010';modifiedId='0000000000000020'}}
++$account=@{role='broker';sid=$owner.accountSid}
++$record=New-PhaseAActorProcessRecord $owner $account ('a'*32) ('b'*32) 'LIVE'
++$record.launchAttempted=$true;$record.launchResult='CREATED';$record.inspectionAttempted=$true;$record.inspectionResult='OBSERVED';$record.contained=$true;$record.pid=123;$record.createdAt='2026-01-01T00:00:00Z'
++foreach($prefix in @('launch','post')){$record[($prefix+'TokenId')]=$owner.first.tokenId;$record[($prefix+'AuthenticationId')]=$owner.first.authenticationId;$record[($prefix+'ModifiedId')]=$owner.first.modifiedId}
++$observation=@{pid=123;createdAt=$record.createdAt;sid=$owner.accountSid;primary=$true;admin=$false;elevated=$false;standard=$true;tokenId='0000000000000030';authenticationId=$owner.first.authenticationId;modifiedId='0000000000000040'}
++$record.first=$observation.Clone();$record.second=$observation.Clone()
++Add-Type -Path (Join-Path $PSScriptRoot 'PhaseA.EvidenceCoordinator.cs')
++$coordinator=New-Object PhaseAEvidenceCoordinator
++$launcher=New-Object object
++if(-not $coordinator.RegisterLaunch($record.experiment,$record.attempt,'broker',$record.accountSid,$owner,$launcher)){throw 'SYNTHETIC_REGISTER_FAILED'}
++$lease=$coordinator.ReserveEvidence($record.experiment,$record.attempt,$owner,$launcher)
++$canonical=Get-PhaseAProcessTokenCanonical $record
++if([string]::IsNullOrEmpty($canonical) -or -not $coordinator.PublishEvidence($lease,$record.experiment,$record.attempt,$owner,$launcher,$canonical)){throw 'SYNTHETIC_PUBLISH_FAILED'}
++$script:PhaseACompletedProcessTokenRecords.Add($record,$canonical)
++$result=Get-PhaseAProcessTokenObservation $owner $record 'LIVE'
++if($result -cne 'UNVERIFIED'){throw "SYNTHETIC_RECORD_ACCEPTED_AS_LIVE_$result"}
++'PASS generic and legacy synthetic publication cannot establish LIVE provenance'
+diff --git a/scripts/t3-phase-a/PhaseA.B2Reservation.Tests.ps1 b/scripts/t3-phase-a/PhaseA.B2Reservation.Tests.ps1
+new file mode 100644
+index 0000000..61d8155
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.B2Reservation.Tests.ps1
+@@ -0,0 +1,46 @@
++$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Evidence.ps1"
++. "$PSScriptRoot/PhaseA.Stage2.ps1"
++Add-Type -Path (Join-Path $PSScriptRoot 'PhaseA.EvidenceCoordinator.cs')
++if(-not (Get-Command Start-PhaseAProcessEvidenceReservation -ErrorAction SilentlyContinue)){throw 'PRODUCTION_RESERVATION_HELPER_MISSING'}
++$c=New-Object PhaseAEvidenceCoordinator
++$owner=@{role='broker';accountSid='S-1-5-21-1'};$token=@{};$child=New-Object object
++$record=@{source='LIVE';role='broker';accountSid='S-1-5-21-1';experiment=('a'*32);attempt=('b'*32);launchResult='CREATED'}
++$owner.processObservation=$record;$null=$script:PhaseATrustedTokenRecords.Add($owner);$script:PhaseATokenOwners.Add($token,$owner)
++$binding=@{owner=$owner;child=$child;token=$token;role='broker';sid=$owner.accountSid;experiment=$record.experiment;attempt=$record.attempt}
++$script:PhaseAActiveLaunchBindings.Add($record,$binding)
++$script:PhaseAActiveLaunchBindings.Remove($record) | Out-Null
++try {Start-PhaseAProcessEvidenceReservation $c $owner $record $child;throw 'MISSING_BINDING_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++$script:PhaseAActiveLaunchBindings.Add($record,$binding)
++$binding.attempt=('f'*32)
++try {Start-PhaseAProcessEvidenceReservation $c $owner $record $child;throw 'WRONG_ATTEMPT_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++$binding.attempt=$record.attempt
++$otherOwner=@{role='broker';accountSid=$owner.accountSid;processObservation=$record}
++try {Start-PhaseAProcessEvidenceReservation $c $otherOwner $record $child;throw 'WRONG_OWNER_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++$wrong=New-Object object
++try {Start-PhaseAProcessEvidenceReservation $c $owner $record $wrong;throw 'WRONG_CHILD_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++$lease=Start-PhaseAProcessEvidenceReservation $c $owner $record $child
++if($null -eq $lease -or $c.PendingCount -ne 1){throw 'RESERVATION_NOT_RETAINED'}
++try {Start-PhaseAProcessEvidenceReservation $c $owner $record $child;throw 'DUPLICATE_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++if(-not $c.AbortEvidence($lease) -or $c.AbortEvidence($lease) -or $c.PendingCount -ne 0){throw 'ABORT_ACCOUNTING_FAILED'}
++try {Start-PhaseAProcessEvidenceReservation $c $owner $record $child;throw 'REPLAY_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++'PASS production reservation helper rejects wrong launcher, duplicates and replay'
++$full=[PhaseAEvidenceCoordinator]::CreateForTesting(2,1)
++$o2=New-Object object;$ch2=New-Object object
++if(-not $full.RegisterLaunch('f','1','broker','synthetic',$o2,$ch2)){throw 'FILL_REGISTER_FAILED'}
++$r2=$full.ReserveEvidence('f','1',$o2,$ch2)
++if(-not $full.PublishEvidence($r2,'f','1',$o2,$ch2,'synthetic')){throw 'FILL_PUBLISH_FAILED'}
++try {Start-PhaseAProcessEvidenceReservation $full $owner $record $child;throw 'FULL_CAPACITY_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++if($full.PendingCount -ne 0 -or $full.CompletedCount -ne 1){throw 'FULL_CAPACITY_ACCOUNTING_FAILED'}
++$source=Get-Content -Raw "$PSScriptRoot/PhaseA.Stage2.ps1"
++$start=$source.IndexOf('$reservation=Start-PhaseAProcessEvidenceReservation $Coordinator $owner $processRecord $child')
++$inspect=$source.IndexOf('Invoke-PhaseAProcessTokenPair $child $processRecord $owner', $start)
++if($start -lt 0 -or $inspect -le $start){throw 'RESERVATION_NOT_BEFORE_INSPECTION'}
++# The original preparation asserted the old unconditional abort literal. M5 must
++# abort only pending reservations. Check the actual guarded AST and catch path;
++# retain all original owner/replay/capacity/ordering assertions above.
++$tokens=$null;$parseErrors=$null;$tree=[Management.Automation.Language.Parser]::ParseInput($source,[ref]$tokens,[ref]$parseErrors)
++if($parseErrors.Count -ne 0){throw 'STAGE2_PARSE_FAILED'}
++$guards=@($tree.FindAll({param($node) $node -is [Management.Automation.Language.TryStatementAst] -and $node.Body.Extent.Text.Contains('$Coordinator.IsPending($reservation)') -and $node.Body.Extent.Text.Contains('$Coordinator.AbortEvidence($reservation)')},$true))
++if($guards.Count -ne 1 -or $guards[0].CatchClauses.Count -ne 1 -or -not $guards[0].CatchClauses[0].Body.Extent.Text.Contains('$cleanupFailed=$true')){throw 'ABORT_EXCEPTION_COULD_BYPASS_CLEANUP'}
++'PASS capacity fails closed and reservation precedes inspection'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4CleanupVerdict.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4CleanupVerdict.Tests.ps1
+new file mode 100644
+index 0000000..2c7d425
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4CleanupVerdict.Tests.ps1
+@@ -0,0 +1,11 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Verdict.ps1"
++$v=New-PhaseAManagerVerdictInput ('1'*40) '123'
++# Synthetic inputs and injected verifier exercise verdict control flow only.
++foreach($id in Get-PhaseAVerdictPolicy){$v.cases[$id]=@{state='PASS';evidence='LIVE_OBSERVED';reason='NONE';proof=('a'*64)}}
++$v.cases.processCleanup=@{state='FAIL';evidence='LIVE_OBSERVED';reason='CLEANUP_UNCONFIRMED';proof=('b'*64)}
++$result=Get-PhaseAVerdict $v {param($kind,$entry,$record) return $true}
++if($result.status -cne 'UNVERIFIED'){throw 'CLEANUP_FAILURE_PROMOTED'}
++$result=Get-PhaseAVerdict $v {param($kind,$entry,$record) if($kind -ceq 'authorization'){return $false};return $true}
++if($result.status -cne 'UNVERIFIED'){throw 'UNAUTHORIZED_PROMOTED'}
++'PASS injected verdict logic blocks unconfirmed cleanup and authorization failure'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4EvidenceCapacity.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4EvidenceCapacity.Tests.ps1
+new file mode 100644
+index 0000000..4c42f23
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4EvidenceCapacity.Tests.ps1
+@@ -0,0 +1,32 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Evidence.ps1"
++. "$PSScriptRoot/PhaseA.Stage2.ps1"
++$flags=[Reflection.BindingFlags]::NonPublic -bor [Reflection.BindingFlags]::Instance
++$ctor=[EtherPhaseAAtomic].GetConstructors($flags)[0]
++$infoType=[EtherPhaseAAtomic].GetNestedType('ProcessInfo',[Reflection.BindingFlags]::NonPublic)
++$info=[Activator]::CreateInstance($infoType);$infoType.GetField('pid').SetValue($info,123)
++$child=$ctor.Invoke([object[]]@([IntPtr]::Zero,$info))
++$owner=@{role='broker';accountSid='S-1-5-21-1'};$account=@{role='broker';sid=$owner.accountSid}
++$record=New-PhaseAActorProcessRecord $owner $account ('a'*32) ('b'*32) 'LIVE'
++$record.pid=123;$record.launchResult='CREATED';$record.inspectionResult='OBSERVED';$record.first=@{};$record.second=@{}
++$record.launchTokenId='1';$record.postTokenId='1';$record.launchAuthenticationId='2';$record.postAuthenticationId='2';$record.launchModifiedId='3';$record.postModifiedId='3'
++$null=$script:PhaseATrustedTokenRecords.Add($owner);$token=@{};$script:PhaseATokenOwners.Add($token,$owner)
++$script:PhaseAActiveLaunchBindings.Add($record,@{owner=$owner;child=$child;token=$token;role='broker';sid=$owner.accountSid;experiment=$record.experiment;attempt=$record.attempt;tokenId='1';authenticationId='2';modifiedId='3'})
++# All registry entries here are injected and never passed off as LIVE evidence.
++for($i=0;$i -lt 127;$i++){$script:PhaseACompletedProcessTokenRecords.Add(@{i=$i},'synthetic')}
++try {Complete-PhaseAActorProcessEvidence $owner $record $child;throw 'EXPECTED_ZERO_HANDLE_FAILURE'} catch {if($_.Exception.GetBaseException().Message -cne 'PROCESS_HANDLE_INVALID'){throw}}
++$script:PhaseACompletedProcessTokenRecords.Add(@{i=127},'synthetic')
++try {Complete-PhaseAActorProcessEvidence $owner $record $child;throw 'CAPACITY_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++if($script:PhaseACompletedProcessTokenRecords.Count -ne 128){throw 'CAPACITY_CHANGED_EXISTING_EVIDENCE'}
++$script:PhaseACompletedProcessTokenRecords.Add(@{i=128},'synthetic')
++try {Complete-PhaseAActorProcessEvidence $owner $record $child;throw 'OVER_CAPACITY_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++if($script:PhaseACompletedProcessTokenRecords.Count -ne 129){throw 'OVER_CAPACITY_CORRUPTED_EVIDENCE'}
++$script:PhaseACompletedProcessTokenRecords.Clear();$script:PhaseACompletedProcessTokenRecords.Add($record,'synthetic')
++try {Complete-PhaseAActorProcessEvidence $owner $record $child;throw 'DUPLICATE_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++if($script:PhaseACompletedProcessTokenRecords[$record] -cne 'synthetic'){throw 'DUPLICATE_OVERWROTE_EVIDENCE'}
++'PASS injected cap-minus-one, cap and duplicate rejection without native inspection'
++
++$record.first['tokenId']='mutated'
++try {Complete-PhaseAActorProcessEvidence $owner $record $child;throw 'CONFLICTING_DUPLICATE_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++if($script:PhaseACompletedProcessTokenRecords[$record] -cne 'synthetic'){throw 'CONFLICTING_DUPLICATE_OVERWROTE_EVIDENCE'}
++'PASS injected conflicting duplicate rejected without overwriting prior entry'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4EvidenceLifecycle.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4EvidenceLifecycle.Tests.ps1
+new file mode 100644
+index 0000000..a198ba2
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4EvidenceLifecycle.Tests.ps1
+@@ -0,0 +1,12 @@
++﻿$ErrorActionPreference='Stop'
++$source=Get-Content -Raw "$PSScriptRoot/PhaseA.Stage2.ps1"
++$start=$source.IndexOf('function Complete-PhaseAActorProcessEvidence(')
++$end=$source.IndexOf('function Invoke-PhaseAProcessEvidenceFinalization(', $start)
++if($start -lt 0 -or $end -le $start){throw 'FINALIZER_SOURCE_MISSING'}
++$body=$source.Substring($start,$end-$start)
++$inspect=$body.IndexOf('$Child.InspectRetainedProcessToken()')
++$duplicate=$body.IndexOf('$script:PhaseACompletedProcessTokenRecords.ContainsKey($Record)')
++$capacity=$body.IndexOf('$script:PhaseACompletedProcessTokenRecords.Count -ge 128')
++if($inspect -lt 0 -or $duplicate -lt 0 -or $duplicate -gt $inspect){throw 'DUPLICATE_CHECK_AFTER_INSPECTION'}
++if($capacity -lt 0 -or $capacity -gt $inspect){throw 'CAPACITY_CHECK_AFTER_INSPECTION'}
++'PASS duplicate and capacity guards precede inspection (source-order check)'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4FinalizationCleanup.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4FinalizationCleanup.Tests.ps1
+new file mode 100644
+index 0000000..2cb74f7
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4FinalizationCleanup.Tests.ps1
+@@ -0,0 +1,6 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Stage2.ps1"
++$record=@{cleanup='NOT_OBSERVED'};$owner=@{launchFailure='NONE'}
++try { Invoke-PhaseAProcessEvidenceFinalization $owner $record $null {param($o,$r,$c) throw 'TOKEN_INSPECTION_CLOSE_FAILED'}; throw 'CLOSE_FAILURE_ACCEPTED' } catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_CLEANUP_FAILED'){throw}}
++if($record.cleanup -cne 'RESOURCE_FAILED' -or $owner.launchFailure -cne 'PROCESS_TOKEN_CLOSE_FAILED'){throw 'FINALIZATION_CLEANUP_FAILURE_LOST'}
++'PASS finalization token-close failure retains resource gate'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4Guard.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4Guard.Tests.ps1
+new file mode 100644
+index 0000000..73e4eb7
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4Guard.Tests.ps1
+@@ -0,0 +1,9 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Stage3.ps1"
++foreach($spec in @(@('Read','protectedFile'),@('Overwrite','protectedFile'),@('Create','deniedFile'))) {
++ $result=Invoke-PhaseATrustedAccess @{} @{} $null 'S-1-5-21-1' $spec[0] $spec[1] 'LIVE'
++ if($result.status -cne 'UNVERIFIED' -or $result.reason -cne 'ORIGINAL_OPERATION_UNCORROBORATED'){throw "LIVE_GUARD_FAILED_$($spec[0])"}
++}
++$r=Get-PhaseAOriginalReadCorrelation @{} @{source='LIVE'} @()
++if($r.status -cne 'UNVERIFIED' -or $r.reason -cne 'TRUSTED_COLLECTOR_NOT_CONNECTED'){throw 'LIVE_ORIGINAL_OPERATION_GUARD_FAILED'}
++'PASS 4 synthetic LIVE guard calls remain UNVERIFIED'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4LaunchBinding.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4LaunchBinding.Tests.ps1
+new file mode 100644
+index 0000000..62c4bd6
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4LaunchBinding.Tests.ps1
+@@ -0,0 +1,24 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Evidence.ps1"
++. "$PSScriptRoot/PhaseA.Stage2.ps1"
++$flags=[Reflection.BindingFlags]::NonPublic -bor [Reflection.BindingFlags]::Instance
++$ctor=[EtherPhaseAAtomic].GetConstructors($flags)[0]
++$infoType=[EtherPhaseAAtomic].GetNestedType('ProcessInfo',[Reflection.BindingFlags]::NonPublic)
++$info=[Activator]::CreateInstance($infoType)
++$infoType.GetField('pid').SetValue($info,123)
++$child=$ctor.Invoke([object[]]@([IntPtr]::Zero,$info))
++$owner=@{role='broker';accountSid='S-1-5-21-1'};$account=@{role='broker';sid=$owner.accountSid}
++$record=New-PhaseAActorProcessRecord $owner $account ('a'*32) ('b'*32) 'LIVE'
++$null=$script:PhaseATrustedTokenRecords.Add($owner)
++$record.pid=123;$record.launchResult='CREATED';$record.inspectionResult='OBSERVED';$record.first=@{};$record.second=@{}
++try {Complete-PhaseAActorProcessEvidence $owner $record $child;throw 'UNTRUSTED_OWNER_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++'PASS trusted owner without launch context rejected before inspection'
++
++$other=$ctor.Invoke([object[]]@([IntPtr]::Zero,$info));$token=@{name='synthetic'}
++$script:PhaseATokenOwners.Add($token,$owner)
++$binding=@{owner=$owner;child=$other;token=$token;role='broker';sid=$owner.accountSid;experiment=$record.experiment;attempt=$record.attempt;tokenId='a';authenticationId='b';modifiedId='c'}
++$script:PhaseAActiveLaunchBindings.Add($record,$binding)
++try {Complete-PhaseAActorProcessEvidence $owner $record $child;throw 'WRONG_LAUNCHER_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++$binding.child=$child;$binding.attempt=('f'*32)
++try {Complete-PhaseAActorProcessEvidence $owner $record $child;throw 'WRONG_ATTEMPT_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++'PASS injected wrong launcher and attempt rejected before inspection'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4Origin.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4Origin.Tests.ps1
+new file mode 100644
+index 0000000..4640681
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4Origin.Tests.ps1
+@@ -0,0 +1,13 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Evidence.ps1"
++. "$PSScriptRoot/PhaseA.Stage2.ps1"
++$owner=@{role='broker';accountSid='S-1-5-21-1';first=@{tokenId='0000000000000001';authenticationId='0000000000000010';modifiedId='0000000000000020'}}
++$account=@{role='broker';sid=$owner.accountSid}
++$record=New-PhaseAActorProcessRecord $owner $account ('a'*32) ('b'*32) 'LIVE'
++$record.launchAttempted=$true;$record.launchResult='CREATED';$record.inspectionAttempted=$true;$record.inspectionResult='OBSERVED';$record.contained=$true;$record.pid=123;$record.createdAt='2026-01-01T00:00:00Z'
++foreach($prefix in @('launch','post')){$record[($prefix+'TokenId')]=$owner.first.tokenId;$record[($prefix+'AuthenticationId')]=$owner.first.authenticationId;$record[($prefix+'ModifiedId')]=$owner.first.modifiedId}
++$observation=@{pid=123;createdAt=$record.createdAt;sid=$owner.accountSid;primary=$true;admin=$false;elevated=$false;standard=$true;tokenId='0000000000000030';authenticationId=$owner.first.authenticationId;modifiedId='0000000000000040'}
++$record.first=$observation.Clone();$record.second=$observation.Clone()
++$result=Get-PhaseAProcessTokenObservation $owner $record 'LIVE'
++if($result -cne 'UNVERIFIED'){throw "SYNTHETIC_RECORD_ACCEPTED_AS_LIVE_$result"}
++'PASS untrusted records cannot self-register as LIVE'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4RetainedHandleOffline.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4RetainedHandleOffline.Tests.ps1
+new file mode 100644
+index 0000000..55acb93
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4RetainedHandleOffline.Tests.ps1
+@@ -0,0 +1,19 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Stage2.ps1"
++try { [EtherPhaseANative]::InspectRetainedHandle([IntPtr]::Zero,123); throw 'ZERO_HANDLE_ACCEPTED' } catch { if ($_.Exception.GetBaseException().Message -cne 'PROCESS_HANDLE_INVALID') { throw } }
++$fake=New-Object PSObject
++$fake | Add-Member NoteProperty count 0
++$fake | Add-Member ScriptMethod InspectRetainedProcessToken { $this.count++; return @{pid=123;createdAt='2026-01-01T00:00:00.0000000Z';sid='synthetic';primary=$true;admin=$false;elevated=$false;standard=$true;tokenId='1';authenticationId='2';modifiedId='3'} }
++$record=@{};$owner=@{}
++$result=Invoke-PhaseAProcessTokenPair $fake $record $owner {param($p) $p.InspectRetainedProcessToken()}
++if($fake.count -ne 2 -or $record.inspectionResult -cne 'OBSERVED' -or $record.first.pid -ne 123 -or $record.second.createdAt -cne $result.createdAt){throw 'REPEATED_INSPECTION_FAILED'}
++$fake | Add-Member -Force ScriptMethod InspectRetainedProcessToken {throw 'TOKEN_INSPECTION_CLOSE_FAILED'}
++try {Invoke-PhaseAProcessTokenPair $fake @{} @{} {param($p) $p.InspectRetainedProcessToken()};throw 'CLOSE_FAILURE_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_CLEANUP_FAILED'){throw}}
++'PASS zero handle rejected without native calls; injected repeated observations and token-close failure'
++$flags=[Reflection.BindingFlags]::NonPublic -bor [Reflection.BindingFlags]::Instance
++$ctor=[EtherPhaseAAtomic].GetConstructors($flags)[0]
++$infoType=[EtherPhaseAAtomic].GetNestedType('ProcessInfo',[Reflection.BindingFlags]::NonPublic)
++$info=[Activator]::CreateInstance($infoType)
++$empty=$ctor.Invoke([object[]]@([IntPtr]::Zero,$info))
++try {$null=$empty.InspectRetainedProcessToken();throw 'ZERO_OWNED_HANDLE_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'PROCESS_HANDLE_INVALID'){throw}}
++'PASS owned zero handle rejected before native call'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4Snapshot.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4Snapshot.Tests.ps1
+new file mode 100644
+index 0000000..0222b03
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4Snapshot.Tests.ps1
+@@ -0,0 +1,14 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Evidence.ps1"
++$r=@{source='INJECTED';experiment=('a'*32);attempt=('b'*32);role='broker';accountSid='S-1-5-21-1';launchAttempted=$true;launchResult='CREATED';inspectionAttempted=$true;inspectionResult='OBSERVED';contained=$true;pid=123;createdAt='2026-01-01T00:00:00Z';launchTokenId='0000000000000001';launchAuthenticationId='0000000000000002';launchModifiedId='0000000000000003';postTokenId='0000000000000001';postAuthenticationId='0000000000000002';postModifiedId='0000000000000003';cleanup='NOT_OBSERVED'}
++$obs=@{pid=123;createdAt=$r.createdAt;sid=$r.accountSid;primary=$true;admin=$false;elevated=$false;standard=$true;tokenId='0000000000000004';authenticationId='0000000000000002';modifiedId='0000000000000005'}
++$r.first=$obs.Clone();$r.second=$obs.Clone()
++$snapshot=Get-PhaseAProcessTokenCanonical $r
++if([string]::IsNullOrWhiteSpace($snapshot)){throw 'SYNTHETIC_CANONICAL_MISSING'}
++# This registry entry is injected solely to test structural integrity, not LIVE provenance.
++$script:PhaseACompletedProcessTokenRecords.Add($r,$snapshot)
++if(-not (Test-PhaseACompletedProcessTokenRecord $r)){throw 'SYNTHETIC_SNAPSHOT_REJECTED'}
++$copy=$r.Clone();if(Test-PhaseACompletedProcessTokenRecord $copy){throw 'CLONE_INHERITED_IDENTITY'}
++$r.cleanup='RESOURCE_FAILED';if(-not (Test-PhaseACompletedProcessTokenRecord $r)){throw 'CLEANUP_MUTATION_DESTROYED_SNAPSHOT'}
++$r.first.sid='S-1-5-21-9';if(Test-PhaseACompletedProcessTokenRecord $r){throw 'NESTED_MUTATION_ACCEPTED'}
++'PASS synthetic snapshot rejects clone and nested mutation; cleanup excluded'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4SyntheticViolation.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4SyntheticViolation.Tests.ps1
+new file mode 100644
+index 0000000..f249fc5
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4SyntheticViolation.Tests.ps1
+@@ -0,0 +1,18 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Core.ps1"
++. "$PSScriptRoot/PhaseA.Verdict.ps1"
++. "$PSScriptRoot/PhaseA.Evidence.ps1"
++foreach($role in @('broker','legacy')) {
++ $sid='S-1-5-21-1';$base=@{sid=$sid;primary=$true;admin=$false;elevated=$false;standard=$true;tokenId='0000000000000001';authenticationId='0000000000000010';modifiedId='0000000000000020';statisticsPrimary=$true}
++ $second=$base.Clone();$second.handleOpen=$true
++ $entry=@{role=$role;accountSid=$sid;source='INJECTED';first=$base;second=$second;closed=$false;inspection='OBSERVED';closeResult='FAILED'}
++ $a=@{pid=123;createdAt='2026-01-01T00:00:00Z';sid='S-1-5-21-9';primary=$true;admin=$false;elevated=$false;standard=$true;tokenId='0000000000000030';authenticationId=$base.authenticationId;modifiedId='0000000000000040'}
++ $rec=@{source='INJECTED';role=$role;accountSid=$sid;launchTokenId=$base.tokenId;launchAuthenticationId=$base.authenticationId;launchModifiedId=$base.modifiedId;postTokenId=$base.tokenId;postAuthenticationId=$base.authenticationId;postModifiedId=$base.modifiedId;pid=123;createdAt=$a.createdAt;contained=$true;first=$a.Clone();second=$a.Clone();launchAttempted=$true;launchResult='CREATED';inspectionAttempted=$true;inspectionResult='OBSERVED';cleanup='RESOURCE_FAILED'}
++ $entry.processObservations=@($rec)
++ $v=New-PhaseAManagerVerdictInput ('1'*40) '123';Add-PhaseAPrimaryTokenEvidence $v @($entry) @() 'SIMULATED_PASS'
++ if($v.cases[$role+'PrimaryToken'].state -cne 'FAIL'){throw "SYNTHETIC_VIOLATION_LOST_$role"}
++ $rec.second.sid=$sid
++ $fresh=New-PhaseAManagerVerdictInput ('1'*40) '123';Add-PhaseAPrimaryTokenEvidence $fresh @($entry) @() 'SIMULATED_PASS'
++ if($fresh.cases[$role+'PrimaryToken'].state -cne 'NOT_RUN'){throw "CONTRADICTION_ACCEPTED_$role"}
++}
++'PASS synthetic violations survive cleanup failure; contradictions remain NOT_RUN for both roles'
+diff --git a/scripts/t3-phase-a/PhaseA.Cont4UntrustedOwner.Tests.ps1 b/scripts/t3-phase-a/PhaseA.Cont4UntrustedOwner.Tests.ps1
+new file mode 100644
+index 0000000..461fe3f
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.Cont4UntrustedOwner.Tests.ps1
+@@ -0,0 +1,14 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Evidence.ps1"
++. "$PSScriptRoot/PhaseA.Stage2.ps1"
++$flags=[Reflection.BindingFlags]::NonPublic -bor [Reflection.BindingFlags]::Instance
++$ctor=[EtherPhaseAAtomic].GetConstructors($flags)[0]
++$infoType=[EtherPhaseAAtomic].GetNestedType('ProcessInfo',[Reflection.BindingFlags]::NonPublic)
++$info=[Activator]::CreateInstance($infoType)
++$infoType.GetField('pid').SetValue($info,123)
++$child=$ctor.Invoke([object[]]@([IntPtr]::Zero,$info))
++$owner=@{role='broker';accountSid='S-1-5-21-1'};$account=@{role='broker';sid=$owner.accountSid}
++$record=New-PhaseAActorProcessRecord $owner $account ('a'*32) ('b'*32) 'LIVE'
++$record.pid=123;$record.launchResult='CREATED';$record.inspectionResult='OBSERVED';$record.first=@{};$record.second=@{}
++try {Complete-PhaseAActorProcessEvidence $owner $record $child;throw 'UNTRUSTED_OWNER_ACCEPTED'} catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++'PASS unregistered owner rejected before inspection'
+diff --git a/scripts/t3-phase-a/PhaseA.CoordinatorReducedLimits.Tests.ps1 b/scripts/t3-phase-a/PhaseA.CoordinatorReducedLimits.Tests.ps1
+new file mode 100644
+index 0000000..73ba0c7
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.CoordinatorReducedLimits.Tests.ps1
+@@ -0,0 +1,37 @@
++﻿$ErrorActionPreference='Stop'
++Add-Type -Path (Join-Path $PSScriptRoot 'PhaseA.EvidenceCoordinator.cs')
++$c=[PhaseAEvidenceCoordinator]::CreateForTesting(4,2)
++$owner=New-Object object;$child=New-Object object
++if(-not $c.RegisterLaunch('r','base','broker','sid',$owner,$child)){throw 'REGISTER_BASE'}
++$l=$c.ReserveEvidence('r','base',$owner,$child)
++if(-not $c.PublishEvidence($l,'r','base',$owner,$child,'x')){throw 'PUBLISH_BASE'}
++foreach($a in @('one','two')){if(-not $c.RegisterLaunch('r',$a,'broker','sid',$owner,$child)){throw 'REGISTER_COMPETITOR'}}
++try{[void][PhaseAEvidenceCoordinator]::CreateForTesting(129,2);throw 'SEEN_LIMIT_EXPANDED'}catch{if($_.Exception.GetBaseException().Message -ceq 'SEEN_LIMIT_EXPANDED'){throw}}
++try{[void][PhaseAEvidenceCoordinator]::CreateForTesting(4,129);throw 'CAPACITY_EXPANDED'}catch{if($_.Exception.GetBaseException().Message -ceq 'CAPACITY_EXPANDED'){throw}}
++'PASS constrained reduced limits create legitimate two-attempt contention fixture'
++Add-Type -TypeDefinition @"
++using System;
++using System.Threading;
++using System.Threading.Tasks;
++public static class PhaseAReducedLimitRace {
++ public static void Run(object c, object owner, object child) {
++  var method=c.GetType().GetMethod("ReserveEvidence");object[] results=new object[2];var barrier=new Barrier(2);var tasks=new Task[2];
++  for(int i=0;i<2;i++){int n=i;tasks[n]=Task.Run(()=>{if(!barrier.SignalAndWait(5000))throw new TimeoutException();results[n]=method.Invoke(c,new object[]{"r",n==0?"one":"two",owner,child});});}
++  if(!Task.WaitAll(tasks,5000))throw new Exception("DEADLOCK");
++  if((results[0]==null)==(results[1]==null))throw new Exception("RESERVATION_NOT_EXCLUSIVE");
++ }
++}
++"@
++[PhaseAReducedLimitRace]::Run($c,$owner,$child)
++if($c.CompletedCount -ne 1 -or $c.PendingCount -ne 1){throw 'CAPACITY_INVARIANT_FAILED'}
++'PASS distinct attempts compete for the last slot using the same coordinator'
++for($i=1;$i -lt 10;$i++){
++ $ci=[PhaseAEvidenceCoordinator]::CreateForTesting(4,2)
++ $null=$ci.RegisterLaunch('r','base','broker','sid',$owner,$child)
++ $li=$ci.ReserveEvidence('r','base',$owner,$child)
++ if(-not $ci.PublishEvidence($li,'r','base',$owner,$child,'x')){throw 'REPEAT_BASE_FAILED'}
++ foreach($a in @('one','two')){if(-not $ci.RegisterLaunch('r',$a,'broker','sid',$owner,$child)){throw 'REPEAT_REGISTER_FAILED'}}
++ [PhaseAReducedLimitRace]::Run($ci,$owner,$child)
++ if($ci.CompletedCount -ne 1 -or $ci.PendingCount -ne 1){throw 'REPEAT_CAPACITY_FAILED'}
++}
++'PASS distinct-attempt reduced-limit contention; 10 bounded trials'
+diff --git a/scripts/t3-phase-a/PhaseA.CoordinatorSyntheticOrigin.Tests.ps1 b/scripts/t3-phase-a/PhaseA.CoordinatorSyntheticOrigin.Tests.ps1
+new file mode 100644
+index 0000000..09160ac
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.CoordinatorSyntheticOrigin.Tests.ps1
+@@ -0,0 +1,20 @@
++﻿$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.Evidence.ps1"
++. "$PSScriptRoot/PhaseA.Stage2.ps1"
++$owner=@{role='broker';accountSid='S-1-5-21-1';first=@{tokenId='0000000000000001';authenticationId='0000000000000010';modifiedId='0000000000000020'}}
++$account=@{role='broker';sid=$owner.accountSid}
++$record=New-PhaseAActorProcessRecord $owner $account ('a'*32) ('b'*32) 'LIVE'
++$record.launchAttempted=$true;$record.launchResult='CREATED';$record.inspectionAttempted=$true;$record.inspectionResult='OBSERVED';$record.contained=$true;$record.pid=123;$record.createdAt='2026-01-01T00:00:00Z'
++foreach($prefix in @('launch','post')){$record[($prefix+'TokenId')]=$owner.first.tokenId;$record[($prefix+'AuthenticationId')]=$owner.first.authenticationId;$record[($prefix+'ModifiedId')]=$owner.first.modifiedId}
++$observation=@{pid=123;createdAt=$record.createdAt;sid=$owner.accountSid;primary=$true;admin=$false;elevated=$false;standard=$true;tokenId='0000000000000030';authenticationId=$owner.first.authenticationId;modifiedId='0000000000000040'}
++$record.first=$observation.Clone();$record.second=$observation.Clone()
++Add-Type -Path (Join-Path $PSScriptRoot 'PhaseA.EvidenceCoordinator.cs')
++$coordinator=New-Object PhaseAEvidenceCoordinator
++$launcher=New-Object object
++if(-not $coordinator.RegisterLaunch($record.experiment,$record.attempt,'broker',$record.accountSid,$owner,$launcher)){throw 'SYNTHETIC_REGISTER_FAILED'}
++$lease=$coordinator.ReserveEvidence($record.experiment,$record.attempt,$owner,$launcher)
++$canonical=Get-PhaseAProcessTokenCanonical $record
++if([string]::IsNullOrEmpty($canonical) -or -not $coordinator.PublishEvidence($lease,$record.experiment,$record.attempt,$owner,$launcher,$canonical)){throw 'SYNTHETIC_PUBLISH_FAILED'}
++$result=Get-PhaseAProcessTokenObservation $owner $record 'LIVE'
++if($result -cne 'UNVERIFIED'){throw "SYNTHETIC_RECORD_ACCEPTED_AS_LIVE_$result"}
++'PASS generic synthetic publication does not establish LIVE provenance'
+diff --git a/scripts/t3-phase-a/PhaseA.CoordinatorWiring.Tests.ps1 b/scripts/t3-phase-a/PhaseA.CoordinatorWiring.Tests.ps1
+new file mode 100644
+index 0000000..9be3a11
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.CoordinatorWiring.Tests.ps1
+@@ -0,0 +1,31 @@
++$ErrorActionPreference='Stop'
++$base='42f9b5bdf94e47c4c69c0f87127eb545dff13ed1'
++$env:GITHUB_REPOSITORY='andyle777/Ether-Memories';$env:GITHUB_EVENT_NAME='push';$env:GITHUB_REF='refs/heads/test/t3-windows-enforcement-run';$env:RUNNER_ENVIRONMENT='github-hosted';$env:GITHUB_SHA=('a'*40)
++$checkout={param($repo,$sha,$base,$journal)
++ for($i=0;$i -lt 3;$i++){$pidValue=100+$i;$timestamp='2026-01-01T00:00:00Z';$journal.Add(@{role='CHECKOUT_PREFLIGHT';experiment=('a'*32);operation=@('HEAD','ANCESTOR','CLEAN')[$i];sequence=$i;attempt=('{0:x32}' -f ($i+1));launch='CREATED';pid=$pidValue;identity='MATCHED';observedPid=$pidValue;createdAt=$timestamp;observedCreatedAt=$timestamp;waitAttempted=$true;firstWait='SIGNALED';wait='SIGNALED';termination='NOT_REQUESTED';exitObserved=$true;exitCode=0;managedDispose='DISPOSE_RETURNED';nativeClose='NOT_OBSERVED';error='NONE'})};return $true
++}
++$global:CoordinatorWiringResults=New-Object 'System.Collections.Generic.List[object]'
++$after={param($coord)
++ $backend=New-PhaseAStage2Backend $coord
++ $runCoord=$backend.Run.Module.SessionState.PSVariable.GetValue('boundCoordinator')
++ foreach($variableName in @('innerRun','boundCoordinator')) {
++  $rejected=$false
++  try { $backend.Run.Module.SessionState.PSVariable.Set($variableName, (New-Object PhaseAEvidenceCoordinator)) } catch { $rejected=$true }
++  if(-not $rejected){throw "MUTABLE_BACKEND_CLOSURE_$variableName"}
++ }
++ $verdict=New-PhaseAManagerVerdictInput ('1'*40) '123'
++ $verify=New-PhaseAEvidenceVerifier @() $verdict '1' $false $false 'LIVE_OBSERVED' @() @{} @{} $coord
++ $verifyCoord=$verify.Module.SessionState.PSVariable.GetValue('Coordinator')
++ if(-not [object]::ReferenceEquals($coord,$runCoord) -or -not [object]::ReferenceEquals($coord,$verifyCoord)){throw 'COORDINATOR_IDENTITY_MISMATCH'}
++ if(& $verify 'authorization' $null $verdict){throw 'SYNTHETIC_AUTHORIZATION_ACCEPTED'}
++ $disabled=New-PhaseAStage2Backend $null
++ try {& $disabled.Run @{} @{} 'Read' 'synthetic';throw 'MISSING_COORDINATOR_ACCEPTED'}catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_COORDINATOR_REJECTED'){throw}}
++ $wrapped=New-PhaseAActorJournalBackend $disabled (New-Object 'System.Collections.Generic.List[object]') 'LIVE'
++ try {& $wrapped.Run @{} @{} 'Read' 'synthetic';throw 'DISABLED_WRAPPER_EXECUTED'}catch {if($_.Exception.GetBaseException().Message -cne 'STAGE2_COORDINATOR_REJECTED'){throw}}
++ $missing=New-PhaseAEvidenceVerifier @() $verdict '1' $true $true 'LIVE_OBSERVED'
++ if(& $missing 'authorization' $null $verdict){throw 'MISSING_COORDINATOR_AUTHORIZED'}
++ $global:CoordinatorWiringResults.Add($coord);return 'PROBE_COMPLETE'
++}
++for($i=0;$i -lt 2;$i++){$out=& "$PSScriptRoot/Invoke-PhaseA.ps1" -RequiredBase $base -OutputFile 'unused' -TestHooks @{Checkout=$checkout;AfterCheckout=$after};if($out.reason -cne 'PROBE_COMPLETE'){throw ('MANAGER_HOOK_FAILED_'+$out.reason)}}
++if($global:CoordinatorWiringResults.Count -ne 2 -or [object]::ReferenceEquals($global:CoordinatorWiringResults[0],$global:CoordinatorWiringResults[1])){throw 'MANAGER_INSTANCE_REUSED'}
++'PASS manager coordinator identity through Stage 2 and verifier; fresh per invocation'
+diff --git a/scripts/t3-phase-a/PhaseA.Evidence.ps1 b/scripts/t3-phase-a/PhaseA.Evidence.ps1
+index ef8b6b3..1f15dc8 100644
+--- a/scripts/t3-phase-a/PhaseA.Evidence.ps1
++++ b/scripts/t3-phase-a/PhaseA.Evidence.ps1
+@@ -15,10 +15,61 @@ if(-not (Get-Variable -Name PhaseATokenOwners -Scope Script -ErrorAction Silentl
+ if(-not (Get-Variable -Name PhaseATrustedActorBackends -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorBackends=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
+ if(-not (Get-Variable -Name PhaseATrustedActorRecords -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorRecords=New-Object 'System.Collections.Generic.HashSet[object]'}
+ if(-not (Get-Variable -Name PhaseATrustedProcessTokenRecords -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedProcessTokenRecords=New-Object 'System.Collections.Generic.HashSet[object]'}
+-function Get-PhaseAProcessTokenObservation($item,$r,[string]$source) {
++if(-not (Get-Variable -Name PhaseACompletedProcessTokenRecords -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseACompletedProcessTokenRecords=New-Object 'System.Collections.Generic.Dictionary[object,string]'}
++# Original source locators are installed only after genuine retained-handle checks.
++# Logical manager boundary, not protection against arbitrary equivalent script authority.
++if(-not (Get-Variable -Name PhaseACoordinatorProcessSources -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseACoordinatorProcessSources=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
++function Read-PhaseAOriginalProcessEvidence($Owner,$Record,$Coordinator) {
+   try {
++    if($null -eq $Coordinator -or $Owner -isnot [hashtable] -or $Record -isnot [hashtable] -or
++       -not $script:PhaseATrustedTokenRecords.Contains($Owner) -or -not $script:PhaseACoordinatorProcessSources.ContainsKey($Record)){return $null}
++    $origin=$script:PhaseACoordinatorProcessSources[$Record]
++    if(-not [object]::ReferenceEquals($origin.coordinator,$Coordinator) -or -not [object]::ReferenceEquals($origin.owner,$Owner) -or
++       -not [object]::ReferenceEquals($origin.record,$Record)){return $null}
++    return $Coordinator.ReadOriginalEvidence($origin.reservation,$Owner,$origin.child,$Record)
++  }catch{return $null}
++}
++function Get-PhaseAOriginalProcessSnapshot($Owner,$Record,$Coordinator) {
++  $json=Read-PhaseAOriginalProcessEvidence $Owner $Record $Coordinator
++  if([string]::IsNullOrEmpty($json)){return $null}
++  try{$raw=ConvertFrom-Json -InputObject $json -ErrorAction Stop;$value=@{};foreach($property in $raw.PSObject.Properties){if($property.Name -cin @('first','second')){$nested=@{};foreach($field in $property.Value.PSObject.Properties){$nested[$field.Name]=$field.Value};$value[$property.Name]=$nested}else{$value[$property.Name]=$property.Value}};return $value}catch{return $null}
++}
++function Get-PhaseAProcessTokenCanonical($r) {
++  try {
++    if($r -isnot [hashtable]){return $null}
++    # Deliberately exclude mutable cleanup/lifecycle fields. They must never
++    # change the captured facts of a corroborated token-property violation.
++    $fields=@('source','experiment','attempt','role','accountSid','launchAttempted','launchResult','inspectionAttempted','inspectionResult','contained','pid','createdAt','launchTokenId','launchAuthenticationId','launchModifiedId','postTokenId','postAuthenticationId','postModifiedId')
++    $copy=[ordered]@{}
++    foreach($key in $fields){if(-not $r.ContainsKey($key) -or $null -eq $r[$key]){return $null};$copy[$key]=$r[$key]}
++    foreach($key in @('source','experiment','attempt','role','accountSid','launchResult','inspectionResult','createdAt','launchTokenId','launchAuthenticationId','launchModifiedId','postTokenId','postAuthenticationId','postModifiedId')){if($r[$key] -isnot [string]){return $null}}
++    foreach($key in @('launchAttempted','inspectionAttempted','contained')){if($r[$key] -isnot [bool]){return $null}}
++    if($r.pid -isnot [int]){return $null}
++    foreach($section in @('first','second')){
++      if(-not $r.ContainsKey($section) -or $r[$section] -isnot [hashtable]){return $null}
++      $nested=[ordered]@{}
++      foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){
++        if(-not $r[$section].ContainsKey($key) -or $null -eq $r[$section][$key]){return $null}
++        if($key -eq 'pid' -and $r[$section][$key] -isnot [int]){return $null}
++        if($key -in @('primary','admin','elevated','standard') -and $r[$section][$key] -isnot [bool]){return $null}
++        if($key -in @('createdAt','sid','tokenId','authenticationId','modifiedId') -and $r[$section][$key] -isnot [string]){return $null}
++        $nested[$key]=$r[$section][$key]
++      }
++      $copy[$section]=$nested
++    }
++    return (ConvertTo-Json -InputObject $copy -Compress -Depth 5)
++  }catch{return $null}
++}
++function Test-PhaseACompletedProcessTokenRecord($r) {
++  if($r -isnot [hashtable] -or -not $script:PhaseACompletedProcessTokenRecords.ContainsKey($r)){return $false}
++  $canonical=Get-PhaseAProcessTokenCanonical $r
++  return ($null -ne $canonical -and [string]::Equals($canonical,$script:PhaseACompletedProcessTokenRecords[$r],[StringComparison]::Ordinal))
++}
++function Get-PhaseAProcessTokenObservation($item,$r,[string]$source,$Coordinator=$null) {
++  try {
++    if($source -ceq 'LIVE'){$r=Get-PhaseAOriginalProcessSnapshot $item $r $Coordinator}
+     if($r -isnot [hashtable] -or $r.source -cne $source -or $r.role -cne $item.role -or $r.accountSid -cne $item.accountSid){return 'UNVERIFIED'}
+-    if($source -ceq 'LIVE' -and -not $script:PhaseATrustedProcessTokenRecords.Contains($r)){return 'UNVERIFIED'}
++    # LIVE uses only the frozen snapshot obtained through the original locator.
+     if($r.launchAttempted -isnot [bool] -or -not $r.launchAttempted -or $r.launchResult -cne 'CREATED' -or $r.inspectionAttempted -isnot [bool] -or -not $r.inspectionAttempted -or $r.inspectionResult -cne 'OBSERVED'){return 'UNVERIFIED'}
+     if($r.contained -isnot [bool] -or -not $r.contained -or $r.pid -isnot [int] -or $r.pid -le 0){return 'UNVERIFIED'}
+     $t=[DateTimeOffset]::MinValue;if(-not [DateTimeOffset]::TryParse($r.createdAt,[ref]$t)){return 'UNVERIFIED'}
+@@ -92,12 +143,16 @@ function New-PhaseAActorJournalBackend([hashtable]$Backend,[Collections.Generic.
+   }.GetNewClosure()
+   return @{Run=$wrapped}
+ }
+-function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[bool]$ProvenanceVerified,[bool]$LiveAuthorized,[string]$EvidenceClass,$TokenJournal=@(),$HostedJournal=@{},$FilesystemJournal=@{}) {
++function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[bool]$ProvenanceVerified,[bool]$LiveAuthorized,[string]$EvidenceClass,$TokenJournal=@(),$HostedJournal=@{},$FilesystemJournal=@{},$Coordinator=$null) {
+   $boundAudience=Get-PhaseAEvidenceAudience $BoundRecord $RunAttempt
+   $items=@($Journal)
+   return {
+     param($kind,$entry,$context)
+     try {
++      if($EvidenceClass -ceq 'LIVE_OBSERVED') {
++        $coordinatorType='PhaseAEvidenceCoordinator' -as [type]
++        if($null -eq $coordinatorType -or $null -eq $Coordinator -or $Coordinator.GetType() -ne $coordinatorType){return $false}
++      }
+       if ($context -isnot [Collections.IDictionary]) { return $false }
+       if ($context.schema -ceq 'ether.t3.phase-a.final.v1') {
+         if ($context.repository -cne 'andyle777/Ether-Memories' -or $context.workflowRef -cne 'andyle777/Ether-Memories/.github/workflows/t3-windows-phase-a.yml@refs/heads/test/t3-windows-enforcement-run' -or $context.ref -cne 'refs/heads/test/t3-windows-enforcement-run' -or $context.event -cne 'push' -or $context.runner -cne 'github-hosted' -or $context.runAttempt -cne $RunAttempt) { return $false }
+@@ -109,7 +164,7 @@ function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[b
+       if ($kind -cnotin @('identityDistinct','brokerNonAdmin','legacyNonAdmin','brokerActorBinding','legacyActorBinding','actorPidBinding','actorCreationTimeBinding','actorSidBinding','brokerPrimaryToken','legacyPrimaryToken','jobContainment','jobClosure','aclEstablishment','aclInspection','protectedInventory','fixtureCleanup','unauthorizedRead','unauthorizedWrite','unauthorizedCreate')) { return $false }
+       $fresh=New-PhaseAManagerVerdictInput $candidate.commit $candidate.runId
+       Add-PhaseAActorEvidence $fresh $items $EvidenceClass
+-      Add-PhaseAPrimaryTokenEvidence $fresh $TokenJournal $items $EvidenceClass
++      Add-PhaseAPrimaryTokenEvidence $fresh $TokenJournal $items $EvidenceClass $Coordinator
+       Add-PhaseAInnerJobEvidence $fresh $HostedJournal $items $EvidenceClass
+       Add-PhaseAStage3Evidence $fresh $FilesystemJournal $EvidenceClass $items
+       $expected=$fresh.cases[$kind]
+@@ -117,7 +172,7 @@ function New-PhaseAEvidenceVerifier($Journal,$BoundRecord,[string]$RunAttempt,[b
+     } catch { return $false }
+   }.GetNewClosure()
+ }
+-function Add-PhaseAPrimaryTokenEvidence($VerdictInput,$TokenJournal,$ActorJournal,[string]$EvidenceClass) {
++function Add-PhaseAPrimaryTokenEvidence($VerdictInput,$TokenJournal,$ActorJournal,[string]$EvidenceClass,$Coordinator=$null) {
+   if ($EvidenceClass -cnotin @('LIVE_OBSERVED','SIMULATED_PASS')) { return }
+   $source=if($EvidenceClass -ceq 'LIVE_OBSERVED'){'LIVE'}else{'INJECTED'}
+   $items=@($TokenJournal);if($items.Count -gt 2){return}
+@@ -142,7 +197,7 @@ function Add-PhaseAPrimaryTokenEvidence($VerdictInput,$TokenJournal,$ActorJourna
+     $processViolation=$false;$processViolationRecord=$null
+     if(-not $violation){
+       $records=if($item.ContainsKey('processObservations')){@($item.processObservations | ForEach-Object {$_})}elseif($item.ContainsKey('processObservation')){@($item.processObservation)}else{@()}
+-      foreach($candidate in $records){if((Get-PhaseAProcessTokenObservation $item $candidate $source) -ceq 'FAIL'){$processViolation=$true;$processViolationRecord=$candidate;break}}
++      foreach($candidate in $records){if((Get-PhaseAProcessTokenObservation $item $candidate $source $Coordinator) -ceq 'FAIL'){$processViolation=$true;$processViolationRecord=if($source -ceq 'LIVE'){Get-PhaseAOriginalProcessSnapshot $item $candidate $Coordinator}else{$candidate};break}}
+     }
+     if(-not $violation -and -not $processViolation){
+       if($item.closed -isnot [bool] -or -not $item.closed -or ($item.ContainsKey('closeResult') -and $item.closeResult -cne 'CLOSED')){continue}
+@@ -158,7 +213,7 @@ function Add-PhaseAPrimaryTokenEvidence($VerdictInput,$TokenJournal,$ActorJourna
+         if(-not $item.ContainsKey('processObservations')){continue}
+         $matching=@($item.processObservations | Where-Object {$_ -is [hashtable] -and $_.ContainsKey('pid') -and $_.ContainsKey('createdAt') -and $_.pid -eq $lineage.pid -and $_.createdAt -ceq $lineage.createdAt})
+         if($matching.Count -ne 1){continue};$successProcess=$matching[0]
+-        if((Get-PhaseAProcessTokenObservation $item $successProcess $source) -cne 'PASS' -or $successProcess.first.tokenId -cne $lineage.processTokenId -or $successProcess.first.authenticationId -cne $lineage.processAuthenticationId -or $successProcess.first.modifiedId -cne $lineage.processModifiedId -or $successProcess.cleanup -cne 'PROCESS_CONFIRMED'){continue}
++        if((Get-PhaseAProcessTokenObservation $item $successProcess $source $Coordinator) -cne 'PASS' -or $successProcess.first.tokenId -cne $lineage.processTokenId -or $successProcess.first.authenticationId -cne $lineage.processAuthenticationId -or $successProcess.first.modifiedId -cne $lineage.processModifiedId -or $successProcess.cleanup -cne 'PROCESS_CONFIRMED'){continue}
+       }
+       $state='PASS';$reason='NONE';$actorProof=$actor.cases.actorSidBinding.proof
+     }
+diff --git a/scripts/t3-phase-a/PhaseA.EvidenceCoordinator.Tests.ps1 b/scripts/t3-phase-a/PhaseA.EvidenceCoordinator.Tests.ps1
+new file mode 100644
+index 0000000..4da2c1c
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.EvidenceCoordinator.Tests.ps1
+@@ -0,0 +1,63 @@
++$ErrorActionPreference='Stop'
++$source=Join-Path $PSScriptRoot 'PhaseA.EvidenceCoordinator.cs'
++if(-not (Test-Path -LiteralPath $source)){throw 'COORDINATOR_SOURCE_MISSING'}
++Add-Type -Path $source
++$c=New-Object PhaseAEvidenceCoordinator
++$owner=New-Object object;$child=New-Object object
++if(-not $c.RegisterLaunch('run','attempt','broker','sid',$owner,$child)){throw 'REGISTER_FAILED'}
++if($c.RegisterLaunch('run','attempt','broker','sid',$owner,$child)){throw 'DUPLICATE_REGISTERED'}
++if($null -ne $c.ReserveEvidence('run','attempt',(New-Object object),$child)){throw 'WRONG_OWNER_ACCEPTED'}
++$lease=$c.ReserveEvidence('run','attempt',$owner,$child)
++if($null -eq $lease -or $c.PendingCount -ne 1){throw 'RESERVE_FAILED'}
++if(-not $c.AbortEvidence($lease) -or $c.PendingCount -ne 0){throw 'ABORT_FAILED'}
++if($c.AbortEvidence($lease)){throw 'DOUBLE_ABORT_ACCEPTED'}
++if($c.RegisterLaunch('run','attempt','broker','sid',$owner,$child)){throw 'ABORT_REPLAY_ACCEPTED'}
++Write-Output 'PASS registration reservation and abort'
++$c2=New-Object PhaseAEvidenceCoordinator
++if(-not $c2.RegisterLaunch('run','one','broker','sid',$owner,$child)){throw 'REGISTER_ONE_FAILED'}
++$first=$c2.ReserveEvidence('run','one',$owner,$child)
++if($c2.PublishEvidence($first,'run','other',$owner,$child,'snapshot')){throw 'CROSS_ATTEMPT_ACCEPTED'}
++if(-not $c2.PublishEvidence($first,'run','one',$owner,$child,'snapshot')){throw 'PUBLISH_FAILED'}
++if($c2.PublishEvidence($first,'run','one',$owner,$child,'changed')){throw 'DUPLICATE_PUBLISH_ACCEPTED'}
++if($c2.ReadEvidence('run','one') -cne 'snapshot'){throw 'READ_FAILED'}
++if($c2.PendingCount -ne 0 -or $c2.CompletedCount -ne 1){throw 'CAPACITY_WRONG'}
++Write-Output 'PASS publication and read'
++# Synthetic capacity exercise: seen identities include published and aborted attempts.
++$c3=New-Object PhaseAEvidenceCoordinator
++for($i=0;$i -lt 126;$i++){
++ $a="a$i";if(-not $c3.RegisterLaunch('r',$a,'broker','sid',$owner,$child)){throw "FILL_REGISTER_$i"}
++ $l=$c3.ReserveEvidence('r',$a,$owner,$child);if($null -eq $l -or -not $c3.PublishEvidence($l,'r',$a,$owner,$child,"value$i")){throw "FILL_PUBLISH_$i"}
++}
++foreach($a in @('last1','last2')){if(-not $c3.RegisterLaunch('r',$a,'broker','sid',$owner,$child)){throw 'FINAL_REGISTER_FAILED'}}
++$l1=$c3.ReserveEvidence('r','last1',$owner,$child);$l2=$c3.ReserveEvidence('r','last2',$owner,$child)
++if($null -eq $l1 -or $null -eq $l2 -or $c3.CompletedCount -ne 126 -or $c3.PendingCount -ne 2){throw 'RESERVATIONS_126_FAILED'}
++if(-not $c3.PublishEvidence($l1,'r','last1',$owner,$child,'one')){throw 'PUBLISH_TO_127_FAILED'}
++if($c3.CompletedCount -ne 127 -or $c3.PendingCount -ne 1 -or $null -ne $c3.ReserveEvidence('r','last2',$owner,$child)){throw 'FINAL_SLOT_NOT_RESERVED'}
++if(-not $c3.PublishEvidence($l2,'r','last2',$owner,$child,'two') -or $c3.CompletedCount -ne 128){throw 'PUBLISH_TO_128_FAILED'}
++if($c3.RegisterLaunch('r','129','broker','sid',$owner,$child)){throw 'ATTEMPT_129_REGISTERED'}
++if($c3.AbortEvidence($l2) -or $c3.ReadEvidence('r','last2') -cne 'two'){throw 'ABORT_ERASED_PUBLICATION'}
++$c4=New-Object PhaseAEvidenceCoordinator
++if(-not $c4.RegisterLaunch('r','aborted','broker','sid',$owner,$child)){throw 'ABORT_REGISTER_FAILED'}
++$ab=$c4.ReserveEvidence('r','aborted',$owner,$child);if(-not $c4.AbortEvidence($ab)){throw 'ABORT_FAILED'}
++if($c4.PublishEvidence($ab,'r','aborted',$owner,$child,'bad') -or $c4.RegisterLaunch('r','aborted','broker','sid',$owner,$child)){throw 'ABORT_REPLAY_ACCEPTED'}
++if(-not $c4.RegisterLaunch('r','close','broker','sid',$owner,$child)){throw 'CLOSE_REGISTER_FAILED'}
++$cl=$c4.ReserveEvidence('r','close',$owner,$child)
++if($c4.CloseBinding('r','close',(New-Object object),$child)){throw 'WRONG_OWNER_CLOSED'}
++if(-not $c4.CloseBinding('r','close',$owner,$child) -or $c4.PendingCount -ne 0 -or $c4.AbortEvidence($cl)){throw 'CLOSE_FAILED'}
++Write-Output 'PASS capacity 126/127/128, replay, abort and close'
++$c5=New-Object PhaseAEvidenceCoordinator
++$null=$c5.RegisterLaunch('r','detach','broker','sid',$owner,$child)
++$dl=$c5.ReserveEvidence('r','detach',$owner,$child)
++$builder=New-Object System.Text.StringBuilder('original')
++$snapshot=$builder.ToString()
++if(-not $c5.PublishEvidence($dl,'r','detach',$owner,$child,$snapshot)){throw 'DETACHED_PUBLISH_FAILED'}
++$null=$builder.Append('-changed')
++if($c5.ReadEvidence('r','detach') -cne 'original'){throw 'MUTABLE_BUILDER_ALIASED'}
++Write-Output 'PASS detached immutable string snapshot'
++$c6=New-Object PhaseAEvidenceCoordinator
++if($null -ne $c6.ReserveEvidence('none','missing',$owner,$child)){throw 'MISSING_BINDING_RESERVED'}
++$null=$c6.RegisterLaunch('r','wrong','broker','sid',$owner,$child)
++$wr=$c6.ReserveEvidence('r','wrong',$owner,$child)
++if($c6.PublishEvidence($wr,'r','wrong',(New-Object object),$child,'bad')){throw 'WRONG_OWNER_PUBLISHED'}
++if(-not $c6.AbortEvidence($wr) -or $c6.PendingCount -ne 0){throw 'WRONG_OWNER_LEFT_STATE'}
++Write-Output 'PASS missing binding and wrong-owner publication rejected'
+diff --git a/scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs b/scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs
+new file mode 100644
+index 0000000..c81320a
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs
+@@ -0,0 +1,113 @@
++using System;
++using System.Collections.Generic;
++using System.Text;
++
++// Standalone state coordination only. This type grants no LIVE provenance.
++public sealed class PhaseAEvidenceCoordinator
++{
++    public sealed class Reservation
++    {
++        internal readonly string Key;
++        internal Reservation(string key) { Key = key; }
++    }
++    private sealed class Binding
++    {
++        internal readonly object Owner, Launcher;
++        internal readonly string Role, Sid;
++        internal Reservation Pending;
++        internal object OriginalRecord;
++        internal Binding(string role, string sid, object owner, object launcher) { Role=role; Sid=sid; Owner=owner; Launcher=launcher; }
++    }
++    private readonly object gate = new object();
++    private readonly Dictionary<string,Binding> active = new Dictionary<string,Binding>(StringComparer.Ordinal);
++    private readonly HashSet<string> seen = new HashSet<string>(StringComparer.Ordinal);
++    private readonly Dictionary<string,string> completed = new Dictionary<string,string>(StringComparer.Ordinal);
++    private readonly int seenLimit, completedLimit;
++    private int pending;
++    // Retained original references are association data, not a LIVE capability.
++    private sealed class Original {
++        internal readonly object Owner,Launcher,Record;internal readonly string Snapshot;
++        internal Original(object owner,object launcher,object record,string snapshot){Owner=owner;Launcher=launcher;Record=record;Snapshot=snapshot;}
++    }
++    private readonly Dictionary<Reservation,Original> originals=new Dictionary<Reservation,Original>();
++    public const int MaximumSnapshotBytes=1048576;
++    private static bool Bounded(string snapshot){return !String.IsNullOrEmpty(snapshot)&&snapshot.Length<=MaximumSnapshotBytes&&Encoding.UTF8.GetByteCount(snapshot)<=MaximumSnapshotBytes;}
++    public PhaseAEvidenceCoordinator() : this(128,128) { }
++    private PhaseAEvidenceCoordinator(int seenLimit, int completedLimit) { this.seenLimit=seenLimit; this.completedLimit=completedLimit; }
++    // Test instances can only reduce, never expand, the production limits.
++    public static PhaseAEvidenceCoordinator CreateForTesting(int seenLimit, int completedLimit)
++    {
++        if(seenLimit<1 || seenLimit>128 || completedLimit<1 || completedLimit>128) throw new ArgumentOutOfRangeException();
++        return new PhaseAEvidenceCoordinator(seenLimit,completedLimit);
++    }
++    private static string Key(string run, string attempt)
++    {
++        if (String.IsNullOrWhiteSpace(run) || String.IsNullOrWhiteSpace(attempt) || run.IndexOf('\0')>=0 || attempt.IndexOf('\0')>=0) return null;
++        return run + "\0" + attempt;
++    }
++    public int PendingCount { get { lock(gate) return pending; } }
++    public int CompletedCount { get { lock(gate) return completed.Count; } }
++    public int ActiveCount { get { lock(gate) return active.Count; } }
++    public int SeenCount { get { lock(gate) return seen.Count; } }
++    public bool IsPending(Reservation reservation){if(reservation==null)return false;lock(gate){Binding binding;return active.TryGetValue(reservation.Key,out binding)&&Object.ReferenceEquals(binding.Pending,reservation);}}
++    public bool BindOriginalSource(Reservation reservation,object owner,object launcher,object record){
++        if(reservation==null||record==null)return false;lock(gate){Binding binding;if(!active.TryGetValue(reservation.Key,out binding)||!Object.ReferenceEquals(binding.Pending,reservation)||!Object.ReferenceEquals(binding.Owner,owner)||!Object.ReferenceEquals(binding.Launcher,launcher)||binding.OriginalRecord!=null)return false;binding.OriginalRecord=record;return true;}
++    }
++    public bool PublishOriginalEvidence(Reservation reservation,string run,string attempt,object owner,object launcher,object record,string snapshot){
++        if(reservation==null||record==null||!Bounded(snapshot)||Key(run,attempt)!=reservation.Key)return false;
++        lock(gate){Binding binding;if(!active.TryGetValue(reservation.Key,out binding)||!Object.ReferenceEquals(binding.Pending,reservation)||!Object.ReferenceEquals(binding.Owner,owner)||!Object.ReferenceEquals(binding.Launcher,launcher)||!Object.ReferenceEquals(binding.OriginalRecord,record)||completed.ContainsKey(reservation.Key))return false;
++            var original=new Original(owner,launcher,record,snapshot);originals.Add(reservation,original);completed.Add(reservation.Key,snapshot);binding.Pending=null;pending--;active.Remove(reservation.Key);return true;}
++    }
++    public string ReadOriginalEvidence(Reservation reservation,object owner,object launcher,object record){if(reservation==null)return null;lock(gate){Original original;if(!originals.TryGetValue(reservation,out original)||!Object.ReferenceEquals(original.Owner,owner)||!Object.ReferenceEquals(original.Launcher,launcher)||!Object.ReferenceEquals(original.Record,record))return null;return original.Snapshot;}}
++    public bool RegisterLaunch(string run, string attempt, string role, string sid, object owner, object launcher)
++    {
++        string key=Key(run,attempt);
++        if(key==null || String.IsNullOrWhiteSpace(role) || String.IsNullOrWhiteSpace(sid) || owner==null || launcher==null) return false;
++        lock(gate) {
++            if(active.Count>=32 || seen.Count>=seenLimit || seen.Contains(key)) return false;
++            seen.Add(key); active.Add(key,new Binding(role,sid,owner,launcher)); return true;
++        }
++    }
++    public Reservation ReserveEvidence(string run, string attempt, object owner, object launcher)
++    {
++        string key=Key(run,attempt); if(key==null) return null;
++        lock(gate) {
++            Binding binding;
++            if(!active.TryGetValue(key,out binding) || !Object.ReferenceEquals(binding.Owner,owner) || !Object.ReferenceEquals(binding.Launcher,launcher) || binding.Pending!=null || completed.Count+pending>=completedLimit) return null;
++            var lease=new Reservation(key); binding.Pending=lease; pending++; return lease;
++        }
++    }
++    public bool AbortEvidence(Reservation reservation)
++    {
++        if(reservation==null) return false;
++        lock(gate) {
++            Binding binding;
++            if(!active.TryGetValue(reservation.Key,out binding) || !Object.ReferenceEquals(binding.Pending,reservation)) return false;
++            binding.Pending=null; pending--; active.Remove(reservation.Key); return true;
++        }
++    }
++    public bool PublishEvidence(Reservation reservation, string run, string attempt, object owner, object launcher, string snapshot)
++    {
++        if(reservation==null || !Bounded(snapshot) || Key(run,attempt)!=reservation.Key) return false;
++        lock(gate) {
++            Binding binding;
++            if(!active.TryGetValue(reservation.Key,out binding) || !Object.ReferenceEquals(binding.Owner,owner) || !Object.ReferenceEquals(binding.Launcher,launcher) || !Object.ReferenceEquals(binding.Pending,reservation) || binding.OriginalRecord!=null || completed.ContainsKey(reservation.Key)) return false;
++            completed.Add(reservation.Key,snapshot); binding.Pending=null; pending--; active.Remove(reservation.Key); return true;
++        }
++    }
++    public string ReadEvidence(string run, string attempt)
++    {
++        string key=Key(run,attempt); if(key==null) return null;
++        lock(gate) { string snapshot; return completed.TryGetValue(key,out snapshot) ? snapshot : null; }
++    }
++    public bool CloseBinding(string run, string attempt, object owner, object launcher)
++    {
++        string key=Key(run,attempt); if(key==null) return false;
++        lock(gate) {
++            Binding binding;
++            if(!active.TryGetValue(key,out binding) || !Object.ReferenceEquals(binding.Owner,owner) || !Object.ReferenceEquals(binding.Launcher,launcher)) return false;
++            if(binding.Pending!=null) { binding.Pending=null; pending--; }
++            active.Remove(key); return true;
++        }
++    }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.EvidenceCoordinatorConcurrency.Tests.ps1 b/scripts/t3-phase-a/PhaseA.EvidenceCoordinatorConcurrency.Tests.ps1
+new file mode 100644
+index 0000000..1c0720b
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.EvidenceCoordinatorConcurrency.Tests.ps1
+@@ -0,0 +1,67 @@
++﻿$ErrorActionPreference='Stop'
++Add-Type -Path (Join-Path $PSScriptRoot 'PhaseA.EvidenceCoordinator.cs')
++Add-Type -TypeDefinition @"
++using System;
++using System.Reflection;
++using System.Threading;
++using System.Threading.Tasks;
++public static class PhaseACoordinatorConcurrencyTests {
++ static object Call(object c,string name,params object[] args) { return c.GetType().GetMethod(name).Invoke(c,args); }
++ static void Need(bool ok,string message) { if(!ok) throw new Exception(message); }
++ public static string Run(object c) {
++  object owner=new object(), child=new object();
++  for(int i=0;i<126;i++) { string a="a"+i; Need((bool)Call(c,"RegisterLaunch","r",a,"broker","sid",owner,child),"fill register"); object l=Call(c,"ReserveEvidence","r",a,owner,child); Need(l!=null && (bool)Call(c,"PublishEvidence",l,"r",a,owner,child,"v"),"fill publish"); }
++  Need((bool)Call(c,"RegisterLaunch","r","p","broker","sid",owner,child),"register p");
++  Need((bool)Call(c,"RegisterLaunch","r","last","broker","sid",owner,child),"register last");
++  object prior=Call(c,"ReserveEvidence","r","p",owner,child);
++  Need(prior!=null && (bool)Call(c,"PublishEvidence",prior,"r","p",owner,child,"v"),"publish 127");
++  object[] leases=new object[2]; var barrier=new Barrier(2); Task[] tasks=new Task[2];
++  for(int i=0;i<2;i++){int n=i;tasks[n]=Task.Run(()=>{if(!barrier.SignalAndWait(5000))throw new TimeoutException();leases[n]=Call(c,"ReserveEvidence","r","last",owner,child);});}
++  Need(Task.WaitAll(tasks,5000),"reserve deadlock");Need((leases[0]==null)!=(leases[1]==null),"duplicate reservation accepted");
++  object lease=leases[0]??leases[1];bool[] outcomes=new bool[2];barrier=new Barrier(2);
++  tasks[0]=Task.Run(()=>{if(!barrier.SignalAndWait(5000))throw new TimeoutException();outcomes[0]=(bool)Call(c,"PublishEvidence",lease,"r","last",owner,child,"whole");});
++  tasks[1]=Task.Run(()=>{if(!barrier.SignalAndWait(5000))throw new TimeoutException();outcomes[1]=(bool)Call(c,"AbortEvidence",lease);});
++  Need(Task.WaitAll(tasks,5000),"publish abort deadlock");Need(outcomes[0]!=outcomes[1],"publish abort not exclusive");
++  int complete=(int)c.GetType().GetProperty("CompletedCount").GetValue(c,null), pending=(int)c.GetType().GetProperty("PendingCount").GetValue(c,null);
++  Need(complete+pending<=128 && pending==0,"capacity exceeded");
++  object found=Call(c,"ReadEvidence","r","last");Need(outcomes[0] ? (string)found=="whole" : found==null,"partial publish");
++  return "PASS production coordinator: last-slot duplicate reservation and publish-vs-abort";
++ }
++}
++"@
++for($i=0;$i -lt 10;$i++){ $c=New-Object PhaseAEvidenceCoordinator; $result=[PhaseACoordinatorConcurrencyTests]::Run($c) }
++"$result; 10 bounded trials"
++Add-Type -TypeDefinition @"
++using System;
++using System.Reflection;
++using System.Threading;
++using System.Threading.Tasks;
++public static class PhaseACoordinatorReaderTests {
++ static object Call(object c,string name,params object[] args) { return c.GetType().GetMethod(name).Invoke(c,args); }
++ static void Need(bool ok,string message) { if(!ok) throw new Exception(message); }
++ public static string Run(object c) {
++  object owner=new object(),child=new object();bool[] reg=new bool[2];var barrier=new Barrier(2);Task[] ts=new Task[2];
++  for(int i=0;i<2;i++){int n=i;ts[n]=Task.Run(()=>{if(!barrier.SignalAndWait(5000))throw new TimeoutException();reg[n]=(bool)Call(c,"RegisterLaunch","run","same","broker","sid",owner,child);});}
++  Need(Task.WaitAll(ts,5000),"register deadlock");Need(reg[0]!=reg[1],"duplicate registration");
++  object lease=Call(c,"ReserveEvidence","run","same",owner,child);Need(lease!=null,"reserve");
++  string[] reads=new string[2000];barrier=new Barrier(3);ts=new Task[3];
++  for(int i=0;i<2;i++){int n=i;ts[n]=Task.Run(()=>{if(!barrier.SignalAndWait(5000))throw new TimeoutException();for(int j=0;j<1000;j++)reads[n*1000+j]=(string)Call(c,"ReadEvidence","run","same");});}
++  ts[2]=Task.Run(()=>{if(!barrier.SignalAndWait(5000))throw new TimeoutException();Need((bool)Call(c,"PublishEvidence",lease,"run","same",owner,child,"complete"),"publish");});
++  Need(Task.WaitAll(ts,5000),"reader deadlock");foreach(string s in reads)Need(s==null || s=="complete","partial read");
++  Need((string)Call(c,"ReadEvidence","run","same")=="complete","missing publication");return "PASS shared duplicate registration and concurrent readers";
++ }
++}
++"@
++for($i=0;$i -lt 10;$i++){ $c=New-Object PhaseAEvidenceCoordinator; $result=[PhaseACoordinatorReaderTests]::Run($c) }
++"$result; 10 bounded trials"
++Add-Type -TypeDefinition @"
++using System;
++using System.Threading;
++using System.Threading.Tasks;
++public static class PhaseADuplicatePublishTests {
++ static object Call(object c,string n,params object[] args){return c.GetType().GetMethod(n).Invoke(c,args);}
++ public static void Run(object c){object owner=new object(),child=new object();if(!(bool)Call(c,"RegisterLaunch","r","a","broker","sid",owner,child))throw new Exception("register");object lease=Call(c,"ReserveEvidence","r","a",owner,child);bool[] ok=new bool[2];var b=new Barrier(2);Task[] t=new Task[2];for(int i=0;i<2;i++){int n=i;t[n]=Task.Run(()=>{if(!b.SignalAndWait(5000))throw new TimeoutException();ok[n]=(bool)Call(c,"PublishEvidence",lease,"r","a",owner,child,"value"+n);});}if(!Task.WaitAll(t,5000))throw new Exception("deadlock");if(ok[0]==ok[1])throw new Exception("duplicate publication");string value=(string)Call(c,"ReadEvidence","r","a");if(value!=(ok[0]?"value0":"value1"))throw new Exception("publication overwritten");}
++}
++"@
++for($i=0;$i -lt 10;$i++){[PhaseADuplicatePublishTests]::Run((New-Object PhaseAEvidenceCoordinator))}
++'PASS competing duplicate publications; 10 bounded trials'
+diff --git a/scripts/t3-phase-a/PhaseA.EvidenceCoordinatorLoader.ps1 b/scripts/t3-phase-a/PhaseA.EvidenceCoordinatorLoader.ps1
+new file mode 100644
+index 0000000..db91ecc
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.EvidenceCoordinatorLoader.ps1
+@@ -0,0 +1,8 @@
++function Initialize-PhaseAEvidenceCoordinatorType {
++ $matches=@([AppDomain]::CurrentDomain.GetAssemblies()|ForEach-Object {$_.GetType('PhaseAEvidenceCoordinator',$false,$false)}|Where-Object {$null -ne $_})
++ if($matches.Count -gt 1){throw 'PHASEA_EVIDENCE_COORDINATOR_TYPE_INCOMPATIBLE'}
++ if($matches.Count -eq 0){Add-Type -Path (Join-Path $PSScriptRoot 'PhaseA.EvidenceCoordinator.cs') -ErrorAction Stop;$matches=@('PhaseAEvidenceCoordinator' -as [type])}
++ $type=$matches[0]
++ if($null -eq $type -or -not $type.IsSealed -or $type.GetField('MaximumSnapshotBytes').GetRawConstantValue() -ne 1048576){throw 'PHASEA_EVIDENCE_COORDINATOR_TYPE_INCOMPATIBLE'}
++ foreach($name in @('BindOriginalSource','PublishOriginalEvidence','ReadOriginalEvidence','IsPending')){if($null -eq $type.GetMethod($name)){throw 'PHASEA_EVIDENCE_COORDINATOR_TYPE_INCOMPATIBLE'}}
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs b/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs
+index 855213c..8d4602b 100644
+--- a/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs
++++ b/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs
+@@ -7,15 +7,16 @@ using EtherMemories.PhaseA.R16C3B;
+ // No installation authority, production coordinator, eviction or heap bound.
+ namespace EtherMemories.PhaseA.M3 {
+  internal sealed class M3AccountingSnapshot {
+-  internal int Active,Seen,PendingAndCompleted;internal long ChargedBytes,EncodedRetainedBytes,CopyBytes,ObservationReservationBytes;internal bool ParseBusy;
++  internal int Active,Seen,PendingAndCompleted;internal long ChargedBytes,EncodedRetainedBytes,CopyBytes,ObservationReservationBytes,OriginalSourceReservationBytes;internal bool ParseBusy;
+  }
+  internal sealed class M3OfflineAccounting {
+   internal const int IndividualBytes=1048576,PairBytes=2097152,CapacityBytes=16777216;
+   internal readonly object Gate=new object();readonly Dictionary<object,M3ReceiptTicket> tickets=new Dictionary<object,M3ReceiptTicket>(new References());
+-  long charged,encoded,copies,observations;int active;bool parsing;
++  long charged,encoded,copies,observations,sources;int active;bool parsing;
+   sealed class References:IEqualityComparer<object>{public new bool Equals(object a,object b){return Object.ReferenceEquals(a,b);}public int GetHashCode(object o){return RuntimeHelpers.GetHashCode(o);}}
+   internal M3ReceiptTicket Reserve(object original){lock(Gate){if(original==null||tickets.ContainsKey(original)||active>=32||tickets.Count>=128||charged>CapacityBytes-PairBytes)throw new InvalidOperationException("M3_OFFLINE_CAPACITY_UNAVAILABLE");var t=new M3ReceiptTicket(this);tickets.Add(original,t);charged+=PairBytes;active++;return t;}}
+-  internal M3AccountingSnapshot Snapshot(){lock(Gate)return new M3AccountingSnapshot{Active=active,Seen=tickets.Count,PendingAndCompleted=tickets.Count,ChargedBytes=charged,EncodedRetainedBytes=encoded,CopyBytes=copies,ObservationReservationBytes=observations,ParseBusy=parsing};}
++  internal M3AccountingSnapshot Snapshot(){lock(Gate)return new M3AccountingSnapshot{Active=active,Seen=tickets.Count,PendingAndCompleted=tickets.Count,ChargedBytes=charged,EncodedRetainedBytes=encoded,CopyBytes=copies,ObservationReservationBytes=observations,OriginalSourceReservationBytes=sources,ParseBusy=parsing};}
++  internal void ChargeSource(int length){long bytes=2L*length+IndividualBytes;Charge(bytes);sources+=bytes;}
+   internal void ChargeFixedObservation(){Charge(IndividualBytes);observations+=IndividualBytes;}
+   internal void Charge(long bytes){if(bytes<0||bytes>CapacityBytes||charged>CapacityBytes-bytes)throw new InvalidOperationException("M3_OFFLINE_BYTE_CAPACITY_UNAVAILABLE");charged+=bytes;}
+   internal void ReturnTransient(long bytes){charged-=bytes;}
+@@ -26,7 +27,11 @@ namespace EtherMemories.PhaseA.M3 {
+   internal void EndParse(){lock(Gate){parsing=false;charged-=3L*IndividualBytes;}}
+  }
+  internal sealed class M3ReceiptTicket {
+-  internal readonly M3OfflineAccounting Pool;byte[] fixture,acquisition;bool attempted,complete,fixtureCopy,acquisitionCopy;int fixedObservations;
++  internal readonly M3OfflineAccounting Pool;byte[] fixture,acquisition;bool attempted,complete,fixtureCopy,acquisitionCopy,sourceAttempted;int fixedObservations;
++  // Original M3-owned bytes become one immutable source string. Charge a UTF16
++  // upper bound plus one fixed reference/result envelope before allocation.
++  // Retain the charge on allocation uncertainty and after cleanup; no eviction.
++  internal string RetainOriginalSource(){lock(Pool.Gate){if(!Adopted||complete||sourceAttempted)throw new InvalidOperationException("M5_SOURCE_RESERVATION_UNAVAILABLE");sourceAttempted=true;Pool.ChargeSource(acquisition.Length);return System.Text.Encoding.UTF8.GetString(acquisition);}}
+   internal void ReserveFixedObservation(){lock(Pool.Gate){if(!Adopted||complete||fixedObservations>=4)throw new InvalidOperationException("M4_OBSERVATION_CAPACITY_UNAVAILABLE");Pool.ChargeFixedObservation();fixedObservations++;}}
+   internal bool Adopted{get{return fixture!=null&&acquisition!=null;}}
+   internal M3ReceiptTicket(M3OfflineAccounting pool){Pool=pool;}
+diff --git a/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs b/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
+index 03be26f..1cf87bc 100644
+--- a/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
++++ b/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
+@@ -47,6 +47,7 @@ namespace EtherMemories.PhaseA.M3 {
+   internal M3Composition(PhaseAIndependentControl manager,M2OfflineInvocation invocation,M3OfflineFault fault){Manager=manager;Invocation=invocation;backend=new M3OfflineBackend(fault);preparationRelease=new ManualResetEvent(fault!=M3OfflineFault.PausePreparation);}
+   internal void ParseFixtureForAttachment(EtherMemories.PhaseA.R16C3B.OfflineReceipt receipt){if(!attachmentComplete||ticket==null||!Object.ReferenceEquals(receipt,Invocation.Data.Fixture))throw new InvalidOperationException("M4_ORIGINAL_RECEIPT_UNAVAILABLE");using(var parse=ticket.Pool.BeginParse(ticket)){if(!parse.ValidateFixture())throw new InvalidOperationException("M4_FIXTURE_PARSE_FAILED");}}
+   internal void ReserveFixtureObservation(){if(!attachmentComplete||ticket==null)throw new InvalidOperationException("M4_ORIGINAL_TICKET_UNAVAILABLE");ticket.ReserveFixedObservation();}
++  internal string RetainOriginalEvidenceSource(){if(!attachmentComplete||ticket==null)throw new InvalidOperationException("M5_ORIGINAL_TICKET_UNAVAILABLE");return ticket.RetainOriginalSource();}
+   internal void AttachAccounting(M3OfflineAccounting accounting){try{ticket=accounting.Reserve(Invocation);ticket.Adopt(Invocation.Data.Fixture,Invocation.Data.Acquisition);ready=true;phase="PREPARED_OFFLINE";}catch{phase="CAPACITY_OR_RECEIPT_UNRESOLVED";}finally{attachmentComplete=true;}}
+   void Current(){Invocation.Preparation.RequireCurrent();if(cancel||!ready||cleanupAttempted)throw new InvalidOperationException("M3_PREPARATION_NOT_ELIGIBLE");}
+   internal void Prepare(){
+@@ -57,7 +58,7 @@ namespace EtherMemories.PhaseA.M3 {
+     // Same reviewed ordering helper, exactly stdout/result, stderr/diagnostic,
+     // stdin/request child endpoints. Only symbolic handles reach this call.
+     IntPtr[] selected=pipes.ChildHandles();IntPtr[] inherited=EtherPhaseAAtomic.PipeHandlesForInheritance(selected[2],selected[0],selected[1]);
+-    creationUnknown=true;child=backend.CreateSuspended(inherited);if(child==null)throw new InvalidOperationException("M3_CREATION_UNCONFIRMED");creationUnknown=false;Current();pipes.CloseParentWriters();Current();child.Resume();Current();phase="EXECUTION_ELIGIBLE_OFFLINE";
++    creationUnknown=true;child=backend.CreateSuspended(inherited);if(child==null)throw new InvalidOperationException("M3_CREATION_UNCONFIRMED");creationUnknown=false;Current();pipes.CloseParentWriters();Current();Manager.BeforeM3ResumeEvidence(this);Current();child.Resume();Current();phase="EXECUTION_ELIGIBLE_OFFLINE";
+    }catch{phase="PREPARATION_UNRESOLVED";throw;}
+   }
+   internal void ActualReturn(M2BoundObservation actual){lock(sync){if(observation!=null||!started||!Object.ReferenceEquals(actual.Invocation,Invocation))throw new InvalidOperationException("M3_ORIGINAL_RETURN_INVALID");observation=actual;returned=true;backend.Returned();phase=cancel?"CANCEL_REQUESTED_OBSERVATIONS_RETAINED":"OPERATION_RETURNED_RESOURCES_RETAINED";}}
+@@ -89,6 +90,9 @@ namespace EtherMemories.PhaseA.M3 {
+  internal static class M3OfflineCompositionMarker {internal const string Version="phasea-m3-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type CompositionType{get{return typeof(M3Composition);}}internal static Type M2InvocationType{get{return typeof(M2OfflineInvocation);}}}
+ }
+ public sealed partial class PhaseAIndependentControl {
++ partial void AfterM3CleanupForEvidence(M3Composition resources);
++ partial void BeforeM3ResumeForEvidence(M3Composition resources);
++ internal void BeforeM3ResumeEvidence(M3Composition resources){BeforeM3ResumeForEvidence(resources);}
+  partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow);
+  partial void BeforeM3PrepareForAttachment(M3Composition resources);
+  partial void AfterM3PrepareForAttachment(M3Composition resources);
+@@ -112,7 +116,7 @@ public sealed partial class PhaseAIndependentControl {
+  partial void AfterM2CoreForComposition(M2OfflineInvocation invocation,M2BoundObservation observation){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){composition.ActualReturn(observation);AfterM3OriginalForAttachment(composition,observation);}}
+  partial void BeforeM2PublicationForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.CanPublish)allow=false;BeforeM3PublishForAttachment(composition,ref allow);}}
+  partial void BeforeM2CleanupForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.ResourcesReconciled)allow=false;BeforeM3FixtureCleanupForAttachment(composition,ref allow);}}
+- partial void AfterM2CleanupForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Complete();}
++ partial void AfterM2CleanupForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Complete();AfterM3CleanupForEvidence(composition);}
+  internal bool ReconcileM3Offline(M3Composition composition,int milliseconds){
+   if(milliseconds<1||milliseconds>5000)return false;bool ran;lock(gate){try{OwnM3(composition);if(composition.Finalized)return true;var owned=OwnM2(composition.Invocation);if(!composition.AttachmentComplete||owned.Phase=="RUNNING"||owned.Phase=="CLOSING"||owned.Phase=="RELEASED"||!m3Closing.Add(composition))return false;composition.BeginReconcile();ran=owned.Snapshot!=null;}catch{return false;}}
+   try{
+diff --git a/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs b/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs
+index c8c2f16..c103b7c 100644
+--- a/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs
++++ b/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs
+@@ -43,15 +43,17 @@ namespace EtherMemories.PhaseA.M4 {
+  internal static class M4OfflineCompositionMarker {internal const string Version="phasea-m4-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type AttachmentType{get{return typeof(M4Attachment);}}internal static Type M3CompositionType{get{return typeof(M3Composition);}}}
+ }
+ public sealed partial class PhaseAIndependentControl {
++ partial void AfterM4OriginalForEvidence(M4Attachment attachment,M2BoundObservation original);
++ partial void BeforeM4RunForEvidence(M4Attachment attachment,ref bool allow);
+  readonly Dictionary<M3Composition,M4Attachment> m4Attachments=new Dictionary<M3Composition,M4Attachment>();
+  M4Attachment OwnM4(M4Attachment attachment){M4Attachment original;if(attachment==null||!Object.ReferenceEquals(attachment.Manager,this)||!m4Attachments.TryGetValue(attachment.Resources,out original)||!Object.ReferenceEquals(attachment,original))throw new InvalidOperationException("M4_ORIGINAL_OWNER_INVALID");return original;}
+  internal M4Attachment AttachM4Offline(M3Composition resources,OfflineReceipt supplied){M4Attachment result;lock(gate){OwnM3(resources);var owned=OwnM2(resources.Invocation);if(owned.Phase!="RECEIVING"||!resources.CanStart||m3Closing.Contains(resources)||m4Attachments.ContainsKey(resources))throw new InvalidOperationException("M4_ATTACH_NOT_ELIGIBLE");result=new M4Attachment(this,resources,supplied);m4Attachments.Add(resources,result);}result.ValidateSupplied();return result;}
+  internal M4AssociationView ReadM4Offline(M4Attachment attachment){lock(gate)OwnM4(attachment);return attachment.View();}
+  internal M4Snapshot VerifyM4Offline(M4Attachment attachment){lock(gate){OwnM4(attachment);var owned=OwnM2(attachment.Invocation);if(owned.Phase!="RETAINED"||!owned.RunReturned||m3Closing.Contains(attachment.Resources)||!attachment.BeginVerification())throw new InvalidOperationException("M4_VERIFICATION_NOT_ELIGIBLE");}return attachment.Verify();}
+- partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)&&!attachment.CanStart)allow=false;}
++ partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)){if(!attachment.CanStart)allow=false;BeforeM4RunForEvidence(attachment,ref allow);}}
+  partial void BeforeM3PrepareForAttachment(M3Composition resources){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;attachment.Prepare();}
+  partial void AfterM3PrepareForAttachment(M3Composition resources){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;attachment.Revalidate();}
+- partial void AfterM3OriginalForAttachment(M3Composition resources,M2BoundObservation observed){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment))attachment.RecordOriginal(observed);}
++ partial void AfterM3OriginalForAttachment(M3Composition resources,M2BoundObservation observed){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)){attachment.RecordOriginal(observed);AfterM4OriginalForEvidence(attachment,observed);}}
+  partial void BeforeM3PublishForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)&&!attachment.CanPublish)allow=false;}
+  partial void ReconcileM3Attachment(M3Composition resources,ref bool allow){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;if(!attachment.AttachmentComplete||!attachment.ReleaseLease())allow=false;}
+  partial void BeforeM3FixtureCleanupForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)&&!attachment.LeaseClosed)allow=false;}
+diff --git a/scripts/t3-phase-a/PhaseA.M5.Faults.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M5.Faults.Tests.ps1
+new file mode 100644
+index 0000000..94635f8
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M5.Faults.Tests.ps1
+@@ -0,0 +1,16 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++$destination=[IO.Path]::GetFullPath($EvidenceDirectory);[IO.Directory]::CreateDirectory($destination)|Out-Null
++$base=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M4.Tests.ps1')
++$names=@([regex]::Matches($base,"'([^']+\.cs)'")|ForEach-Object {$_.Groups[1].Value})+@('PhaseA.EvidenceCoordinator.cs','PhaseA.M5.OriginalEvidence.cs','PhaseA.M5.Integration.Tests.cs')
++$files=@();$originals=@()
++foreach($name in $names){$source=Join-Path $PSScriptRoot $name;$body=[IO.File]::ReadAllText($source);$hash=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash;$originals+=@{name=$name;sha256=$hash}
++ if($name -ceq 'PhaseA.FixedOperationCore.cs'){$anchor='stream=new FileStream(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None);';if(([regex]::Matches($body,[regex]::Escape($anchor))).Count -ne 1){throw 'M5_WRITE_ANCHOR_INVALID'};$body=$body.Replace($anchor,'stream=new EtherMemories.PhaseA.M4.M4Tests.UnknownWriteStream(path,create);')}
++ $copy=Join-Path $destination $name;[IO.File]::WriteAllText($copy,$body,[Text.UTF8Encoding]::new($false));$files+=$copy
++}
++Add-Type -Path $files
++$records=Join-Path $destination 'records';[IO.Directory]::CreateDirectory($records)|Out-Null
++[EtherMemories.PhaseA.M5.M5IntegrationTests]::SetEvidenceDirectory($records)
++[EtherMemories.PhaseA.M5.M5IntegrationTests]::RunUnknownWriteFault()
++foreach($item in $originals){if((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $item.name) -Algorithm SHA256).Hash -cne $item.sha256){throw 'PRODUCT_SOURCE_CHANGED'}}
++@{classification='TEST_ONLY_COPIED_SOURCE_ACTUAL_DISPOSABLE_PARTIAL_WRITE_NOT_NATIVE';assertions=8;failures=0;originalsUnchanged=$true;sourceIdentities=$originals}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $destination 'FAULT-RESULT.json') -Encoding UTF8
+diff --git a/scripts/t3-phase-a/PhaseA.M5.Finalizer.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M5.Finalizer.Tests.ps1
+new file mode 100644
+index 0000000..2989b68
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M5.Finalizer.Tests.ps1
+@@ -0,0 +1,71 @@
++param([string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++. (Join-Path $PSScriptRoot 'PhaseA.Evidence.ps1')
++. (Join-Path $PSScriptRoot 'PhaseA.Stage2.ps1')
++# Exercise the actual finalizer body in a test-only copy with only its native
++# child parameter type removed. All original-ref checks and publication/reader
++# code stay unchanged. A fake retained inspector is NOT authentic acquisition.
++$path=Join-Path $PSScriptRoot 'PhaseA.Stage2.ps1'
++$before=(Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash
++$tokens=$null;$errors=$null;$ast=[Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
++$node=$ast.Find({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Complete-PhaseAActorProcessEvidence'},$true)
++$copy=$node.Extent.Text.Replace('Complete-PhaseAActorProcessEvidence(','Invoke-M5OfflineFinalizerCopy(').Replace('[EtherPhaseAAtomic]$Child','$Child')
++. ([scriptblock]::Create($copy))
++$assertions=0
++function Need($value,[string]$why){$script:assertions++;if(-not $value){throw $why}}
++function New-M5OfflineSource([bool]$Adverse=$false) {
++ $sid='S-1-5-21-1-2-3-1001';$e=[guid]::NewGuid().ToString('N');$t=[guid]::NewGuid().ToString('N')
++ $first=@{pid=[int]123;createdAt='2026-01-01T00:00:00.0000000Z';sid=$sid;primary=$true;admin=$Adverse;elevated=$false;standard=$true;tokenId=('1'*16);authenticationId=('2'*16);modifiedId=('3'*16)}
++ $owner=@{role='broker';accountSid=$sid;first=$first.Clone()};$token=@{classification='EXPLICIT_UNTRUSTED_OFFLINE_TOKEN'}
++ $record=New-PhaseAActorProcessRecord $owner @{role='broker';sid=$sid} $e $t 'LIVE'
++ $record.launchAttempted=$true;$record.launchResult='CREATED';$record.inspectionAttempted=$true;$record.inspectionResult='OBSERVED';$record.pid=[int]123;$record.createdAt=$first.createdAt;$record.contained=$true;$record.first=$first;$record.second=$first.Clone()
++ foreach($prefix in @('launch','post')){foreach($key in @('TokenId','AuthenticationId','ModifiedId')){$record[$prefix+$key]=$first[$key.Substring(0,1).ToLowerInvariant()+$key.Substring(1)]}}
++ $child=New-Object PSObject -Property @{Pid=[int]123;final=$first.Clone();calls=0}
++ $child|Add-Member ScriptMethod InspectRetainedProcessToken {$this.calls++;return $this.final}
++ $null=$script:PhaseATrustedTokenRecords.Add($owner);$script:PhaseATokenOwners.Add($token,$owner)
++ $script:PhaseAActiveLaunchBindings.Add($record,@{owner=$owner;token=$token;child=$child;role='broker';sid=$sid;experiment=$e;attempt=$t;tokenId=$first.tokenId;authenticationId=$first.authenticationId;modifiedId=$first.modifiedId})
++ $coordinator=New-Object PhaseAEvidenceCoordinator
++ $reservation=Start-PhaseAProcessEvidenceReservation $coordinator $owner $record $child
++ return @{owner=$owner;record=$record;child=$child;coordinator=$coordinator;reservation=$reservation}
++}
++$s=New-M5OfflineSource $true
++Need ($s.coordinator.IsPending($s.reservation)) 'RESERVATION_NOT_ORIGINAL'
++Invoke-M5OfflineFinalizerCopy $s.owner $s.record $s.child
++Need ($s.child.calls -eq 1) 'RETAINED_INSPECTOR_NOT_CALLED'
++$frozen=Read-PhaseAOriginalProcessEvidence $s.owner $s.record $s.coordinator
++Need (-not [string]::IsNullOrEmpty($frozen)) 'ORIGINAL_READER_MISSING'
++Need ((Get-PhaseAProcessTokenObservation $s.owner $s.record 'LIVE' $s.coordinator) -ceq 'FAIL') 'ADVERSE_PROPERTY_NOT_RETAINED'
++$s.record.first.admin=$false;$s.record.cleanup='RESOURCE_FAILED';$s.record.lifecycle.cleanupDependency='RETAIN'
++Need ((Read-PhaseAOriginalProcessEvidence $s.owner $s.record $s.coordinator) -ceq $frozen) 'MUTABLE_BUILDER_CHANGED_FROZEN_FACTS'
++Need ((Get-PhaseAProcessTokenObservation $s.owner $s.record 'LIVE' $s.coordinator) -ceq 'FAIL') 'LATER_CLEANUP_ERASED_ADVERSE'
++Need ($null -eq (Read-PhaseAOriginalProcessEvidence $s.owner $s.record.Clone() $s.coordinator)) 'COPIED_RECORD_ACCEPTED'
++Need ($null -eq (Read-PhaseAOriginalProcessEvidence $s.owner $s.record (New-Object PhaseAEvidenceCoordinator))) 'WRONG_MANAGER_COORDINATOR_ACCEPTED'
++Need (-not $s.coordinator.IsPending($s.reservation)) 'PUBLISHED_STILL_PENDING'
++Need (-not $s.coordinator.AbortEvidence($s.reservation)) 'PUBLISHED_ABORTED'
++$duplicate=$false;try{Invoke-M5OfflineFinalizerCopy $s.owner $s.record $s.child}catch{$duplicate=$true};Need $duplicate 'DUPLICATE_PUBLICATION_ACCEPTED'
++$partial=New-M5OfflineSource
++$partial.record.Remove('second');$partial.record.inspectionResult='FAILED'
++$denied=$false;try{Invoke-M5OfflineFinalizerCopy $partial.owner $partial.record $partial.child}catch{$denied=$true};Need $denied 'PARTIAL_TREATED_COMPLETE'
++Save-PhaseAReservedProcessDiagnostic $partial.coordinator $partial.owner $partial.record $partial.child $partial.reservation
++$diagnostic=$partial.coordinator.ReadOriginalEvidence($partial.reservation,$partial.owner,$partial.child,$partial.record)
++Need ($diagnostic -match 'PARTIAL_PRE_DISPATCH_ACQUISITION_NOT_CORROBORATED') 'PARTIAL_DIAGNOSTIC_LOST'
++Need ($diagnostic -match '"first"' -and $diagnostic -notmatch '"second"') 'MISSING_OBSERVATION_FABRICATED'
++Need ($null -eq (Read-PhaseAOriginalProcessEvidence $partial.owner $partial.record $partial.coordinator)) 'PARTIAL_DIAGNOSTIC_PROMOTED_TO_NATIVE'
++$mismatch=New-M5OfflineSource
++$mismatch.record.second.sid='S-1-5-21-1-2-3-1002'
++$denied=$false;try{Invoke-M5OfflineFinalizerCopy $mismatch.owner $mismatch.record $mismatch.child}catch{$denied=$true};Need $denied 'MISMATCH_TREATED_COMPLETE'
++Save-PhaseAReservedProcessDiagnostic $mismatch.coordinator $mismatch.owner $mismatch.record $mismatch.child $mismatch.reservation
++$raw=$mismatch.coordinator.ReadOriginalEvidence($mismatch.reservation,$mismatch.owner,$mismatch.child,$mismatch.record)
++Need ($raw -match '1001' -and $raw -match '1002') 'MISMATCH_FACTS_ERASED'
++$third=New-M5OfflineSource
++$third.child.final.admin=$true
++$denied=$false;try{Invoke-M5OfflineFinalizerCopy $third.owner $third.record $third.child}catch{$denied=$true};Need $denied 'THIRD_ONLY_ADVERSE_TREATED_CORROBORATED'
++Save-PhaseAReservedProcessDiagnostic $third.coordinator $third.owner $third.record $third.child $third.reservation
++$thirdRaw=$third.coordinator.ReadOriginalEvidence($third.reservation,$third.owner,$third.child,$third.record)
++$thirdParsed=ConvertFrom-Json -InputObject $thirdRaw
++Need ($thirdParsed.facts.PSObject.Properties.Name -ccontains 'final') 'M5_RED_THIRD_OBSERVATION_DROPPED'
++Need (-not $thirdParsed.facts.first.admin -and -not $thirdParsed.facts.second.admin -and $thirdParsed.facts.final.admin) 'THIRD_ADVERSE_FACT_REPLACED_EARLIER_OBSERVATIONS'
++Need ($null -eq (Read-PhaseAOriginalProcessEvidence $third.owner $third.record $third.coordinator)) 'THIRD_MISMATCH_PROMOTED_TO_NATIVE'
++Need ((Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash -ceq $before) 'PRODUCT_SOURCE_CHANGED'
++"PASS M5 copied-finalizer algorithm assertions=$assertions; genuine native evidence UNVERIFIED; no native launches/acquisition; product bytes unchanged"
++if($EvidenceDirectory){[IO.Directory]::CreateDirectory($EvidenceDirectory)|Out-Null;$copy|Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'offline-finalizer-copy.ps1') -Encoding UTF8;@{assertions=$assertions;failures=0;classification='TEST_ONLY_COPIED_FINALIZER_WITH_UNTRUSTED_INSPECTOR';productSha256=$before;nativeEvidence='UNVERIFIED';nativeLaunches=0;privilegedAcquisitions=0}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'FINALIZER-RESULT.json') -Encoding UTF8;$frozen|Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'untrusted-adverse-snapshot.json') -Encoding UTF8;$diagnostic|Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'partial-diagnostic.json') -Encoding UTF8;$raw|Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'mismatched-diagnostic.json') -Encoding UTF8;$thirdRaw|Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'third-only-adverse-diagnostic.json') -Encoding UTF8}
+diff --git a/scripts/t3-phase-a/PhaseA.M5.Integration.Tests.cs b/scripts/t3-phase-a/PhaseA.M5.Integration.Tests.cs
+new file mode 100644
+index 0000000..9b9e394
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M5.Integration.Tests.cs
+@@ -0,0 +1,47 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Reflection;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M2;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.M4;
++using EtherMemories.PhaseA.R16B;
++using EtherMemories.PhaseA.R16C3B;
++namespace EtherMemories.PhaseA.M5 {
++ public static class M5IntegrationTests {
++  static int assertions,passed,failed;static string evidence,only;
++  public static void SetCase(string name){only=name;}
++  public static void SetEvidenceDirectory(string path){evidence=Path.GetFullPath(path);Directory.CreateDirectory(evidence);}
++  static void Need(bool value,string name){assertions++;if(!value)throw new Exception(name);}
++  static T Field<T>(Type type,object value,string name){return (T)type.GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(value);}
++  static object Clone(object value){return typeof(object).GetMethod("MemberwiseClone",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(value,null);}
++  static void Reject(Action action){bool denied=false;try{action();}catch(InvalidOperationException){denied=true;}catch(ArgumentException){denied=true;}Need(denied,"wrong original accepted");}
++  static void Test(string name,Action action){if(only!=null&&name!=only)return;try{action();passed++;Console.WriteLine("PASS "+name);}catch(Exception ex){failed++;Console.WriteLine("FAIL "+name+" "+ex);}}
++  sealed class Context {
++   internal readonly object Helper;internal readonly Type Type;internal readonly PhaseAIndependentControl Manager;internal readonly M2OfflineInvocation Invocation;internal readonly M3Composition Resources;internal readonly M4Attachment Attachment;internal readonly M3OfflineAccounting Accounting;internal readonly byte[] Claim;internal readonly M1Preparation Preparation;
++   internal Context(Scenario scenario=Scenario.READ_PROTECTED_AUTHORIZED,int budget=10000,M3OfflineFault fault=M3OfflineFault.None){Type=typeof(M4Tests).GetNestedType("Context",BindingFlags.NonPublic);Helper=Activator.CreateInstance(Type,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{scenario,"complete",budget,fault},null);Type.GetMethod("Attach",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(Helper,new object[]{null});Manager=Field<PhaseAIndependentControl>(Type,Helper,"Manager");Invocation=Field<M2OfflineInvocation>(Type,Helper,"Invocation");Resources=Field<M3Composition>(Type,Helper,"Resources");Attachment=Field<M4Attachment>(Type,Helper,"Attachment");Accounting=Field<M3OfflineAccounting>(Type,Helper,"Accounting");Claim=Field<byte[]>(Type,Helper,"Claim");Preparation=Field<M1Preparation>(Type,Helper,"Preparation");}
++   internal string Run(){return (string)Type.GetMethod("Run",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(Helper,null);}
++   internal void Close(){Type.GetMethod("Close",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(Helper,null);}
++  }
++  public static void RunUnknownWriteFault(){var c=new Context(Scenario.OVERWRITE_PROTECTED_DENIED);var source=c.Manager.AttachM5Offline(c.Attachment);c.Run();var original=c.Manager.ReadM2Observation(c.Invocation);Need(original!=null&&original.Stages.WriteInvoked&&!original.Stages.WriteReturned,"actual-partial-write-not-observed");Need(original.Mapped==null||original.Mapped.Frame==null,"unknown-write-count-fabricated-frame");Need(!original.Stages.ReadDigestReturned&&original.Stages.ReadDigest=="","known-write-became-read-digest");var view=c.Manager.ReadM5Offline(source,source.Fixture,source.Acquisition);Need(Object.ReferenceEquals(view.OriginalOperation,original),"M5-lost-partial-original");var later=c.Manager.VerifyM4Offline(c.Attachment);Need(later.Complete&&later.Files[0].ReadComplete&&later.Files[0].Digest!=null,"later-read-missing");var after=c.Manager.ReadM5Offline(source,source.Fixture,source.Acquisition);Need(Object.ReferenceEquals(after.OriginalOperation,original)&&Object.ReferenceEquals(after.SubsequentVerification,later),"later-overwrote-original");Need(c.Manager.TakeM2ResultFrame(c.Invocation,original)==null,"later-read-manufactured-wire-result");if(evidence!=null){File.WriteAllText(Path.Combine(evidence,"original-and-later.txt"),c.Manager.ReadM4Offline(c.Attachment).ToString());File.WriteAllText(Path.Combine(evidence,"acquisition.json"),view.AcquisitionCanonical);File.WriteAllBytes(Path.Combine(evidence,"claim.v1"),c.Claim);}c.Close();Need(Object.ReferenceEquals(c.Manager.ReadM5Offline(source,source.Fixture,source.Acquisition).OriginalOperation,original),"cleanup-erased-partial-original");Console.WriteLine("PASS M5 actual-byte-write unknown-count fault;8assertions;original preserved;later read cannot create result;native UNVERIFIED");}
++  public static int Run(){
++   Test("required-original-M5-bridge",()=>Need(typeof(PhaseAIndependentControl).GetMethod("AttachM5Offline",BindingFlags.Instance|BindingFlags.NonPublic)!=null,"M5_RED_ORIGINAL_INTEGRATION_MISSING"));
++   foreach(Scenario value in Enum.GetValues(typeof(Scenario))){Scenario scenario=value;Test("all15-original-source-"+scenario,()=>{
++    var c=new Context(scenario);var before=c.Accounting.Snapshot();var source=c.Manager.AttachM5Offline(c.Attachment);var charged=c.Accounting.Snapshot();
++    Need(charged.OriginalSourceReservationBytes==2L*c.Invocation.Data.Acquisition.CanonicalBytes.Length+1048576,"same-ticket-source-charge");Need(charged.Seen==before.Seen&&charged.Active==before.Active,"no-second-ticket");
++    var pending=c.Manager.ReadM5Offline(source,c.Invocation.Data.Fixture,c.Invocation.Data.Acquisition);Need(pending.AcquisitionCanonical==null&&pending.OriginalOperation==null&&pending.SubsequentVerification==null,"no-future-observations");
++    Need(Object.ReferenceEquals(source.AdmissionReservation.Request,c.Invocation.OriginalRequest)&&Object.ReferenceEquals(source.AdmissionReservation.Session,source.Session),"original-admission-session");
++    string decision=c.Run();var view=c.Manager.ReadM5Offline(source,c.Invocation.Data.Fixture,c.Invocation.Data.Acquisition);var original=c.Manager.ReadM2Observation(c.Invocation);
++    Need(view.AcquisitionCanonical==System.Text.Encoding.UTF8.GetString(c.Invocation.Data.Acquisition.CanonicalBytes),"original-source-canonical");Need(original!=null&&Object.ReferenceEquals(view.OriginalOperation,original),"exact-original-worker-envelope");Need(view.SubsequentVerification==null&&!view.AuthenticProductionVerified,"no-later-read-or-native-promotion");
++    var later=c.Manager.VerifyM4Offline(c.Attachment);var verified=c.Manager.ReadM5Offline(source,c.Invocation.Data.Fixture,c.Invocation.Data.Acquisition);Need(Object.ReferenceEquals(verified.OriginalOperation,original)&&Object.ReferenceEquals(verified.SubsequentVerification,later),"original-distinct-from-later");
++    if(evidence!=null){var path=Path.Combine(evidence,scenario.ToString());Directory.CreateDirectory(path);File.WriteAllText(Path.Combine(path,"source.txt"),view.Status+"\n"+view.EvidenceClass+"\nDECISION="+decision+"\nSOURCE_CHARGE="+charged.OriginalSourceReservationBytes);File.WriteAllText(Path.Combine(path,"acquisition.json"),view.AcquisitionCanonical);File.WriteAllBytes(Path.Combine(path,"fixture.json"),c.Invocation.Data.Fixture.CanonicalBytes);File.WriteAllBytes(Path.Combine(path,"claim.v1"),c.Claim);File.WriteAllText(Path.Combine(path,"original-and-later.txt"),c.Manager.ReadM4Offline(c.Attachment).ToString());}
++    c.Close();var closed=c.Manager.ReadM5Offline(source,c.Invocation.Data.Fixture,c.Invocation.Data.Acquisition);Need(Object.ReferenceEquals(closed.OriginalOperation,original)&&closed.AcquisitionCanonical==view.AcquisitionCanonical,"cleanup-retains-source");Need(c.Accounting.Snapshot().OriginalSourceReservationBytes==charged.OriginalSourceReservationBytes,"cleanup-no-evidence-refund");
++   });}
++   Test("copied-reconstructed-and-wrong-owner-rejected",()=>{var c=new Context();var source=c.Manager.AttachM5Offline(c.Attachment);Reject(()=>c.Manager.ReadM5Offline((M5OriginalBinding)Clone(source),source.Fixture,source.Acquisition));Reject(()=>new PhaseAIndependentControl(10000).ReadM5Offline(source,source.Fixture,source.Acquisition));Reject(()=>c.Manager.ReadM5Offline(source,OfflineReceiptFormats.Parse(source.Fixture.CanonicalBytes),source.Acquisition));Reject(()=>c.Manager.ReadM5Offline(source,source.Fixture,OfflineReceiptFormats.Parse(source.Acquisition.CanonicalBytes)));Reject(()=>c.Manager.AttachM5Offline(c.Attachment));c.Manager.AbortM5Offline(source);Need(c.Run()=="DENIED_BEFORE_RUN","abort-denies-operation");Need(!source.Coordinator.RegisterLaunch(source.Request.Experiment,source.Request.Attempt,"role","sid",c.Manager,c.Invocation.Configuration.Worker.Worker),"abort-no-replay");c.Close();});
++   Test("published-abort-keeps-partial-adverse-values",()=>{var c=new Context(Scenario.OVERWRITE_PROTECTED_DENIED);var source=c.Manager.AttachM5Offline(c.Attachment);c.Run();var before=c.Manager.ReadM5Offline(source,source.Fixture,source.Acquisition);Need(before.OriginalOperation!=null,"adverse-original-missing");c.Manager.AbortM5Offline(source);c.Close();var after=c.Manager.ReadM5Offline(source,source.Fixture,source.Acquisition);Need(after.Status=="ABORTED_EVIDENCE_RETAINED"&&after.AcquisitionCanonical==before.AcquisitionCanonical&&Object.ReferenceEquals(after.OriginalOperation,before.OriginalOperation),"adverse-erased-on-abort");Need(!after.AuthenticProductionVerified,"synthetic-source-became-native");});
++   Test("prepublication-failure-cleanup-closes-only-pending",()=>{var c=new Context(Scenario.READ_PROTECTED_AUTHORIZED,10000,M3OfflineFault.CreationUnknown);var source=c.Manager.AttachM5Offline(c.Attachment);c.Run();Need(source.Coordinator.IsPending(source.Reservation),"missing-original-pending-reservation");Need(c.Manager.ReadM5Offline(source,source.Fixture,source.Acquisition).OriginalOperation==null,"invented-original-on-factory-failure");c.Manager.SignalM3Offline(c.Resources,M3OfflineSignal.RecoverOriginalCreation);c.Close();Need(!source.Coordinator.IsPending(source.Reservation)&&source.Coordinator.ActiveCount==0,"M5_RED_CLEANUP_LEFT_PENDING_SOURCE");Need(!source.Coordinator.RegisterLaunch(source.Request.Experiment,source.Request.Attempt,"role","sid",c.Manager,c.Invocation.Configuration.Worker.Worker),"cleanup-refunded-consumption");});
++   Console.WriteLine("M5_INTEGRATION_GROUPS="+passed+" ASSERTIONS="+assertions+" FAILURES="+failed);return failed;
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M5.Integration.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M5.Integration.Tests.ps1
+new file mode 100644
+index 0000000..8c84365
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M5.Integration.Tests.ps1
+@@ -0,0 +1,12 @@
++param([switch]$LoadOnly,[string]$EvidenceDirectory,[string]$Case)
++$ErrorActionPreference='Stop'
++$base=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M4.Tests.ps1')
++$files=@([regex]::Matches($base,"'([^']+\.cs)'")|ForEach-Object {$_.Groups[1].Value})
++$files+=@('PhaseA.EvidenceCoordinator.cs')
++foreach($name in @('PhaseA.M5.OriginalEvidence.cs')){if(Test-Path -LiteralPath (Join-Path $PSScriptRoot $name)){$files+=$name}}
++$files+='PhaseA.M5.Integration.Tests.cs'
++Add-Type -Path @($files|ForEach-Object {Join-Path $PSScriptRoot $_}) -ErrorAction Stop
++if($LoadOnly){return}
++if($EvidenceDirectory){[EtherMemories.PhaseA.M5.M5IntegrationTests]::SetEvidenceDirectory($EvidenceDirectory)}
++if($Case){[EtherMemories.PhaseA.M5.M5IntegrationTests]::SetCase($Case)}
++if([EtherMemories.PhaseA.M5.M5IntegrationTests]::Run() -ne 0){throw 'M5_INTEGRATION_TEST_FAILURE'}
+diff --git a/scripts/t3-phase-a/PhaseA.M5.NativeSource.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M5.NativeSource.Tests.ps1
+new file mode 100644
+index 0000000..36ce800
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M5.NativeSource.Tests.ps1
+@@ -0,0 +1,27 @@
++param([string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++. (Join-Path $PSScriptRoot 'PhaseA.Evidence.ps1')
++. (Join-Path $PSScriptRoot 'PhaseA.Stage2.ps1')
++if(-not (Get-Command Read-PhaseAOriginalProcessEvidence -ErrorAction SilentlyContinue)){throw 'M5_RED_ORIGINAL_PROCESS_READER_MISSING'}
++$c=New-Object PhaseAEvidenceCoordinator
++$record=@{source='LIVE';role='broker';accountSid='S-1-5-21-1-2-3-1001'}
++$owner=@{role='broker';accountSid=$record.accountSid;processObservation=$record}
++$child=New-Object object
++if(-not $c.RegisterLaunch('E','T','broker',$record.accountSid,$owner,$child)){throw 'REGISTER_FAILED'}
++$r=$c.ReserveEvidence('E','T',$owner,$child)
++if(-not $c.BindOriginalSource($r,$owner,$child,$record)){throw 'BIND_FAILED'}
++if(-not $c.PublishOriginalEvidence($r,'E','T',$owner,$child,$record,'{"source":"LIVE"}')){throw 'PUBLISH_FAILED'}
++if($null -ne (Read-PhaseAOriginalProcessEvidence $owner $record $c)){throw 'GENERIC_STATE_PROMOTED_TO_NATIVE'}
++if((Get-PhaseAProcessTokenObservation $owner $record 'LIVE' $c) -cne 'UNVERIFIED'){throw 'COPIED_RECORD_PROMOTED'}
++$null=$script:PhaseATrustedProcessTokenRecords.Add($record)
++if($null -ne (Read-PhaseAOriginalProcessEvidence $owner $record $c)){throw 'LEGACY_REGISTRY_PROMOTED'}
++$disabled=New-PhaseAStage2Backend
++try{& $disabled.Run @{} @{} 'Read' 'untrusted-unused';throw 'MISSING_COORDINATOR_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_COORDINATOR_REJECTED'){throw}}
++try{Start-PhaseAProcessEvidenceReservation $c $owner $record $child;throw 'SYNTHETIC_OWNER_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
++try{[EtherPhaseANative]::InspectRetainedHandle([IntPtr]::Zero,123);throw 'ZERO_HANDLE_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'PROCESS_HANDLE_INVALID'){throw}}
++$flags=[Reflection.BindingFlags]'Instance,NonPublic'
++$info=[Activator]::CreateInstance([EtherPhaseAAtomic].GetNestedType('ProcessInfo',[Reflection.BindingFlags]'NonPublic'))
++$empty=[EtherPhaseAAtomic].GetConstructors($flags)[0].Invoke([object[]]@([IntPtr]::Zero,$info))
++try{$null=$empty.InspectRetainedProcessToken();throw 'ZERO_OWNED_HANDLE_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'PROCESS_HANDLE_INVALID'){throw}}
++'PASS M5 native denial: generic/legacy/copied sources, missing manager, synthetic owner and zero retained handles; no native launch or token acquisition'
++if($EvidenceDirectory){[IO.Directory]::CreateDirectory($EvidenceDirectory)|Out-Null;@{classification='OFFLINE_NEGATIVE_SOURCE_ONLY';nativeLaunches=0;privilegedAcquisitions=0;passed=$true}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'NATIVE-DENIAL-RESULT.json') -Encoding UTF8}
+diff --git a/scripts/t3-phase-a/PhaseA.M5.OriginalEvidence.cs b/scripts/t3-phase-a/PhaseA.M5.OriginalEvidence.cs
+new file mode 100644
+index 0000000..755def4
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M5.OriginalEvidence.cs
+@@ -0,0 +1,53 @@
++using System;
++using System.Collections.Generic;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M2;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.M4;
++using EtherMemories.PhaseA.M5;
++using EtherMemories.PhaseA.R16C3B;
++
++namespace EtherMemories.PhaseA.M5 {
++ // Explicitly disposable source association. No production factory, issuer,
++ // authorization, native producer or security verdict is created here.
++ internal sealed class M5EvidenceView {
++  internal readonly string EvidenceClass="OFFLINE_ORIGINAL_SOURCE_ASSOCIATION_NOT_NATIVE",Status,AcquisitionCanonical;
++  internal readonly bool AuthenticProductionVerified=false;
++  internal readonly M2BoundObservation OriginalOperation;
++  internal readonly M4Snapshot SubsequentVerification;
++  internal M5EvidenceView(string status,string acquisition,M2BoundObservation original,M4Snapshot later){Status=status;AcquisitionCanonical=acquisition;OriginalOperation=original;SubsequentVerification=later;}
++ }
++ internal sealed class M5OriginalBinding {
++  internal readonly PhaseAIndependentControl Manager;internal readonly object Session,Epoch;
++  internal readonly PhaseAIndependentControl.M1Reservation AdmissionReservation;
++  internal readonly M4Attachment Attachment;internal readonly M2OfflineInvocation Invocation;
++  internal readonly M1Request Request;internal readonly OfflineReceipt Fixture,Acquisition;
++  internal readonly PhaseAEvidenceCoordinator Coordinator;internal readonly PhaseAEvidenceCoordinator.Reservation Reservation;
++  internal readonly object OriginalRecord=new object();internal string AcquisitionCanonical,Status="RESERVED_OFFLINE";internal M2BoundObservation OriginalOperation;internal bool Aborted;
++  internal M5OriginalBinding(PhaseAIndependentControl manager,object session,object epoch,PhaseAIndependentControl.M1Reservation admission,M4Attachment attachment,PhaseAEvidenceCoordinator coordinator,PhaseAEvidenceCoordinator.Reservation reservation){Manager=manager;Session=session;Epoch=epoch;AdmissionReservation=admission;Attachment=attachment;Invocation=attachment.Invocation;Request=Invocation.OriginalRequest;Fixture=Invocation.Data.Fixture;Acquisition=Invocation.Data.Acquisition;Coordinator=coordinator;Reservation=reservation;}
++ }
++}
++public sealed partial class PhaseAIndependentControl {
++ readonly object m5Epoch=new object();readonly PhaseAEvidenceCoordinator m5Coordinator=new PhaseAEvidenceCoordinator();
++ readonly Dictionary<M4Attachment,M5OriginalBinding> m5Bindings=new Dictionary<M4Attachment,M5OriginalBinding>();
++ M5OriginalBinding OwnM5(M5OriginalBinding binding){M5OriginalBinding original;if(binding==null||!Object.ReferenceEquals(binding.Manager,this)||!Object.ReferenceEquals(binding.Session,m1Session)||!Object.ReferenceEquals(binding.Epoch,m5Epoch)||!Object.ReferenceEquals(binding.Coordinator,m5Coordinator)||!m5Bindings.TryGetValue(binding.Attachment,out original)||!Object.ReferenceEquals(binding,original))throw new InvalidOperationException("M5_ORIGINAL_OWNER_INVALID");return original;}
++ internal M5OriginalBinding AttachM5Offline(M4Attachment attachment){lock(gate){OwnM4(attachment);var owned=OwnM2(attachment.Invocation);if(owned.Phase!="RECEIVING"||!attachment.CanStart||m3Closing.Contains(attachment.Resources)||m5Bindings.ContainsKey(attachment))throw new InvalidOperationException("M5_ATTACH_NOT_ELIGIBLE");
++  var q=attachment.Invocation.OriginalRequest;var worker=attachment.Invocation.Configuration.Worker.Worker;
++  if(!m5Coordinator.RegisterLaunch(q.Experiment,q.Attempt,q.Scenario.ToString(),"OFFLINE_NOT_PROVISIONED",this,worker))throw new InvalidOperationException("M5_COORDINATOR_CAPACITY_OR_REPLAY");
++  var reservation=m5Coordinator.ReserveEvidence(q.Experiment,q.Attempt,this,worker);if(reservation==null){m5Coordinator.CloseBinding(q.Experiment,q.Attempt,this,worker);throw new InvalidOperationException("M5_COORDINATOR_CAPACITY_UNAVAILABLE");}
++  var binding=new M5OriginalBinding(this,m1Session,m5Epoch,owned.Original,attachment,m5Coordinator,reservation);m5Bindings.Add(attachment,binding);
++  try{if(!m5Coordinator.BindOriginalSource(reservation,this,worker,binding.OriginalRecord))throw new InvalidOperationException("M5_SOURCE_BIND_FAILED");binding.AcquisitionCanonical=attachment.Resources.RetainOriginalEvidenceSource();}
++  catch{binding.Aborted=true;binding.Status="SOURCE_RESERVATION_FAILED_RETAINED";m5Coordinator.AbortEvidence(reservation);throw;}return binding;
++ }}
++ internal M5EvidenceView ReadM5Offline(M5OriginalBinding binding,OfflineReceipt fixture,OfflineReceipt acquisition){lock(gate){OwnM5(binding);if(!Object.ReferenceEquals(binding.Fixture,fixture)||!Object.ReferenceEquals(binding.Acquisition,acquisition))throw new InvalidOperationException("M5_ORIGINAL_RECEIPT_REQUIRED");string snapshot=m5Coordinator.ReadOriginalEvidence(binding.Reservation,this,binding.Invocation.Configuration.Worker.Worker,binding.OriginalRecord);var later=binding.Attachment.View().Verification;return new M5EvidenceView(binding.Status,snapshot,binding.OriginalOperation,later);}}
++ internal void AbortM5Offline(M5OriginalBinding binding){lock(gate){OwnM5(binding);binding.Aborted=true;binding.Status="ABORTED_EVIDENCE_RETAINED";if(m5Coordinator.IsPending(binding.Reservation)&&!m5Coordinator.AbortEvidence(binding.Reservation))throw new InvalidOperationException("M5_ABORT_UNRESOLVED");}}
++ partial void BeforeM4RunForEvidence(M4Attachment attachment,ref bool allow){M5OriginalBinding binding;if(m5Bindings.TryGetValue(attachment,out binding)&&binding.Aborted)allow=false;}
++ partial void BeforeM3ResumeForEvidence(M3Composition resources){lock(gate){M4Attachment attachment;M5OriginalBinding binding;if(!m4Attachments.TryGetValue(resources,out attachment)||!m5Bindings.TryGetValue(attachment,out binding))return;OwnM5(binding);var owned=OwnM2(binding.Invocation);binding.Invocation.Preparation.RequireCurrent();if(binding.Aborted||!Object.ReferenceEquals(owned.Original,binding.AdmissionReservation)||!attachment.CanStart||attachment.View().Preflight==null||!attachment.View().Preflight.Complete)throw new InvalidOperationException("M5_PRE_DISPATCH_ASSOCIATION_INVALID");
++  // Facts already supplied in the accepted acquisition receipt are untrusted.
++  // Nothing here invents native token/Job/endpoint observations or future operation facts.
++  if(!m5Coordinator.PublishOriginalEvidence(binding.Reservation,binding.Request.Experiment,binding.Request.Attempt,this,binding.Invocation.Configuration.Worker.Worker,binding.OriginalRecord,binding.AcquisitionCanonical))throw new InvalidOperationException("M5_ACQUISITION_PUBLICATION_FAILED");
++  if(m5Coordinator.ReadOriginalEvidence(binding.Reservation,this,binding.Invocation.Configuration.Worker.Worker,binding.OriginalRecord)!=binding.AcquisitionCanonical)throw new InvalidOperationException("M5_ORIGINAL_READBACK_FAILED");binding.Status="PRE_DISPATCH_UNTRUSTED_ACQUISITION_RETAINED";
++ }}
++ partial void AfterM4OriginalForEvidence(M4Attachment attachment,M2BoundObservation observed){M5OriginalBinding binding;if(!m5Bindings.TryGetValue(attachment,out binding))return;OwnM5(binding);if(binding.OriginalOperation!=null||!Object.ReferenceEquals(observed.Invocation,binding.Invocation)||!Object.ReferenceEquals(attachment.View().Original,observed))throw new InvalidOperationException("M5_ORIGINAL_OPERATION_MISMATCH");binding.OriginalOperation=observed;binding.Status=binding.Aborted?"ABORTED_ORIGINAL_OBSERVATIONS_RETAINED":"ORIGINAL_OPERATION_ASSOCIATED_OFFLINE";}
++ partial void AfterM3CleanupForEvidence(M3Composition resources){lock(gate){M4Attachment attachment;M5OriginalBinding binding;if(!m4Attachments.TryGetValue(resources,out attachment)||!m5Bindings.TryGetValue(attachment,out binding))return;OwnM5(binding);if(m5Coordinator.IsPending(binding.Reservation)){if(!m5Coordinator.AbortEvidence(binding.Reservation))throw new InvalidOperationException("M5_CLEANUP_ABORT_UNRESOLVED");binding.Aborted=true;binding.Status="PREPUBLICATION_ABORT_EVIDENCE_RETAINED";}}}
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M5.Source.Tests.cs b/scripts/t3-phase-a/PhaseA.M5.Source.Tests.cs
+new file mode 100644
+index 0000000..2e214e9
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M5.Source.Tests.cs
+@@ -0,0 +1,33 @@
++using System;
++using System.Text;
++using System.Threading;
++using System.Collections.Generic;
++public static class M5SourceTests {
++ static int count;
++ static void Need(bool value,string name){if(!value)throw new Exception(name);count++;}
++ public static int Run(){
++  var c=new PhaseAEvidenceCoordinator();var owner=new object();var child=new object();var record=new object();
++  Need(c.RegisterLaunch("E","T","broker","untrusted-offline-sid",owner,child),"register");
++  var r=c.ReserveEvidence("E","T",owner,child);Need(r!=null,"reserve");
++  Need(c.BindOriginalSource(r,owner,child,record),"bind-original");
++  Need(!c.BindOriginalSource(r,owner,child,new object()),"rebind-denied");
++  Need(!c.PublishEvidence(r,"E","T",owner,child,"copied"),"generic-cannot-publish-original");
++  Need(!c.PublishOriginalEvidence(r,"E","T",owner,child,new object(),"x"),"copied-record-denied");
++  Need(!c.PublishOriginalEvidence(r,"E","T",new object(),child,record,"x"),"wrong-owner-denied");
++  Need(!c.PublishOriginalEvidence(r,"E","other",owner,child,record,"x"),"wrong-attempt-denied");
++  Need(c.PublishOriginalEvidence(r,"E","T",owner,child,record,"partial/adverse/offline"),"publish");
++  Need(c.ReadOriginalEvidence(r,owner,child,record)=="partial/adverse/offline","read-original");
++  Need(c.ReadOriginalEvidence(r,owner,child,new object())==null,"reconstruction-denied");
++  Need(new PhaseAEvidenceCoordinator().ReadOriginalEvidence(r,owner,child,record)==null,"other-coordinator-denied");
++  Need(!c.PublishOriginalEvidence(r,"E","T",owner,child,record,"overwritten"),"duplicate-denied");
++  Need(!c.IsPending(r)&&!c.AbortEvidence(r),"published-not-pending");
++  Need(c.ReadOriginalEvidence(r,owner,child,record)=="partial/adverse/offline","abort-keeps-adverse");
++  Need(!c.RegisterLaunch("E","T","broker","sid",owner,child),"replay-denied");
++  var abort=new PhaseAEvidenceCoordinator();Need(abort.RegisterLaunch("E","A","broker","sid",owner,child),"abort-register");var ar=abort.ReserveEvidence("E","A",owner,child);Need(abort.AbortEvidence(ar),"abort");Need(!abort.RegisterLaunch("E","A","broker","sid",owner,child),"abort-no-seen-refund");
++  var size=new PhaseAEvidenceCoordinator();Need(size.RegisterLaunch("E","size","broker","sid",owner,child),"size-register");var sr=size.ReserveEvidence("E","size",owner,child);Need(!size.PublishEvidence(sr,"E","size",owner,child,new string('x',1048577)),"oversize-rejected");Need(size.IsPending(sr),"oversize-retains-reservation");Need(!size.PublishEvidence(sr,"E","size",owner,child,new string('\u20ac',400000)),"utf8-oversize-rejected");Need(size.AbortEvidence(sr),"size-abort");
++  var concurrent=PhaseAEvidenceCoordinator.CreateForTesting(128,8);int published=0;var threads=new List<Thread>();
++  for(int i=0;i<64;i++){int n=i;var thread=new Thread(()=>{var o=new object();var l=new object();if(!concurrent.RegisterLaunch("CE",n.ToString(),"role","sid",o,l))return;var lease=concurrent.ReserveEvidence("CE",n.ToString(),o,l);if(lease!=null){if(concurrent.PublishEvidence(lease,"CE",n.ToString(),o,l,"offline"))Interlocked.Increment(ref published);else throw new Exception("reserved-publication-failed");}else concurrent.CloseBinding("CE",n.ToString(),o,l);});threads.Add(thread);thread.Start();}
++  foreach(var t in threads)t.Join();Need(published==8&&concurrent.CompletedCount==8&&concurrent.PendingCount==0,"atomic-capacity");Need(concurrent.SeenCount<=128&&concurrent.ActiveCount==0,"limits-retained");
++  Console.WriteLine("M5_SOURCE_ASSERTIONS="+count+" FAILURES=0 EVIDENCE=UNTRUSTED_OFFLINE_STATE_NOT_NATIVE");return count;
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M5.Source.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M5.Source.Tests.ps1
+new file mode 100644
+index 0000000..24740ec
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M5.Source.Tests.ps1
+@@ -0,0 +1,7 @@
++param([string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++$source=Join-Path $PSScriptRoot 'PhaseA.EvidenceCoordinator.cs'
++if(-not (Test-Path -LiteralPath $source)){throw 'M5_RED_ORIGINAL_COORDINATOR_COMPONENT_MISSING'}
++Add-Type -Path @($source,(Join-Path $PSScriptRoot 'PhaseA.M5.Source.Tests.cs'))
++$count=[M5SourceTests]::Run()
++if($EvidenceDirectory){[IO.Directory]::CreateDirectory($EvidenceDirectory)|Out-Null;@{assertions=$count;failures=0;evidence='UNTRUSTED_OFFLINE_STATE_NOT_NATIVE'}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'SOURCE-RESULT.json') -Encoding UTF8}
+diff --git a/scripts/t3-phase-a/PhaseA.Native.ps1 b/scripts/t3-phase-a/PhaseA.Native.ps1
+index 32fe138..2c84537 100644
+--- a/scripts/t3-phase-a/PhaseA.Native.ps1
++++ b/scripts/t3-phase-a/PhaseA.Native.ps1
+@@ -16,6 +16,10 @@ public static class EtherPhaseANative {
+     private static extern bool GetTokenStatistics(IntPtr token, int kind, out TokenStatistics value, int length, out int returned);
+     [DllImport("kernel32.dll", SetLastError=true)]
+     private static extern bool CloseHandle(IntPtr handle);
++    [DllImport("kernel32.dll", SetLastError=true)]
++    private static extern uint GetProcessId(IntPtr handle);
++    [DllImport("kernel32.dll", SetLastError=true)]
++    private static extern bool GetProcessTimes(IntPtr handle, out long creation, out long exit, out long kernel, out long user);
+     public sealed class TokenRecord {
+         public int pid;
+         public string sid;
+@@ -27,6 +31,36 @@ public static class EtherPhaseANative {
+         public bool primary;
+     }
+     static string Format(Luid v) { return unchecked((uint)v.High).ToString("x8")+v.Low.ToString("x8"); }
++    // The caller retains ownership of the process handle. This method never closes it.
++    public static TokenRecord InspectRetainedHandle(IntPtr process, int expectedPid) {
++        if (process==IntPtr.Zero || expectedPid<=0) throw new InvalidOperationException("PROCESS_HANDLE_INVALID");
++        uint pid=GetProcessId(process);
++        if (pid==0 || pid!=(uint)expectedPid) throw new InvalidOperationException("PROCESS_IDENTITY_REJECTED");
++        long creation, exit, kernel, user;
++        if (!GetProcessTimes(process,out creation,out exit,out kernel,out user)) throw new InvalidOperationException("PROCESS_IDENTITY_QUERY_FAILED");
++        string createdAt=DateTime.FromFileTimeUtc(creation).ToString("o");
++        IntPtr token;
++        if (!OpenProcessToken(process,0x0008,out token)) {
++            int error=Marshal.GetLastWin32Error();
++            throw new InvalidOperationException(error==5 ? "PROCESS_TOKEN_OPEN_DENIED" : "PROCESS_TOKEN_OPEN_FAILED");
++        }
++        try {
++            int elevation, size;
++            if (!GetTokenInformation(token,20,out elevation,sizeof(int),out size)) throw new InvalidOperationException("PROCESS_TOKEN_QUERY_FAILED");
++            using (WindowsIdentity identity=new WindowsIdentity(token)) {
++                bool admin=false, standard=false;
++                foreach (IdentityReference group in identity.Groups) {
++                    if (String.Equals(group.Value,"S-1-5-32-544",StringComparison.Ordinal)) admin=true;
++                    if (String.Equals(group.Value,"S-1-5-32-545",StringComparison.Ordinal)) standard=true;
++                }
++                TokenRecord record=InspectTokenHandle(token);
++                record.pid=(int)pid; record.sid=identity.User.Value; record.admin=admin;
++                record.elevated=elevation!=0; record.standard=standard; record.createdAt=createdAt;
++                return record;
++            }
++        } catch (Win32Exception) { throw new InvalidOperationException("PROCESS_TOKEN_QUERY_FAILED"); }
++        finally { if (!CloseHandle(token)) throw new InvalidOperationException("TOKEN_INSPECTION_CLOSE_FAILED"); }
++    }
+     public static TokenRecord InspectTokenHandle(IntPtr token) {
+         TokenStatistics stats; int returned;
+         if(token==IntPtr.Zero || !GetTokenStatistics(token,10,out stats,Marshal.SizeOf(typeof(TokenStatistics)),out returned)) throw new Win32Exception(Marshal.GetLastWin32Error());
+diff --git a/scripts/t3-phase-a/PhaseA.Stage2.ps1 b/scripts/t3-phase-a/PhaseA.Stage2.ps1
+index 909a77f..4be02ea 100644
+--- a/scripts/t3-phase-a/PhaseA.Stage2.ps1
++++ b/scripts/t3-phase-a/PhaseA.Stage2.ps1
+@@ -4,6 +4,13 @@ Set-StrictMode -Version Latest
+ . "$PSScriptRoot/PhaseA.Native.ps1"
+ . "$PSScriptRoot/PhaseA.Atomic.ps1"
+ . "$PSScriptRoot/PhaseA.HostedSupervision.ps1"
++. "$PSScriptRoot/PhaseA.EvidenceCoordinatorLoader.ps1"
++Initialize-PhaseAEvidenceCoordinatorType
++# In-process manager-owned state; this is not external attestation. Entries
++# survive only until finalization/cleanup, while completed evidence is retained
++# for verdict rechecking. Exhaustion fails closed instead of evicting findings.
++if(-not (Get-Variable -Name PhaseAActiveLaunchBindings -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseAActiveLaunchBindings=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
++if(-not (Get-Variable -Name PhaseASeenLaunchAttempts -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseASeenLaunchAttempts=New-Object 'System.Collections.Generic.HashSet[string]'}
+ function Test-PhaseAOwnedLaunchToken($Owner,$Account,$Stats) {
+   try {
+     if($Owner -isnot [hashtable] -or $Account -isnot [hashtable] -or $null -eq $Stats -or $Owner.role -cne $Account.role -or $Owner.accountSid -cne $Account.sid -or $Owner.inspection -cne 'OBSERVED' -or $Owner.closed -isnot [bool] -or $Owner.closed){return $false}
+@@ -152,9 +159,127 @@ function New-PhaseAActorProcessRecord([hashtable]$Owner,[hashtable]$Account,[str
+   $Owner.processObservation=$record
+   if(-not $Owner.ContainsKey('processObservations')){$Owner.processObservations=New-Object 'System.Collections.Generic.List[object]'}
+   $Owner.processObservations.Add($record)
+-  if($Source -ceq 'LIVE'){$null=$script:PhaseATrustedProcessTokenRecords.Add($record)}
++  # Diagnostic builders are never admitted as completed native evidence.
+   return $record
+ }
++function Start-PhaseAProcessEvidenceReservation($Coordinator,$Owner,$Record,$Child) {
++  $type='PhaseAEvidenceCoordinator' -as [type]
++  if($null -eq $type -or $null -eq $Coordinator -or $Coordinator.GetType() -ne $type -or
++     $Owner -isnot [hashtable] -or $Record -isnot [hashtable] -or $null -eq $Child -or
++     -not $script:PhaseATrustedTokenRecords.Contains($Owner) -or
++     -not [object]::ReferenceEquals($Owner.processObservation,$Record) -or
++     $Record.source -cne 'LIVE' -or $Record.launchResult -cne 'CREATED' -or
++     $Record.role -cne $Owner.role -or $Record.accountSid -cne $Owner.accountSid -or
++     -not $script:PhaseAActiveLaunchBindings.ContainsKey($Record)){throw 'STAGE2_OBSERVATION_REJECTED'}
++  $binding=$script:PhaseAActiveLaunchBindings[$Record]
++  if(-not [object]::ReferenceEquals($binding.owner,$Owner) -or
++     -not [object]::ReferenceEquals($binding.child,$Child) -or
++     -not $script:PhaseATokenOwners.ContainsKey($binding.token) -or
++     -not [object]::ReferenceEquals($script:PhaseATokenOwners[$binding.token],$Owner) -or
++     $binding.role -cne $Record.role -or $binding.sid -cne $Record.accountSid -or
++     $binding.experiment -cne $Record.experiment -or $binding.attempt -cne $Record.attempt){throw 'STAGE2_OBSERVATION_REJECTED'}
++  if(-not $Coordinator.RegisterLaunch($Record.experiment,$Record.attempt,$Record.role,$Record.accountSid,$Owner,$Child)){throw 'STAGE2_OBSERVATION_REJECTED'}
++  try {
++    $reservation=$Coordinator.ReserveEvidence($Record.experiment,$Record.attempt,$Owner,$Child)
++    if($null -eq $reservation){throw 'STAGE2_OBSERVATION_REJECTED'}
++    if(-not $Coordinator.BindOriginalSource($reservation,$Owner,$Child,$Record)){throw 'STAGE2_OBSERVATION_REJECTED'}
++    $binding.coordinator=$Coordinator;$binding.reservation=$reservation
++    return $reservation
++  } catch {
++    try { if(-not $Coordinator.CloseBinding($Record.experiment,$Record.attempt,$Owner,$Child)){throw 'BINDING_CLOSE_FAILED'} } catch { throw 'STAGE2_CLEANUP_FAILED' }
++    throw
++  }
++}
++function Complete-PhaseAActorProcessEvidence($Owner,$Record,[EtherPhaseAAtomic]$Child) {
++  # Called only by the native-launch backend after two retained-handle inspections.
++  # The launcher object is not exposed as a capability to injected backends.
++  if($Owner -isnot [hashtable] -or $Record -isnot [hashtable] -or $null -eq $Child -or
++     -not $script:PhaseATrustedTokenRecords.Contains($Owner) -or
++     -not [object]::ReferenceEquals($Owner.processObservation,$Record) -or
++     $Record.source -cne 'LIVE' -or $Record.launchResult -cne 'CREATED' -or
++     $Record.inspectionResult -cne 'OBSERVED' -or $Record.pid -ne $Child.Pid -or
++     $Record.role -cne $Owner.role -or $Record.accountSid -cne $Owner.accountSid){throw 'STAGE2_OBSERVATION_REJECTED'}
++  if(-not $script:PhaseAActiveLaunchBindings.ContainsKey($Record)){throw 'STAGE2_OBSERVATION_REJECTED'}
++  $binding=$script:PhaseAActiveLaunchBindings[$Record]
++  if(-not [object]::ReferenceEquals($binding.owner,$Owner) -or
++     -not [object]::ReferenceEquals($binding.child,$Child) -or
++     -not $script:PhaseATokenOwners.ContainsKey($binding.token) -or
++     -not [object]::ReferenceEquals($script:PhaseATokenOwners[$binding.token],$Owner) -or
++     $binding.role -cne $Record.role -or $binding.sid -cne $Record.accountSid -or
++     $binding.experiment -cne $Record.experiment -or $binding.attempt -cne $Record.attempt -or
++     $binding.tokenId -cne $Record.launchTokenId -or $binding.tokenId -cne $Record.postTokenId -or
++     $binding.authenticationId -cne $Record.launchAuthenticationId -or $binding.authenticationId -cne $Record.postAuthenticationId -or
++     $binding.modifiedId -cne $Record.launchModifiedId -or $binding.modifiedId -cne $Record.postModifiedId){throw 'STAGE2_OBSERVATION_REJECTED'}
++  $items=@($Owner.processObservations | ForEach-Object {$_})
++  if($items.Count -lt 1 -or -not [object]::ReferenceEquals($items[$items.Count-1],$Record)){
++    throw 'STAGE2_OBSERVATION_REJECTED'
++  }
++  $first=$Record.first;$second=$Record.second
++  if($first -isnot [hashtable] -or $second -isnot [hashtable]){throw 'STAGE2_OBSERVATION_REJECTED'}
++  # Reject known duplicate or full-registry attempts before acquiring another
++  # token. Publication rechecks both conditions after the inspection.
++  if($script:PhaseACompletedProcessTokenRecords.ContainsKey($Record) -or
++     $script:PhaseACompletedProcessTokenRecords.Count -ge 128){throw 'STAGE2_OBSERVATION_REJECTED'}
++  # A final check uses the original launcher-owned handle, not Get-Process by PID.
++  $final=$Child.InspectRetainedProcessToken()
++  if($null -eq $final){throw 'STAGE2_OBSERVATION_REJECTED'}
++  # Preserve the actual third observation before comparisons can reject it.
++  # It remains separate from first/second and cannot create corroboration.
++  $Record.final=@{}
++  foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){
++    $Record.final[$key]=$final.$key
++  }
++  foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){
++    if(-not $first.ContainsKey($key) -or -not $second.ContainsKey($key) -or
++       $first[$key] -cne $second[$key] -or $first[$key] -cne $final.$key){
++      throw 'STAGE2_OBSERVATION_REJECTED'
++    }
++  }
++  if($final.pid -ne $Child.Pid -or $final.createdAt -cne $Record.createdAt -or
++     $Record.contained -isnot [bool] -or -not $Record.contained){throw 'STAGE2_OBSERVATION_REJECTED'}
++  $canonical=Get-PhaseAProcessTokenCanonical $Record
++  if([string]::IsNullOrEmpty($canonical)){throw 'STAGE2_OBSERVATION_REJECTED'}
++  # Capture immutable canonical bytes; never register the mutable record as proof.
++  if($script:PhaseACompletedProcessTokenRecords.ContainsKey($Record)){
++    throw 'STAGE2_OBSERVATION_REJECTED'
++  }
++  if($script:PhaseACompletedProcessTokenRecords.Count -ge 128){throw 'STAGE2_OBSERVATION_REJECTED'}
++  if(-not $binding.ContainsKey('coordinator') -or -not $binding.ContainsKey('reservation')){throw 'STAGE2_OBSERVATION_REJECTED'}
++  $coordinator=$binding.coordinator;$reservation=$binding.reservation
++  if(-not $coordinator.PublishOriginalEvidence($reservation,$Record.experiment,$Record.attempt,$Owner,$Child,$Record,$canonical)){throw 'STAGE2_OBSERVATION_REJECTED'}
++  # Only this retained-handle, original-owner finalizer installs a native locator.
++  # Generic state publication, matching bytes and legacy registry entries cannot.
++  $script:PhaseACoordinatorProcessSources.Add($Record,@{coordinator=$coordinator;reservation=$reservation;owner=$Owner;child=$Child;record=$Record})
++  $readback=Read-PhaseAOriginalProcessEvidence $Owner $Record $coordinator
++  if($null -eq $readback -or $readback -cne $canonical){throw 'STAGE2_ORIGINAL_READER_REJECTED'}
++}
++function Save-PhaseAReservedProcessDiagnostic($Coordinator,$Owner,$Record,$Child,$Reservation) {
++  if($null -eq $Reservation -or -not $Coordinator.IsPending($Reservation)){return}
++  if(-not $script:PhaseAActiveLaunchBindings.ContainsKey($Record)){return}
++  $binding=$script:PhaseAActiveLaunchBindings[$Record]
++  if(-not [object]::ReferenceEquals($binding.owner,$Owner) -or -not [object]::ReferenceEquals($binding.child,$Child) -or
++     -not $binding.ContainsKey('coordinator') -or -not [object]::ReferenceEquals($binding.coordinator,$Coordinator) -or
++     -not [object]::ReferenceEquals($binding.reservation,$Reservation)){return}
++  $copy=[ordered]@{classification='PARTIAL_PRE_DISPATCH_ACQUISITION_NOT_CORROBORATED';facts=[ordered]@{}}
++  foreach($key in @('source','experiment','attempt','role','accountSid','launchAttempted','launchResult','inspectionAttempted','inspectionResult','contained','pid','createdAt','launchTokenId','launchAuthenticationId','launchModifiedId','postTokenId','postAuthenticationId','postModifiedId')){
++    if($Record.ContainsKey($key)){$v=$Record[$key];if($v -is [string] -and $v.Length -gt 4096){return};if($v -is [string] -or $v -is [bool] -or $v -is [int] -or $null -eq $v){$copy.facts[$key]=$v}}
++  }
++  foreach($section in @('first','second','final')){if($Record.ContainsKey($section) -and $Record[$section] -is [hashtable]){$nested=[ordered]@{};foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){if($Record[$section].ContainsKey($key)){$v=$Record[$section][$key];if($v -is [string] -and $v.Length -gt 4096){return};if($v -is [string] -or $v -is [bool] -or $v -is [int] -or $null -eq $v){$nested[$key]=$v}}};$copy.facts[$section]=$nested}}
++  $snapshot=ConvertTo-Json -InputObject $copy -Depth 6 -Compress
++  if(-not $Coordinator.PublishOriginalEvidence($Reservation,$Record.experiment,$Record.attempt,$Owner,$Child,$Record,$snapshot)){throw 'STAGE2_DIAGNOSTIC_PUBLICATION_FAILED'}
++  # No native locator is installed: partial diagnostics never establish LIVE facts.
++}
++function Invoke-PhaseAProcessEvidenceFinalization($Owner,$Record,$Child,[scriptblock]$Complete) {
++  try { & $Complete $Owner $Record $Child }
++  catch {
++    if($_.Exception.GetBaseException().Message -ceq 'TOKEN_INSPECTION_CLOSE_FAILED') {
++      $Record.cleanup='RESOURCE_FAILED'
++      $Owner.launchFailure='PROCESS_TOKEN_CLOSE_FAILED'
++      throw 'STAGE2_CLEANUP_FAILED'
++    }
++    throw
++  }
++}
+ function Get-PhaseAActorErrorCategory($ErrorRecord) {
+   $base=$ErrorRecord.Exception.GetBaseException()
+   if($base -is [ComponentModel.Win32Exception]){if($base.NativeErrorCode -eq 5){return 'WIN32_ACCESS_DENIED'};if($base.NativeErrorCode -eq 6){return 'WIN32_INVALID_HANDLE'};return 'WIN32_OTHER'}
+@@ -204,9 +329,18 @@ function Invoke-PhaseAActorChildCleanup($Child,[hashtable]$Record,[hashtable]$Io
+   }
+   return @{confirmed=$confirmed;cleanupFailed=$cleanupFailed}
+ }
+-function New-PhaseAStage2Backend {
++function New-PhaseAStage2Backend($Coordinator) {
++  $coordinatorType='PhaseAEvidenceCoordinator' -as [type]
++  if($null -eq $Coordinator) {
++    # Preserve legacy construction while preventing any actor operation.
++    $disabled=@{Run={param($account,$token,$operation,$operationTarget) throw 'STAGE2_COORDINATOR_REJECTED'}}
++    if(-not (Get-Variable -Name PhaseATrustedActorBackends -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorBackends=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
++    $script:PhaseATrustedActorBackends.Add($disabled,$disabled.Run)
++    return $disabled
++  }
++  if($null -eq $coordinatorType -or $Coordinator.GetType() -ne $coordinatorType){throw 'STAGE2_COORDINATOR_REJECTED'}
+   $script:PhaseAActorExperimentId=[Guid]::NewGuid().ToString('N')
+-  $backend=@{ Run={ param($account,$token,$operation,$operationTarget)
++  $backend=@{ Run={ param($account,$token,$operation,$operationTarget,$Coordinator)
+     $common=[Environment]::GetFolderPath([Environment+SpecialFolder]::CommonApplicationData)
+     if ([string]::IsNullOrWhiteSpace($common)) { throw 'stage directory unavailable' }
+     $parent=[IO.Path]::GetFullPath($common).TrimEnd('\')
+@@ -216,7 +350,7 @@ function New-PhaseAStage2Backend {
+     if ([string]::IsNullOrEmpty($operation)) { $operation='Create' }
+     if ($operation -notin @('Create','Read','Overwrite','Delete','Rename')) { throw 'invalid operation' }
+     if ([string]::IsNullOrEmpty($operationTarget)) { $operationTarget=$target }
+-    $job=[IntPtr]::Zero; $child=$null; $process=$null; $safeToRemove=$true; $cleanupFailed=$false; $createdRoot=$false; $tokenRef=$false; $launchHandle=$null; $processRecord=$null
++    $job=[IntPtr]::Zero; $child=$null; $process=$null; $safeToRemove=$true; $cleanupFailed=$false; $createdRoot=$false; $tokenRef=$false; $launchHandle=$null; $processRecord=$null; $reservation=$null
+     try {
+       $null=New-Item -ItemType Directory -Path $root -ErrorAction Stop; $createdRoot=$true
+       $item=Get-Item -LiteralPath $root -Force -ErrorAction Stop
+@@ -244,16 +378,24 @@ function New-PhaseAStage2Backend {
+       $processRecord.launchTokenId=$beforeLaunch.tokenId;$processRecord.launchAuthenticationId=$beforeLaunch.authenticationId;$processRecord.launchModifiedId=$beforeLaunch.modifiedId
+       $child=Invoke-PhaseABoundProcessLaunch $processRecord { [EtherPhaseAAtomic]::CreateWithTokenInDirectory($tokenPointer,$job,$exe,$cmd,$root) }
+       $safeToRemove=$false
++      $attemptKey=$processRecord.experiment+':'+$processRecord.attempt
++      if($script:PhaseASeenLaunchAttempts.Count -ge 128 -or $script:PhaseAActiveLaunchBindings.Count -ge 32 -or -not $script:PhaseASeenLaunchAttempts.Add($attemptKey)){throw 'STAGE2_OBSERVATION_REJECTED'}
++      $script:PhaseAActiveLaunchBindings.Add($processRecord,@{owner=$owner;token=$token;child=$child;role=[string]$account.role;sid=[string]$account.sid;experiment=[string]$processRecord.experiment;attempt=[string]$processRecord.attempt;tokenId=[string]$beforeLaunch.tokenId;authenticationId=[string]$beforeLaunch.authenticationId;modifiedId=[string]$beforeLaunch.modifiedId})
++      try { $reservation=Start-PhaseAProcessEvidenceReservation $Coordinator $owner $processRecord $child }
++      catch { if($_.Exception.GetBaseException().Message -ceq 'STAGE2_CLEANUP_FAILED'){$cleanupFailed=$true}; throw }
+       $processRecord.contained=$false;$processRecord.pid=[int]$child.Pid
+       try{$inJob=$child.InJob();$alreadyExited=$child.Exited()}catch{$processRecord.inspectionResult='CONTAINMENT_QUERY_FAILED';throw 'STAGE2_OBSERVATION_REJECTED'}
+       if (-not $inJob -or $alreadyExited) { $processRecord.inspectionResult='CONTAINMENT_REJECTED';throw 'child not contained or already exited' }
+       $processRecord.contained=$true
+-      try{$process=Get-Process -Id $child.Pid -ErrorAction Stop;$processRecord.createdAt=$process.StartTime.ToUniversalTime().ToString('o')}catch{$processRecord.inspectionResult='PROCESS_OPEN_FAILED';throw 'STAGE2_OBSERVATION_REJECTED'}
+-      try{$observed=Invoke-PhaseAProcessTokenPair $process $processRecord $owner {param($p) Get-PhaseAProcessToken $p $true}}catch{if($_.Exception.GetBaseException().Message -ceq 'STAGE2_CLEANUP_FAILED'){$cleanupFailed=$true};throw}
++      try{$observed=Invoke-PhaseAProcessTokenPair $child $processRecord $owner {param($p) $p.InspectRetainedProcessToken()};$processRecord.createdAt=$observed.createdAt}catch{if($_.Exception.GetBaseException().Message -ceq 'STAGE2_CLEANUP_FAILED'){$cleanupFailed=$true};throw}
+       $first=$processRecord.first;$second=$processRecord.second
+       try{$afterLaunch=[EtherPhaseANative]::InspectTokenHandle($tokenPointer)}catch{$owner.launchFailure='TOKEN_STATISTICS_FAILED';throw 'STAGE2_OBSERVATION_REJECTED'}
+       $processRecord.postTokenId=$afterLaunch.tokenId;$processRecord.postAuthenticationId=$afterLaunch.authenticationId;$processRecord.postModifiedId=$afterLaunch.modifiedId
+       foreach($key in @('tokenId','authenticationId','modifiedId')){if($afterLaunch.$key -cne $beforeLaunch.$key){$owner.launchFailure='TOKEN_BINDING_REJECTED';throw 'STAGE2_OBSERVATION_REJECTED'}}
++      # Finalize before property-policy rejection so a corroborated child-token
++      # violation survives subsequent policy rejection or unrelated cleanup failure.
++      try { Invoke-PhaseAProcessEvidenceFinalization $owner $processRecord $child {param($o,$r,$c) Complete-PhaseAActorProcessEvidence $o $r $c} }
++      catch { if($_.Exception.GetBaseException().Message -ceq 'STAGE2_CLEANUP_FAILED'){$cleanupFailed=$true}; throw }
+       foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){if($first[$key] -cne $second[$key]){$owner.launchFailure='PROCESS_OBSERVATION_FAILED';throw 'STAGE2_OBSERVATION_REJECTED'}}
+       if ($observed.pid -ne $child.Pid -or $observed.createdAt -cne $processRecord.createdAt -or $observed.sid -cne $account.sid -or $observed.admin -or $observed.elevated -or -not $observed.standard) { $owner.launchFailure='PROCESS_BINDING_REJECTED';throw 'STAGE2_OBSERVATION_REJECTED' }
+       if(-not $observed.primary -or $observed.authenticationId -cne $beforeLaunch.authenticationId){$owner.launchFailure='PROCESS_BINDING_REJECTED';throw 'STAGE2_OBSERVATION_REJECTED'}
+@@ -289,6 +431,12 @@ function New-PhaseAStage2Backend {
+       if($processRecord){Save-PhaseAActorOperationFailure $processRecord $_}
+       throw
+     } finally {
++      if($reservation){
++        try { Save-PhaseAReservedProcessDiagnostic $Coordinator $owner $processRecord $child $reservation } catch { $cleanupFailed=$true }
++        # Published evidence is immutable and survives cleanup. Abort only pending.
++        try{if($Coordinator.IsPending($reservation) -and -not $Coordinator.AbortEvidence($reservation)){$cleanupFailed=$true}}catch{$cleanupFailed=$true}
++      }
++      if($processRecord){$null=$script:PhaseAActiveLaunchBindings.Remove($processRecord)}
+       if($tokenRef){try{$launchHandle.DangerousRelease()}catch{$cleanupFailed=$true}}
+       if ($job -ne [IntPtr]::Zero) { if($processRecord){if(-not (Invoke-PhaseAActorJobClose $job $processRecord.lifecycle)){$cleanupFailed=$true}}else{try{[EtherPhaseAJob]::Close($job)}catch{$cleanupFailed=$true}} }
+       if ($child) {
+@@ -321,6 +469,20 @@ function New-PhaseAStage2Backend {
+       if($processRecord){$processRecord.lifecycle.cleanupDependency='RELEASE_ELIGIBLE'}
+     }
+   } }
++  # Bind the exact manager instance without exposing a replaceable backend field.
++  $innerRun=$backend.Run; $boundCoordinator=$Coordinator
++  $backend.Run={param($account,$token,$operation,$operationTarget)
++    if($null -eq $boundCoordinator){throw 'STAGE2_COORDINATOR_REJECTED'}
++    & $innerRun $account $token $operation $operationTarget $boundCoordinator
++  }.GetNewClosure()
++  # The registered scriptblock identity is meaningful only if its captured
++  # implementation and coordinator references cannot be replaced afterwards.
++  & $backend.Run.Module {
++    $savedRun=$innerRun; $savedCoordinator=$boundCoordinator
++    Remove-Variable -Name innerRun,boundCoordinator -Scope Script
++    Set-Variable -Name innerRun -Value $savedRun -Option Constant -Scope Script
++    Set-Variable -Name boundCoordinator -Value $savedCoordinator -Option Constant -Scope Script
++  }
+   if(-not (Get-Variable -Name PhaseATrustedActorBackends -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorBackends=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
+   $script:PhaseATrustedActorBackends.Add($backend,$backend.Run)
+   return $backend

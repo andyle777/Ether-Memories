@@ -17,6 +17,8 @@ $ErrorActionPreference = "Stop"
 . "$PSScriptRoot/PhaseA.Accounts.ps1"
 . "$PSScriptRoot/PhaseA.Stage2.ps1"
 . "$PSScriptRoot/PhaseA.Stage3.ps1"
+# Same original manager-local coordinator injected into producer and verifier.
+$evidenceCoordinator=New-Object PhaseAEvidenceCoordinator
 $config = @{
   repository=[Environment]::GetEnvironmentVariable("GITHUB_REPOSITORY")
   event=[Environment]::GetEnvironmentVariable("GITHUB_EVENT_NAME")
@@ -33,7 +35,7 @@ $stage3Result=@{}; $hostedResult=@{}; $stage=$null; $adversarialStatus='NOT_RUN'
 if($null -ne $TestHooks -and ($TestHooks.Count -ne 2 -or $TestHooks.Checkout -isnot [scriptblock] -or $TestHooks.AfterCheckout -isnot [scriptblock])){throw 'TEST_HOOKS_REJECTED'}
 $checkoutCallback=if($null -ne $TestHooks){$TestHooks.Checkout}else{{param($repo,$sha,$base,$journal) Test-PhaseACheckout $repo $sha $base $journal}}
 $reason = Invoke-PhaseAManagerPreflightGate $config $repository $RequiredBase $preflightJournal $checkoutCallback {
-  if($null -ne $TestHooks){& $TestHooks.AfterCheckout}
+  if($null -ne $TestHooks){& $TestHooks.AfterCheckout $evidenceCoordinator}
   elseif (($script:adversarialStatus=Get-PhaseAAdversarialStatus (Invoke-PhaseAAdversarialControls)) -ceq 'FAIL') { 'ADVERSARIAL_CONTROL_FAILED' }
   elseif ($EnableSupervisorProbe -and (($script:supervision=Invoke-PhaseASupervisorEvidence { try { $null=& (Join-Path $PSScriptRoot 'PhaseA.Job.Tests.ps1') } catch { throw 'SUPERVISOR_JOB_PROBE_FAILED' }; try { $null=& (Join-Path $PSScriptRoot 'PhaseA.Supervisor.Tests.ps1') } catch { throw 'SUPERVISOR_DEATH_PROBE_FAILED' }; return $true }).sameIdentity -cne 'SAME_IDENTITY_PASS' -or $script:supervision.injected -cne 'SIMULATED_PASS')) { $script:supervision.reason }
   elseif ($EnableAccountStage -and -not $EnableSupervisorProbe) { 'SUPERVISOR_PROBE_REQUIRED' }
@@ -44,7 +46,7 @@ $reason = Invoke-PhaseAManagerPreflightGate $config $repository $RequiredBase $p
     try {
       $nativeBackend=New-PhaseAWindowsAccountBackend
       $backend=New-PhaseATokenJournalBackend $nativeBackend $tokenJournal $nativeBackend.InspectToken 'LIVE'
-      $launchBackend=if ($EnableActorStage) { New-PhaseAActorJournalBackend (New-PhaseAStage2Backend) $actorJournal 'LIVE' } else { @{} }
+      $launchBackend=if ($EnableActorStage) { New-PhaseAActorJournalBackend (New-PhaseAStage2Backend $evidenceCoordinator) $actorJournal 'LIVE' } else { @{} }
       $fixtureBackend=if ($EnableFilesystemStage) { New-PhaseAStage3Backend } else { @{} }
       $supervisorBackend=if ($EnableActorStage) { New-PhaseAHostedSupervisorBackend } else { @{} }
       $script:stage=Invoke-PhaseAStages $true ([bool]$EnableActorStage) $backend $launchBackend ([bool]$EnableFilesystemStage) $fixtureBackend $stage3Result ([bool]$EnableActorStage) $supervisorBackend $hostedResult $true
@@ -77,7 +79,7 @@ $runRef=if ($runId -cmatch '^[1-9][0-9]{0,19}$') { $runId } else { 'unknown' }
 $attemptRaw=[Environment]::GetEnvironmentVariable('GITHUB_RUN_ATTEMPT'); $attempt=if ($attemptRaw -cmatch '^[1-9][0-9]{0,9}$') { $attemptRaw } else { 'unknown' }
 $verdictInput=New-PhaseAManagerVerdictInput $commit $runRef
 Add-PhaseAActorEvidence $verdictInput $actorJournal.ToArray() 'LIVE_OBSERVED'
-Add-PhaseAPrimaryTokenEvidence $verdictInput $tokenJournal.ToArray() $actorJournal.ToArray() 'LIVE_OBSERVED'
+Add-PhaseAPrimaryTokenEvidence $verdictInput $tokenJournal.ToArray() $actorJournal.ToArray() 'LIVE_OBSERVED' $evidenceCoordinator
 $innerJournal=if ($hostedResult.ContainsKey('processLifetime')) { $hostedResult.processLifetime } else { @{} }
 Add-PhaseAInnerJobEvidence $verdictInput $innerJournal $actorJournal.ToArray() 'LIVE_OBSERVED'
 $filesystemJournal=if ($stage3Result.ContainsKey('evidence')) { $stage3Result.evidence } else { @{} }
@@ -87,7 +89,7 @@ $provenanceVerified=$false
 if ($liveExecutionRequested -and $runRef -cne 'unknown' -and $attempt -cne 'unknown' -and $commit -cne 'unknown') { $provenanceVerified=Test-PhaseAGitHubOidcProvenance $verdictInput $attempt }
 # Signed run provenance and explicit switches do not themselves prove owner approval.
 $ownerAuthorizationVerified=$false
-$evidenceVerifier=New-PhaseAEvidenceVerifier $actorJournal.ToArray() $verdictInput $attempt $provenanceVerified $ownerAuthorizationVerified 'LIVE_OBSERVED' $tokenJournal.ToArray() $innerJournal $filesystemJournal
+$evidenceVerifier=New-PhaseAEvidenceVerifier $actorJournal.ToArray() $verdictInput $attempt $provenanceVerified $ownerAuthorizationVerified 'LIVE_OBSERVED' $tokenJournal.ToArray() $innerJournal $filesystemJournal $evidenceCoordinator
 $verdict=Get-PhaseAVerdict $verdictInput $evidenceVerifier
 if ($verdict.status -ceq 'GREEN') { $reason='VERDICT_GREEN' }
 elseif ($verdict.status -ceq 'RED') { $reason='VERDICT_RED' }

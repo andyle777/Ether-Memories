@@ -1,0 +1,69 @@
+{
+  "source": "../f5d-m4/ADOPTED-REQUIREMENT-DEPENDENCIES.json; exact adopted wording/gates copied without reconstruction",
+  "requirements": [
+    {
+      "milestone": "M5_SCOPED_SOURCE_OFFLINE",
+      "requirementId": "R11-F01",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "SOURCE_INTEGRATION_VERIFIED_OFFLINE;AUTHENTIC_NATIVE_UNVERIFIED"
+    },
+    {
+      "milestone": "M5_SCOPED_SOURCE_OFFLINE",
+      "requirementId": "R11-F02",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "SOURCE_INTEGRATION_VERIFIED_OFFLINE;AUTHENTIC_NATIVE_UNVERIFIED"
+    },
+    {
+      "milestone": "PRESERVED_DEPENDENCY",
+      "requirementId": "R11-F03",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Authenticate and persist exact pre-cleanup observations before cleanup, reject replay/tampering and independently verify recovery after verifier restart.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "PRESERVED_NOT_REACCEPTED"
+    },
+    {
+      "milestone": "PRESERVED_DEPENDENCY",
+      "requirementId": "R11-F04",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Retain authenticated durable pre-cleanup security-violation evidence across cleanup exception and verifier restart. Security remains FAIL while cleanup is INCOMPLETE and overall acceptance BLOCKED; later successful cleanup never changes that security fact to PASS.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "PRESERVED_NOT_REACCEPTED"
+    },
+    {
+      "milestone": "PRESERVED_DEPENDENCY",
+      "requirementId": "R11-N01",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independent process mode selected and invalid/missing config rejected before launch",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "PRESERVED_NOT_REACCEPTED"
+    },
+    {
+      "milestone": "PRESERVED_DEPENDENCY",
+      "requirementId": "R11-N12",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Consumed identity stays consumed and new run IDs do not create eligibility",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "PRESERVED_NOT_REACCEPTED"
+    },
+    {
+      "milestone": "PRESERVED_DEPENDENCY",
+      "requirementId": "R11-N13",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Mismatch is diagnosed before claim/dispatch and restoration preserves original claims",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "PRESERVED_NOT_REACCEPTED"
+    },
+    {
+      "milestone": "PRESERVED_DEPENDENCY",
+      "requirementId": "R11-N14",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Reconstructed or wrong request/worker/run/permit contexts cannot dispatch",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "PRESERVED_NOT_REACCEPTED"
+    }
+  ]
+}

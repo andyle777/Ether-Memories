@@ -4,6 +4,13 @@ Set-StrictMode -Version Latest
 . "$PSScriptRoot/PhaseA.Native.ps1"
 . "$PSScriptRoot/PhaseA.Atomic.ps1"
 . "$PSScriptRoot/PhaseA.HostedSupervision.ps1"
+. "$PSScriptRoot/PhaseA.EvidenceCoordinatorLoader.ps1"
+Initialize-PhaseAEvidenceCoordinatorType
+# In-process manager-owned state; this is not external attestation. Entries
+# survive only until finalization/cleanup, while completed evidence is retained
+# for verdict rechecking. Exhaustion fails closed instead of evicting findings.
+if(-not (Get-Variable -Name PhaseAActiveLaunchBindings -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseAActiveLaunchBindings=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
+if(-not (Get-Variable -Name PhaseASeenLaunchAttempts -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseASeenLaunchAttempts=New-Object 'System.Collections.Generic.HashSet[string]'}
 function Test-PhaseAOwnedLaunchToken($Owner,$Account,$Stats) {
   try {
     if($Owner -isnot [hashtable] -or $Account -isnot [hashtable] -or $null -eq $Stats -or $Owner.role -cne $Account.role -or $Owner.accountSid -cne $Account.sid -or $Owner.inspection -cne 'OBSERVED' -or $Owner.closed -isnot [bool] -or $Owner.closed){return $false}
@@ -152,8 +159,126 @@ function New-PhaseAActorProcessRecord([hashtable]$Owner,[hashtable]$Account,[str
   $Owner.processObservation=$record
   if(-not $Owner.ContainsKey('processObservations')){$Owner.processObservations=New-Object 'System.Collections.Generic.List[object]'}
   $Owner.processObservations.Add($record)
-  if($Source -ceq 'LIVE'){$null=$script:PhaseATrustedProcessTokenRecords.Add($record)}
+  # Diagnostic builders are never admitted as completed native evidence.
   return $record
+}
+function Start-PhaseAProcessEvidenceReservation($Coordinator,$Owner,$Record,$Child) {
+  $type='PhaseAEvidenceCoordinator' -as [type]
+  if($null -eq $type -or $null -eq $Coordinator -or $Coordinator.GetType() -ne $type -or
+     $Owner -isnot [hashtable] -or $Record -isnot [hashtable] -or $null -eq $Child -or
+     -not $script:PhaseATrustedTokenRecords.Contains($Owner) -or
+     -not [object]::ReferenceEquals($Owner.processObservation,$Record) -or
+     $Record.source -cne 'LIVE' -or $Record.launchResult -cne 'CREATED' -or
+     $Record.role -cne $Owner.role -or $Record.accountSid -cne $Owner.accountSid -or
+     -not $script:PhaseAActiveLaunchBindings.ContainsKey($Record)){throw 'STAGE2_OBSERVATION_REJECTED'}
+  $binding=$script:PhaseAActiveLaunchBindings[$Record]
+  if(-not [object]::ReferenceEquals($binding.owner,$Owner) -or
+     -not [object]::ReferenceEquals($binding.child,$Child) -or
+     -not $script:PhaseATokenOwners.ContainsKey($binding.token) -or
+     -not [object]::ReferenceEquals($script:PhaseATokenOwners[$binding.token],$Owner) -or
+     $binding.role -cne $Record.role -or $binding.sid -cne $Record.accountSid -or
+     $binding.experiment -cne $Record.experiment -or $binding.attempt -cne $Record.attempt){throw 'STAGE2_OBSERVATION_REJECTED'}
+  if(-not $Coordinator.RegisterLaunch($Record.experiment,$Record.attempt,$Record.role,$Record.accountSid,$Owner,$Child)){throw 'STAGE2_OBSERVATION_REJECTED'}
+  try {
+    $reservation=$Coordinator.ReserveEvidence($Record.experiment,$Record.attempt,$Owner,$Child)
+    if($null -eq $reservation){throw 'STAGE2_OBSERVATION_REJECTED'}
+    if(-not $Coordinator.BindOriginalSource($reservation,$Owner,$Child,$Record)){throw 'STAGE2_OBSERVATION_REJECTED'}
+    $binding.coordinator=$Coordinator;$binding.reservation=$reservation
+    return $reservation
+  } catch {
+    try { if(-not $Coordinator.CloseBinding($Record.experiment,$Record.attempt,$Owner,$Child)){throw 'BINDING_CLOSE_FAILED'} } catch { throw 'STAGE2_CLEANUP_FAILED' }
+    throw
+  }
+}
+function Complete-PhaseAActorProcessEvidence($Owner,$Record,[EtherPhaseAAtomic]$Child) {
+  # Called only by the native-launch backend after two retained-handle inspections.
+  # The launcher object is not exposed as a capability to injected backends.
+  if($Owner -isnot [hashtable] -or $Record -isnot [hashtable] -or $null -eq $Child -or
+     -not $script:PhaseATrustedTokenRecords.Contains($Owner) -or
+     -not [object]::ReferenceEquals($Owner.processObservation,$Record) -or
+     $Record.source -cne 'LIVE' -or $Record.launchResult -cne 'CREATED' -or
+     $Record.inspectionResult -cne 'OBSERVED' -or $Record.pid -ne $Child.Pid -or
+     $Record.role -cne $Owner.role -or $Record.accountSid -cne $Owner.accountSid){throw 'STAGE2_OBSERVATION_REJECTED'}
+  if(-not $script:PhaseAActiveLaunchBindings.ContainsKey($Record)){throw 'STAGE2_OBSERVATION_REJECTED'}
+  $binding=$script:PhaseAActiveLaunchBindings[$Record]
+  if(-not [object]::ReferenceEquals($binding.owner,$Owner) -or
+     -not [object]::ReferenceEquals($binding.child,$Child) -or
+     -not $script:PhaseATokenOwners.ContainsKey($binding.token) -or
+     -not [object]::ReferenceEquals($script:PhaseATokenOwners[$binding.token],$Owner) -or
+     $binding.role -cne $Record.role -or $binding.sid -cne $Record.accountSid -or
+     $binding.experiment -cne $Record.experiment -or $binding.attempt -cne $Record.attempt -or
+     $binding.tokenId -cne $Record.launchTokenId -or $binding.tokenId -cne $Record.postTokenId -or
+     $binding.authenticationId -cne $Record.launchAuthenticationId -or $binding.authenticationId -cne $Record.postAuthenticationId -or
+     $binding.modifiedId -cne $Record.launchModifiedId -or $binding.modifiedId -cne $Record.postModifiedId){throw 'STAGE2_OBSERVATION_REJECTED'}
+  $items=@($Owner.processObservations | ForEach-Object {$_})
+  if($items.Count -lt 1 -or -not [object]::ReferenceEquals($items[$items.Count-1],$Record)){
+    throw 'STAGE2_OBSERVATION_REJECTED'
+  }
+  $first=$Record.first;$second=$Record.second
+  if($first -isnot [hashtable] -or $second -isnot [hashtable]){throw 'STAGE2_OBSERVATION_REJECTED'}
+  # Reject known duplicate or full-registry attempts before acquiring another
+  # token. Publication rechecks both conditions after the inspection.
+  if($script:PhaseACompletedProcessTokenRecords.ContainsKey($Record) -or
+     $script:PhaseACompletedProcessTokenRecords.Count -ge 128){throw 'STAGE2_OBSERVATION_REJECTED'}
+  # A final check uses the original launcher-owned handle, not Get-Process by PID.
+  $final=$Child.InspectRetainedProcessToken()
+  if($null -eq $final){throw 'STAGE2_OBSERVATION_REJECTED'}
+  # Preserve the actual third observation before comparisons can reject it.
+  # It remains separate from first/second and cannot create corroboration.
+  $Record.final=@{}
+  foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){
+    $Record.final[$key]=$final.$key
+  }
+  foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){
+    if(-not $first.ContainsKey($key) -or -not $second.ContainsKey($key) -or
+       $first[$key] -cne $second[$key] -or $first[$key] -cne $final.$key){
+      throw 'STAGE2_OBSERVATION_REJECTED'
+    }
+  }
+  if($final.pid -ne $Child.Pid -or $final.createdAt -cne $Record.createdAt -or
+     $Record.contained -isnot [bool] -or -not $Record.contained){throw 'STAGE2_OBSERVATION_REJECTED'}
+  $canonical=Get-PhaseAProcessTokenCanonical $Record
+  if([string]::IsNullOrEmpty($canonical)){throw 'STAGE2_OBSERVATION_REJECTED'}
+  # Capture immutable canonical bytes; never register the mutable record as proof.
+  if($script:PhaseACompletedProcessTokenRecords.ContainsKey($Record)){
+    throw 'STAGE2_OBSERVATION_REJECTED'
+  }
+  if($script:PhaseACompletedProcessTokenRecords.Count -ge 128){throw 'STAGE2_OBSERVATION_REJECTED'}
+  if(-not $binding.ContainsKey('coordinator') -or -not $binding.ContainsKey('reservation')){throw 'STAGE2_OBSERVATION_REJECTED'}
+  $coordinator=$binding.coordinator;$reservation=$binding.reservation
+  if(-not $coordinator.PublishOriginalEvidence($reservation,$Record.experiment,$Record.attempt,$Owner,$Child,$Record,$canonical)){throw 'STAGE2_OBSERVATION_REJECTED'}
+  # Only this retained-handle, original-owner finalizer installs a native locator.
+  # Generic state publication, matching bytes and legacy registry entries cannot.
+  $script:PhaseACoordinatorProcessSources.Add($Record,@{coordinator=$coordinator;reservation=$reservation;owner=$Owner;child=$Child;record=$Record})
+  $readback=Read-PhaseAOriginalProcessEvidence $Owner $Record $coordinator
+  if($null -eq $readback -or $readback -cne $canonical){throw 'STAGE2_ORIGINAL_READER_REJECTED'}
+}
+function Save-PhaseAReservedProcessDiagnostic($Coordinator,$Owner,$Record,$Child,$Reservation) {
+  if($null -eq $Reservation -or -not $Coordinator.IsPending($Reservation)){return}
+  if(-not $script:PhaseAActiveLaunchBindings.ContainsKey($Record)){return}
+  $binding=$script:PhaseAActiveLaunchBindings[$Record]
+  if(-not [object]::ReferenceEquals($binding.owner,$Owner) -or -not [object]::ReferenceEquals($binding.child,$Child) -or
+     -not $binding.ContainsKey('coordinator') -or -not [object]::ReferenceEquals($binding.coordinator,$Coordinator) -or
+     -not [object]::ReferenceEquals($binding.reservation,$Reservation)){return}
+  $copy=[ordered]@{classification='PARTIAL_PRE_DISPATCH_ACQUISITION_NOT_CORROBORATED';facts=[ordered]@{}}
+  foreach($key in @('source','experiment','attempt','role','accountSid','launchAttempted','launchResult','inspectionAttempted','inspectionResult','contained','pid','createdAt','launchTokenId','launchAuthenticationId','launchModifiedId','postTokenId','postAuthenticationId','postModifiedId')){
+    if($Record.ContainsKey($key)){$v=$Record[$key];if($v -is [string] -and $v.Length -gt 4096){return};if($v -is [string] -or $v -is [bool] -or $v -is [int] -or $null -eq $v){$copy.facts[$key]=$v}}
+  }
+  foreach($section in @('first','second','final')){if($Record.ContainsKey($section) -and $Record[$section] -is [hashtable]){$nested=[ordered]@{};foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){if($Record[$section].ContainsKey($key)){$v=$Record[$section][$key];if($v -is [string] -and $v.Length -gt 4096){return};if($v -is [string] -or $v -is [bool] -or $v -is [int] -or $null -eq $v){$nested[$key]=$v}}};$copy.facts[$section]=$nested}}
+  $snapshot=ConvertTo-Json -InputObject $copy -Depth 6 -Compress
+  if(-not $Coordinator.PublishOriginalEvidence($Reservation,$Record.experiment,$Record.attempt,$Owner,$Child,$Record,$snapshot)){throw 'STAGE2_DIAGNOSTIC_PUBLICATION_FAILED'}
+  # No native locator is installed: partial diagnostics never establish LIVE facts.
+}
+function Invoke-PhaseAProcessEvidenceFinalization($Owner,$Record,$Child,[scriptblock]$Complete) {
+  try { & $Complete $Owner $Record $Child }
+  catch {
+    if($_.Exception.GetBaseException().Message -ceq 'TOKEN_INSPECTION_CLOSE_FAILED') {
+      $Record.cleanup='RESOURCE_FAILED'
+      $Owner.launchFailure='PROCESS_TOKEN_CLOSE_FAILED'
+      throw 'STAGE2_CLEANUP_FAILED'
+    }
+    throw
+  }
 }
 function Get-PhaseAActorErrorCategory($ErrorRecord) {
   $base=$ErrorRecord.Exception.GetBaseException()
@@ -204,9 +329,18 @@ function Invoke-PhaseAActorChildCleanup($Child,[hashtable]$Record,[hashtable]$Io
   }
   return @{confirmed=$confirmed;cleanupFailed=$cleanupFailed}
 }
-function New-PhaseAStage2Backend {
+function New-PhaseAStage2Backend($Coordinator) {
+  $coordinatorType='PhaseAEvidenceCoordinator' -as [type]
+  if($null -eq $Coordinator) {
+    # Preserve legacy construction while preventing any actor operation.
+    $disabled=@{Run={param($account,$token,$operation,$operationTarget) throw 'STAGE2_COORDINATOR_REJECTED'}}
+    if(-not (Get-Variable -Name PhaseATrustedActorBackends -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorBackends=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
+    $script:PhaseATrustedActorBackends.Add($disabled,$disabled.Run)
+    return $disabled
+  }
+  if($null -eq $coordinatorType -or $Coordinator.GetType() -ne $coordinatorType){throw 'STAGE2_COORDINATOR_REJECTED'}
   $script:PhaseAActorExperimentId=[Guid]::NewGuid().ToString('N')
-  $backend=@{ Run={ param($account,$token,$operation,$operationTarget)
+  $backend=@{ Run={ param($account,$token,$operation,$operationTarget,$Coordinator)
     $common=[Environment]::GetFolderPath([Environment+SpecialFolder]::CommonApplicationData)
     if ([string]::IsNullOrWhiteSpace($common)) { throw 'stage directory unavailable' }
     $parent=[IO.Path]::GetFullPath($common).TrimEnd('\')
@@ -216,7 +350,7 @@ function New-PhaseAStage2Backend {
     if ([string]::IsNullOrEmpty($operation)) { $operation='Create' }
     if ($operation -notin @('Create','Read','Overwrite','Delete','Rename')) { throw 'invalid operation' }
     if ([string]::IsNullOrEmpty($operationTarget)) { $operationTarget=$target }
-    $job=[IntPtr]::Zero; $child=$null; $process=$null; $safeToRemove=$true; $cleanupFailed=$false; $createdRoot=$false; $tokenRef=$false; $launchHandle=$null; $processRecord=$null
+    $job=[IntPtr]::Zero; $child=$null; $process=$null; $safeToRemove=$true; $cleanupFailed=$false; $createdRoot=$false; $tokenRef=$false; $launchHandle=$null; $processRecord=$null; $reservation=$null
     try {
       $null=New-Item -ItemType Directory -Path $root -ErrorAction Stop; $createdRoot=$true
       $item=Get-Item -LiteralPath $root -Force -ErrorAction Stop
@@ -244,16 +378,24 @@ function New-PhaseAStage2Backend {
       $processRecord.launchTokenId=$beforeLaunch.tokenId;$processRecord.launchAuthenticationId=$beforeLaunch.authenticationId;$processRecord.launchModifiedId=$beforeLaunch.modifiedId
       $child=Invoke-PhaseABoundProcessLaunch $processRecord { [EtherPhaseAAtomic]::CreateWithTokenInDirectory($tokenPointer,$job,$exe,$cmd,$root) }
       $safeToRemove=$false
+      $attemptKey=$processRecord.experiment+':'+$processRecord.attempt
+      if($script:PhaseASeenLaunchAttempts.Count -ge 128 -or $script:PhaseAActiveLaunchBindings.Count -ge 32 -or -not $script:PhaseASeenLaunchAttempts.Add($attemptKey)){throw 'STAGE2_OBSERVATION_REJECTED'}
+      $script:PhaseAActiveLaunchBindings.Add($processRecord,@{owner=$owner;token=$token;child=$child;role=[string]$account.role;sid=[string]$account.sid;experiment=[string]$processRecord.experiment;attempt=[string]$processRecord.attempt;tokenId=[string]$beforeLaunch.tokenId;authenticationId=[string]$beforeLaunch.authenticationId;modifiedId=[string]$beforeLaunch.modifiedId})
+      try { $reservation=Start-PhaseAProcessEvidenceReservation $Coordinator $owner $processRecord $child }
+      catch { if($_.Exception.GetBaseException().Message -ceq 'STAGE2_CLEANUP_FAILED'){$cleanupFailed=$true}; throw }
       $processRecord.contained=$false;$processRecord.pid=[int]$child.Pid
       try{$inJob=$child.InJob();$alreadyExited=$child.Exited()}catch{$processRecord.inspectionResult='CONTAINMENT_QUERY_FAILED';throw 'STAGE2_OBSERVATION_REJECTED'}
       if (-not $inJob -or $alreadyExited) { $processRecord.inspectionResult='CONTAINMENT_REJECTED';throw 'child not contained or already exited' }
       $processRecord.contained=$true
-      try{$process=Get-Process -Id $child.Pid -ErrorAction Stop;$processRecord.createdAt=$process.StartTime.ToUniversalTime().ToString('o')}catch{$processRecord.inspectionResult='PROCESS_OPEN_FAILED';throw 'STAGE2_OBSERVATION_REJECTED'}
-      try{$observed=Invoke-PhaseAProcessTokenPair $process $processRecord $owner {param($p) Get-PhaseAProcessToken $p $true}}catch{if($_.Exception.GetBaseException().Message -ceq 'STAGE2_CLEANUP_FAILED'){$cleanupFailed=$true};throw}
+      try{$observed=Invoke-PhaseAProcessTokenPair $child $processRecord $owner {param($p) $p.InspectRetainedProcessToken()};$processRecord.createdAt=$observed.createdAt}catch{if($_.Exception.GetBaseException().Message -ceq 'STAGE2_CLEANUP_FAILED'){$cleanupFailed=$true};throw}
       $first=$processRecord.first;$second=$processRecord.second
       try{$afterLaunch=[EtherPhaseANative]::InspectTokenHandle($tokenPointer)}catch{$owner.launchFailure='TOKEN_STATISTICS_FAILED';throw 'STAGE2_OBSERVATION_REJECTED'}
       $processRecord.postTokenId=$afterLaunch.tokenId;$processRecord.postAuthenticationId=$afterLaunch.authenticationId;$processRecord.postModifiedId=$afterLaunch.modifiedId
       foreach($key in @('tokenId','authenticationId','modifiedId')){if($afterLaunch.$key -cne $beforeLaunch.$key){$owner.launchFailure='TOKEN_BINDING_REJECTED';throw 'STAGE2_OBSERVATION_REJECTED'}}
+      # Finalize before property-policy rejection so a corroborated child-token
+      # violation survives subsequent policy rejection or unrelated cleanup failure.
+      try { Invoke-PhaseAProcessEvidenceFinalization $owner $processRecord $child {param($o,$r,$c) Complete-PhaseAActorProcessEvidence $o $r $c} }
+      catch { if($_.Exception.GetBaseException().Message -ceq 'STAGE2_CLEANUP_FAILED'){$cleanupFailed=$true}; throw }
       foreach($key in @('pid','createdAt','sid','primary','admin','elevated','standard','tokenId','authenticationId','modifiedId')){if($first[$key] -cne $second[$key]){$owner.launchFailure='PROCESS_OBSERVATION_FAILED';throw 'STAGE2_OBSERVATION_REJECTED'}}
       if ($observed.pid -ne $child.Pid -or $observed.createdAt -cne $processRecord.createdAt -or $observed.sid -cne $account.sid -or $observed.admin -or $observed.elevated -or -not $observed.standard) { $owner.launchFailure='PROCESS_BINDING_REJECTED';throw 'STAGE2_OBSERVATION_REJECTED' }
       if(-not $observed.primary -or $observed.authenticationId -cne $beforeLaunch.authenticationId){$owner.launchFailure='PROCESS_BINDING_REJECTED';throw 'STAGE2_OBSERVATION_REJECTED'}
@@ -289,6 +431,12 @@ function New-PhaseAStage2Backend {
       if($processRecord){Save-PhaseAActorOperationFailure $processRecord $_}
       throw
     } finally {
+      if($reservation){
+        try { Save-PhaseAReservedProcessDiagnostic $Coordinator $owner $processRecord $child $reservation } catch { $cleanupFailed=$true }
+        # Published evidence is immutable and survives cleanup. Abort only pending.
+        try{if($Coordinator.IsPending($reservation) -and -not $Coordinator.AbortEvidence($reservation)){$cleanupFailed=$true}}catch{$cleanupFailed=$true}
+      }
+      if($processRecord){$null=$script:PhaseAActiveLaunchBindings.Remove($processRecord)}
       if($tokenRef){try{$launchHandle.DangerousRelease()}catch{$cleanupFailed=$true}}
       if ($job -ne [IntPtr]::Zero) { if($processRecord){if(-not (Invoke-PhaseAActorJobClose $job $processRecord.lifecycle)){$cleanupFailed=$true}}else{try{[EtherPhaseAJob]::Close($job)}catch{$cleanupFailed=$true}} }
       if ($child) {
@@ -321,6 +469,20 @@ function New-PhaseAStage2Backend {
       if($processRecord){$processRecord.lifecycle.cleanupDependency='RELEASE_ELIGIBLE'}
     }
   } }
+  # Bind the exact manager instance without exposing a replaceable backend field.
+  $innerRun=$backend.Run; $boundCoordinator=$Coordinator
+  $backend.Run={param($account,$token,$operation,$operationTarget)
+    if($null -eq $boundCoordinator){throw 'STAGE2_COORDINATOR_REJECTED'}
+    & $innerRun $account $token $operation $operationTarget $boundCoordinator
+  }.GetNewClosure()
+  # The registered scriptblock identity is meaningful only if its captured
+  # implementation and coordinator references cannot be replaced afterwards.
+  & $backend.Run.Module {
+    $savedRun=$innerRun; $savedCoordinator=$boundCoordinator
+    Remove-Variable -Name innerRun,boundCoordinator -Scope Script
+    Set-Variable -Name innerRun -Value $savedRun -Option Constant -Scope Script
+    Set-Variable -Name boundCoordinator -Value $savedCoordinator -Option Constant -Scope Script
+  }
   if(-not (Get-Variable -Name PhaseATrustedActorBackends -Scope Script -ErrorAction SilentlyContinue)){$script:PhaseATrustedActorBackends=New-Object 'System.Collections.Generic.Dictionary[object,object]'}
   $script:PhaseATrustedActorBackends.Add($backend,$backend.Run)
   return $backend

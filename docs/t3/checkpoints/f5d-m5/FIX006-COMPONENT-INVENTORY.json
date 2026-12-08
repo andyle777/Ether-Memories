@@ -1,0 +1,158 @@
+{
+  "reference": "d3b837fc75754c388586b4f922fab2af6b679223",
+  "components": [
+    {
+      "path": "scripts/t3-phase-a/Invoke-PhaseA.ps1",
+      "bytes": 10126,
+      "sha256": "A86B92EE87CF8CA546E7BC3F5B6423142B832B34683BF6ECBD00E53F38F278A8",
+      "integration": "MINIMAL_SEMANTIC_PORT_OR_EXTENSION"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Atomic.ps1",
+      "bytes": 16737,
+      "sha256": "A2915C15202ED11F49B0C249DEFE322BCB67B4275C530E8435F2A6AE6AB67C38",
+      "integration": "MINIMAL_SEMANTIC_PORT_OR_EXTENSION"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
+      "bytes": 1075,
+      "sha256": "3483E339483B5E6DAE34BB6DB1DD0E6FF89E0A19D3FFCBDBF40401FB09466160",
+      "integration": "READ_ONLY_REFERENCE_NOT_PORTED"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoordinatorReducedLimits.Tests.ps1",
+      "bytes": 2536,
+      "sha256": "5B1111C6E594C90B26457F1A33323411C8ADFE8E0974F7C9AA7440CD46AAAA34",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoordinatorSyntheticOrigin.Tests.ps1",
+      "bytes": 1962,
+      "sha256": "0EF8C60815B6F1385D7022EA1283EF9E94FD66DB87B9244EEFCE13B453BA8D42",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoordinatorWiring.Tests.ps1",
+      "bytes": 3141,
+      "sha256": "C3E306BE01DEC48FE359686DE91FE4585246147DD79E57F9AD9EE1842D500090",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+      "bytes": 68255,
+      "sha256": "238263C767C30EFB5B6EC1DA93E8D484BC6ED608AA72428E1F27F05D6FC445C6",
+      "integration": "MINIMAL_SEMANTIC_PORT_OR_EXTENSION"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
+      "bytes": 5013,
+      "sha256": "42F29526681534DBA5C764BBC22B2C60D7777F840F3E577CBAB0CC808535EA12",
+      "integration": "MINIMAL_SEMANTIC_PORT_OR_EXTENSION"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Native.ps1",
+      "bytes": 12680,
+      "sha256": "496932ED0305B4DBE8008373A6FD7941B6ED80744C06946075147D386B3E358D",
+      "integration": "MINIMAL_SEMANTIC_PORT_OR_EXTENSION"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
+      "bytes": 46212,
+      "sha256": "282BFCC73497B58E0208649616239BFD48914BB86DC95AC7CB8A3CDC466C28A0",
+      "integration": "MINIMAL_SEMANTIC_PORT_OR_EXTENSION"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.B2LegacyBypass.Tests.ps1",
+      "bytes": 2036,
+      "sha256": "530E4CDCFD5ED09C27D7C7A966C8A24748E5D260069EC2B5394CDBEB59D918C6",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.B2Reservation.Tests.ps1",
+      "bytes": 3924,
+      "sha256": "9C022B2B2243F006E6199A59FE9EE31A207AAEE0633A1BE879C9D2ED9DA0DDF4",
+      "integration": "MINIMAL_SEMANTIC_PORT_OR_EXTENSION"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4CleanupVerdict.Tests.ps1",
+      "bytes": 842,
+      "sha256": "1ABC541D978AB728BF704EB4AB398E466DA7EE90F386DB4B6D2DBE2DA383A0FC",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4EvidenceCapacity.Tests.ps1",
+      "bytes": 3316,
+      "sha256": "09C16DEA1D1D2FD70C13E4E875D31FC63C5CE5BCFDFC836A3F810132C95927AA",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4EvidenceLifecycle.Tests.ps1",
+      "bytes": 877,
+      "sha256": "8897C75606F0C9C32ADA19315136974FFC30696770619ECF373AEEC474E4AEC0",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4FinalizationCleanup.Tests.ps1",
+      "bytes": 588,
+      "sha256": "0C14A98D3D0A14C448914911DEED6F9355F03349EB832104E2C7E8AC5545D560",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4Guard.Tests.ps1",
+      "bytes": 649,
+      "sha256": "25CF0CD56CE76333AE10F8DF4354D3B385CDCAB81CC174C6BF5A43E188DFA949",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4LaunchBinding.Tests.ps1",
+      "bytes": 1970,
+      "sha256": "EC6813553B1238001DD92B5B253A7858E2C4927BA4B04D9A46319F1D80E382AC",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4Origin.Tests.ps1",
+      "bytes": 1316,
+      "sha256": "014F1ED3EC14327095A971A3518464C96FFDBD79DB9DFFA42EC15D6324E13B44",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4RetainedHandleOffline.Tests.ps1",
+      "bytes": 1891,
+      "sha256": "8864B1F73BEEB0FDFD6B623952CE544648766FDE06502F47B23CD4E696E60725",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4Snapshot.Tests.ps1",
+      "bytes": 1599,
+      "sha256": "851B51D49AAB49DBB56ED473993C088FA19D36D63E03132DC35F57DA5E1E4BDF",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4SyntheticViolation.Tests.ps1",
+      "bytes": 1862,
+      "sha256": "F085A875CED22710DEFCF842538F606546E4CEB13F8AA03859DB15E0B60FE5D2",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4UntrustedOwner.Tests.ps1",
+      "bytes": 1026,
+      "sha256": "7D6C8A7882734A158F6F8ADD94545056247B02371A8D94AE0A90E5F8E9ECD81F",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.Tests.ps1",
+      "bytes": 4957,
+      "sha256": "068AA38BB3106F33B04C4FD0E926581BAEABAF13BE95DC547D18065269C7A314",
+      "integration": "REUSED_BYTE_EXACT"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinatorConcurrency.Tests.ps1",
+      "bytes": 5658,
+      "sha256": "B07C62BCB68FC8F9B90ED4EC041A1A8518AADACD27E033788D1BF5B62083B8BA",
+      "integration": "REUSED_BYTE_EXACT"
+    }
+  ],
+  "obsoleteAtomicPs1": "NOT_PORTED; current canonical Atomic.cs/loader retained and extended only with original retained-handle inspector/close lock",
+  "raceModel": "Original unchanged reference executed; SIMULATED_CAPACITY_OVERSUBSCRIBED_129 RED retained, model classification unchanged",
+  "wholesaleMerge": false
+}

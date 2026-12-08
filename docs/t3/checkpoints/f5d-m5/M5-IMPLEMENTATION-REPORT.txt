@@ -1,0 +1,21 @@
+M5_F01_F02_SOURCE_INTEGRATION_VERIFIED_OFFLINE
+BASELINE=012ae3d95b6281c9298b195725d43fa113d557b6
+BRANCH=dev/v0.8.0-t3-m5-f01-f02 (isolated successor; original integration branch preserved)
+PREPARATION_REFERENCE=d3b837fc75754c388586b4f922fab2af6b679223;preserved unchanged;no wholesale merge
+APPROVED_PROPOSAL_SHA256=8DBB8A287063D65C9E3B89977D9F3D28E819F62B55FB966829973DBBBA18B9FF
+F01_SOURCE=Original coordinator/reservation/publication/reader and manager injection implemented;verified offline
+F02_SOURCE=Retained original owner/launcher/process/token checks, copied/synthetic/wrong-origin rejection and original operation association implemented;verified offline
+F01_F02_AUTHENTIC_LIVE=UNVERIFIED;no genuine native activation/protected operation campaign
+ORIGINAL_NATIVE_READ=UNVERIFIED;INDEPENDENT_OBSERVATION_MISSING;M6 genuine producer/context composition remains required
+VERIFICATION=48applicable component groups reconciled green after one targeted ported-test compatibility repair;additional M5 partial-write fault passes. M5 integration19groups165assertions/all15scenarios;source26assertions;copied-finalizer22assertions;partial-write8assertions;native-denial checks pass. Existing core30,v234/2304,v116,adapter24/171+faults,M1-M4,claim,authority,receipt,loader/production guards pass.
+PROJECT=61files;1260tests passed;1skipped;typecheck/build passed
+COMPILE_PARSE=24product standalone compile;208PowerShell parse/0errors;zeroM5public product exports;strict combined M4/M3/M2/canonical and coordinator identity
+INITIAL_FAILURES_PRESERVED=missing source/API/reader;source pending-cleanup leak;ported rename cleanup omission;manager hook missing argument;third-only adverse observation loss;old B2 unconditional-abort literal; sandbox ancestor reads;private resource observer field/property error
+REPAIRS=Original pending abort after cleanup;restored exact historical rename list;original coordinator passed to test hook;third observation captured separately before rejection;ported B2 AST guard checks without dropping original behavioral assertions;private observer fixed;security checks retained outside sandbox
+RESOURCE=Three actual disposable trials;5,283,206 charged bytes including1,060,442source reservation;all charges retained after cleanup;coordinator active/pending0;no eviction/truncation. Native parser/JSON copies and installation-wide heap/handle/recovery/timing policy remain PENDING_PS.
+EVIDENCE_LIMITS=Seeded logical registries/fake retained inspector in copied-finalizer tests are explicitly untrusted algorithm evidence. Actual partial write is disposable same-user only. Independent source/static+raw evidence review is separate from independently rerun tests. No authentic production producer status conferred.
+HISTORICAL_RACE=Original unchanged reference reproduced SIMULATED_CAPACITY_OVERSUBSCRIBED_129 RED;classification preserved
+FROZEN_BASELINES=R9 archive rehashed exact8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902;all26pins rehashed;earlier checkpoint source/docs/evidence preserved except listed scoped current-source extensions
+PUBLICATION=After independent review;exact commit/remote identity and four standard CI outcomes recorded in external private delivery receipt to avoid self-reference
+NEXT_AUTHORIZED_ACTION=Owner review of the updated bounded M6 source/dependency assessment;no automatic M6 or M7 work
+WA=PENDING;IA=PENDING;PS=PENDING;PRODUCTION_AUTHORITY=NOT_PROVISIONED;AUTHENTIC_RECEIPT_PRODUCERS=NOT_IMPLEMENTED;PRODUCTION_CONTEXT_ISSUER=NOT_IMPLEMENTED;PRODUCTION_INTEGRATION=HOLD;FIX005=BLOCKED;FIX006=INCOMPLETE;NATIVE_EXECUTION=HOLD;LIVE=UNVERIFIED;T3_ACCEPTANCE=HOLD;RELEASE=NOT_AUTHORIZED

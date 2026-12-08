@@ -16,6 +16,10 @@ public static class EtherPhaseANative {
     private static extern bool GetTokenStatistics(IntPtr token, int kind, out TokenStatistics value, int length, out int returned);
     [DllImport("kernel32.dll", SetLastError=true)]
     private static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll", SetLastError=true)]
+    private static extern uint GetProcessId(IntPtr handle);
+    [DllImport("kernel32.dll", SetLastError=true)]
+    private static extern bool GetProcessTimes(IntPtr handle, out long creation, out long exit, out long kernel, out long user);
     public sealed class TokenRecord {
         public int pid;
         public string sid;
@@ -27,6 +31,36 @@ public static class EtherPhaseANative {
         public bool primary;
     }
     static string Format(Luid v) { return unchecked((uint)v.High).ToString("x8")+v.Low.ToString("x8"); }
+    // The caller retains ownership of the process handle. This method never closes it.
+    public static TokenRecord InspectRetainedHandle(IntPtr process, int expectedPid) {
+        if (process==IntPtr.Zero || expectedPid<=0) throw new InvalidOperationException("PROCESS_HANDLE_INVALID");
+        uint pid=GetProcessId(process);
+        if (pid==0 || pid!=(uint)expectedPid) throw new InvalidOperationException("PROCESS_IDENTITY_REJECTED");
+        long creation, exit, kernel, user;
+        if (!GetProcessTimes(process,out creation,out exit,out kernel,out user)) throw new InvalidOperationException("PROCESS_IDENTITY_QUERY_FAILED");
+        string createdAt=DateTime.FromFileTimeUtc(creation).ToString("o");
+        IntPtr token;
+        if (!OpenProcessToken(process,0x0008,out token)) {
+            int error=Marshal.GetLastWin32Error();
+            throw new InvalidOperationException(error==5 ? "PROCESS_TOKEN_OPEN_DENIED" : "PROCESS_TOKEN_OPEN_FAILED");
+        }
+        try {
+            int elevation, size;
+            if (!GetTokenInformation(token,20,out elevation,sizeof(int),out size)) throw new InvalidOperationException("PROCESS_TOKEN_QUERY_FAILED");
+            using (WindowsIdentity identity=new WindowsIdentity(token)) {
+                bool admin=false, standard=false;
+                foreach (IdentityReference group in identity.Groups) {
+                    if (String.Equals(group.Value,"S-1-5-32-544",StringComparison.Ordinal)) admin=true;
+                    if (String.Equals(group.Value,"S-1-5-32-545",StringComparison.Ordinal)) standard=true;
+                }
+                TokenRecord record=InspectTokenHandle(token);
+                record.pid=(int)pid; record.sid=identity.User.Value; record.admin=admin;
+                record.elevated=elevation!=0; record.standard=standard; record.createdAt=createdAt;
+                return record;
+            }
+        } catch (Win32Exception) { throw new InvalidOperationException("PROCESS_TOKEN_QUERY_FAILED"); }
+        finally { if (!CloseHandle(token)) throw new InvalidOperationException("TOKEN_INSPECTION_CLOSE_FAILED"); }
+    }
     public static TokenRecord InspectTokenHandle(IntPtr token) {
         TokenStatistics stats; int returned;
         if(token==IntPtr.Zero || !GetTokenStatistics(token,10,out stats,Marshal.SizeOf(typeof(TokenStatistics)),out returned)) throw new Win32Exception(Marshal.GetLastWin32Error());
