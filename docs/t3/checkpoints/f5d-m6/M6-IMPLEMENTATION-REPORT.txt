@@ -1,0 +1,20 @@
+M6_CONTEXT_DISPATCH_LIFECYCLE_COMPOSITION_VERIFIED_OFFLINE
+BASELINE=b55df60211137d49b5fa68c7a994f79517f2fabc
+BRANCH=dev/v0.8.0-t3-m6-context-lifecycle
+ADOPTED_ASSESSMENT_SHA256=03269476A843ED5FD15C33E1E89441043D8F81296062A8B5021042A6A814FC7B (exact assessment entry, not manifest-file digest)
+SOURCE=One original-controller offline context/typed result/lifecycle component, strict loader, focused/fault/loader tests, optional original M2/M3/M4 access guards. No second controller/admission authority/protocol redesign.
+VERIFICATION=Initial61applicable groups59pass+2private-wrapper false failures; successful void M1/M2 methods were incorrectly compared with0. Original assertions passed; corrected invocation helpers pass13/145 and25/487. All61 reconciled with actual targeted evidence, not a rewritten all-green historical run. Final affected M6 focused suite24groups242assertions/all15scenarios passed. Four copied-source faults:unknown-write10,caller-mutation6,cleanup-expiry7,uncertain-expiry4. Strict loader9cases pass.
+PROJECT=61files;1260tests passed;1skipped;typecheck/build passed
+COMPILATION=25product exact standalone compile;212PowerShell parse/0errors;zeroM6public product exports;strict same-assembly M6/M4/M3/M2/canonical+coordinator. Private compile printed M5 label is a presentation typo; actual source/JSON checks M6.
+DEMONSTRATED_REPAIRS=Lower cleanup mutation before rejection;lower verification bypass;mutable caller result decode/compare race;cleanup success after shared budget;mutable context clock restart extended eligibility;uncertain M1 cleanup expiry omitted. All initial RED and repaired evidence preserved.
+DEADLINES=Original start/effective deadline retained;actual past-deadline delivery rejected. Clock private with read-only elapsed ticks. Cleanup original decision and expiry facts separate; known completed cleanup can be recognized by later explicit reconciliation without erasing prior expiry.
+RESULTS=Original operation and later verification separate;unknown write count still no frame/Read digest;fixed220private result copy;one-shot typed acceptance is not application authorization. SecurityVerdict remains UNVERIFIED.
+RESOURCES=Three actual disposable trials retained existing5,283,206candidate charge after cleanup;no new pool/eviction;coordinator active/pending0. Production heap/native/installation-wide/recovery/concurrency/timing policy PENDING_PS.
+REVIEW=Independent source/static and raw evidence inspection;no independent test rerun;exact9source/test hashes recorded. Review snapshot left final project/artifact/publication/CI checks to implementer; final results in external receipt.
+PRODUCTION_CONTEXT_ISSUANCE=NOT_IMPLEMENTED;offline context is not production authority
+PRODUCTION_CAPABLE_GAP=Genuine native Stage2 source and approved final worker/factory/fixture/endpoint context are not joined into an activated production path. Actual approved worker, protected authority/host/principals/configuration, authentic fixture/acquisition sources and native original-operation provenance remain unavailable.
+ORIGINAL_NATIVE_READ=UNVERIFIED/INDEPENDENT_OBSERVATION_MISSING
+M7=NOT_STARTED;one consolidated F03/F04/D05 authorization proposal prepared;no persistence/WAL/final-verdict implementation
+PRESERVATION=All48prior remote heads checked before publication and preserved by normal successor workflow;R9 frozen archive and26pins rehashed;M1-M5 repairs,originalB2failure/correction,FIX006raceRED,legacy500msRED,LateAckINSUFFICIENT_EVIDENCE retained. Exact final remote readback/CI/archive in external delivery receipt.
+NEXT=Owner review of M7 authorization proposal and production/native dependency register;no automatic M7 implementation or production activation
+WA=PENDING;IA=PENDING;PS=PENDING;PRODUCTION_AUTHORITY=NOT_PROVISIONED;PRODUCTION_CONTEXT_ISSUER=NOT_IMPLEMENTED;AUTHENTIC_PRODUCTION_PROVENANCE=UNVERIFIED;PRODUCTION_INTEGRATION=HOLD;FIX005=BLOCKED;FIX006=INCOMPLETE;NATIVE_EXECUTION=HOLD;LIVE=UNVERIFIED;T3_ACCEPTANCE=HOLD;RELEASE=NOT_AUTHORIZED

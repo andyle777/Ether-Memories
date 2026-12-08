@@ -1,0 +1,27 @@
+{
+  "clientDate": "2026-12-09 Australia/Sydney",
+  "baseline": "b55df60211137d49b5fa68c7a994f79517f2fabc",
+  "branch": "dev/v0.8.0-t3-m6-context-lifecycle",
+  "authorization": "Bounded M6 offline source composition, reviewed successor publication; no M7 or production activation",
+  "assessment": {
+    "path": "../f5d-m5/M6-DEPENDENCY-ASSESSMENT.md",
+    "sha256": "03269476A843ED5FD15C33E1E89441043D8F81296062A8B5021042A6A814FC7B",
+    "qualification": "Owner value is the exact assessment document manifest entry, not the SHA256-MANIFEST.json file digest"
+  },
+  "priorRemoteHeads": 48,
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "AUTHENTIC_PRODUCTION_PROVENANCE": "UNVERIFIED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

@@ -90,6 +90,7 @@ namespace EtherMemories.PhaseA.M3 {
  internal static class M3OfflineCompositionMarker {internal const string Version="phasea-m3-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type CompositionType{get{return typeof(M3Composition);}}internal static Type M2InvocationType{get{return typeof(M2OfflineInvocation);}}}
 }
 public sealed partial class PhaseAIndependentControl {
+ partial void BeforeM3FinalContextCleanup(M3Composition resources,ref bool allow);
  partial void AfterM3CleanupForEvidence(M3Composition resources);
  partial void BeforeM3ResumeForEvidence(M3Composition resources);
  internal void BeforeM3ResumeEvidence(M3Composition resources){BeforeM3ResumeForEvidence(resources);}
@@ -118,7 +119,7 @@ public sealed partial class PhaseAIndependentControl {
  partial void BeforeM2CleanupForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.ResourcesReconciled)allow=false;BeforeM3FixtureCleanupForAttachment(composition,ref allow);}}
  partial void AfterM2CleanupForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Complete();AfterM3CleanupForEvidence(composition);}
  internal bool ReconcileM3Offline(M3Composition composition,int milliseconds){
-  if(milliseconds<1||milliseconds>5000)return false;bool ran;lock(gate){try{OwnM3(composition);if(composition.Finalized)return true;var owned=OwnM2(composition.Invocation);if(!composition.AttachmentComplete||owned.Phase=="RUNNING"||owned.Phase=="CLOSING"||owned.Phase=="RELEASED"||!m3Closing.Add(composition))return false;composition.BeginReconcile();ran=owned.Snapshot!=null;}catch{return false;}}
+  if(milliseconds<1||milliseconds>5000)return false;bool ran;lock(gate){try{OwnM3(composition);bool allow=true;BeforeM3FinalContextCleanup(composition,ref allow);if(!allow)return false;if(composition.Finalized)return true;var owned=OwnM2(composition.Invocation);if(!composition.AttachmentComplete||owned.Phase=="RUNNING"||owned.Phase=="CLOSING"||owned.Phase=="RELEASED"||!m3Closing.Add(composition))return false;composition.BeginReconcile();ran=owned.Snapshot!=null;}catch{return false;}}
   try{
    var watch=Stopwatch.StartNew();if(ran&&!WaitForFixedProcessWorker(composition.Invocation.Configuration.Worker.Worker,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}
    if(!composition.ReconcileModel(watch,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}bool allow=true;ReconcileM3Attachment(composition,ref allow);if(!allow){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}int left=PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds);if(left<1){composition.NoteCleanupExpiry();return false;}if(!ReconcileM2Offline(composition.Invocation,left)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}if(watch.ElapsedMilliseconds>=milliseconds){composition.NoteCleanupExpiry();return false;}return composition.Finalized;
