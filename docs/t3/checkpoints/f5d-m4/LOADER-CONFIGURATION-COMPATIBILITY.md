@@ -1,0 +1,5 @@
+# M4 strict loader and configuration compatibility
+
+Initialize-PhaseAM4OfflineTypes compiles22 fixed product files or validates38 selected same-assembly canonical/M1/M2/M3/M4 types, exact marker/type references and the three typed M4 controller signatures. It delegates existing M3/M2/canonical checks and permits no public M4 product type. Fresh, repeat, coexist, legacy-first, partial-feature, partial-core, duplicate-feature, duplicate-base and incompatible-marker cases pass. Exact standalone compilation and strict combined load also pass.
+
+Production release schema, M2 offline configuration, receipt encoding and wire layouts remain unchanged. The M4 entry accepts only the original M3 object and original supplied receipt object, with no path/image/script/command selection. A marker/type/checksum is compatibility evidence, not artifact/producer approval. Combined release tests retain native factory denial and operation launchcount0. No runtime pin, production configuration or final context is introduced.

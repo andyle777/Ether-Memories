@@ -1,0 +1,80 @@
+{
+  "is64BitProcess": true,
+  "limits": "Existing M3 accounting; fixed envelope reservations are engineering backpressure, not heap or installation-wide enforcement. Factory origin and original M2 parsed data preexist attachment. Native handles/strings/GC/process memory are distinct. Monitoring allocation deltas are block-granular; process handle counts include unrelated CLR/host activity. Managed disposal is not native CloseHandle error proof.",
+  "maximumRetainedM4SnapshotsPerTicket": 4,
+  "worstPairReservationBytes": 2097152,
+  "parserConcurrency": 1,
+  "runtime": "4.0.30319.42000",
+  "osVersion": "10.0.26300.0",
+  "fixedSnapshotReservationUnitBytes": 1048576,
+  "aggregateCandidateBytes": 16777216,
+  "trials": [
+    {
+      "allocatedBytesDelta": 3585112,
+      "trial": 1,
+      "seenAfterCleanup": 1,
+      "retainedHeapDeltaBytes": 331368,
+      "snapshotReservationBytes": 4194304,
+      "chargesAfterCleanup": 4222764,
+      "processHandleCountAfter": 560,
+      "chargedBytes": 4222764,
+      "encodedRetainedBytes": 14230,
+      "activeAfterCleanup": 0,
+      "processHandleCountDuring": 587,
+      "processHandleCountBefore": 571,
+      "heldFixtureDirectories": 10,
+      "processPeakWorkingSetBytes": 87117824
+    },
+    {
+      "allocatedBytesDelta": 1627192,
+      "trial": 2,
+      "seenAfterCleanup": 1,
+      "retainedHeapDeltaBytes": 25984,
+      "snapshotReservationBytes": 4194304,
+      "chargesAfterCleanup": 4222764,
+      "processHandleCountAfter": 565,
+      "chargedBytes": 4222764,
+      "encodedRetainedBytes": 14230,
+      "activeAfterCleanup": 0,
+      "processHandleCountDuring": 592,
+      "processHandleCountBefore": 576,
+      "heldFixtureDirectories": 10,
+      "processPeakWorkingSetBytes": 87117824
+    },
+    {
+      "allocatedBytesDelta": 1643576,
+      "trial": 3,
+      "seenAfterCleanup": 1,
+      "retainedHeapDeltaBytes": 26040,
+      "snapshotReservationBytes": 4194304,
+      "chargesAfterCleanup": 4222764,
+      "processHandleCountAfter": 565,
+      "chargedBytes": 4222764,
+      "encodedRetainedBytes": 14230,
+      "activeAfterCleanup": 0,
+      "processHandleCountDuring": 592,
+      "processHandleCountBefore": 576,
+      "heldFixtureDirectories": 10,
+      "processPeakWorkingSetBytes": 87117824
+    }
+  ],
+  "individualReceiptCeilingBytes": 1048576,
+  "classification": "OFFLINE_M4_ACCOUNTING_OBSERVATIONS_NOT_PS_APPROVAL",
+  "existingCountLimits": [
+    32,
+    128,
+    128
+  ],
+  "productionApproval": "PENDING_PS",
+  "automaticEviction": false,
+  "measurementSource": {
+    "classification": "Private read-only/reflection test observer; exact code/raw observations preserved in evidence archive",
+    "sha256": "E39027FD3BA45A9B1AC4101F146E9810420D850408BA860747FE571F64E6692B"
+  },
+  "preservedM3LargeParseObservation": {
+    "path": "docs/t3/checkpoints/f5d-m3/RESOURCE-OBSERVATIONS.json",
+    "sha256": "A676F7C8DDAD232C8AEEE5B6EB0C0BEBC1780D43C7CFEF677C4E008392F5D6EC",
+    "classification": "Historical M3 evidence preserved, not rerun or relabeled as fresh M4 measurements"
+  },
+  "additionalLimits": "Four1MiB fixed observation-envelope reservations cover retained factory/preflight/revalidation/follow-up records within original16MiB candidate scope; original2MiB pair reservation, one parser, count/copy caps and no eviction unchanged. This does not approve production heap, native-handle, recovery, timing or installation-wide enforcement."
+}

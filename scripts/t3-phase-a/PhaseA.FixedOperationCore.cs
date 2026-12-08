@@ -68,7 +68,9 @@ namespace EtherMemories.PhaseA.R16A {
   public readonly string IdentityAssurance="PATH_CONTENT_ONLY";
   internal CoreCleanupResult(string status,string reason){Status=status;Reason=reason;}
  }
- public sealed class FixedOperationCore : IDisposable {
+ public sealed partial class FixedOperationCore : IDisposable {
+  partial void OnDisposableCreatedForAttachment();
+  partial void BeforeDisposableCleanupForAttachment();
   public const int MaxFixtureBytes=4096;
   static readonly string[] ids={"READ_PROTECTED_AUTHORIZED","CREATE_COMMITTED_AUTHORIZED","READ_COMMITTED_AUTHORIZED","READ_PROTECTED_DENIED","OVERWRITE_PROTECTED_DENIED","CREATE_REJECTED_DENIED","DELETE_PROTECTED_DENIED","RENAME_PROTECTED_DENIED","READ_CONTROL_PERMISSIVE","OVERWRITE_PROTECTED_AUTHORIZED_CONTROL","OVERWRITE_CONTROL_PERMISSIVE","CREATE_AUTHORIZED_PROBE","CREATE_CONTROL_PROBE","DELETE_CONTROL_PERMISSIVE","RENAME_CONTROL_PERMISSIVE"};
   static readonly string[] files={"protected/original.bin","protected/committed.bin","protected/rejected.bin","protected/original.bin.renamed","control/original.bin","protected/witness-authorized.bin","control/witness-permissive.bin","control/original.bin.renamed"};
@@ -77,6 +79,7 @@ namespace EtherMemories.PhaseA.R16A {
   readonly long rootCreated,parentCreated;
   bool cleaned;
   public static string[] ScenarioIds {get{return (string[])ids.Clone();}}
+  internal static string[] FixedInventoryForAttachment {get{return (string[])files.Clone();}}
   internal string Root {get{return root;}}
   public string FixtureId {get{return fixtureId;}}
   sealed class BoundaryException:Exception {internal readonly string Code;internal BoundaryException(string code){Code=code;}}
@@ -85,7 +88,7 @@ namespace EtherMemories.PhaseA.R16A {
    parent=ownerParent;root=ownedRoot;fixtureId=id;
    Directory.CreateDirectory(root);Directory.CreateDirectory(Path.Combine(root,"protected"));Directory.CreateDirectory(Path.Combine(root,"control"));
    parentCreated=Directory.GetCreationTimeUtc(parent).Ticks;rootCreated=Directory.GetCreationTimeUtc(root).Ticks;
-   WriteSeed("protected/original.bin","ether-phase-a-synthetic");WriteSeed("control/original.bin","ether-phase-a-control");
+   WriteSeed("protected/original.bin","ether-phase-a-synthetic");WriteSeed("control/original.bin","ether-phase-a-control");OnDisposableCreatedForAttachment();
   }
   public static FixedOperationCore CreateDisposable() {
    string temp=Path.GetFullPath(Path.GetTempPath());CheckAncestors(temp);
@@ -251,6 +254,7 @@ namespace EtherMemories.PhaseA.R16A {
      CheckRoot();
      foreach(string entry in Directory.EnumerateFileSystemEntries(parent))
       if(!String.Equals(entry,root,StringComparison.Ordinal))throw new BoundaryException("UNEXPECTED_ENTRY");
+     BeforeDisposableCleanupForAttachment();
      // Preflight the whole closed tree before deleting any entry. No recursion.
      foreach(string d in new[]{"","protected","control"}) {
       string dir=d==""?root:Path.Combine(root,d);

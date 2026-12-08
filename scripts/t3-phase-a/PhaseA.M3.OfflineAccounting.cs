@@ -7,15 +7,16 @@ using EtherMemories.PhaseA.R16C3B;
 // No installation authority, production coordinator, eviction or heap bound.
 namespace EtherMemories.PhaseA.M3 {
  internal sealed class M3AccountingSnapshot {
-  internal int Active,Seen,PendingAndCompleted;internal long ChargedBytes,EncodedRetainedBytes,CopyBytes;internal bool ParseBusy;
+  internal int Active,Seen,PendingAndCompleted;internal long ChargedBytes,EncodedRetainedBytes,CopyBytes,ObservationReservationBytes;internal bool ParseBusy;
  }
  internal sealed class M3OfflineAccounting {
   internal const int IndividualBytes=1048576,PairBytes=2097152,CapacityBytes=16777216;
   internal readonly object Gate=new object();readonly Dictionary<object,M3ReceiptTicket> tickets=new Dictionary<object,M3ReceiptTicket>(new References());
-  long charged,encoded,copies;int active;bool parsing;
+  long charged,encoded,copies,observations;int active;bool parsing;
   sealed class References:IEqualityComparer<object>{public new bool Equals(object a,object b){return Object.ReferenceEquals(a,b);}public int GetHashCode(object o){return RuntimeHelpers.GetHashCode(o);}}
   internal M3ReceiptTicket Reserve(object original){lock(Gate){if(original==null||tickets.ContainsKey(original)||active>=32||tickets.Count>=128||charged>CapacityBytes-PairBytes)throw new InvalidOperationException("M3_OFFLINE_CAPACITY_UNAVAILABLE");var t=new M3ReceiptTicket(this);tickets.Add(original,t);charged+=PairBytes;active++;return t;}}
-  internal M3AccountingSnapshot Snapshot(){lock(Gate)return new M3AccountingSnapshot{Active=active,Seen=tickets.Count,PendingAndCompleted=tickets.Count,ChargedBytes=charged,EncodedRetainedBytes=encoded,CopyBytes=copies,ParseBusy=parsing};}
+  internal M3AccountingSnapshot Snapshot(){lock(Gate)return new M3AccountingSnapshot{Active=active,Seen=tickets.Count,PendingAndCompleted=tickets.Count,ChargedBytes=charged,EncodedRetainedBytes=encoded,CopyBytes=copies,ObservationReservationBytes=observations,ParseBusy=parsing};}
+  internal void ChargeFixedObservation(){Charge(IndividualBytes);observations+=IndividualBytes;}
   internal void Charge(long bytes){if(bytes<0||bytes>CapacityBytes||charged>CapacityBytes-bytes)throw new InvalidOperationException("M3_OFFLINE_BYTE_CAPACITY_UNAVAILABLE");charged+=bytes;}
   internal void ReturnTransient(long bytes){charged-=bytes;}
   internal void Adopted(int length){charged+=2L*length-PairBytes;encoded+=length;}
@@ -25,7 +26,8 @@ namespace EtherMemories.PhaseA.M3 {
   internal void EndParse(){lock(Gate){parsing=false;charged-=3L*IndividualBytes;}}
  }
  internal sealed class M3ReceiptTicket {
-  internal readonly M3OfflineAccounting Pool;byte[] fixture,acquisition;bool attempted,complete,fixtureCopy,acquisitionCopy;
+  internal readonly M3OfflineAccounting Pool;byte[] fixture,acquisition;bool attempted,complete,fixtureCopy,acquisitionCopy;int fixedObservations;
+  internal void ReserveFixedObservation(){lock(Pool.Gate){if(!Adopted||complete||fixedObservations>=4)throw new InvalidOperationException("M4_OBSERVATION_CAPACITY_UNAVAILABLE");Pool.ChargeFixedObservation();fixedObservations++;}}
   internal bool Adopted{get{return fixture!=null&&acquisition!=null;}}
   internal M3ReceiptTicket(M3OfflineAccounting pool){Pool=pool;}
   internal void Adopt(OfflineReceipt first,OfflineReceipt second){lock(Pool.Gate){if(attempted||first==null||second==null)throw new InvalidOperationException("M3_OFFLINE_RECEIPTS_UNAVAILABLE");attempted=true;

@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-08 Australia/Sydney",
+  "source": "Current owner M4 request attachment",
+  "sourceSha256": "6F9725E5F9656D13FFFC56EFAD09B6AB517751815BE6CEC7BB4A5A7B8225EF1B",
+  "baseline": "b5108ba2621ffc29aa676545584b0999f6957f42",
+  "acknowledged": "M3_FACTORY_RESOURCE_COMPOSITION_VERIFIED_OFFLINE",
+  "authorized": "M4_BOUNDED_OFFLINE_SOURCE_AND_REVIEWED_PUBLICATION",
+  "M5": "PROPOSAL_ONLY; NO_AUTOMATIC_IMPLEMENTATION_OR_FIX006_PORT_MERGE",
+  "resourceApproval": "Existing candidate configuration preserved; new M4 retained-observation envelope charging is engineering backpressure within same16MiB scope, not production heap/headroom/install-wide approval",
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "AUTHENTIC_RECEIPT_PRODUCERS": "NOT_IMPLEMENTED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

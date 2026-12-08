@@ -1,0 +1,147 @@
+{
+  "baseline": "b5108ba2621ffc29aa676545584b0999f6957f42",
+  "algorithm": "SHA-256",
+  "scope": "Exact final changed source/test/document bytes excluding this manifest to avoid self-reference; publication identity and manifest hash recorded in external delivery receipt",
+  "files": [
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/ADOPTED-REQUIREMENT-DEPENDENCIES.json",
+      "bytes": 19218,
+      "sha256": "BFF2BAD4864545CEC5C4BBEE2DB60231746BB7B18ED56EECC10F6D20217BB0ED"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/CHANGED-FILES.json",
+      "bytes": 3782,
+      "sha256": "5AA2210A61709082A62448E44E03743C72EC933093E974DB124162FC23A24BF1"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/IMPLEMENTATION-PLAN.md",
+      "bytes": 5585,
+      "sha256": "0995381DA014F2DD4B6F7F1F078054D3E65846CD996EB450A798C8E3841E4D4E"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/IMPLEMENTED-BOUNDARIES.md",
+      "bytes": 3511,
+      "sha256": "B36213EF0574E8124B1F3C21E5A95923C1AE744D1647B550F6411115E50ED40D"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/INDEPENDENT-REVIEW.md",
+      "bytes": 23573,
+      "sha256": "EA46F22498825E2C869D27A50586FB8197816D2B74F88387A46FD5A292265DC6"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/LOADER-CONFIGURATION-COMPATIBILITY.md",
+      "bytes": 1018,
+      "sha256": "F0B17D2D1A7B1073D2D35A8F130792952B7E4A3DE6855E95646C9FC14CC328BB"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/M4-EXIT-CRITERIA-VERIFICATION.csv",
+      "bytes": 3561,
+      "sha256": "73D5C50E2D3EA1B54D708C7D42E4A85EEB8EF32514651102728047B45E1BFE17"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/M4-IMPLEMENTATION-REPORT.txt",
+      "bytes": 5498,
+      "sha256": "069929D94CA3CD82DAA9E40F9870A3C98D4DED871D5D550ACDB4FAC3A03B5569"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/M5-AUTHORIZATION-PROPOSAL.md",
+      "bytes": 7675,
+      "sha256": "8DBB8A287063D65C9E3B89977D9F3D28E819F62B55FB966829973DBBBA18B9FF"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/OFFICIAL-TECHNICAL-REFERENCES.md",
+      "bytes": 1632,
+      "sha256": "23A3400BBFFA03C8FEF0F9417A6D35121CF96912956271C3CAF8FB3834102EAF"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/OWNER-DECISION-RECORD.json",
+      "bytes": 1116,
+      "sha256": "D6F9BD0E6EA3AFDEA12B7CF8D5DF5D7022577AA3D554A9BE15973F2BF3D20429"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/PRESERVATION.json",
+      "bytes": 6515,
+      "sha256": "4DE362F9F456745E47E0AEB31B619A7485E22B8AEA0F2F5B85688656FBB494C9"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/README.md",
+      "bytes": 1625,
+      "sha256": "76609905EF653D31D2E3ECD9AD64998470AB13952931AA355931AB53657D092B"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/RESOURCE-OBSERVATIONS.json",
+      "bytes": 3423,
+      "sha256": "C8EE61CA22EF0FBE8BB63EC26AC348EE44A40E2794523F40546409FAEFB35AA5"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/SOURCE-REFERENCE-HASHES.json",
+      "bytes": 7768,
+      "sha256": "239F39494815B16CC81D99F86FB8B32A38AFAF4D98D2447FC5AC0D7B5A18FF40"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m4/VERIFICATION-RESULTS.json",
+      "bytes": 11302,
+      "sha256": "550502607013FB7E72B07387CC0073517E96AAFE3B474CFA41F714765E90D303"
+    },
+    {
+      "path": "docs/t3/checkpoints/lineage/M4-fixture-association-source-tests.patch",
+      "bytes": 82509,
+      "sha256": "752735B54E31912EAEC52301A352B031C6B7B1202C50A7D60F557744DE86F84D"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "bytes": 18585,
+      "sha256": "7301F334072992C8FF428990AE41AA690DEF65717AAB27FDACE83CAD5FB7A269"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "bytes": 6087,
+      "sha256": "0D90F57B3D22076F75F24F19AE319D11A6AE687E13F2B8AF4D7A9A63055ED2F3"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs",
+      "bytes": 17488,
+      "sha256": "8D404B32C015ED9A42CA5CB4592434392EE2BB5C02B7DD0D783BD42BC631678B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.CoreOrigin.cs",
+      "bytes": 10257,
+      "sha256": "B75CA5D4B6927E02A0B2B12398EF9E5E3106CAFF22C44003449D7157CF154F67"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Faults.Tests.ps1",
+      "bytes": 4125,
+      "sha256": "46E9AAADDE9685FA1692239DF70C0B743F0061C431F45B8497D38FBA9ED62A43"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Filesystem.Tests.ps1",
+      "bytes": 965,
+      "sha256": "8EF231C535CD98B6665C94ABC960937F6F73F3BCA6C8E54258B8AE4C5652AB2B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs",
+      "bytes": 12233,
+      "sha256": "54312D23FB40B6D40886C8E4613085EBFD88E489CB649AA72E4F96394187DD78"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Loader.Tests.ps1",
+      "bytes": 4473,
+      "sha256": "07BFA3905325A23188BBEE7780FB5FB3F95C024DEA805FE1A2324DFC6044629C"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.OfflineLoader.ps1",
+      "bytes": 5204,
+      "sha256": "E3513E38F6D629E949141213FB034DF9D4D962EBAD588F1FBCD0BD16C8AD0D56"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Tests.cs",
+      "bytes": 26217,
+      "sha256": "7731B29DF89212C5173EA05D399DA80A5F9609837E66707E5BEC0D88C2247614"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Tests.ps1",
+      "bytes": 1217,
+      "sha256": "0833BFADBDF5AFCA90D570AAD2EB8745D909EF466F3CF097D3B4B37FF22ABC7C"
+    }
+  ]
+}

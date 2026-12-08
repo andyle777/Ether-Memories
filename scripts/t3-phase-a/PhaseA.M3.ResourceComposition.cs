@@ -45,6 +45,8 @@ namespace EtherMemories.PhaseA.M3 {
   internal void BeginReconcile(){cleanupAttempted=true;} // Set only with original controller gate held, before any wait.
   internal bool ResourcesReconciled{get{return cleanupComplete;}}internal M2BoundObservation Observation{get{lock(sync)return observation;}}
   internal M3Composition(PhaseAIndependentControl manager,M2OfflineInvocation invocation,M3OfflineFault fault){Manager=manager;Invocation=invocation;backend=new M3OfflineBackend(fault);preparationRelease=new ManualResetEvent(fault!=M3OfflineFault.PausePreparation);}
+  internal void ParseFixtureForAttachment(EtherMemories.PhaseA.R16C3B.OfflineReceipt receipt){if(!attachmentComplete||ticket==null||!Object.ReferenceEquals(receipt,Invocation.Data.Fixture))throw new InvalidOperationException("M4_ORIGINAL_RECEIPT_UNAVAILABLE");using(var parse=ticket.Pool.BeginParse(ticket)){if(!parse.ValidateFixture())throw new InvalidOperationException("M4_FIXTURE_PARSE_FAILED");}}
+  internal void ReserveFixtureObservation(){if(!attachmentComplete||ticket==null)throw new InvalidOperationException("M4_ORIGINAL_TICKET_UNAVAILABLE");ticket.ReserveFixedObservation();}
   internal void AttachAccounting(M3OfflineAccounting accounting){try{ticket=accounting.Reserve(Invocation);ticket.Adopt(Invocation.Data.Fixture,Invocation.Data.Acquisition);ready=true;phase="PREPARED_OFFLINE";}catch{phase="CAPACITY_OR_RECEIPT_UNRESOLVED";}finally{attachmentComplete=true;}}
   void Current(){Invocation.Preparation.RequireCurrent();if(cancel||!ready||cleanupAttempted)throw new InvalidOperationException("M3_PREPARATION_NOT_ELIGIBLE");}
   internal void Prepare(){
@@ -87,6 +89,13 @@ namespace EtherMemories.PhaseA.M3 {
  internal static class M3OfflineCompositionMarker {internal const string Version="phasea-m3-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type CompositionType{get{return typeof(M3Composition);}}internal static Type M2InvocationType{get{return typeof(M2OfflineInvocation);}}}
 }
 public sealed partial class PhaseAIndependentControl {
+ partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow);
+ partial void BeforeM3PrepareForAttachment(M3Composition resources);
+ partial void AfterM3PrepareForAttachment(M3Composition resources);
+ partial void AfterM3OriginalForAttachment(M3Composition resources,M2BoundObservation observed);
+ partial void BeforeM3PublishForAttachment(M3Composition resources,ref bool allow);
+ partial void ReconcileM3Attachment(M3Composition resources,ref bool allow);
+ partial void BeforeM3FixtureCleanupForAttachment(M3Composition resources,ref bool allow);
  readonly Dictionary<M2OfflineInvocation,M3Composition> m3Resources=new Dictionary<M2OfflineInvocation,M3Composition>();
  readonly HashSet<M3Composition> m3Closing=new HashSet<M3Composition>();
  M3Composition OwnM3(M3Composition composition){M3Composition original;if(composition==null||!Object.ReferenceEquals(composition.Manager,this)||!m3Resources.TryGetValue(composition.Invocation,out original)||!Object.ReferenceEquals(composition,original))throw new InvalidOperationException("M3_ORIGINAL_OWNER_INVALID");return original;}
@@ -98,17 +107,17 @@ public sealed partial class PhaseAIndependentControl {
  internal M3ResourceSnapshot ReadM3Offline(M3Composition composition){lock(gate)OwnM3(composition);return composition.Snapshot();}
  internal void CancelM3Offline(M3Composition composition){lock(gate)OwnM3(composition);composition.Cancel();}
  internal void SignalM3Offline(M3Composition composition,M3OfflineSignal signal){lock(gate)OwnM3(composition);composition.Signal(signal);}
- partial void BeforeM2CoreForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Prepare();}
- partial void BeforeM2RunForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)&&(!composition.CanStart||m3Closing.Contains(composition)))allow=false;}
- partial void AfterM2CoreForComposition(M2OfflineInvocation invocation,M2BoundObservation observation){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition))composition.ActualReturn(observation);}
- partial void BeforeM2PublicationForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)&&!composition.CanPublish)allow=false;}
- partial void BeforeM2CleanupForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)&&!composition.ResourcesReconciled)allow=false;}
+ partial void BeforeM2CoreForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;BeforeM3PrepareForAttachment(composition);composition.Prepare();AfterM3PrepareForAttachment(composition);}
+ partial void BeforeM2RunForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.CanStart||m3Closing.Contains(composition))allow=false;BeforeM3RunForAttachment(composition,ref allow);}}
+ partial void AfterM2CoreForComposition(M2OfflineInvocation invocation,M2BoundObservation observation){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){composition.ActualReturn(observation);AfterM3OriginalForAttachment(composition,observation);}}
+ partial void BeforeM2PublicationForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.CanPublish)allow=false;BeforeM3PublishForAttachment(composition,ref allow);}}
+ partial void BeforeM2CleanupForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.ResourcesReconciled)allow=false;BeforeM3FixtureCleanupForAttachment(composition,ref allow);}}
  partial void AfterM2CleanupForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Complete();}
  internal bool ReconcileM3Offline(M3Composition composition,int milliseconds){
   if(milliseconds<1||milliseconds>5000)return false;bool ran;lock(gate){try{OwnM3(composition);if(composition.Finalized)return true;var owned=OwnM2(composition.Invocation);if(!composition.AttachmentComplete||owned.Phase=="RUNNING"||owned.Phase=="CLOSING"||owned.Phase=="RELEASED"||!m3Closing.Add(composition))return false;composition.BeginReconcile();ran=owned.Snapshot!=null;}catch{return false;}}
   try{
    var watch=Stopwatch.StartNew();if(ran&&!WaitForFixedProcessWorker(composition.Invocation.Configuration.Worker.Worker,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}
-   if(!composition.ReconcileModel(watch,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}int left=PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds);if(left<1){composition.NoteCleanupExpiry();return false;}if(!ReconcileM2Offline(composition.Invocation,left)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}if(watch.ElapsedMilliseconds>=milliseconds){composition.NoteCleanupExpiry();return false;}return composition.Finalized;
+   if(!composition.ReconcileModel(watch,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}bool allow=true;ReconcileM3Attachment(composition,ref allow);if(!allow){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}int left=PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds);if(left<1){composition.NoteCleanupExpiry();return false;}if(!ReconcileM2Offline(composition.Invocation,left)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}if(watch.ElapsedMilliseconds>=milliseconds){composition.NoteCleanupExpiry();return false;}return composition.Finalized;
   }finally{lock(gate)m3Closing.Remove(composition);}
  }
 }
