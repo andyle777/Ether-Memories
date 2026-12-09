@@ -1,0 +1,91 @@
+{
+  "baseline": "61d32b18ff1aa07c85de2656095bb121a428cb34",
+  "scope": "Documentation only. No source/test/runtime/configuration changes. This inventory lists all other new documents except this inventory and SHA256SUMS.txt to avoid self-reference. The SHA256SUMS manifest includes this inventory and excludes itself.",
+  "sourceTestPatch": null,
+  "files": [
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/BOUNDED-IMPLEMENTATION-PLAN.md",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 9500,
+      "sha256": "21AE702F441E38ABB0B1928A96485EF85083B9FC8D87173D4032E73F3C8413EB"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/DURABLE-EVIDENCE-CONTRACT-OWNER-REVIEW.md",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 34192,
+      "sha256": "42C7CB18C388DBF55A81697E256EF24D165F19CE0D6198B56A4D8B6BF4F7DC3D"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/EXISTING-COMPONENT-REVIEW.md",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 4831,
+      "sha256": "21C01015C6AAEC79DDD52A94A76C972387D4413F8D81E2BCA98F333FBB0A0D9E"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/EXIT-CRITERIA.csv",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 2931,
+      "sha256": "88DD079B537882130636947448004030C9B7F650294CA4FFD34CD7C0398B4BE0"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/INDEPENDENT-REVIEW.md",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 3163,
+      "sha256": "A06C72D989FF8F0A119E11C09443492F78DD35A5CBF002D56ECCC7F891F18C54"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/M7-IMPLEMENTATION-REPORT.txt",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 1877,
+      "sha256": "779A8D7474A15F054E171381402800661241F414BB5512868571C822C7B45D7A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/M8-REMAINING-DEPENDENCIES.md",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 3886,
+      "sha256": "56F1D379D3C1F23A432FAC2A3A9723737ACAB386A0EE25DF93A25C6437546A2C"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/OBSERVATION-MAPPING.csv",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 5489,
+      "sha256": "1CE0A3C77B1950C05F39D3483DEF012F0B94141A682ABAB031A9A96CF87568E8"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/OFFICIAL-REFERENCES.md",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 2201,
+      "sha256": "B26CB949AFDED5FC0BC5573E722CB59498D660372FF63D42E800CE08649ACFFD"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/OWNER-DECISION-REGISTER.md",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 3707,
+      "sha256": "02847BD40738B232F25F9BED4158E02664C2A4DF2DB7570F9A9205EF57D02474"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/README.md",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 2006,
+      "sha256": "AC6D8126AB9F0F5EEEF4716E532DC88C2A1BFB5C1A2BE23026944136F40E82C6"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/RESOURCE-RETENTION-ASSESSMENT.md",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 4121,
+      "sha256": "22BBC9B3F4E348E8218A764C77721ED1D246108B33872F1EC7F14DCE2381EAD5"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/SOURCE-PRESERVATION.json",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 9368,
+      "sha256": "0C95538EA6FEBE965130292F0BFB4A3C4A9BD95710D0217F822175CB99A00EB6"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m7/VERIFICATION.json",
+      "change": "ADDED_DOCUMENTATION",
+      "bytes": 2358,
+      "sha256": "C58D3ECD37C4FF491E24921CA1133C74C43748F81B30BC75F0913E6F521AD14E"
+    }
+  ]
+}
