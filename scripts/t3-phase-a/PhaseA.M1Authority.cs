@@ -81,6 +81,7 @@ namespace EtherMemories.PhaseA.M1 {
   readonly List<M1Opened> held;readonly FileStream profile,authority,metadata;readonly byte[] profileBytes,authorityBytes,metadataBytes;
   readonly M1Opened root;bool disposed;
   internal readonly string Installation,HostBindingId,RootPath,AuthoritySha256;
+  internal string ProfileSha256{get{using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(profileBytes)).Replace("-","").ToLowerInvariant();}}
   internal readonly bool ProductionAuthorityVerified=false,ProtectionVerified=false;
   private M1AuthorityLease(List<M1Opened> owned,M1Opened store,FileStream profileStream,FileStream authorityStream,FileStream metadataStream,byte[] p,byte[] a,byte[] m,OfflineValidatedAuthorityData data){held=owned;root=store;profile=profileStream;authority=authorityStream;metadata=metadataStream;profileBytes=p;authorityBytes=a;metadataBytes=m;Installation=data.ExpectedInstallationId;HostBindingId=data.HostBindingId;RootPath=data.CanonicalRoot;using(var sha=SHA256.Create())AuthoritySha256=BitConverter.ToString(sha.ComputeHash(a)).Replace("-","").ToLowerInvariant();lock(registryGate)issued.Add(this);}
   static byte[] Read(FileStream file,int max){file.Position=0;byte[] bytes=new byte[max+1];int count=0,n;while(count<bytes.Length&&(n=file.Read(bytes,count,bytes.Length-count))>0)count+=n;if(count==0||count>max)throw new M1Failure("AUTHORITY_RECORD_SIZE_INVALID");Array.Resize(ref bytes,count);return bytes;}

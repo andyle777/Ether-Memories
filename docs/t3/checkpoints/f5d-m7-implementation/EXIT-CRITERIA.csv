@@ -1,0 +1,12 @@
+Requirement,Criterion,Evidence,Disposition
+R11-F03,Exact signed source publication/canonical/signature/closed schema,format29; publication7; current claim and source freeze repairs,VERIFIED_OFFLINE
+R11-F03,Independent public-only verifier process and expected inventory,restart14; Stage2; unknown write; recovery close,VERIFIED_OFFLINE
+R11-F03,Tamper/replay/substitution/missing/duplicate/rollback/oversize rejection,format/fault/restart/review/loader campaigns,VERIFIED_OFFLINE
+R11-F03,Capacity/concurrency/retained IO and create-once ownership,fault12; review8; resource3; shared M3 accounting,VERIFIED_OFFLINE
+R11-F04,Adverse survives cleanup exception/interruption/later cleanup/restart,fault/restart/recovery-close campaigns; original bytes retained,VERIFIED_OFFLINE
+D05,FAIL never overwritten by later successful cleanup,signed offline floor retained; exact existing final.v1 untouched,VERIFIED_OFFLINE_NOT_PRODUCTION
+R16C1,Unknown write count has no frame/zero or Read digest invention,copied actual write-then-throw plus independent reader; original regressions,VERIFIED_OFFLINE
+Compatibility,M1-M6/protocols/receipts/claims/denial/project,62 groups; combined M1-M6;27 product compile;224 PS parse;61 files1260 tests1skip,PASS
+Resources,Observed costs and unchanged bounds,three trials; fault file observations; PS remains pending,MEASURED_OFFLINE
+Authentic provenance,Production issuer/key/source/authority/native Read,NOT_PROVISIONED / NOT_IMPLEMENTED / UNVERIFIED,OUTSIDE_CURRENT_AUTHORIZATION
+M7 exit,Implementation/restart/applicable regressions/review dispositions,"actual source patch, preserved original review plus RED/GREEN corrections",M7_F03_F04_D05_DURABLE_EVIDENCE_VERIFIED_OFFLINE

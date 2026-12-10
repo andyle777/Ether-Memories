@@ -25,6 +25,14 @@ namespace EtherMemories.PhaseA.M3 {
   internal void Completed(){active--;}
   internal M3ParseLease BeginParse(M3ReceiptTicket ticket){lock(Gate){if(ticket==null||!Object.ReferenceEquals(ticket.Pool,this)||!ticket.Adopted||parsing)throw new InvalidOperationException("M3_OFFLINE_PARSE_UNAVAILABLE");Charge(3L*IndividualBytes);parsing=true;return new M3ParseLease(this,ticket);}}
   internal void EndParse(){lock(Gate){parsing=false;charged-=3L*IndividualBytes;}}
+  internal M3EvidenceWork BeginEvidenceWork(long maximum){lock(Gate){if(parsing||maximum<1)throw new InvalidOperationException("M7_SHARED_PARSE_OR_IO_CAPACITY_UNAVAILABLE");Charge(maximum);parsing=true;return new M3EvidenceWork(this,maximum);}}
+  internal void EndEvidenceWork(long reserved,long retained,bool completed){lock(Gate){if(completed){if(retained<0||retained>reserved)throw new InvalidOperationException("M7_RETENTION_ACCOUNTING_INVALID");charged-=reserved-retained;}parsing=false;}}
+ }
+ internal sealed class M3EvidenceWork:IDisposable {
+  readonly M3OfflineAccounting owner;readonly long reserved;long retained;bool completed,disposed;
+  internal M3EvidenceWork(M3OfflineAccounting owner,long reserved){this.owner=owner;this.reserved=reserved;}
+  internal void Complete(long bytes){if(disposed||completed||bytes<0||bytes>reserved)throw new InvalidOperationException("M7_RETENTION_ACCOUNTING_INVALID");retained=bytes;completed=true;}
+  public void Dispose(){if(disposed)return;disposed=true;owner.EndEvidenceWork(reserved,retained,completed);} // Uncertain allocations remain charged.
  }
  internal sealed class M3ReceiptTicket {
   internal readonly M3OfflineAccounting Pool;byte[] fixture,acquisition;bool attempted,complete,fixtureCopy,acquisitionCopy,sourceAttempted;int fixedObservations;

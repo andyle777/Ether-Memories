@@ -28,12 +28,12 @@ namespace EtherMemories.PhaseA.M1 {
   }
  }
  internal sealed class M1PrelaunchBinding {
-  internal readonly string EvidenceClass="OFFLINE_FILESYSTEM_PRELAUNCH_NOT_PRODUCTION",Installation,RunId,ClaimPath;
+  internal readonly string EvidenceClass="OFFLINE_FILESYSTEM_PRELAUNCH_NOT_PRODUCTION",Installation,RunId,ClaimPath,OriginalClaimSha256;
   internal readonly bool CanDispatch=false,CanCreateChild=false,ProductionAuthorityVerified=false;
   internal readonly M1Request Request;internal readonly M1Preparation Preparation;internal readonly M1AuthorityLease Lease;
   readonly byte[] nonce;
   internal byte[] Nonce{get{return (byte[])nonce.Clone();}}
-  private M1PrelaunchBinding(M1Request request,M1Preparation worker,M1AuthorityLease lease,string run,string path,byte[] reservationNonce){Request=request;Preparation=worker;Lease=lease;Installation=lease.Installation;RunId=run;ClaimPath=path;nonce=(byte[])reservationNonce.Clone();}
+  private M1PrelaunchBinding(M1Request request,M1Preparation worker,M1AuthorityLease lease,string run,string path,byte[] reservationNonce){Request=request;Preparation=worker;Lease=lease;Installation=lease.Installation;RunId=run;ClaimPath=path;OriginalClaimSha256=worker.OriginalClaimSha256;nonce=(byte[])reservationNonce.Clone();}
   internal static M1PrelaunchBinding Create(M1Request q,M1Preparation worker,M1AuthorityLease lease,string run,string path,byte[] nonce){return new M1PrelaunchBinding(q,worker,lease,run,path,nonce);}
  }
  internal sealed class M1Preparation:IPhaseAControlledWorker,IPhaseARetainedTransportWorker,IPhaseAControllerDecisionReceiver,IPhaseAControllerEntryReceiver,IPhaseAProcessDeadlineReceiver {
@@ -42,6 +42,7 @@ namespace EtherMemories.PhaseA.M1 {
   volatile M1PrelaunchBinding binding;volatile string status="NOT_STARTED";volatile bool terminal;int bound,authorizedThread;
   Stopwatch clock;long deadline;
   internal M1PrelaunchBinding Binding{get{return binding;}}internal string Status{get{return status;}}
+  internal string OriginalClaimSha256{get;private set;}
   internal M1Preparation(M1OfflineScope fixture,M1Request request){if(fixture==null||!fixture.Registered||request==null)throw new ArgumentException("OFFLINE_PREPARATION_INVALID");scope=fixture;Request=request;}
   internal bool Bind(PhaseAIndependentControl owner,PhaseAIndependentControl.M1Reservation original){if(owner==null||original==null||Interlocked.CompareExchange(ref bound,1,0)!=0)return false;manager=owner;reservation=original;return true;}
   void IPhaseAProcessDeadlineReceiver.SetProcessDeadline(Stopwatch original,long end){clock=original;deadline=end;}
@@ -55,6 +56,7 @@ namespace EtherMemories.PhaseA.M1 {
     string name=M1ClaimIdentity.Name(acquired.Installation,Request.Experiment,Request.Attempt);string path=Path.Combine(acquired.RootPath,name);string sid=WindowsIdentity.GetCurrent().User.Value;
     byte[] body=OfflineClaimBodyCodec.Serialize(acquired.Installation,Request.Experiment,Request.Attempt,reservation.RunId,sid,Request.Scenario);
     using(var claim=acquired.CreateClaim(name,RequireCurrent)){M1ClaimIo.Complete(claim,body,()=>claim.Flush(true));}
+    using(var hash=SHA256.Create())OriginalClaimSha256=BitConverter.ToString(hash.ComputeHash(body)).Replace("-","").ToLowerInvariant();
     acquired.Revalidate(RequireCurrent);RequireCurrent();var result=manager.RegisterM1Binding(reservation,this,acquired,path);if(result==null)throw new M1Failure("MANAGER_CONTEXT_INVALID");binding=result;RequireCurrent();status="CONSUMED_OFFLINE_PRELAUNCH_ONLY";
    }catch(M1Failure e){status=e.Message;}catch(ArgumentException){status="AUTHORITY_INVALID";}catch{status="STORE_OR_CLAIM_UNVERIFIED";}
   }

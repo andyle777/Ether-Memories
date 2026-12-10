@@ -12,10 +12,10 @@ namespace EtherMemories.PhaseA.M5 {
  // authorization, native producer or security verdict is created here.
  internal sealed class M5EvidenceView {
   internal readonly string EvidenceClass="OFFLINE_ORIGINAL_SOURCE_ASSOCIATION_NOT_NATIVE",Status,AcquisitionCanonical;
-  internal readonly bool AuthenticProductionVerified=false;
+  internal readonly bool AuthenticProductionVerified=false,Aborted;
   internal readonly M2BoundObservation OriginalOperation;
   internal readonly M4Snapshot SubsequentVerification;
-  internal M5EvidenceView(string status,string acquisition,M2BoundObservation original,M4Snapshot later){Status=status;AcquisitionCanonical=acquisition;OriginalOperation=original;SubsequentVerification=later;}
+  internal M5EvidenceView(string status,bool aborted,string acquisition,M2BoundObservation original,M4Snapshot later){Status=status;Aborted=aborted;AcquisitionCanonical=acquisition;OriginalOperation=original;SubsequentVerification=later;}
  }
  internal sealed class M5OriginalBinding {
   internal readonly PhaseAIndependentControl Manager;internal readonly object Session,Epoch;
@@ -39,7 +39,7 @@ public sealed partial class PhaseAIndependentControl {
   try{if(!m5Coordinator.BindOriginalSource(reservation,this,worker,binding.OriginalRecord))throw new InvalidOperationException("M5_SOURCE_BIND_FAILED");binding.AcquisitionCanonical=attachment.Resources.RetainOriginalEvidenceSource();}
   catch{binding.Aborted=true;binding.Status="SOURCE_RESERVATION_FAILED_RETAINED";m5Coordinator.AbortEvidence(reservation);throw;}return binding;
  }}
- internal M5EvidenceView ReadM5Offline(M5OriginalBinding binding,OfflineReceipt fixture,OfflineReceipt acquisition){lock(gate){OwnM5(binding);if(!Object.ReferenceEquals(binding.Fixture,fixture)||!Object.ReferenceEquals(binding.Acquisition,acquisition))throw new InvalidOperationException("M5_ORIGINAL_RECEIPT_REQUIRED");string snapshot=m5Coordinator.ReadOriginalEvidence(binding.Reservation,this,binding.Invocation.Configuration.Worker.Worker,binding.OriginalRecord);var later=binding.Attachment.View().Verification;return new M5EvidenceView(binding.Status,snapshot,binding.OriginalOperation,later);}}
+ internal M5EvidenceView ReadM5Offline(M5OriginalBinding binding,OfflineReceipt fixture,OfflineReceipt acquisition){lock(gate){OwnM5(binding);if(!Object.ReferenceEquals(binding.Fixture,fixture)||!Object.ReferenceEquals(binding.Acquisition,acquisition))throw new InvalidOperationException("M5_ORIGINAL_RECEIPT_REQUIRED");string snapshot=m5Coordinator.ReadOriginalEvidence(binding.Reservation,this,binding.Invocation.Configuration.Worker.Worker,binding.OriginalRecord);var later=binding.Attachment.View().Verification;return new M5EvidenceView(binding.Status,binding.Aborted,snapshot,binding.OriginalOperation,later);}}
  internal void AbortM5Offline(M5OriginalBinding binding){lock(gate){OwnM5(binding);binding.Aborted=true;binding.Status="ABORTED_EVIDENCE_RETAINED";if(m5Coordinator.IsPending(binding.Reservation)&&!m5Coordinator.AbortEvidence(binding.Reservation))throw new InvalidOperationException("M5_ABORT_UNRESOLVED");}}
  partial void BeforeM4RunForEvidence(M4Attachment attachment,ref bool allow){M5OriginalBinding binding;if(m5Bindings.TryGetValue(attachment,out binding)&&binding.Aborted)allow=false;}
  partial void BeforeM3ResumeForEvidence(M3Composition resources){lock(gate){M4Attachment attachment;M5OriginalBinding binding;if(!m4Attachments.TryGetValue(resources,out attachment)||!m5Bindings.TryGetValue(attachment,out binding))return;OwnM5(binding);var owned=OwnM2(binding.Invocation);binding.Invocation.Preparation.RequireCurrent();if(binding.Aborted||!Object.ReferenceEquals(owned.Original,binding.AdmissionReservation)||!attachment.CanStart||attachment.View().Preflight==null||!attachment.View().Preflight.Complete)throw new InvalidOperationException("M5_PRE_DISPATCH_ASSOCIATION_INVALID");

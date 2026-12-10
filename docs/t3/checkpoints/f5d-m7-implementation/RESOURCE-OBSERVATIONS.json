@@ -1,0 +1,305 @@
+{
+  "trials": [
+    {
+      "trial": 1,
+      "classification": "DISPOSABLE_OFFLINE_MEASUREMENTS_NOT_PRODUCTION_OR_REALTIME_CERTIFICATION",
+      "rsaBits": 3072,
+      "providerType": 24,
+      "providerName": "Microsoft Enhanced RSA and AES Cryptographic Provider",
+      "openMilliseconds": 476.4826,
+      "openManagedAllocatedBytes": 205760,
+      "publicationManagedAllocatedBytes": 5935584,
+      "retainedManagedHeapDelta": 257840,
+      "privateBytes": 63221760,
+      "peakWorkingSetBytes": 96702464,
+      "initialLogicalCharge": 2137478,
+      "beforePublicationLogicalCharge": 6528390,
+      "modeledPublicationPeakCharge": 12819846,
+      "afterFirstLogicalCharge": 7204217,
+      "finalLogicalCharge": 7738447,
+      "finalActive": 0,
+      "finalSeen": 1,
+      "finalPendingPlusCompleted": 1,
+      "candidateLogicalCapacity": 16777216,
+      "firstArtifactBytes": 50513,
+      "laterArtifactBytes": 3314,
+      "payloadBytes": 50104,
+      "payloadNodes": 704,
+      "artifactFiles": 2,
+      "artifactDiskBytes": 53827,
+      "expectationGenerations": 4,
+      "expectationDiskBytes": 8739,
+      "captureMilliseconds": 83.8275,
+      "validateEncodeAndSignMilliseconds": 12.431,
+      "writeMilliseconds": 0.199,
+      "flushMilliseconds": 3.4298,
+      "independentReopenParseAndVerifyMilliseconds": 11.6452,
+      "repeatCanonicalEncodingMilliseconds": 0.6188,
+      "repeatRsaSigningMilliseconds": 2.483,
+      "postWriteMilliseconds": 0.0034,
+      "postFlushMilliseconds": 1.358,
+      "postReadbackMilliseconds": 1.5054,
+      "rootsClosed": true,
+      "productionSecurity": "UNVERIFIED"
+    },
+    {
+      "trial": 2,
+      "classification": "DISPOSABLE_OFFLINE_MEASUREMENTS_NOT_PRODUCTION_OR_REALTIME_CERTIFICATION",
+      "rsaBits": 3072,
+      "providerType": 24,
+      "providerName": "Microsoft Enhanced RSA and AES Cryptographic Provider",
+      "openMilliseconds": 236.6915,
+      "openManagedAllocatedBytes": 197568,
+      "publicationManagedAllocatedBytes": 5911472,
+      "retainedManagedHeapDelta": 236120,
+      "privateBytes": 63229952,
+      "peakWorkingSetBytes": 96702464,
+      "initialLogicalCharge": 2137484,
+      "beforePublicationLogicalCharge": 6528396,
+      "modeledPublicationPeakCharge": 12819852,
+      "afterFirstLogicalCharge": 7204031,
+      "finalLogicalCharge": 7738240,
+      "finalActive": 0,
+      "finalSeen": 1,
+      "finalPendingPlusCompleted": 1,
+      "candidateLogicalCapacity": 16777216,
+      "firstArtifactBytes": 50449,
+      "laterArtifactBytes": 3307,
+      "payloadBytes": 50040,
+      "payloadNodes": 704,
+      "artifactFiles": 2,
+      "artifactDiskBytes": 53756,
+      "expectationGenerations": 4,
+      "expectationDiskBytes": 8771,
+      "captureMilliseconds": 1.6812,
+      "validateEncodeAndSignMilliseconds": 3.9614,
+      "writeMilliseconds": 0.1923,
+      "flushMilliseconds": 2.841,
+      "independentReopenParseAndVerifyMilliseconds": 6.0686,
+      "repeatCanonicalEncodingMilliseconds": 0.6962,
+      "repeatRsaSigningMilliseconds": 3.4271,
+      "postWriteMilliseconds": 0.0015,
+      "postFlushMilliseconds": 1.4809,
+      "postReadbackMilliseconds": 1.2746,
+      "rootsClosed": true,
+      "productionSecurity": "UNVERIFIED"
+    },
+    {
+      "trial": 3,
+      "classification": "DISPOSABLE_OFFLINE_MEASUREMENTS_NOT_PRODUCTION_OR_REALTIME_CERTIFICATION",
+      "rsaBits": 3072,
+      "providerType": 24,
+      "providerName": "Microsoft Enhanced RSA and AES Cryptographic Provider",
+      "openMilliseconds": 265.4606,
+      "openManagedAllocatedBytes": 197568,
+      "publicationManagedAllocatedBytes": 5917416,
+      "retainedManagedHeapDelta": 236248,
+      "privateBytes": 63979520,
+      "peakWorkingSetBytes": 96702464,
+      "initialLogicalCharge": 2137478,
+      "beforePublicationLogicalCharge": 6528390,
+      "modeledPublicationPeakCharge": 12819846,
+      "afterFirstLogicalCharge": 7204211,
+      "finalLogicalCharge": 7738435,
+      "finalActive": 0,
+      "finalSeen": 1,
+      "finalPendingPlusCompleted": 1,
+      "candidateLogicalCapacity": 16777216,
+      "firstArtifactBytes": 50511,
+      "laterArtifactBytes": 3312,
+      "payloadBytes": 50102,
+      "payloadNodes": 704,
+      "artifactFiles": 2,
+      "artifactDiskBytes": 53823,
+      "expectationGenerations": 4,
+      "expectationDiskBytes": 8739,
+      "captureMilliseconds": 1.6743,
+      "validateEncodeAndSignMilliseconds": 5.8209,
+      "writeMilliseconds": 0.1588,
+      "flushMilliseconds": 2.5125,
+      "independentReopenParseAndVerifyMilliseconds": 3.6101,
+      "repeatCanonicalEncodingMilliseconds": 0.4998,
+      "repeatRsaSigningMilliseconds": 2.034,
+      "postWriteMilliseconds": 0.0013,
+      "postFlushMilliseconds": 1.4255,
+      "postReadbackMilliseconds": 1.343,
+      "rootsClosed": true,
+      "productionSecurity": "UNVERIFIED"
+    }
+  ],
+  "environment": {
+    "powershell": "5.1.26100.10248",
+    "logicalProcessors": 4,
+    "clr": "4.0.30319.42000",
+    "frameworkRelease": 534296,
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "classification": "DEVELOPMENT_HOST_READ_ONLY_NOT_APPROVED_PRODUCTION_HOST",
+    "approximateProcessorLoadPercent": [
+      36
+    ],
+    "clientTimezone": "Australia/Sydney"
+  },
+  "scope": "Three observed trials; repeat encoding/signing are separately measured operations, not subtraction estimates; logical accounting is not a CLR heap limit; no R8 campaign or production performance certification; measured before final attachment reservation fix; trials use no Stage2 attachment and that path is unchanged.",
+  "retainedFaultCampaignDiskObservations": [
+    {
+      "fixture": 1,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 2,
+        "bytes": 49775
+      },
+      "M7Authority": {
+        "files": 4,
+        "bytes": 8739
+      }
+    },
+    {
+      "fixture": 2,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 2,
+        "bytes": 49757
+      },
+      "M7Authority": {
+        "files": 4,
+        "bytes": 8739
+      }
+    },
+    {
+      "fixture": 3,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 1,
+        "bytes": 46453
+      },
+      "M7Authority": {
+        "files": 1,
+        "bytes": 2085
+      }
+    },
+    {
+      "fixture": 4,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 1,
+        "bytes": 46453
+      },
+      "M7Authority": {
+        "files": 1,
+        "bytes": 2085
+      }
+    },
+    {
+      "fixture": 5,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 1,
+        "bytes": 46453
+      },
+      "M7Authority": {
+        "files": 1,
+        "bytes": 2085
+      }
+    },
+    {
+      "fixture": 6,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 0,
+        "bytes": 0
+      },
+      "M7Authority": {
+        "files": 1,
+        "bytes": 1042
+      }
+    },
+    {
+      "fixture": 7,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 1,
+        "bytes": 46453
+      },
+      "M7Authority": {
+        "files": 2,
+        "bytes": 3159
+      }
+    },
+    {
+      "fixture": 8,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 0,
+        "bytes": 0
+      },
+      "M7Authority": {
+        "files": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "fixture": 9,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 0,
+        "bytes": 0
+      },
+      "M7Authority": {
+        "files": 0,
+        "bytes": 0
+      }
+    },
+    {
+      "fixture": 10,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 2,
+        "bytes": 49771
+      },
+      "M7Authority": {
+        "files": 4,
+        "bytes": 8739
+      }
+    },
+    {
+      "fixture": 11,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 2,
+        "bytes": 49761
+      },
+      "M7Authority": {
+        "files": 4,
+        "bytes": 8767
+      }
+    },
+    {
+      "fixture": 12,
+      "scenario": "READ_PROTECTED_AUTHORIZED",
+      "M7Evidence": {
+        "files": 2,
+        "bytes": 49771
+      },
+      "M7Authority": {
+        "files": 4,
+        "bytes": 8739
+      }
+    }
+  ],
+  "restartElapsedMilliseconds": [
+    3375.1659,
+    3327.3858,
+    2590.3786,
+    2628.1981,
+    2628.9875,
+    2318.7389000000003,
+    2209.9968,
+    2185.8178000000003,
+    2267.6646,
+    2598.2401,
+    2786.0436,
+    2617.3381,
+    2660.0723000000003,
+    2589.6623
+  ]
+}

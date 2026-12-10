@@ -52,6 +52,7 @@ namespace EtherMemories.PhaseA.M6 {
 }
 
 public sealed partial class PhaseAIndependentControl {
+ partial void BeforeM6EvidenceCleanup(M6OfflineContext context,ref bool allow);
  sealed class M6Owned {
   internal readonly M6OfflineContext Context;
   internal string Phase="PREPARED_OFFLINE",Decision="NOT_RUN",ResultDisposition="NOT_CONSUMED",Access;
@@ -107,7 +108,7 @@ public sealed partial class PhaseAIndependentControl {
  internal void CancelM6Offline(M6OfflineContext context){lock(gate){var owned=OwnM6(context);if(owned.Reconciled)throw new InvalidOperationException("M6_ALREADY_RECONCILED");owned.Closing=true;owned.Phase="CANCEL_REQUESTED_OWNERSHIP_RETAINED";}CancelM3Offline(context.Resources);AbortM5Offline(context.Source);}
  internal bool ReconcileM6Offline(M6OfflineContext context,int milliseconds){
   if(milliseconds<1||milliseconds>5000)return false;M6Owned owned;
-  lock(gate){try{owned=OwnM6(context);if(owned.Reconciled)return true;if(owned.Access!=null)return false;owned.Closing=true;owned.Access="CLEANUP";owned.AccessThread=Thread.CurrentThread.ManagedThreadId;owned.Phase="CLEANUP_PENDING_OWNERSHIP_RETAINED";}catch{return false;}}
+  lock(gate){try{owned=OwnM6(context);bool allow=true;BeforeM6EvidenceCleanup(context,ref allow);if(!allow)return false;if(owned.Reconciled)return true;if(owned.Access!=null)return false;owned.Closing=true;owned.Access="CLEANUP";owned.AccessThread=Thread.CurrentThread.ManagedThreadId;owned.Phase="CLEANUP_PENDING_OWNERSHIP_RETAINED";}catch{return false;}}
   try{var watch=Stopwatch.StartNew();if(!ReconcileM3Offline(context.Resources,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)lock(gate)owned.CleanupBudgetExpired=true;return false;}int remaining=PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds);if(remaining<1){lock(gate)owned.CleanupBudgetExpired=true;return false;}
    if(!owned.M1CleanupComplete){if(!ReconcileM1(context.Invocation.Preparation,remaining)){if(watch.ElapsedMilliseconds>=milliseconds)lock(gate){owned.CleanupBudgetExpired=true;owned.Phase="CLEANUP_BUDGET_EXPIRED_OWNERSHIP_UNRESOLVED";}return false;}lock(gate)owned.M1CleanupComplete=true;}
    // Preserve actual completed cleanup separately from timely reporting. A

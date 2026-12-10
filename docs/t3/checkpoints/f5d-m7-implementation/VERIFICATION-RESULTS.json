@@ -1,0 +1,344 @@
+{
+  "classification": "M7_F03_F04_D05_DURABLE_EVIDENCE_VERIFIED_OFFLINE",
+  "baseline": "0ea039f96a0208d97ccef98cf6871b48b7c52a97",
+  "runtime": {
+    "powershell": "5.1.26100.10248",
+    "clr": "4.0.30319.42000",
+    "dotnetFrameworkRelease": 534296,
+    "os": "Windows NT 10.0.26300.0"
+  },
+  "M7Campaigns": [
+    {
+      "name": "format",
+      "exitCode": 0
+    },
+    {
+      "name": "lifecycle",
+      "exitCode": 0
+    },
+    {
+      "name": "faults",
+      "exitCode": 0
+    },
+    {
+      "name": "review",
+      "exitCode": 0
+    },
+    {
+      "name": "restart",
+      "exitCode": 0
+    },
+    {
+      "name": "unknown-write",
+      "exitCode": 0
+    },
+    {
+      "name": "freeze-race",
+      "exitCode": 0
+    },
+    {
+      "name": "recovery-close",
+      "exitCode": 0
+    },
+    {
+      "name": "stage2",
+      "exitCode": 0
+    },
+    {
+      "name": "loader",
+      "exitCode": 0
+    }
+  ],
+  "format": {
+    "groups": 29,
+    "assertions": 150
+  },
+  "publication": {
+    "groups": 7,
+    "assertions": 38
+  },
+  "faults": {
+    "groups": 12,
+    "assertions": 72
+  },
+  "reviewRepairs": {
+    "groups": 8,
+    "assertions": 61
+  },
+  "independentRestartCases": 14,
+  "loaderCases": 7,
+  "applicableCompatibilityGroups": [
+    {
+      "name": "core",
+      "exitCode": 0
+    },
+    {
+      "name": "v2",
+      "exitCode": 0
+    },
+    {
+      "name": "v1",
+      "exitCode": 0
+    },
+    {
+      "name": "adapter",
+      "exitCode": 0
+    },
+    {
+      "name": "adapter-faults",
+      "exitCode": 0
+    },
+    {
+      "name": "authority-context",
+      "exitCode": 0
+    },
+    {
+      "name": "claim",
+      "exitCode": 0
+    },
+    {
+      "name": "receipt",
+      "exitCode": 0
+    },
+    {
+      "name": "M1-standalone",
+      "exitCode": 0
+    },
+    {
+      "name": "M1-in-M3",
+      "exitCode": 0
+    },
+    {
+      "name": "M2-standalone",
+      "exitCode": 0
+    },
+    {
+      "name": "M2-in-M3",
+      "exitCode": 0
+    },
+    {
+      "name": "ownership",
+      "exitCode": 0
+    },
+    {
+      "name": "M2-faults",
+      "exitCode": 0
+    },
+    {
+      "name": "M1-in-M4",
+      "exitCode": 0
+    },
+    {
+      "name": "M2-in-M4",
+      "exitCode": 0
+    },
+    {
+      "name": "M3-standalone",
+      "exitCode": 0
+    },
+    {
+      "name": "M3-in-M4",
+      "exitCode": 0
+    },
+    {
+      "name": "canonical",
+      "exitCode": 0
+    },
+    {
+      "name": "release-denial",
+      "exitCode": 0
+    },
+    {
+      "name": "M4-standalone",
+      "exitCode": 0
+    },
+    {
+      "name": "M4-faults",
+      "exitCode": 0
+    },
+    {
+      "name": "M4-filesystem",
+      "exitCode": 0
+    },
+    {
+      "name": "M4-loader",
+      "exitCode": 0
+    },
+    {
+      "name": "M5-integration",
+      "exitCode": 0
+    },
+    {
+      "name": "M5-source",
+      "exitCode": 0
+    },
+    {
+      "name": "M5-native-denial",
+      "exitCode": 0
+    },
+    {
+      "name": "M5-finalizer",
+      "exitCode": 0
+    },
+    {
+      "name": "M5-manager-wiring",
+      "exitCode": 0
+    },
+    {
+      "name": "original-read-provenance",
+      "exitCode": 0
+    },
+    {
+      "name": "cleanup-compatibility",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-EvidenceCoordinator",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-EvidenceCoordinatorConcurrency",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-CoordinatorReducedLimits",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-CoordinatorSyntheticOrigin",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-B2Reservation",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-B2LegacyBypass",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4RetainedHandleOffline",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4FinalizationCleanup",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4CleanupVerdict",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4Snapshot",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4SyntheticViolation",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4Origin",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4UntrustedOwner",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4LaunchBinding",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4EvidenceCapacity",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4EvidenceLifecycle",
+      "exitCode": 0
+    },
+    {
+      "name": "prep-Cont4Guard",
+      "exitCode": 0
+    },
+    {
+      "name": "M5-partial-write",
+      "exitCode": 0
+    },
+    {
+      "name": "M6-focused",
+      "exitCode": 0
+    },
+    {
+      "name": "M6-loader",
+      "exitCode": 0
+    },
+    {
+      "name": "M1-crossprocess",
+      "exitCode": 0
+    },
+    {
+      "name": "M1-filesystem",
+      "exitCode": 0
+    },
+    {
+      "name": "M1-in-M6",
+      "exitCode": 0
+    },
+    {
+      "name": "M2-in-M6",
+      "exitCode": 0
+    },
+    {
+      "name": "M3-in-M6",
+      "exitCode": 0
+    },
+    {
+      "name": "M4-in-M6",
+      "exitCode": 0
+    },
+    {
+      "name": "M5-in-M6",
+      "exitCode": 0
+    },
+    {
+      "name": "M6-fault-unknown-write",
+      "exitCode": 0
+    },
+    {
+      "name": "M6-fault-cleanup-expiry",
+      "exitCode": 0
+    },
+    {
+      "name": "M6-fault-uncertain-expiry",
+      "exitCode": 0
+    },
+    {
+      "name": "M6-fault-caller-mutation",
+      "exitCode": 0
+    }
+  ],
+  "sameAssemblyM1ThroughM6": "PASS",
+  "productCompilationAndParsing": {
+    "parsedPowerShellFiles": 224,
+    "originalAndM7SameAssembly": true,
+    "dllSha256": "EE7B64321EFB9FCD0C7B185BB7E417EE0D103A0469CEFEA9A9AB46BA2FDAF154",
+    "failures": [],
+    "productFiles": 27,
+    "zeroPublicM7ProductExports": true
+  },
+  "project": {
+    "typecheck": "PASS",
+    "build": "PASS",
+    "testFilesPassed": 61,
+    "testsPassed": 1260,
+    "testsSkipped": 1
+  },
+  "limitations": [
+    "No native protected-operation campaign",
+    "No production authority or signing keys",
+    "No production provenance",
+    "No hardware-power-loss guarantee",
+    "No replay of completed R8 timing campaign",
+    "Standard CI verified separately after final commit; it is not native acceptance"
+  ]
+}

@@ -1,0 +1,1077 @@
+diff --git a/scripts/t3-phase-a/PhaseA.M1Authority.cs b/scripts/t3-phase-a/PhaseA.M1Authority.cs
+index 60947813a915abb0b0fee8260e5ce86af0da7633..7590ec9d500c354f9abadedd32e91b557cd897d4 100644
+--- a/scripts/t3-phase-a/PhaseA.M1Authority.cs
++++ b/scripts/t3-phase-a/PhaseA.M1Authority.cs
+@@ -83,0 +84 @@ namespace EtherMemories.PhaseA.M1 {
++  internal string ProfileSha256{get{using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(profileBytes)).Replace("-","").ToLowerInvariant();}}
+diff --git a/scripts/t3-phase-a/PhaseA.M1Prelaunch.cs b/scripts/t3-phase-a/PhaseA.M1Prelaunch.cs
+index 7f86f18d5f0787b1ca7c0ebd828bddc3c29d912b..12659e5f192a847dee485328c04ead28328b271c 100644
+--- a/scripts/t3-phase-a/PhaseA.M1Prelaunch.cs
++++ b/scripts/t3-phase-a/PhaseA.M1Prelaunch.cs
+@@ -31 +31 @@ namespace EtherMemories.PhaseA.M1 {
+-  internal readonly string EvidenceClass="OFFLINE_FILESYSTEM_PRELAUNCH_NOT_PRODUCTION",Installation,RunId,ClaimPath;
++  internal readonly string EvidenceClass="OFFLINE_FILESYSTEM_PRELAUNCH_NOT_PRODUCTION",Installation,RunId,ClaimPath,OriginalClaimSha256;
+@@ -36 +36 @@ namespace EtherMemories.PhaseA.M1 {
+-  private M1PrelaunchBinding(M1Request request,M1Preparation worker,M1AuthorityLease lease,string run,string path,byte[] reservationNonce){Request=request;Preparation=worker;Lease=lease;Installation=lease.Installation;RunId=run;ClaimPath=path;nonce=(byte[])reservationNonce.Clone();}
++  private M1PrelaunchBinding(M1Request request,M1Preparation worker,M1AuthorityLease lease,string run,string path,byte[] reservationNonce){Request=request;Preparation=worker;Lease=lease;Installation=lease.Installation;RunId=run;ClaimPath=path;OriginalClaimSha256=worker.OriginalClaimSha256;nonce=(byte[])reservationNonce.Clone();}
+@@ -44,0 +45 @@ namespace EtherMemories.PhaseA.M1 {
++  internal string OriginalClaimSha256{get;private set;}
+@@ -57,0 +59 @@ namespace EtherMemories.PhaseA.M1 {
++    using(var hash=SHA256.Create())OriginalClaimSha256=BitConverter.ToString(hash.ComputeHash(body)).Replace("-","").ToLowerInvariant();
+diff --git a/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs b/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs
+index 8d4602bf9b56caee3f5d2205198f6df49d064787..73855e8c1adbe0202e1b995c2a6eb002199daf7c 100644
+--- a/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs
++++ b/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs
+@@ -27,0 +28,8 @@ namespace EtherMemories.PhaseA.M3 {
++  internal M3EvidenceWork BeginEvidenceWork(long maximum){lock(Gate){if(parsing||maximum<1)throw new InvalidOperationException("M7_SHARED_PARSE_OR_IO_CAPACITY_UNAVAILABLE");Charge(maximum);parsing=true;return new M3EvidenceWork(this,maximum);}}
++  internal void EndEvidenceWork(long reserved,long retained,bool completed){lock(Gate){if(completed){if(retained<0||retained>reserved)throw new InvalidOperationException("M7_RETENTION_ACCOUNTING_INVALID");charged-=reserved-retained;}parsing=false;}}
++ }
++ internal sealed class M3EvidenceWork:IDisposable {
++  readonly M3OfflineAccounting owner;readonly long reserved;long retained;bool completed,disposed;
++  internal M3EvidenceWork(M3OfflineAccounting owner,long reserved){this.owner=owner;this.reserved=reserved;}
++  internal void Complete(long bytes){if(disposed||completed||bytes<0||bytes>reserved)throw new InvalidOperationException("M7_RETENTION_ACCOUNTING_INVALID");retained=bytes;completed=true;}
++  public void Dispose(){if(disposed)return;disposed=true;owner.EndEvidenceWork(reserved,retained,completed);} // Uncertain allocations remain charged.
+diff --git a/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs b/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
+index f7bc485e8071caea9086b807eca80d8a2d7f94b9..befdece843d253182eabf93499e808f76c0ad8d9 100644
+--- a/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
++++ b/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
+@@ -49,0 +50 @@ namespace EtherMemories.PhaseA.M3 {
++  internal M3OfflineAccounting EvidenceAccounting{get{if(!attachmentComplete||ticket==null)throw new InvalidOperationException("M7_ORIGINAL_TICKET_UNAVAILABLE");return ticket.Pool;}}
+diff --git a/scripts/t3-phase-a/PhaseA.M5.OriginalEvidence.cs b/scripts/t3-phase-a/PhaseA.M5.OriginalEvidence.cs
+index 755def44148fc5e49141a2d45e2fd587f76655f0..8129cf82aa7353b41efa72b420847a595c0159fe 100644
+--- a/scripts/t3-phase-a/PhaseA.M5.OriginalEvidence.cs
++++ b/scripts/t3-phase-a/PhaseA.M5.OriginalEvidence.cs
+@@ -15 +15 @@ namespace EtherMemories.PhaseA.M5 {
+-  internal readonly bool AuthenticProductionVerified=false;
++  internal readonly bool AuthenticProductionVerified=false,Aborted;
+@@ -18 +18 @@ namespace EtherMemories.PhaseA.M5 {
+-  internal M5EvidenceView(string status,string acquisition,M2BoundObservation original,M4Snapshot later){Status=status;AcquisitionCanonical=acquisition;OriginalOperation=original;SubsequentVerification=later;}
++  internal M5EvidenceView(string status,bool aborted,string acquisition,M2BoundObservation original,M4Snapshot later){Status=status;Aborted=aborted;AcquisitionCanonical=acquisition;OriginalOperation=original;SubsequentVerification=later;}
+@@ -42 +42 @@ public sealed partial class PhaseAIndependentControl {
+- internal M5EvidenceView ReadM5Offline(M5OriginalBinding binding,OfflineReceipt fixture,OfflineReceipt acquisition){lock(gate){OwnM5(binding);if(!Object.ReferenceEquals(binding.Fixture,fixture)||!Object.ReferenceEquals(binding.Acquisition,acquisition))throw new InvalidOperationException("M5_ORIGINAL_RECEIPT_REQUIRED");string snapshot=m5Coordinator.ReadOriginalEvidence(binding.Reservation,this,binding.Invocation.Configuration.Worker.Worker,binding.OriginalRecord);var later=binding.Attachment.View().Verification;return new M5EvidenceView(binding.Status,snapshot,binding.OriginalOperation,later);}}
++ internal M5EvidenceView ReadM5Offline(M5OriginalBinding binding,OfflineReceipt fixture,OfflineReceipt acquisition){lock(gate){OwnM5(binding);if(!Object.ReferenceEquals(binding.Fixture,fixture)||!Object.ReferenceEquals(binding.Acquisition,acquisition))throw new InvalidOperationException("M5_ORIGINAL_RECEIPT_REQUIRED");string snapshot=m5Coordinator.ReadOriginalEvidence(binding.Reservation,this,binding.Invocation.Configuration.Worker.Worker,binding.OriginalRecord);var later=binding.Attachment.View().Verification;return new M5EvidenceView(binding.Status,binding.Aborted,snapshot,binding.OriginalOperation,later);}}
+diff --git a/scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs b/scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs
+index 1eff755e941164e8e200d5eddbcee1e6eb071abe..69fdcd6282090d86ea29820df1cf2930e0c45480 100644
+--- a/scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs
++++ b/scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs
+@@ -54,0 +55 @@ public sealed partial class PhaseAIndependentControl {
++ partial void BeforeM6EvidenceCleanup(M6OfflineContext context,ref bool allow);
+@@ -110 +111 @@ public sealed partial class PhaseAIndependentControl {
+-  lock(gate){try{owned=OwnM6(context);if(owned.Reconciled)return true;if(owned.Access!=null)return false;owned.Closing=true;owned.Access="CLEANUP";owned.AccessThread=Thread.CurrentThread.ManagedThreadId;owned.Phase="CLEANUP_PENDING_OWNERSHIP_RETAINED";}catch{return false;}}
++  lock(gate){try{owned=OwnM6(context);bool allow=true;BeforeM6EvidenceCleanup(context,ref allow);if(!allow)return false;if(owned.Reconciled)return true;if(owned.Access!=null)return false;owned.Closing=true;owned.Access="CLEANUP";owned.AccessThread=Thread.CurrentThread.ManagedThreadId;owned.Phase="CLEANUP_PENDING_OWNERSHIP_RETAINED";}catch{return false;}}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.DurableEvidence.Tests.cs b/scripts/t3-phase-a/PhaseA.M7.DurableEvidence.Tests.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c0f6e21cef70fbf35431a08e292741d3c00e331
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.DurableEvidence.Tests.cs
+@@ -0,0 +1,58 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Reflection;
++using System.Text;
++using System.Security.Cryptography;
++using System.Collections;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M2;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.M5;
++using EtherMemories.PhaseA.M6;
++using EtherMemories.PhaseA.R16B;
++using EtherMemories.PhaseA.R16C3B;
++namespace EtherMemories.PhaseA.M7 {
++ public static partial class M7Tests {
++  static int passed,failed,assertions;static string evidence,only;
++  public static void SetEvidenceDirectory(string path){evidence=Path.GetFullPath(path);Directory.CreateDirectory(evidence);}
++  public static void SetCase(string name){only=name;}
++  static void Need(bool value,string reason){assertions++;if(!value)throw new Exception(reason);}
++  static void Reject(Action action){bool rejected=false;try{action();}catch(ArgumentException){rejected=true;}catch(InvalidOperationException){rejected=true;}catch(CryptographicException){rejected=true;}Need(rejected,"invalid evidence accepted");}
++  static void Test(string name,Action action){if(only!=null&&only!=name)return;try{action();passed++;Console.WriteLine("PASS "+name);}catch(Exception e){failed++;Console.WriteLine("FAIL "+name+" "+e);}}
++  static T Field<T>(object o,string name){return (T)o.GetType().GetField(name,BindingFlags.NonPublic|BindingFlags.Instance).GetValue(o);}
++  sealed class Context {
++   internal readonly object Helper;internal readonly PhaseAIndependentControl Manager;internal readonly M6OfflineContext Final;internal readonly M2OfflineInvocation Invocation;internal readonly M3OfflineAccounting Pool;internal readonly byte[] Claim;
++   internal Context(Scenario scenario=Scenario.READ_PROTECTED_AUTHORIZED,int budget=10000,M3OfflineFault fault=M3OfflineFault.None){var type=typeof(M6Tests).GetNestedType("Context",BindingFlags.NonPublic);Helper=Activator.CreateInstance(type,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{scenario,budget,fault},null);type.GetMethod("Open",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(Helper,null);Manager=Field<PhaseAIndependentControl>(Helper,"Manager");Final=Field<M6OfflineContext>(Helper,"Final");Invocation=Final.Invocation;Pool=Field<M3OfflineAccounting>(Helper,"Accounting");Claim=Field<byte[]>(Helper,"Claim");if(evidence!=null)File.AppendAllText(Path.Combine(evidence,"fixture-index.tsv"),scenario+"\t"+Path.GetDirectoryName(Invocation.Binding.Lease.RootPath)+"\t"+Invocation.Binding.ClaimPath+"\t"+Invocation.Configuration.Worker.Worker.Fixture.Root+"\n");}
++   internal void Run(){var q=Invocation.RequestFrame;Manager.FeedM6Offline(Final,q,0,q.Length);Manager.DispatchM6Offline(Final);}
++   internal void Close(){Need(Manager.ReconcileM6Offline(Final,5000),"original cleanup failed");Need(Claim.SequenceEqual(File.ReadAllBytes(Invocation.Binding.ClaimPath)),"claim changed");}
++  }
++  static ReceiptValue Replace(ReceiptValue o,string name,ReceiptValue value){return ReceiptValue.Object(Enumerable.Range(0,o.Count).Select(i=>o.Name(i)).ToArray(),Enumerable.Range(0,o.Count).Select(i=>o.Name(i)==name?value:o.Get(i)).ToArray());}
++  public static int RunFormat(){
++   Test("original-canonical-signed-roundtrip",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var original=M7OfflineSnapshot.Capture(c.Final,lease);byte[] artifact=M7DurableEvidence.EncodeSigned(original,lease);Need(Encoding.ASCII.GetString(artifact,0,21)=="PHASEA-M7-EVIDENCE-1\n","header");Need(artifact.Length<=1048576&&artifact.Length==25+BitConverter.ToUInt32(artifact,21)+384,"framing");var expected=lease.Expect(original,artifact,false);var view=M7DurableEvidence.VerifyHistorical(artifact,expected);Need(view.ProductionSecurity=="UNVERIFIED"&&!view.DispatchEligible&&view.SignatureVerified,"signature promoted authority");Need(view.Payload.Get("observations").Get("originalOperation").Get("stages").Get("readDigestReturned").AsBool(),"actual read fact missing");Need(view.Payload.Get("assessment").Get("originalProvenanceVerified").AsBool()==false,"provenance upgraded");Need(artifact.SequenceEqual(M7DurableEvidence.EncodeSigned(original,lease)),"non-deterministic PKCS1 encoding");c.Close();}});
++   Test("signature-tamper-truncation-extension",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var snapshot=M7OfflineSnapshot.Capture(c.Final,lease);byte[] artifact=M7DurableEvidence.EncodeSigned(snapshot,lease);var expected=lease.Expect(snapshot,artifact,false);foreach(int index in new[]{0,21,30,artifact.Length-1}){var bad=(byte[])artifact.Clone();bad[index]^=1;Reject(()=>M7DurableEvidence.VerifyHistorical(bad,expected));}Reject(()=>M7DurableEvidence.VerifyHistorical(artifact.Take(artifact.Length-1).ToArray(),expected));Reject(()=>M7DurableEvidence.VerifyHistorical(artifact.Concat(new byte[]{0}).ToArray(),expected));c.Close();}});
++   Test("closed-grammar-and-uncertainty",()=>{Reject(()=>M7DurableEvidence.ValidatePayload(ReceiptValue.Object(new[]{"schema"},ReceiptValue.String("phasea.durable-evidence.v1"))));Reject(()=>M7DurableEvidence.ParseCanonical(new byte[]{239,187,191,123,125,10}));Reject(()=>M7DurableEvidence.ParseCanonical(Encoding.UTF8.GetBytes("{\"schema\":\"a\",\"schema\":\"b\"}\n")));Reject(()=>M7DurableEvidence.ParseCanonical(new byte[1048577]));});
++   Test("v2-frame-must-be-decoded-not-just-sized",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var s=M7OfflineSnapshot.Capture(c.Final,lease);var o=s.Payload.Get("observations");var bad=Replace(o,"originalOperation",Replace(o.Get("originalOperation"),"mappedFrame",M7Values.Bytes(new byte[220])));Reject(()=>M7DurableEvidence.ValidatePayload(Replace(s.Payload,"observations",bad)));c.Close();}});
++   Test("snapshot-completeness-must-have-observations",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var s=M7OfflineSnapshot.Capture(c.Final,lease);var o=s.Payload.Get("observations");var bad=Replace(o,"factorySnapshot",Replace(o.Get("factorySnapshot"),"directories",ReceiptValue.Array()));Reject(()=>M7DurableEvidence.ValidatePayload(Replace(s.Payload,"observations",bad)));c.Close();}});
++   Test("case-identifiers-match-unchanged-final-policy",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var s=M7OfflineSnapshot.Capture(c.Final,lease);var a=s.Payload.Get("assessment");Reject(()=>M7DurableEvidence.ValidatePayload(Replace(s.Payload,"assessment",Replace(a,"caseId",M7Values.S("accountIdentity")))));M7DurableEvidence.ValidatePayload(Replace(s.Payload,"assessment",Replace(a,"caseId",M7Values.S("brokerPrimaryToken"))));c.Close();}});
++   Test("stage2-partial-adverse-and-error-capture",()=>{var child=new Hashtable{{"firstWait","TIMEOUT"},{"processClose","FAILED"},{"processCloseError","WIN32_INVALID_HANDLE"}};var life=new Hashtable{{"operationFailure","STAGE2_TIMEOUT"},{"executionWait","TIMEOUT"},{"executionExitCode",17},{"child",child}};var first=new Hashtable{{"pid",12},{"admin",true},{"primary",true},{"tokenId","0000000000000001"}};var record=new Hashtable{{"source","LIVE"},{"launchError","WIN32_ACCESS_DENIED"},{"first",first},{"lifecycle",life}};var view=M7Stage2Capture.CaptureUntrusted(record,new Hashtable{{"launchFailure","PROCESS_OBSERVATION_FAILED"}});Need(view.Get("first").Get("admin").AsBool(),"adverse admin erased");Need(M7Values.Null(view.Get("final"))&&M7Values.Null(view.Get("second")),"partial final invented");Need(view.Get("lifecycle").Get("operationFailure").AsString()=="STAGE2_TIMEOUT"&&view.Get("lifecycle").Get("executionExitCode").AsString()=="17","error/timeout lost");Need(view.Get("lifecycle").Get("child").Get("processClose").AsString()=="FAILED","close failure lost");first["admin"]=false;life["operationFailure"]="NONE";Need(view.Get("first").Get("admin").AsBool()&&view.Get("lifecycle").Get("operationFailure").AsString()=="STAGE2_TIMEOUT","mutable diagnostic changed frozen facts");M7DurableEvidence.Stage2(view);Reject(()=>M7Stage2Capture.CaptureUntrusted(new Hashtable{{"pid","12"}},null));});
++   Test("immutable-public-verification-material",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){byte[] expected=(byte[])lease.PublicKey.Modulus.Clone();var exposed=lease.PublicKey;exposed.Modulus[0]^=1;Need(lease.PublicKey.Modulus.SequenceEqual(expected),"public authority mutable through getter");c.Close();}});
++   Test("closed-field-order-types-bounds-and-provenance",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var s=M7OfflineSnapshot.Capture(c.Final,lease);var root=s.Payload;var obs=root.Get("observations");var op=obs.Get("originalOperation");var stages=op.Get("stages");
++    Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"trustClass",M7Values.S("PRODUCTION"))));Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"schema",M7Values.S("phasea.durable-evidence.v2"))));Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"assessment",Replace(root.Get("assessment"),"originalProvenanceVerified",M7Values.B(true)))));
++    Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"observations",Replace(obs,"fixtureReceipt",ReceiptValue.Null))));Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"observations",Replace(obs,"sourceStatus",M7Values.S("SUCCESS")))));Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"observations",Replace(obs,"originalOperation",Replace(op,"authorizationVerified",M7Values.B(true))))));
++    foreach(string bad in new[]{"-0","01","+1","18446744073709551616","1.0"})Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"observations",Replace(obs,"originalOperation",Replace(op,"bytesRead",M7Values.S(bad))))));
++    Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"observations",Replace(obs,"originalOperation",Replace(op,"stages",Replace(stages,"readDigestReturned",M7Values.B(false)))))));
++    Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"cleanup",Replace(root.Get("cleanup"),"reconciliationObserved",M7Values.B(true)))));Reject(()=>M7DurableEvidence.ValidatePayload(Replace(root,"observations",Replace(obs,"lifecycle",Replace(obs.Get("lifecycle"),"acceptedElapsedTicks",obs.Get("lifecycle").Get("effectiveDeadline"))))));
++    var reversed=ReceiptValue.Object(Enumerable.Range(0,root.Count).Reverse().Select(i=>root.Name(i)).ToArray(),Enumerable.Range(0,root.Count).Reverse().Select(i=>root.Get(i)).ToArray());Reject(()=>M7DurableEvidence.ValidatePayload(reversed));
++    string old=lease.KeyId;var artifact=M7DurableEvidence.EncodeSigned(s,lease);var expected=lease.Expect(s,artifact,false);Reject(()=>M7OfflineRecoveryExpectation.ParsePinned(expected.CanonicalBytes,new string('0',64)));var mutated=(byte[])expected.CanonicalBytes.Clone();mutated[20]^=1;Reject(()=>M7OfflineRecoveryExpectation.ParsePinned(mutated,expected.Pin));Need(expected.PublicKey.D==null&&expected.PublicKey.P==null&&expected.PublicKey.Q==null,"private material in expectation");
++    byte[] before=M7DurableEvidence.EncodeSigned(s,lease);c.Manager.AbortM5Offline(c.Final.Source);Need(before.SequenceEqual(M7DurableEvidence.EncodeSigned(s,lease)),"abort modified frozen source");Need(s.Payload.Get("observations").Get("sourceAborted").AsBool()==false,"aborted flag fabricated in earlier snapshot");c.Close();}});
++   Test("signature-check-independent-of-expected-digest",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var s=M7OfflineSnapshot.Capture(c.Final,lease);var bytes=M7DurableEvidence.EncodeSigned(s,lease);bytes[bytes.Length-1]^=1;var expected=lease.Expect(s,bytes,false);bool crypto=false;try{M7DurableEvidence.VerifyHistorical(bytes,expected);}catch(CryptographicException){crypto=true;}Need(crypto,"matching digest substituted for signature authentication");c.Close();}});
++   Test("duplicate-required-artifact-is-not-another-sequence",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var s=M7OfflineSnapshot.Capture(c.Final,lease);var bytes=M7DurableEvidence.EncodeSigned(s,lease);var expected=lease.Expect(s,bytes,false);var item=expected.Root.Get("required").Get(0);var bad=Replace(expected.Root,"required",ReceiptValue.Array(item,Replace(item,"sequence",ReceiptValue.UInt(1))));var encoded=ReceiptCanonicalJson.Encode(bad);Reject(()=>M7OfflineRecoveryExpectation.ParsePinned(encoded,M7Values.Hash(encoded)));c.Close();}});
++   Test("core-completeness-cannot-be-fabricated",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var s=M7OfflineSnapshot.Capture(c.Final,lease);var o=s.Payload.Get("observations");var op=o.Get("originalOperation");var bad=Replace(op,"before",Replace(op.Get("before"),"files",ReceiptValue.Array()));Reject(()=>M7DurableEvidence.ValidatePayload(Replace(s.Payload,"observations",Replace(o,"originalOperation",bad))));c.Close();}});
++   Test("reconciliation-requires-observed-resource-reconciliation",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var s=M7OfflineSnapshot.Capture(c.Final,lease);c.Close();var post=M7OfflineSnapshot.CaptureCleanup(s,true,null).Link(M7DurableEvidence.EncodeSigned(s,lease));var cl=post.Payload.Get("cleanup");var life=cl.Get("lifecycle");var bad=Replace(life,"resources",Replace(life.Get("resources"),"resourcesReconciled",M7Values.B(false)));Reject(()=>M7DurableEvidence.ValidatePayload(Replace(post.Payload,"cleanup",Replace(cl,"lifecycle",bad))));}});
++   Test("capture-cannot-label-post-cleanup-as-pre-cleanup",()=>{var c=new Context();using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();c.Close();Reject(()=>M7OfflineSnapshot.Capture(c.Final,lease));}});
++   foreach(Scenario scenario in Enum.GetValues(typeof(Scenario))){var selected=scenario;Test("original-mapping-"+selected,()=>{var c=new Context(selected);using(var lease=M7OfflineSigningLease.Create(c.Final)){c.Run();var s=M7OfflineSnapshot.Capture(c.Final,lease);var bytes=M7DurableEvidence.EncodeSigned(s,lease);var expected=lease.Expect(s,bytes,false);var view=M7DurableEvidence.VerifyHistorical(bytes,expected);Need(view.Payload.Get("association").Get("scenario").AsString()==selected.ToString(),"scenario lost");var actual=c.Manager.ReadM2Observation(c.Invocation);Need(view.Payload.Get("observations").Get("originalOperation").Get("legacyDigest").AsString()==actual.LegacyDigest,"legacy digest altered");Need(view.Payload.Get("observations").Get("originalOperation").Get("stages").Get("readDigestReturned").AsBool()==actual.Stages.ReadDigestReturned,"operation digest classification altered");c.Close();}});}
++   Console.WriteLine("M7_FORMAT_GROUPS="+passed+" ASSERTIONS="+assertions+" FAILURES="+failed);return failed;
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.DurableEvidence.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.DurableEvidence.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..84ead4f563ed3654e7c17ad2979dada215dc7de7
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.DurableEvidence.Tests.ps1
+@@ -0,0 +1,17 @@
++param([string]$EvidenceDirectory,[string]$Case,[switch]$LoadOnly)
++$ErrorActionPreference='Stop'
++$base=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M4.Tests.ps1')
++$names=@([regex]::Matches($base,"'([^']+\.cs)'")|ForEach-Object {$_.Groups[1].Value})+@('PhaseA.EvidenceCoordinator.cs','PhaseA.M5.OriginalEvidence.cs','PhaseA.M5.Integration.Tests.cs','PhaseA.M6.ContextLifecycle.cs','PhaseA.M6.Tests.cs')
++$names+=@('PhaseA.M7.DurableEvidence.cs','PhaseA.M7.OfflinePublication.cs')|Where-Object {Test-Path -LiteralPath (Join-Path $PSScriptRoot $_)}
++$names+='PhaseA.M7.DurableEvidence.Tests.cs'
++if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M7.Publication.Tests.cs')){$names+='PhaseA.M7.Publication.Tests.cs'}
++if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M7.Restart.Tests.cs')){$names+='PhaseA.M7.Restart.Tests.cs'}
++if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M7.Faults.Tests.cs')){$names+='PhaseA.M7.Faults.Tests.cs'}
++if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M7.Resources.Tests.cs')){$names+='PhaseA.M7.Resources.Tests.cs'}
++if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M7.Review.Tests.cs')){$names+='PhaseA.M7.Review.Tests.cs'}
++if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M7.Stage2.Tests.cs')){$names+='PhaseA.M7.Stage2.Tests.cs'}
++Add-Type -Path @($names|ForEach-Object {Join-Path $PSScriptRoot $_}) -ErrorAction Stop
++if($LoadOnly){return}
++if($EvidenceDirectory){[EtherMemories.PhaseA.M7.M7Tests]::SetEvidenceDirectory($EvidenceDirectory)}
++if($Case){[EtherMemories.PhaseA.M7.M7Tests]::SetCase($Case)}
++if([EtherMemories.PhaseA.M7.M7Tests]::RunFormat() -ne 0){throw 'M7_FORMAT_TEST_FAILURE'}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs b/scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..178c73aa947b0a30cf79c98aa983555ab8a4e1a9
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs
+@@ -0,0 +1,221 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Text;
++using System.Globalization;
++using System.Diagnostics;
++using System.Collections.Generic;
++using System.Collections;
++using System.Security.Cryptography;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M2;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.M4;
++using EtherMemories.PhaseA.M5;
++using EtherMemories.PhaseA.M6;
++using EtherMemories.PhaseA.R16A;
++using EtherMemories.PhaseA.R16B;
++using EtherMemories.PhaseA.R16C3B;
++using WireOperation=EtherMemories.PhaseA.R16B.Operation;
++
++// Closed disposable-only evidence. Signature/schema validity grants no LIVE
++// provenance, dispatch capability, production authority or final.v1 verdict.
++namespace EtherMemories.PhaseA.M7 {
++ // Supplied diagnostic data only. Does not create an original-source locator,
++ // signer, authority, production context or acquisition/verifier bridge.
++ internal static class M7Stage2Capture {
++  internal static ReceiptValue CaptureUntrusted(IDictionary record,IDictionary owner){
++   if(record==null)throw new ArgumentException("M7_STAGE2_RECORD_REQUIRED");
++   const string fields="source,experiment,attempt,role,accountSid,launchAttempted,launchResult,launchError,inspectionAttempted,inspectionResult,contained,pid,createdAt,launchTokenId,launchAuthenticationId,launchModifiedId,postTokenId,postAuthenticationId,postModifiedId,first,second,final,cleanup,ownerLaunchFailure,lifecycle";
++   var result=Capture(record,fields,"launchAttempted,inspectionAttempted,contained","pid",name=>{
++    if(name=="first"||name=="second"||name=="final")return Token(record[name]);
++    if(name=="ownerLaunchFailure")return Scalar(owner!=null&&owner.Contains("launchFailure")?owner["launchFailure"]:null,false,false);
++    if(name=="lifecycle"){if(!record.Contains(name)||record[name]==null)return ReceiptValue.Null;var life=record[name] as IDictionary;if(life==null)throw new ArgumentException("M7_STAGE2_LIFECYCLE_TYPE");return Capture(life,"jobCreate,jobCreateError,jobClose,jobCloseError,executionWait,executionExitCode,child,processInspectionDispose,processInspectionDisposeError,operationFailure,cleanupDependency","","executionExitCode",n=>{if(n!="child")return null;if(!life.Contains(n)||life[n]==null)return ReceiptValue.Null;var child=life[n] as IDictionary;if(child==null)throw new ArgumentException("M7_STAGE2_CHILD_TYPE");return Capture(child,"firstWait,finalWait,termination,exitState,exitCode,atomicHandleClose,processClose,processCloseError,threadClose,threadCloseError,error","","exitCode",null);});}
++    return null;
++   });M7DurableEvidence.Stage2(result);return result;
++  }
++  static ReceiptValue Token(object value){if(value==null)return ReceiptValue.Null;var record=value as IDictionary;if(record==null)throw new ArgumentException("M7_STAGE2_TOKEN_TYPE");return Capture(record,"pid,createdAt,sid,primary,admin,elevated,standard,tokenId,authenticationId,modifiedId","primary,admin,elevated,standard","pid",null);}
++  static ReceiptValue Capture(IDictionary data,string fields,string bools,string ints,Func<string,ReceiptValue> nested){var names=fields.Split(',');foreach(object key in data.Keys)if(!(key is string)||!names.Contains((string)key))throw new ArgumentException("M7_STAGE2_UNKNOWN_FIELD");var b=bools.Split(',');var n=ints.Split(',');return ReceiptValue.Object(names,names.Select(name=>{var v=nested==null?null:nested(name);return v??Scalar(data.Contains(name)?data[name]:null,b.Contains(name),n.Contains(name));}).ToArray());}
++  static ReceiptValue Scalar(object value,bool boolean,bool integer){if(value==null)return ReceiptValue.Null;if(boolean){if(!(value is bool))throw new ArgumentException("M7_STAGE2_BOOL_TYPE");return M7Values.B((bool)value);}if(integer){if(!(value is int))throw new ArgumentException("M7_STAGE2_INT_TYPE");return M7Values.N((int)value);}if(!(value is string)||(string)value==null||((string)value).Length>4096)throw new ArgumentException("M7_STAGE2_STRING_TYPE");return M7Values.S((string)value);}
++ }
++ internal static class M7Values {
++  internal static ReceiptValue O(string fields,params ReceiptValue[] values){return ReceiptValue.Object(fields.Split(','),values);}
++  internal static ReceiptValue S(string value){return value==null?ReceiptValue.Null:ReceiptValue.String(value);}
++  internal static ReceiptValue B(bool value){return ReceiptValue.Bool(value);}
++  internal static ReceiptValue N(long value){return S(value.ToString(CultureInfo.InvariantCulture));}
++  internal static ReceiptValue NB(bool? value){return value.HasValue?B(value.Value):ReceiptValue.Null;}
++  internal static ReceiptValue NN(long? value){return value.HasValue?N(value.Value):ReceiptValue.Null;}
++  internal static ReceiptValue Bytes(byte[] bytes){return bytes==null?ReceiptValue.Null:S(Convert.ToBase64String(bytes));}
++  internal static string Hash(byte[] bytes){using(var h=SHA256.Create())return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();}
++  internal static bool Equal(byte[] a,byte[] b){if(a==null||b==null||a.Length!=b.Length)return false;int difference=0;for(int i=0;i<a.Length;i++)difference|=a[i]^b[i];return difference==0;}
++  internal static byte[] Utf8(string value){return new UTF8Encoding(false,true).GetBytes(value);}
++  internal static byte[] B64(ReceiptValue value,int maximum){string s=value.AsString();if(s.Length>((maximum+2)/3)*4)throw new ArgumentException("M7_BASE64_BOUND");byte[] b;try{b=Convert.FromBase64String(s);}catch(FormatException){throw new ArgumentException("M7_BASE64_INVALID");}if(b.Length>maximum||Convert.ToBase64String(b)!=s)throw new ArgumentException("M7_BASE64_INVALID");return b;}
++  internal static void Fields(ReceiptValue v,string fields){var names=fields.Split(',');if(v.Kind!=ReceiptKind.Object||v.Count!=names.Length)throw new ArgumentException("M7_CLOSED_SHAPE");for(int i=0;i<names.Length;i++)if(v.Name(i)!=names[i])throw new ArgumentException("M7_FIELD_ORDER");}
++  internal static bool Null(ReceiptValue v){return v.Kind==ReceiptKind.Null;}
++  internal static string Text(ReceiptValue v,int maximum=4096){string s=v.AsString();if(s.Length>maximum)throw new ArgumentException("M7_STRING_BOUND");return s;}
++  internal static void Hex(ReceiptValue v,int length,bool nonzero=false){string s=Text(v,length);if(s.Length!=length||s.Any(c=>!((c>='0'&&c<='9')||(c>='a'&&c<='f')))||(nonzero&&s.All(c=>c=='0')))throw new ArgumentException("M7_HEX_INVALID");}
++  internal static long Integer(ReceiptValue v,bool negative=true,bool i32=false){string s=Text(v,20);long n;if(s.Length==0||s=="-0"||s[0]=='+'||!Int64.TryParse(s,NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out n)||n.ToString(CultureInfo.InvariantCulture)!=s||(!negative&&n<0)||(i32&&(n<Int32.MinValue||n>Int32.MaxValue)))throw new ArgumentException("M7_INTEGER_INVALID");return n;}
++  internal static void Maybe(ReceiptValue v,Action<ReceiptValue> validate){if(!Null(v))validate(v);}
++ }
++
++ internal sealed class M7OfflineSigningLease:IDisposable {
++  readonly RSACryptoServiceProvider key;readonly M3OfflineAccounting pool;bool disposed;
++  internal readonly M6OfflineContext Context;internal readonly string KeyId,EpochId,SourceId,RecordId,ClockDomainId;
++  readonly RSAParameters publicKey;
++  internal RSAParameters PublicKey{get{return new RSAParameters{Modulus=(byte[])publicKey.Modulus.Clone(),Exponent=(byte[])publicKey.Exponent.Clone()};}}
++  private M7OfflineSigningLease(M6OfflineContext context){
++   context.Manager.ReadM6Offline(context);Context=context;pool=context.Resources.EvidenceAccounting;
++   lock(pool.Gate)pool.Charge(1048576); // Conservative retained provider reservation; not a CLR heap bound.
++   var parameters=new CspParameters(24);parameters.Flags=CspProviderFlags.CreateEphemeralKey;
++   key=new RSACryptoServiceProvider(3072,parameters);key.PersistKeyInCsp=false;
++   if(key.KeySize!=3072)throw new CryptographicException("M7_RSA_PROVIDER_PARAMETERS");publicKey=key.ExportParameters(false);KeyId=M7DurableEvidence.KeyIdentity(publicKey);
++   EpochId=Guid.NewGuid().ToString("N");SourceId=Guid.NewGuid().ToString("N");RecordId=Guid.NewGuid().ToString("N");ClockDomainId=Guid.NewGuid().ToString("N");
++  }
++  internal static M7OfflineSigningLease Create(M6OfflineContext original){if(original==null||original.ProductionDispatchEligible||original.AuthenticProvenanceVerified)throw new ArgumentException("M7_DISPOSABLE_ORIGINAL_REQUIRED");return new M7OfflineSigningLease(original);}
++  internal void Require(M7OfflineSnapshot original){if(disposed||original==null||!Object.ReferenceEquals(original.Context,Context)||original.Payload.Get("keyId").AsString()!=KeyId)throw new InvalidOperationException("M7_ORIGINAL_SIGNING_SCOPE_REQUIRED");}
++  void RequireOriginalScope(M7OfflineSnapshot original){if(original==null||!Object.ReferenceEquals(original.Context,Context)||original.Payload.Get("keyId").AsString()!=KeyId)throw new InvalidOperationException("M7_ORIGINAL_SIGNING_SCOPE_REQUIRED");}
++  internal byte[] Sign(M7OfflineSnapshot original,byte[] preimage){Require(original);return key.SignData(preimage,CryptoConfig.MapNameToOID("SHA256"));}
++  internal M7OfflineRecoveryExpectation Expect(M7OfflineSnapshot original,byte[] artifact,bool adverseFloor){return Expect(original,artifact,adverseFloor,null);}
++  internal M7OfflineRecoveryExpectation Expect(M7OfflineSnapshot original,byte[] artifact,bool adverseFloor,M7OfflineRecoveryExpectation previous){RequireOriginalScope(original);return M7OfflineRecoveryExpectation.Create(this,original,artifact,adverseFloor,previous);}
++  public void Dispose(){if(disposed)return;disposed=true;key.Dispose();} // Retained accounting is not refunded.
++ }
++
++ internal sealed class M7OfflineSnapshot {
++  internal readonly M6OfflineContext Context;internal readonly ReceiptValue Payload;
++  private M7OfflineSnapshot(M6OfflineContext context,ReceiptValue payload){Context=context;Payload=payload;}
++  internal static M7OfflineSnapshot Capture(M6OfflineContext original,M7OfflineSigningLease lease){return Capture(original,lease,false);}
++  internal static M7OfflineSnapshot Capture(M6OfflineContext original,M7OfflineSigningLease lease,bool adverseTest){
++   if(original==null||lease==null||!Object.ReferenceEquals(lease.Context,original))throw new InvalidOperationException("M7_ORIGINAL_CAPTURE_SCOPE");
++   long start=original.ElapsedTicks;var view=original.Manager.ReadM6Offline(original);var attachment=original.Attachment.View();var q=original.Invocation;if(view.Reconciled||view.Resources.ResourcesReconciled||original.Resources.Finalized||attachment.LeaseClosed)throw new InvalidOperationException("M7_PRE_CLEANUP_SOURCE_ALREADY_RECONCILED");
++   // Original M1 metadata remains independently held. Reading these bytes is
++   // historical attribution, never a new authority or deadline extension.
++   byte[] claim;using(var opened=M1Native.Open(q.Binding.ClaimPath,false))using(var stream=new FileStream(opened.Handle,FileAccess.Read)){if(stream.Length<1||stream.Length>32768)throw new ArgumentException("M7_CLAIM_BOUND");claim=new byte[(int)stream.Length];ReadExactly(stream,claim);opened.Revalidate();}
++   if(q.Binding.OriginalClaimSha256==null||M7Values.Hash(claim)!=q.Binding.OriginalClaimSha256)throw new InvalidOperationException("M7_ORIGINAL_CONSUMED_CLAIM_CHANGED");
++   var a=q.Data.Fixture.Root.Get("association");var names=Enumerable.Range(0,a.Count).Select(i=>a.Name(i)).Concat(new[]{"epochId","sourceId","recordId","clockDomainId","nonce","contextDigest","claimSha256","fixtureReceiptSha256","acquisitionReceiptSha256","profileSha256"}).ToArray();
++   var vals=Enumerable.Range(0,a.Count).Select(i=>a.Get(i)).Concat(new[]{M7Values.S(lease.EpochId),M7Values.S(lease.SourceId),M7Values.S(lease.RecordId),M7Values.S(lease.ClockDomainId),M7Values.Bytes(q.Binding.Nonce),M7Values.S(M7Values.Hash(q.RequestFrame)),M7Values.S(M7Values.Hash(claim)),M7Values.S(M7Values.Hash(q.Data.Fixture.CanonicalBytes)),M7Values.S(M7Values.Hash(q.Data.Acquisition.CanonicalBytes)),M7Values.S(q.Binding.Lease.ProfileSha256)}).ToArray();
++   // contextDigest is the protocol's exact digest, not the request frame hash.
++   vals[15]=M7Values.S(BitConverter.ToString(q.Request.ContextDigest).Replace("-","").ToLowerInvariant());
++   var association=ReceiptValue.Object(names,vals);
++   var observation=M7Values.O("sourceStatus,sourceAborted,fixtureReceipt,acquisitionReceipt,acquisitionCanonical,originalOperation,factorySnapshot,preflightSnapshot,revalidationSnapshot,subsequentVerification,stage2Canonical,stage2PartialCanonical,stage2FinalInspection,stage2Snapshot,lifecycle",
++    M7Values.S(view.Source.Status),M7Values.B(view.Source.Aborted),M7Values.Bytes(q.Data.Fixture.CanonicalBytes),M7Values.Bytes(q.Data.Acquisition.CanonicalBytes),view.Source.AcquisitionCanonical==null?ReceiptValue.Null:M7Values.Bytes(M7Values.Utf8(view.Source.AcquisitionCanonical)),Operation(view.Source.OriginalOperation),Snapshot(attachment.Factory),Snapshot(attachment.Preflight),Snapshot(attachment.Revalidation),Snapshot(view.Source.SubsequentVerification),ReceiptValue.Null,ReceiptValue.Null,ReceiptValue.Null,ReceiptValue.Null,Lifecycle(original,view,start));
++   if(adverseTest&&(view.Source.OriginalOperation==null||!view.Source.OriginalOperation.Stages.Completed))throw new InvalidOperationException("M7_ADVERSE_TEST_OBSERVATION_REQUIRED");
++   var assessment=M7Values.O("caseId,predicate,claimedSecurity,evidenceClass,originalProvenanceVerified",ReceiptValue.Null,M7Values.S(adverseTest?"OFFLINE_TEST_ADVERSE":"NONE"),M7Values.S(adverseTest?"FAIL":"UNVERIFIED"),M7Values.S(adverseTest?"OFFLINE_INJECTED_ADVERSE_NOT_NATIVE":"OFFLINE_ORIGINAL_CONTEXT_COMPOSITION_NOT_PRODUCTION"),M7Values.B(false));
++   var cleanup=Cleanup(null,null,view.CleanupBudgetExpired?(bool?)true:null,null,ReceiptValue.Null,ReceiptValue.Null,ReceiptValue.Null,ReceiptValue.Null);
++   var root=M7Values.O("schema,kind,trustClass,keyId,association,sequence,previousSha256,observations,assessment,cleanup",M7Values.S("phasea.durable-evidence.v1"),M7Values.S("PRE_CLEANUP"),M7Values.S("OFFLINE_TEST_AUTHORITY"),M7Values.S(lease.KeyId),association,ReceiptValue.UInt(0),ReceiptValue.Null,observation,assessment,cleanup);
++   M7DurableEvidence.ValidatePayload(root);return new M7OfflineSnapshot(original,root);
++  }
++  internal static M7OfflineSnapshot CaptureCleanup(M7OfflineSnapshot first,bool? attempted,bool? exception){
++   var c=first.Context;long start=c.ElapsedTicks;var v=c.Manager.ReadM6Offline(c);
++   var cleanup=Cleanup(attempted,exception,v.CleanupBudgetExpired?(bool?)true:null,v.Reconciled?(bool?)true:null,M7Values.S(v.Source.Status),M7Values.B(v.Source.Aborted),Lifecycle(c,v,start),ReceiptValue.Null);
++   var p=first.Payload;var root=M7Values.O("schema,kind,trustClass,keyId,association,sequence,previousSha256,observations,assessment,cleanup",p.Get("schema"),M7Values.S("CLEANUP_OBSERVATION"),p.Get("trustClass"),p.Get("keyId"),p.Get("association"),ReceiptValue.UInt(1),ReceiptValue.Null,ReceiptValue.Null,p.Get("assessment"),cleanup);
++   return new M7OfflineSnapshot(c,root); // predecessor set only from exact original artifact below.
++  }
++  internal M7OfflineSnapshot Link(byte[] first){if(Payload.Get("sequence").AsUInt()!=1)throw new InvalidOperationException("M7_LINK_SEQUENCE");return new M7OfflineSnapshot(Context,Replace(Payload,"previousSha256",M7Values.S(M7Values.Hash(first))));}
++  internal M7OfflineSnapshot WithUntrustedStage2(M7UntrustedStage2 data){if(data==null)return this;ReceiptValue root=Payload;if(root.Get("sequence").AsUInt()==0){var o=root.Get("observations");o=Replace(o,"stage2Canonical",data.Completed);o=Replace(o,"stage2PartialCanonical",data.Partial);o=Replace(o,"stage2FinalInspection",data.Snapshot.Get("final"));o=Replace(o,"stage2Snapshot",data.Snapshot);root=Replace(root,"observations",o);}else root=Replace(root,"cleanup",Replace(root.Get("cleanup"),"stage2Snapshot",data.Snapshot));M7DurableEvidence.ValidatePayload(root);return new M7OfflineSnapshot(Context,root);}
++  internal static ReceiptValue Replace(ReceiptValue root,string name,ReceiptValue value){return ReceiptValue.Object(Enumerable.Range(0,root.Count).Select(i=>root.Name(i)).ToArray(),Enumerable.Range(0,root.Count).Select(i=>root.Name(i)==name?value:root.Get(i)).ToArray());}
++  internal static void ReadExactly(Stream stream,byte[] bytes){int at=0;while(at<bytes.Length){int n=stream.Read(bytes,at,bytes.Length-at);if(n==0)throw new ArgumentException("M7_TRUNCATED");at+=n;}if(stream.ReadByte()!=-1)throw new ArgumentException("M7_TRAILING_BYTES");}
++  static ReceiptValue Cleanup(bool? attempted,bool? exception,bool? expired,bool? reconciled,ReceiptValue status,ReceiptValue aborted,ReceiptValue lifecycle,ReceiptValue stage2){return M7Values.O("attempted,exceptionObserved,budgetExpired,reconciliationObserved,evidenceClass,sourceStatus,sourceAborted,lifecycle,stage2Snapshot",M7Values.NB(attempted),M7Values.NB(exception),M7Values.NB(expired),M7Values.NB(reconciled),M7Values.S("OFFLINE_MODELED_RESOURCE_RECONCILIATION_NOT_NATIVE"),status,aborted,lifecycle,stage2);}
++  internal static ReceiptValue Lifecycle(M6OfflineContext c,M6LifecycleView v,long start){return M7Values.O("phase,operationDecision,resultDisposition,closing,reconciled,busy,cleanupBudgetExpired,originalStart,effectiveDeadline,clockFrequency,acceptedElapsedTicks,observationStartTick,observationEndTick,resources",M7Values.S(v.Phase),M7Values.S(v.OperationDecision),M7Values.S(v.ResultDisposition),M7Values.B(v.Closing),M7Values.B(v.Reconciled),M7Values.B(v.Busy),M7Values.B(v.CleanupBudgetExpired),M7Values.N(c.OriginalStart),M7Values.N(c.EffectiveDeadline),M7Values.N(Stopwatch.Frequency),v.AcceptedResult==null?ReceiptValue.Null:M7Values.N(v.AcceptedResult.AcceptedElapsedTicks),M7Values.N(start),M7Values.N(c.ElapsedTicks),Resources(v.Resources));}
++  static ReceiptValue Resources(M3ResourceSnapshot r){return M7Values.O("phase,resumed,operationObserved,requestComplete,resultComplete,diagnosticComplete,creationUncertain,cancelRequested,terminationRequested,resourcesReconciled,closeUncertain,modeledActorHeld,modeledJobHeld,modeledExitCode,modeledGroupEmpty,managedSignalsClosed,cleanupBudgetExpired,nativeVerified,productionEligible",M7Values.S(r.Phase),M7Values.B(r.Resumed),M7Values.B(r.OperationObserved),M7Values.B(r.RequestComplete),M7Values.B(r.ResultComplete),M7Values.B(r.DiagnosticComplete),M7Values.B(r.CreationUncertain),M7Values.B(r.CancelRequested),M7Values.B(r.TerminationRequested),M7Values.B(r.ResourcesReconciled),M7Values.B(r.CloseUncertain),M7Values.B(r.ModeledActorHeld),M7Values.B(r.ModeledJobHeld),r.ModeledExitCode.HasValue?M7Values.N(r.ModeledExitCode.Value):ReceiptValue.Null,M7Values.B(r.ModeledGroupEmpty),M7Values.B(r.ManagedSignalsClosed),M7Values.B(r.CleanupBudgetExpired),M7Values.B(false),M7Values.B(false));}
++  static ReceiptValue Operation(M2BoundObservation o){if(o==null)return ReceiptValue.Null;var m=o.Mapped;return M7Values.O("evidenceClass,authorizationVerified,originalOperationAttributionVerified,operation,targetRelative,expected,legacyObserved,legacyError,legacyDigest,postObservationError,mappingDisposition,nativeError,bytesRead,bytesWritten,stages,before,after,mappedFrame,mappedByteCountComplete,mappedVerificationComplete",M7Values.S(o.EvidenceClass),M7Values.B(false),M7Values.B(false),M7Values.S(o.Operation),M7Values.S(o.TargetRelative),M7Values.S(o.Expected),M7Values.S(o.LegacyObserved),M7Values.S(o.LegacyError),M7Values.S(o.LegacyDigest),M7Values.S(o.PostObservationError),M7Values.S(o.MappingDisposition),M7Values.N(o.NativeError),M7Values.N(o.BytesRead),M7Values.N(o.BytesWritten),Stages(o.Stages),Core(o.Before),Core(o.After),m==null?ReceiptValue.Null:M7Values.Bytes(m.Frame),m==null?ReceiptValue.Null:M7Values.B(m.ByteCountComplete),m==null?ReceiptValue.Null:M7Values.B(m.VerificationComplete));}
++  static ReceiptValue Stages(CoreOperationObservation s){if(s==null)return ReceiptValue.Null;return M7Values.O("fixtureId,scenarioId,operation,targetRelative,started,completed,streamOpened,readFinished,writeInvoked,writeReturned,flushReturned,closeReturned,readDigestReturned,bytesRead,bytesWritten,readDigest,operationError,closeError,derivedObservationError,preflightError,operationNativeError,closeNativeError,preflightNativeError",M7Values.S(s.FixtureId),M7Values.S(s.ScenarioId),M7Values.S(s.Operation),M7Values.S(s.TargetRelative),M7Values.B(s.Started),M7Values.B(s.Completed),M7Values.B(s.StreamOpened),M7Values.B(s.ReadFinished),M7Values.B(s.WriteInvoked),M7Values.B(s.WriteReturned),M7Values.B(s.FlushReturned),M7Values.B(s.CloseReturned),M7Values.B(s.ReadDigestReturned),M7Values.N(s.BytesRead),M7Values.N(s.BytesWritten),M7Values.S(s.ReadDigest),M7Values.S(s.OperationError),M7Values.S(s.CloseError),M7Values.S(s.DerivedObservationError),M7Values.S(s.PreflightError),M7Values.N(s.OperationNativeError),M7Values.N(s.CloseNativeError),M7Values.N(s.PreflightNativeError));}
++  static ReceiptValue Core(CoreSnapshot s){if(s==null)return ReceiptValue.Null;return M7Values.O("fixtureId,identityAssurance,complete,files",M7Values.S(s.FixtureId),M7Values.S(s.IdentityAssurance),M7Values.B(s.Complete),ReceiptValue.Array(s.Files.Select(f=>M7Values.O("relative,digest,exists,length,creationTimeUtcTicks",M7Values.S(f.Relative),M7Values.S(f.Digest),M7Values.B(f.Exists),M7Values.N(f.Length),M7Values.N(f.CreationTimeUtcTicks))).ToArray()));}
++  static ReceiptValue Identity(M1Stamp s){return s==null?ReceiptValue.Null:M7Values.O("volume,index,security,attributes,links",M7Values.S(s.Volume),M7Values.S(s.Index),M7Values.S(s.Security),ReceiptValue.UInt(s.Attributes),ReceiptValue.UInt(s.Links));}
++  static ReceiptValue Snapshot(M4Snapshot s){if(s==null)return ReceiptValue.Null;return M7Values.O("evidenceClass,stage,error,fixtureId,complete,directories,files",M7Values.S(s.EvidenceClass),M7Values.S(s.Stage),M7Values.S(s.Error),M7Values.S(s.FixtureId),M7Values.B(s.Complete),ReceiptValue.Array(s.Directories.Select(d=>M7Values.O("name,error,identity",M7Values.S(d.Name),M7Values.S(d.Error),Identity(d.Identity))).ToArray()),ReceiptValue.Array(s.Files.Select(f=>M7Values.O("relative,digest,error,present,identity,length,returnedReadBytes,readComplete",M7Values.S(f.Relative),M7Values.S(f.Digest),M7Values.S(f.Error),M7Values.NB(f.Present),Identity(f.Identity),M7Values.NN(f.Length),M7Values.NN(f.ReturnedReadBytes),M7Values.B(f.ReadComplete))).ToArray()));}
++ }
++
++ internal sealed class M7UntrustedStage2 {
++  internal readonly ReceiptValue Completed,Partial,Snapshot;
++  internal M7UntrustedStage2(M6OfflineContext context,string completed,string partial,IDictionary record,IDictionary owner){Snapshot=M7Stage2Capture.CaptureUntrusted(record,owner);if(Snapshot.Get("experiment").AsString()!=context.Invocation.OriginalRequest.Experiment||Snapshot.Get("attempt").AsString()!=context.Invocation.OriginalRequest.Attempt)throw new ArgumentException("M7_SUPPLIED_STAGE2_ASSOCIATION");Completed=Blob(completed);Partial=Blob(partial);}
++  static ReceiptValue Blob(string value){if(value==null)return ReceiptValue.Null;if(new UTF8Encoding(false,true).GetByteCount(value)>1048576)throw new ArgumentException("M7_STAGE2_BLOB_BOUND");return M7Values.Bytes(M7Values.Utf8(value));}
++ }
++ internal sealed class M7HistoricalView {
++  internal readonly ReceiptValue Payload,OriginalPayload;internal readonly bool SignatureVerified=true,DispatchEligible=false;
++  internal readonly string ProductionSecurity="UNVERIFIED",OfflineAdverse;internal readonly bool CleanupVerified;
++  internal M7HistoricalView(ReceiptValue payload,bool floor):this(payload,floor,payload.Get("sequence").AsUInt()==0?payload:null){}
++  internal M7HistoricalView(ReceiptValue payload,bool floor,ReceiptValue original){Payload=payload;OriginalPayload=original;OfflineAdverse=floor||payload.Get("assessment").Get("claimedSecurity").AsString()=="FAIL"?"OFFLINE_TEST_FAIL":"UNVERIFIED";var c=payload.Get("cleanup");CleanupVerified=payload.Get("sequence").AsUInt()==1&&!M7Values.Null(c.Get("reconciliationObserved"))&&c.Get("reconciliationObserved").AsBool()&&!M7Values.Null(c.Get("lifecycle"))&&c.Get("lifecycle").Get("reconciled").AsBool();}
++ }
++
++ internal sealed class M7OfflineRecoveryExpectation {
++  internal readonly ReceiptValue Root;internal readonly string Pin;readonly RSAParameters publicKey;
++  internal RSAParameters PublicKey{get{return new RSAParameters{Modulus=(byte[])publicKey.Modulus.Clone(),Exponent=(byte[])publicKey.Exponent.Clone()};}}
++  private M7OfflineRecoveryExpectation(ReceiptValue root){Root=root;byte[] bytes=ReceiptCanonicalJson.Encode(root);if(bytes.Length>16384)throw new ArgumentException("M7_EXPECTATION_BOUND");Pin=M7Values.Hash(bytes);publicKey=new RSAParameters{Modulus=M7Values.B64(root.Get("modulus"),384),Exponent=new byte[]{1,0,1}};}
++  internal byte[] CanonicalBytes{get{return ReceiptCanonicalJson.Encode(Root);}}
++  internal static M7OfflineRecoveryExpectation Create(M7OfflineSigningLease lease,M7OfflineSnapshot snapshot,byte[] artifact,bool adverse,M7OfflineRecoveryExpectation previous){
++   var item=M7Values.O("sequence,state,artifactSha256,artifactLength",snapshot.Payload.Get("sequence"),M7Values.S(artifact==null?"PENDING_REQUIRED":"READBACK_VERIFIED"),artifact==null?ReceiptValue.Null:M7Values.S(M7Values.Hash(artifact)),artifact==null?ReceiptValue.Null:ReceiptValue.UInt((uint)artifact.Length));
++   var required=ReceiptValue.Array(item);if(snapshot.Payload.Get("sequence").AsUInt()==1){if(previous==null||previous.Root.Get("keyId").AsString()!=lease.KeyId||!M7Values.Equal(ReceiptCanonicalJson.Encode(previous.Root.Get("association")),ReceiptCanonicalJson.Encode(snapshot.Payload.Get("association"))))throw new ArgumentException("M7_PREVIOUS_EXPECTATION_REQUIRED");required=ReceiptValue.Array(previous.Root.Get("required").Get(0),item);adverse|=previous.Root.Get("adverseFloor").AsString()=="OFFLINE_TEST_FAIL";}
++   var root=M7Values.O("schema,trustClass,keyId,modulus,exponent,association,required,adverseFloor",M7Values.S("phasea.m7.offline-recovery-expectation.v1"),M7Values.S("OFFLINE_TEST_AUTHORITY"),M7Values.S(lease.KeyId),M7Values.Bytes(lease.PublicKey.Modulus),M7Values.S("65537"),snapshot.Payload.Get("association"),required,M7Values.S(adverse?"OFFLINE_TEST_FAIL":"UNVERIFIED"));return ParsePinned(ReceiptCanonicalJson.Encode(root),M7Values.Hash(ReceiptCanonicalJson.Encode(root)));
++  }
++  // Authentication of a linked future record during explicit older-generation
++  // inspection only. This never advances the independently pinned inventory.
++  internal M7OfflineRecoveryExpectation ForHistoricalExtension(byte[] artifact){if(Root.Get("required").Count!=1)throw new ArgumentException("M7_EXTRA_RECORD");var item=M7Values.O("sequence,state,artifactSha256,artifactLength",ReceiptValue.UInt(1),M7Values.S("READBACK_VERIFIED"),M7Values.S(M7Values.Hash(artifact)),ReceiptValue.UInt((uint)artifact.Length));var root=M7OfflineSnapshot.Replace(Root,"required",ReceiptValue.Array(Root.Get("required").Get(0),item));byte[] bytes=ReceiptCanonicalJson.Encode(root);return ParsePinned(bytes,M7Values.Hash(bytes));}
++  internal static M7OfflineRecoveryExpectation ParsePinned(byte[] bytes,string pin){
++   if(bytes==null||bytes.Length<1||bytes.Length>16384||M7Values.Hash(bytes)!=pin)throw new ArgumentException("M7_EXPECTATION_PIN");var r=M7DurableEvidence.ParseCanonical(bytes);M7Values.Fields(r,"schema,trustClass,keyId,modulus,exponent,association,required,adverseFloor");
++   if(r.Get("schema").AsString()!="phasea.m7.offline-recovery-expectation.v1"||r.Get("trustClass").AsString()!="OFFLINE_TEST_AUTHORITY"||r.Get("exponent").AsString()!="65537")throw new ArgumentException("M7_EXPECTATION_SCOPE");M7DurableEvidence.Association(r.Get("association"),true);byte[] modulus=M7Values.B64(r.Get("modulus"),384);if(modulus.Length!=384||modulus[0]<128||M7DurableEvidence.KeyIdentity(new RSAParameters{Modulus=modulus,Exponent=new byte[]{1,0,1}})!=r.Get("keyId").AsString())throw new ArgumentException("M7_EXPECTATION_KEY");
++   var required=r.Get("required");if(required.Kind!=ReceiptKind.Array||required.Count<1||required.Count>2)throw new ArgumentException("M7_EXPECTATION_INVENTORY");for(int i=0;i<required.Count;i++){var item=required.Get(i);M7Values.Fields(item,"sequence,state,artifactSha256,artifactLength");uint sequence=item.Get("sequence").AsUInt();if(sequence!=(uint)i)throw new ArgumentException("M7_EXPECTATION_SEQUENCE");string state=item.Get("state").AsString();if(state=="PENDING_REQUIRED"){if(!M7Values.Null(item.Get("artifactSha256"))||!M7Values.Null(item.Get("artifactLength")))throw new ArgumentException("M7_PENDING_FACT_FABRICATED");}else if(state=="READBACK_VERIFIED"){M7Values.Hex(item.Get("artifactSha256"),64);uint n=item.Get("artifactLength").AsUInt();if(n<410||n>M7DurableEvidence.MaximumBytes)throw new ArgumentException("M7_EXPECTATION_LENGTH");}else throw new ArgumentException("M7_EXPECTATION_STATE");}
++   if(required.Count==2&&(required.Get(0).Get("state").AsString()!="READBACK_VERIFIED"||required.Get(1).Get("state").AsString()=="READBACK_VERIFIED"&&required.Get(0).Get("artifactSha256").AsString()==required.Get(1).Get("artifactSha256").AsString()))throw new ArgumentException("M7_DUPLICATE_OR_UNESTABLISHED_PREDECESSOR");
++   string floor=r.Get("adverseFloor").AsString();if(floor!="UNVERIFIED"&&floor!="OFFLINE_TEST_FAIL")throw new ArgumentException("M7_EXPECTATION_FLOOR");return new M7OfflineRecoveryExpectation(r);
++  }
++ }
++
++ internal static class M7DurableEvidence {
++  internal const int MaximumBytes=1048576,MaximumPayload=1048167;
++  static readonly byte[] Header=Encoding.ASCII.GetBytes("PHASEA-M7-EVIDENCE-1\n");
++  internal static string KeyIdentity(RSAParameters key){if(key.Modulus==null||key.Modulus.Length!=384||key.Modulus[0]<128||key.Exponent==null||!key.Exponent.SequenceEqual(new byte[]{1,0,1}))throw new ArgumentException("M7_RSA_PARAMETERS");using(var m=new MemoryStream()){var h=Encoding.ASCII.GetBytes("PHASEA-M7-PUBLIC-KEY-1\n");m.Write(h,0,h.Length);var n=BitConverter.GetBytes((uint)384);m.Write(n,0,4);m.Write(key.Modulus,0,384);n=BitConverter.GetBytes((uint)3);m.Write(n,0,4);m.Write(key.Exponent,0,3);return M7Values.Hash(m.ToArray());}}
++  internal static ReceiptValue ParseCanonical(byte[] bytes){int nodes;var value=ReceiptCanonicalJson.DecodeOwned(bytes,out nodes);if(!M7Values.Equal(bytes,ReceiptCanonicalJson.Encode(value)))throw new ArgumentException("M7_NONCANONICAL");return value;}
++  internal static byte[] EncodeSigned(M7OfflineSnapshot original,M7OfflineSigningLease lease){lease.Require(original);ValidatePayload(original.Payload);byte[] payload=ReceiptCanonicalJson.Encode(original.Payload);if(payload.Length>MaximumPayload)throw new ArgumentException("M7_ARTIFACT_SIZE");var preimage=new byte[25+payload.Length];Buffer.BlockCopy(Header,0,preimage,0,21);Buffer.BlockCopy(BitConverter.GetBytes((uint)payload.Length),0,preimage,21,4);Buffer.BlockCopy(payload,0,preimage,25,payload.Length);byte[] signature=lease.Sign(original,preimage);if(signature.Length!=384)throw new CryptographicException("M7_SIGNATURE_SIZE");var artifact=new byte[preimage.Length+384];Buffer.BlockCopy(preimage,0,artifact,0,preimage.Length);Buffer.BlockCopy(signature,0,artifact,preimage.Length,384);return artifact;}
++  internal static M7HistoricalView VerifyHistorical(byte[] artifact,M7OfflineRecoveryExpectation expectation){
++   if(artifact==null||artifact.Length<410||artifact.Length>MaximumBytes||expectation==null)throw new ArgumentException("M7_ARTIFACT_BOUND");for(int i=0;i<21;i++)if(artifact[i]!=Header[i])throw new ArgumentException("M7_HEADER");uint length=BitConverter.ToUInt32(artifact,21);if(length<1||length>MaximumPayload||25L+length+384!=artifact.Length)throw new ArgumentException("M7_LENGTH");
++   var payload=new byte[length];Buffer.BlockCopy(artifact,25,payload,0,(int)length);var value=ParseCanonical(payload);ValidatePayload(value);var expected=expectation.Root;
++   if(value.Get("keyId").AsString()!=expected.Get("keyId").AsString()||!M7Values.Equal(ReceiptCanonicalJson.Encode(value.Get("association")),ReceiptCanonicalJson.Encode(expected.Get("association"))))throw new ArgumentException("M7_RECOVERY_ASSOCIATION");
++   uint sequence=value.Get("sequence").AsUInt();var required=expected.Get("required");if(sequence>=required.Count)throw new ArgumentException("M7_UNEXPECTED_RECORD");var item=required.Get((int)sequence);if(item.Get("state").AsString()!="READBACK_VERIFIED"||item.Get("artifactLength").AsUInt()!=artifact.Length||item.Get("artifactSha256").AsString()!=M7Values.Hash(artifact))throw new ArgumentException("M7_REQUIRED_RECORD_UNRESOLVED");if(sequence==1&&value.Get("previousSha256").AsString()!=required.Get(0).Get("artifactSha256").AsString())throw new ArgumentException("M7_PREDECESSOR");
++   var signature=new byte[384];Buffer.BlockCopy(artifact,25+(int)length,signature,0,384);var preimage=new byte[25+length];Buffer.BlockCopy(artifact,0,preimage,0,preimage.Length);var parameters=new CspParameters(24);parameters.Flags=CspProviderFlags.CreateEphemeralKey;using(var rsa=new RSACryptoServiceProvider(parameters)){rsa.PersistKeyInCsp=false;rsa.ImportParameters(expectation.PublicKey);if(!rsa.PublicOnly||rsa.KeySize!=3072||rsa.CspKeyContainerInfo.ProviderType!=24)throw new CryptographicException("M7_PUBLIC_VERIFIER_PROVIDER");if(!rsa.VerifyData(preimage,CryptoConfig.MapNameToOID("SHA256"),signature))throw new CryptographicException("M7_SIGNATURE_INVALID");}
++   return new M7HistoricalView(value,expected.Get("adverseFloor").AsString()=="OFFLINE_TEST_FAIL");
++  }
++  internal static void Association(ReceiptValue a,bool allowMissing){M7Values.Fields(a,"installation,hostBindingId,experiment,attempt,controllerRun,sessionId,reservationId,scenario,workerSha256,authoritySha256,epochId,sourceId,recordId,clockDomainId,nonce,contextDigest,claimSha256,fixtureReceiptSha256,acquisitionReceiptSha256,profileSha256");for(int i=0;i<7;i++)M7Values.Hex(a.Get(i),32,true);Scenario scenario;if(!Enum.TryParse<Scenario>(a.Get("scenario").AsString(),false,out scenario)||scenario.ToString()!=a.Get("scenario").AsString())throw new ArgumentException("M7_SCENARIO");OperationProtocolV2.OperationOf(scenario);for(int i=8;i<10;i++)M7Values.Hex(a.Get(i),64,true);for(int i=10;i<14;i++)M7Values.Hex(a.Get(i),32,true);if(!allowMissing||!M7Values.Null(a.Get("nonce"))){if(M7Values.B64(a.Get("nonce"),32).Length!=32)throw new ArgumentException("M7_NONCE");}for(int i=15;i<20;i++)if(!allowMissing||!M7Values.Null(a.Get(i)))M7Values.Hex(a.Get(i),64);}
++  static void Strings(ReceiptValue v,string names,bool nullable=true){foreach(string n in names.Split(',')){if(nullable)M7Values.Maybe(v.Get(n),x=>M7Values.Text(x));else M7Values.Text(v.Get(n));}}
++  static void Bools(ReceiptValue v,string names,bool nullable=false){foreach(string n in names.Split(',')){if(nullable)M7Values.Maybe(v.Get(n),x=>x.AsBool());else v.Get(n).AsBool();}}
++  static void Ints(ReceiptValue v,string names,bool nullable=false,bool negative=true,bool i32=false){foreach(string n in names.Split(',')){if(nullable)M7Values.Maybe(v.Get(n),x=>M7Values.Integer(x,negative,i32));else M7Values.Integer(v.Get(n),negative,i32);}}
++  static void Literal(ReceiptValue v,string name,string expected){if(v.Get(name).AsString()!=expected)throw new ArgumentException("M7_CLASSIFICATION");}
++  internal static void ValidatePayload(ReceiptValue v){
++   M7Values.Fields(v,"schema,kind,trustClass,keyId,association,sequence,previousSha256,observations,assessment,cleanup");Literal(v,"schema","phasea.durable-evidence.v1");Literal(v,"trustClass","OFFLINE_TEST_AUTHORITY");M7Values.Hex(v.Get("keyId"),64);uint sequence=v.Get("sequence").AsUInt();if(sequence>1||v.Get("kind").AsString()!=(sequence==0?"PRE_CLEANUP":"CLEANUP_OBSERVATION"))throw new ArgumentException("M7_SEQUENCE_KIND");
++   var obs=v.Get("observations");bool stage2=sequence==0&&!M7Values.Null(obs)&&M7Values.Null(obs.Get("lifecycle"));Association(v.Get("association"),stage2||sequence==1);
++   if(sequence==0){if(!M7Values.Null(v.Get("previousSha256")))throw new ArgumentException("M7_FIRST_PREDECESSOR");Observations(obs,v.Get("association"));}else{M7Values.Hex(v.Get("previousSha256"),64);if(!M7Values.Null(obs))throw new ArgumentException("M7_CLEANUP_REPLACES_ORIGINAL");}
++   Assessment(v.Get("assessment"));if(stage2&&v.Get("assessment").Get("claimedSecurity").AsString()!="UNVERIFIED")throw new ArgumentException("M7_DIAGNOSTIC_PROMOTED");Cleanup(v.Get("cleanup"),sequence);
++  }
++  static void Assessment(ReceiptValue a){M7Values.Fields(a,"caseId,predicate,claimedSecurity,evidenceClass,originalProvenanceVerified");M7Values.Maybe(a.Get("caseId"),x=>{string[] ids={"identityDistinct","brokerNonAdmin","legacyNonAdmin","brokerPrimaryToken","legacyPrimaryToken","brokerActorBinding","legacyActorBinding","actorPidBinding","actorCreationTimeBinding","actorSidBinding","jobContainment","supervisorTermination","jobClosure","childTermination","alternateTimeout","ntfsVolume","aclEstablishment","aclInspection","authorizedRead","authorizedCreate","authorizedReadback","unauthorizedRead","unauthorizedWrite","unauthorizedCreate","protectedInventory","insecureAclControl","processCleanup","fixtureCleanup","accountCleanup","experimentComplete"};if(!ids.Contains(x.AsString()))throw new ArgumentException("M7_CASE_ID");});if(!new[]{"NONE","ORIGINAL_PROCESS_TOKEN","OFFLINE_TEST_ADVERSE"}.Contains(a.Get("predicate").AsString())||!new[]{"UNVERIFIED","FAIL","PASS"}.Contains(a.Get("claimedSecurity").AsString())||!new[]{"OFFLINE_ORIGINAL_CONTEXT_COMPOSITION_NOT_PRODUCTION","OFFLINE_INJECTED_ADVERSE_NOT_NATIVE"}.Contains(a.Get("evidenceClass").AsString())||a.Get("originalProvenanceVerified").AsBool())throw new ArgumentException("M7_ASSESSMENT_CLASS");if(a.Get("claimedSecurity").AsString()!="UNVERIFIED"&&a.Get("predicate").AsString()!="OFFLINE_TEST_ADVERSE")throw new ArgumentException("M7_UNPROVEN_SECURITY_ASSERTION");}
++  static void Observations(ReceiptValue o,ReceiptValue a){
++   M7Values.Fields(o,"sourceStatus,sourceAborted,fixtureReceipt,acquisitionReceipt,acquisitionCanonical,originalOperation,factorySnapshot,preflightSnapshot,revalidationSnapshot,subsequentVerification,stage2Canonical,stage2PartialCanonical,stage2FinalInspection,stage2Snapshot,lifecycle");bool stage2=M7Values.Null(o.Get("lifecycle"));Status(o.Get("sourceStatus"));M7Values.Maybe(o.Get("sourceAborted"),x=>x.AsBool());
++   if(!stage2){if(M7Values.Null(o.Get("sourceStatus"))||M7Values.Null(o.Get("sourceAborted")))throw new ArgumentException("M7_M5_SOURCE_MISSING");foreach(string name in new[]{"fixtureReceipt","acquisitionReceipt"}){var raw=M7Values.B64(o.Get(name),1048576);var receipt=OfflineReceiptFormats.Parse(raw);if(receipt.Schema!=(name=="fixtureReceipt"?OfflineReceiptFormats.FixtureSchema:OfflineReceiptFormats.AcquisitionSchema))throw new ArgumentException("M7_RECEIPT_SCHEMA");var ra=receipt.Root.Get("association");for(int i=0;i<10;i++)if(!M7Values.Equal(ReceiptCanonicalJson.Encode(ra.Get(i)),ReceiptCanonicalJson.Encode(a.Get(i))))throw new ArgumentException("M7_RECEIPT_ASSOCIATION");if(M7Values.Hash(raw)!=a.Get(name=="fixtureReceipt"?"fixtureReceiptSha256":"acquisitionReceiptSha256").AsString())throw new ArgumentException("M7_RECEIPT_DIGEST");}}
++   else if(!M7Values.Null(o.Get("sourceStatus"))||!M7Values.Null(o.Get("sourceAborted"))||!M7Values.Null(o.Get("fixtureReceipt"))||!M7Values.Null(o.Get("acquisitionReceipt"))||!M7Values.Null(o.Get("originalOperation")))throw new ArgumentException("M7_STAGE2_DIAGNOSTIC_CONTEXT");
++   foreach(string name in new[]{"acquisitionCanonical","stage2Canonical","stage2PartialCanonical"})M7Values.Maybe(o.Get(name),x=>{byte[] b=M7Values.B64(x,1048576);new UTF8Encoding(false,true).GetString(b);});
++   M7Values.Maybe(o.Get("originalOperation"),x=>Operation(x,a));foreach(string name in new[]{"factorySnapshot","preflightSnapshot","revalidationSnapshot","subsequentVerification"})M7Values.Maybe(o.Get(name),Snapshot);
++   M7Values.Maybe(o.Get("stage2FinalInspection"),Token);M7Values.Maybe(o.Get("stage2Snapshot"),Stage2);M7Values.Maybe(o.Get("lifecycle"),Lifecycle);
++   if(!M7Values.Null(o.Get("stage2FinalInspection"))&&!M7Values.Null(o.Get("stage2Snapshot"))&&!M7Values.Null(o.Get("stage2Snapshot").Get("final"))&&!M7Values.Equal(ReceiptCanonicalJson.Encode(o.Get("stage2FinalInspection")),ReceiptCanonicalJson.Encode(o.Get("stage2Snapshot").Get("final"))))throw new ArgumentException("M7_FINAL_INSPECTION_MISMATCH");
++  }
++  static void Status(ReceiptValue v){if(M7Values.Null(v))return;if(!new[]{"RESERVED_OFFLINE","SOURCE_RESERVATION_FAILED_RETAINED","ABORTED_EVIDENCE_RETAINED","PRE_DISPATCH_UNTRUSTED_ACQUISITION_RETAINED","ABORTED_ORIGINAL_OBSERVATIONS_RETAINED","ORIGINAL_OPERATION_ASSOCIATED_OFFLINE","PREPUBLICATION_ABORT_EVIDENCE_RETAINED"}.Contains(v.AsString()))throw new ArgumentException("M7_SOURCE_STATUS");}
++  static void Operation(ReceiptValue o,ReceiptValue association){
++   M7Values.Fields(o,"evidenceClass,authorizationVerified,originalOperationAttributionVerified,operation,targetRelative,expected,legacyObserved,legacyError,legacyDigest,postObservationError,mappingDisposition,nativeError,bytesRead,bytesWritten,stages,before,after,mappedFrame,mappedByteCountComplete,mappedVerificationComplete");Literal(o,"evidenceClass","OFFLINE_ORIGINAL_INVOCATION_NOT_PRODUCTION");if(o.Get("authorizationVerified").AsBool()||o.Get("originalOperationAttributionVerified").AsBool())throw new ArgumentException("M7_AUTHORITY_FABRICATED");Strings(o,"operation,targetRelative,expected,legacyObserved,legacyError,legacyDigest,postObservationError,mappingDisposition");Ints(o,"nativeError",false,true,true);Ints(o,"bytesRead,bytesWritten",false,false);var s=o.Get("stages");Stages(s);Core(o.Get("before"));Core(o.Get("after"));
++   if(s.Get("scenarioId").AsString()!=association.Get("scenario").AsString()||s.Get("operation").AsString()!=o.Get("operation").AsString()||s.Get("targetRelative").AsString()!=o.Get("targetRelative").AsString()||s.Get("bytesRead").AsString()!=o.Get("bytesRead").AsString()||s.Get("bytesWritten").AsString()!=o.Get("bytesWritten").AsString()||o.Get("before").Get("fixtureId").AsString()!=s.Get("fixtureId").AsString()||o.Get("after").Get("fixtureId").AsString()!=s.Get("fixtureId").AsString())throw new ArgumentException("M7_ORIGINAL_FACT_MISMATCH");
++   bool unknown=s.Get("writeInvoked").AsBool()&&!s.Get("writeReturned").AsBool();if(unknown&&(!M7Values.Null(o.Get("mappedFrame"))||M7Values.Null(o.Get("mappedByteCountComplete"))||o.Get("mappedByteCountComplete").AsBool()))throw new ArgumentException("M7_UNKNOWN_WRITE_FRAME");M7Values.Maybe(o.Get("mappedByteCountComplete"),x=>x.AsBool());M7Values.Maybe(o.Get("mappedVerificationComplete"),x=>x.AsBool());M7Values.Maybe(o.Get("mappedFrame"),x=>ValidateFrame(M7Values.B64(x,220),association,s));
++  }
++  static void ValidateFrame(byte[] b,ReceiptValue a,ReceiptValue stages){
++   if(b.Length!=220)throw new ArgumentException("M7_FRAME_SIZE");byte[] digest=new byte[32];string hex=a.Get("contextDigest").AsString();for(int i=0;i<32;i++)digest[i]=Convert.ToByte(hex.Substring(i*2,2),16);
++   // Result v2 does not serialize budget. This positive structural parameter
++   // is never claimed as the original budget or a success-eligibility check.
++   var scenario=(Scenario)Enum.Parse(typeof(Scenario),a.Get("scenario").AsString(),false);var q=new WireRequest(scenario,a.Get("installation").AsString(),a.Get("experiment").AsString(),a.Get("attempt").AsString(),a.Get("controllerRun").AsString(),digest,1);
++   bool empty=M7Values.Integer(stages.Get("bytesRead"),false)==0;var decoder=new ResultDecoder(new ResponseExpectation(q,empty?0UL:4096UL,empty));decoder.Feed(b,0,b.Length);var r=decoder.CompleteInput();var operation=OperationProtocolV2.OperationOf(scenario);ulong count=operation==WireOperation.Read?(ulong)M7Values.Integer(stages.Get("bytesRead"),false):operation==WireOperation.Create||operation==WireOperation.Overwrite?(ulong)M7Values.Integer(stages.Get("bytesWritten"),false):0;
++   Facts facts=(Facts)0;if(stages.Get("started").AsBool())facts|=Facts.OPERATION_STARTED;if(stages.Get("completed").AsBool())facts|=Facts.OPERATION_COMPLETED;if(stages.Get("readDigestReturned").AsBool())facts|=Facts.READ_DIGEST_PRESENT;if(stages.Get("flushReturned").AsBool())facts|=Facts.WRITE_FLUSH_COMPLETED;if(stages.Get("closeReturned").AsBool())facts|=Facts.EXPLICIT_STREAM_CLOSE_COMPLETED;
++   byte[] read=new byte[32];if(stages.Get("readDigestReturned").AsBool()){hex=stages.Get("readDigest").AsString();for(int i=0;i<32;i++)read[i]=Convert.ToByte(hex.Substring(i*2,2),16);}if(r.ByteCount!=count||r.Facts!=facts||!M7Values.Equal(r.ContentDigest,read))throw new ArgumentException("M7_FRAME_FACT_MISMATCH");
++  }
++  static void Stages(ReceiptValue s){M7Values.Fields(s,"fixtureId,scenarioId,operation,targetRelative,started,completed,streamOpened,readFinished,writeInvoked,writeReturned,flushReturned,closeReturned,readDigestReturned,bytesRead,bytesWritten,readDigest,operationError,closeError,derivedObservationError,preflightError,operationNativeError,closeNativeError,preflightNativeError");Strings(s,"fixtureId,scenarioId,operation,targetRelative,readDigest,operationError,closeError,derivedObservationError,preflightError");Bools(s,"started,completed,streamOpened,readFinished,writeInvoked,writeReturned,flushReturned,closeReturned,readDigestReturned");Ints(s,"bytesRead,bytesWritten",false,false);Ints(s,"operationNativeError,closeNativeError,preflightNativeError",false,true,true);if((s.Get("completed").AsBool()&&!s.Get("started").AsBool())||(s.Get("writeReturned").AsBool()&&!s.Get("writeInvoked").AsBool()))throw new ArgumentException("M7_OPERATION_STAGE_ORDER");if(s.Get("readDigestReturned").AsBool()){M7Values.Hex(s.Get("readDigest"),64);if(!s.Get("readFinished").AsBool())throw new ArgumentException("M7_READ_DIGEST_UNOBSERVED");}else if(!M7Values.Null(s.Get("readDigest"))&&s.Get("readDigest").AsString()!="")throw new ArgumentException("M7_READ_DIGEST_FABRICATED");}
++  static void Core(ReceiptValue c){M7Values.Fields(c,"fixtureId,identityAssurance,complete,files");Strings(c,"fixtureId");Literal(c,"identityAssurance","PATH_CONTENT_ONLY");c.Get("complete").AsBool();Array(c.Get("files"),8,f=>{M7Values.Fields(f,"relative,digest,exists,length,creationTimeUtcTicks");Strings(f,"relative,digest");f.Get("exists").AsBool();Ints(f,"length,creationTimeUtcTicks");});if(c.Get("complete").AsBool()&&c.Get("files").Count!=8)throw new ArgumentException("M7_CORE_COMPLETE_FABRICATED");}
++  static void Array(ReceiptValue v,int max,Action<ReceiptValue> validate){if(v.Kind!=ReceiptKind.Array||v.Count>max)throw new ArgumentException("M7_ARRAY_BOUND");for(int i=0;i<v.Count;i++)validate(v.Get(i));}
++  static void Identity(ReceiptValue s){M7Values.Fields(s,"volume,index,security,attributes,links");M7Values.Hex(s.Get("volume"),8);M7Values.Hex(s.Get("index"),16);M7Values.Text(s.Get("security"),87384);s.Get("attributes").AsUInt();s.Get("links").AsUInt();}
++  static void Snapshot(ReceiptValue s){M7Values.Fields(s,"evidenceClass,stage,error,fixtureId,complete,directories,files");Literal(s,"evidenceClass","ACTUAL_DISPOSABLE_FILESYSTEM_OBSERVATIONS_NOT_AUTHENTIC_PRODUCTION");Strings(s,"stage,error,fixtureId");s.Get("complete").AsBool();bool complete=M7Values.Null(s.Get("error"))&&s.Get("directories").Count==3&&s.Get("files").Count==8;Array(s.Get("directories"),3,d=>{M7Values.Fields(d,"name,error,identity");Strings(d,"name,error");M7Values.Maybe(d.Get("identity"),Identity);complete&=M7Values.Null(d.Get("error"))&&!M7Values.Null(d.Get("identity"));});Array(s.Get("files"),8,f=>{M7Values.Fields(f,"relative,digest,error,present,identity,length,returnedReadBytes,readComplete");Strings(f,"relative,digest,error");Bools(f,"present",true);M7Values.Maybe(f.Get("identity"),Identity);Ints(f,"length,returnedReadBytes",true);f.Get("readComplete").AsBool();complete&=M7Values.Null(f.Get("error"))&&!M7Values.Null(f.Get("present"))&&(!f.Get("present").AsBool()||(!M7Values.Null(f.Get("identity"))&&!M7Values.Null(f.Get("length"))&&f.Get("readComplete").AsBool()&&!M7Values.Null(f.Get("digest"))));});if(s.Get("complete").AsBool()&&!complete)throw new ArgumentException("M7_SNAPSHOT_COMPLETE_FABRICATED");}
++  static void Token(ReceiptValue t){M7Values.Fields(t,"pid,createdAt,sid,primary,admin,elevated,standard,tokenId,authenticationId,modifiedId");Ints(t,"pid",true,true,true);Strings(t,"createdAt,sid,tokenId,authenticationId,modifiedId");Bools(t,"primary,admin,elevated,standard",true);}
++  internal static void Stage2(ReceiptValue s){M7Values.Fields(s,"source,experiment,attempt,role,accountSid,launchAttempted,launchResult,launchError,inspectionAttempted,inspectionResult,contained,pid,createdAt,launchTokenId,launchAuthenticationId,launchModifiedId,postTokenId,postAuthenticationId,postModifiedId,first,second,final,cleanup,ownerLaunchFailure,lifecycle");Strings(s,"source,experiment,attempt,role,accountSid,launchResult,launchError,inspectionResult,createdAt,launchTokenId,launchAuthenticationId,launchModifiedId,postTokenId,postAuthenticationId,postModifiedId,cleanup,ownerLaunchFailure");Bools(s,"launchAttempted,inspectionAttempted,contained",true);Ints(s,"pid",true,true,true);foreach(string n in new[]{"first","second","final"})M7Values.Maybe(s.Get(n),Token);M7Values.Maybe(s.Get("lifecycle"),l=>{M7Values.Fields(l,"jobCreate,jobCreateError,jobClose,jobCloseError,executionWait,executionExitCode,child,processInspectionDispose,processInspectionDisposeError,operationFailure,cleanupDependency");Strings(l,"jobCreate,jobCreateError,jobClose,jobCloseError,executionWait,processInspectionDispose,processInspectionDisposeError,operationFailure,cleanupDependency");Ints(l,"executionExitCode",true,true,true);M7Values.Maybe(l.Get("child"),c=>{M7Values.Fields(c,"firstWait,finalWait,termination,exitState,exitCode,atomicHandleClose,processClose,processCloseError,threadClose,threadCloseError,error");Strings(c,"firstWait,finalWait,termination,exitState,atomicHandleClose,processClose,processCloseError,threadClose,threadCloseError,error");Ints(c,"exitCode",true,true,true);});});}
++  static void Lifecycle(ReceiptValue l){M7Values.Fields(l,"phase,operationDecision,resultDisposition,closing,reconciled,busy,cleanupBudgetExpired,originalStart,effectiveDeadline,clockFrequency,acceptedElapsedTicks,observationStartTick,observationEndTick,resources");Strings(l,"phase,operationDecision,resultDisposition");Bools(l,"closing,reconciled,busy,cleanupBudgetExpired");Ints(l,"originalStart,effectiveDeadline,clockFrequency,observationStartTick,observationEndTick",false,false);Ints(l,"acceptedElapsedTicks",true,false);if(M7Values.Integer(l.Get("clockFrequency"),false)==0||M7Values.Integer(l.Get("observationEndTick"),false)<M7Values.Integer(l.Get("observationStartTick"),false))throw new ArgumentException("M7_CLOCK_OBSERVATION");if(!M7Values.Null(l.Get("acceptedElapsedTicks"))&&M7Values.Integer(l.Get("acceptedElapsedTicks"),false)>=M7Values.Integer(l.Get("effectiveDeadline"),false))throw new ArgumentException("M7_LATE_SUCCESS");var r=l.Get("resources");M7Values.Fields(r,"phase,resumed,operationObserved,requestComplete,resultComplete,diagnosticComplete,creationUncertain,cancelRequested,terminationRequested,resourcesReconciled,closeUncertain,modeledActorHeld,modeledJobHeld,modeledExitCode,modeledGroupEmpty,managedSignalsClosed,cleanupBudgetExpired,nativeVerified,productionEligible");Strings(r,"phase");Bools(r,"resumed,operationObserved,requestComplete,resultComplete,diagnosticComplete,creationUncertain,cancelRequested,terminationRequested,resourcesReconciled,closeUncertain,modeledActorHeld,modeledJobHeld,modeledGroupEmpty,managedSignalsClosed,cleanupBudgetExpired,nativeVerified,productionEligible");Ints(r,"modeledExitCode",true,true,true);if(r.Get("nativeVerified").AsBool()||r.Get("productionEligible").AsBool())throw new ArgumentException("M7_NATIVE_RESOURCE_FABRICATED");if(l.Get("reconciled").AsBool()&&(!r.Get("resourcesReconciled").AsBool()||r.Get("closeUncertain").AsBool()||r.Get("modeledActorHeld").AsBool()||r.Get("modeledJobHeld").AsBool()))throw new ArgumentException("M7_RESOURCE_RECONCILIATION_FABRICATED");}
++  static void Cleanup(ReceiptValue c,uint sequence){M7Values.Fields(c,"attempted,exceptionObserved,budgetExpired,reconciliationObserved,evidenceClass,sourceStatus,sourceAborted,lifecycle,stage2Snapshot");Bools(c,"attempted,exceptionObserved,budgetExpired,reconciliationObserved",true);Literal(c,"evidenceClass","OFFLINE_MODELED_RESOURCE_RECONCILIATION_NOT_NATIVE");Status(c.Get("sourceStatus"));Bools(c,"sourceAborted",true);M7Values.Maybe(c.Get("lifecycle"),Lifecycle);M7Values.Maybe(c.Get("stage2Snapshot"),Stage2);if(sequence==0&&new[]{"sourceStatus","sourceAborted","lifecycle","stage2Snapshot"}.Any(n=>!M7Values.Null(c.Get(n))))throw new ArgumentException("M7_FUTURE_CLEANUP_FACT");if(!M7Values.Null(c.Get("reconciliationObserved"))&&c.Get("reconciliationObserved").AsBool()&&(M7Values.Null(c.Get("lifecycle"))||!c.Get("lifecycle").Get("reconciled").AsBool()))throw new ArgumentException("M7_RECONCILIATION_FABRICATED");}
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Faults.Tests.cs b/scripts/t3-phase-a/PhaseA.M7.Faults.Tests.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..1ec2520ca41fc0b853d9775e80d27a2681382e45
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Faults.Tests.cs
+@@ -0,0 +1,25 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Threading;
++using System.Diagnostics;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.M6;
++using EtherMemories.PhaseA.R16B;
++namespace EtherMemories.PhaseA.M7 {
++ public static partial class M7Tests {
++  public static string[] RunUnknownWrite(){var c=new Context(Scenario.OVERWRITE_PROTECTED_DENIED);var p=c.Manager.OpenM7Offline(c.Final);c.Run();var actual=c.Manager.ReadM2Observation(c.Invocation);Need(actual.Stages.WriteInvoked&&!actual.Stages.WriteReturned,"actual unknown returned-write count missing");Need(actual.Mapped==null||actual.Mapped.Frame==null,"unknown count encoded a result frame");Reject(()=>c.Manager.ConsumeM6Offline(c.Final,actual,new byte[220]));var later=c.Manager.VerifyM6Offline(c.Final);Need(later.Complete&&later.Files.Any(f=>f.ReadComplete&&f.Digest!=null),"subsequent verification missing");Need(c.Manager.PublishM7Offline(c.Final).ReadbackVerified,"unknown-count evidence not durably published");var original=Field<M7OfflineSnapshot>(p,"firstSnapshot").Payload.Get("observations").Get("originalOperation");Need(M7Values.Null(original.Get("mappedFrame"))&&!original.Get("mappedByteCountComplete").AsBool(),"fabricated zero-byte wire result");Need(!original.Get("stages").Get("readDigestReturned").AsBool()&&original.Get("stages").Get("readDigest").AsString()==""&&original.Get("legacyDigest").AsString()==actual.LegacyDigest,"later/known write digest became operation Read");c.Close();c.Manager.PublishM7CleanupOffline(c.Final);c.Manager.CloseM7Offline(c.Final);Need(c.Claim.SequenceEqual(File.ReadAllBytes(c.Invocation.Binding.ClaimPath)),"unknown-count claim changed");Console.WriteLine("PASS actual partial write; unknown count; no frame; later Read separated; durable original retained");return new[]{p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin};}
++  public static int RunFaults(){
++   Test("cleanup-barrier-precedes-all-lower-mutations",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();var before=c.Manager.ReadM6Offline(c.Final);string phase=before.Resources.Phase,root=c.Invocation.Configuration.Worker.Worker.Fixture.Root;Need(!c.Manager.ReconcileM6Offline(c.Final,150),"unpublished cleanup accepted");Need(!c.Manager.ReconcileM3Offline(c.Final.Resources,150),"direct M3 cleanup bypass");Need(!c.Manager.ReconcileM2Offline(c.Invocation,150),"direct M2 cleanup bypass");Need(!c.Manager.ReconcileM1(c.Invocation.Preparation,150),"direct M1 cleanup bypass");var after=c.Manager.ReadM6Offline(c.Final);Need(after.Resources.Phase==phase&&!after.Reconciled&&Directory.Exists(root)&&c.Pool.Snapshot().Active==1,"denied cleanup mutated ownership");Need(c.Claim.SequenceEqual(File.ReadAllBytes(c.Invocation.Binding.ClaimPath)),"barrier altered consumed claim");c.Manager.PublishM7Offline(c.Final);c.Close();c.Manager.PublishM7CleanupOffline(c.Final);c.Manager.CloseM7Offline(c.Final);});
++   Test("paused-owned-io-does-not-hold-controller-gate",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final,M7OfflineFault.PauseWrite);c.Run();M7IOView result=null;Exception failure=null;long deadline=c.Final.EffectiveDeadline;var thread=new Thread(()=>{try{result=c.Manager.PublishM7Offline(c.Final);}catch(Exception e){failure=e;}});thread.Start();Need(p.WriteEntered.WaitOne(10000),"publication did not reach owned pause");Need(p.Busy&&c.Pool.Snapshot().ParseBusy,"pending IO ownership not retained");bool cleanup=true;var observer=new Thread(()=>cleanup=c.Manager.ReconcileM6Offline(c.Final,150));observer.Start();Need(observer.Join(2000)&&!cleanup,"IO blocked original controller gate or released ownership");Reject(()=>c.Manager.PublishM7Offline(c.Final));c.Manager.CancelM6Offline(c.Final);Need(Object.ReferenceEquals(c.Manager.ReadM6Offline(c.Final).Source.OriginalOperation,c.Manager.ReadM2Observation(c.Invocation)),"cancel erased actual operation");p.WriteRelease.Set();Need(thread.Join(10000)&&failure==null&&result.ReadbackVerified&&p.Ready,"owned IO did not settle");Need(c.Final.EffectiveDeadline==deadline,"IO extended original deadline");c.Close();Need(c.Manager.PublishM7CleanupOffline(c.Final).ReadbackVerified,"later cancel cleanup not published");c.Manager.CloseM7Offline(c.Final);});
++   foreach(var fault in new[]{M7OfflineFault.BeforeFlush,M7OfflineFault.CloseFailure,M7OfflineFault.ReadbackFailure,M7OfflineFault.PendingMarkerFailure,M7OfflineFault.ReadyMarkerFailure}){var selected=fault;Test("separate-actual-io-facts-"+selected,()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final,selected);c.Run();var v=c.Manager.PublishM7Offline(c.Final,true);Need(v.Captured&&!v.Pending&&!p.Ready&&!v.InventoryVerified&&v.Error!=null,"failed publication promoted");if(selected==M7OfflineFault.PendingMarkerFailure)Need(!v.PublicationAttempted&&!v.WriteReturned&&!v.FlushReturned&&!v.CloseReturned&&!File.Exists(p.FirstArtifactPath),"marker failure invented artifact IO");else{Need(v.PublicationAttempted&&v.WriteReturned,"write return erased");Need(v.FlushReturned==(selected!=M7OfflineFault.BeforeFlush),"flush return fabricated/erased");Need(v.CloseReturned==(selected!=M7OfflineFault.CloseFailure),"close return fabricated/erased");Need(v.ReadbackVerified==(selected==M7OfflineFault.ReadyMarkerFailure),"readback fact fabricated/erased");}Need(!c.Manager.ReconcileM6Offline(c.Final,150)&&c.Pool.Snapshot().Active==1,"failed IO released ownership");Need(c.Claim.SequenceEqual(File.ReadAllBytes(c.Invocation.Binding.ClaimPath)),"IO failure changed claim");});}
++   Test("capacity-failure-retains-original-evidence",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();var actual=c.Manager.ReadM2Observation(c.Invocation);lock(c.Pool.Gate)c.Pool.Charge(M3OfflineAccounting.CapacityBytes-c.Pool.Snapshot().ChargedBytes-5L*1048576);var before=c.Pool.Snapshot();var v=c.Manager.PublishM7Offline(c.Final);Need(!v.Captured&&!v.PublicationAttempted&&!p.Ready&&v.Error!=null,"capacity failure fabricated capture/publication");Need(c.Pool.Snapshot().ChargedBytes==before.ChargedBytes&&c.Pool.Snapshot().Seen==before.Seen,"capacity expanded or evidence evicted");Need(Object.ReferenceEquals(actual,c.Manager.ReadM2Observation(c.Invocation))&&!c.Manager.ReconcileM6Offline(c.Final,150),"capacity failure erased original facts");});
++   Test("shared-parser-and-last-slot-concurrency",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();long target=M3OfflineAccounting.CapacityBytes-6L*1048576;lock(c.Pool.Gate)c.Pool.Charge(target-c.Pool.Snapshot().ChargedBytes);int accepted=0,rejected=0;var start=new ManualResetEvent(false);var release=new ManualResetEvent(false);var attempted=new CountdownEvent(2);ThreadStart run=()=>{start.WaitOne();M3EvidenceWork work=null;try{work=c.Pool.BeginEvidenceWork(6L*1048576);Interlocked.Increment(ref accepted);}catch(InvalidOperationException){Interlocked.Increment(ref rejected);}finally{attempted.Signal();}if(work!=null){release.WaitOne();work.Complete(0);work.Dispose();}};var a=new Thread(run);var b=new Thread(run);a.Start();b.Start();start.Set();Need(attempted.Wait(5000)&&accepted==1&&rejected==1,"last shared slot overcommitted");Need(c.Pool.Snapshot().ChargedBytes==M3OfflineAccounting.CapacityBytes&&c.Pool.Snapshot().ParseBusy,"unbounded temporary allocation");release.Set();Need(a.Join(5000)&&b.Join(5000)&&c.Pool.Snapshot().ChargedBytes==target&&!c.Pool.Snapshot().ParseBusy,"known temporary lease not returned");Need(c.Pool.Snapshot().Seen==1&&c.Pool.Snapshot().Active==1,"coordinator counts changed");start.Dispose();release.Dispose();attempted.Dispose();});
++   Test("original-context-scope-and-production-denial",()=>{var c=new Context();var copy=(M6OfflineContext)typeof(object).GetMethod("MemberwiseClone",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(c.Final,null);Reject(()=>c.Manager.OpenM7Offline(copy));Reject(()=>new PhaseAIndependentControl(10000).OpenM7Offline(c.Final));var p=c.Manager.OpenM7Offline(c.Final);Reject(()=>c.Manager.OpenM7Offline(c.Final));Need(c.Manager.RequireM6ProductionDispatch(c.Final)=="AUTHORITY_NOT_PROVISIONED"&&!c.Final.ProductionDispatchEligible&&!c.Final.AuthenticProvenanceVerified,"offline issuer became production authority");c.Run();c.Manager.PublishM7Offline(c.Final);c.Close();c.Manager.PublishM7CleanupOffline(c.Final);c.Manager.CloseM7Offline(c.Final);});
++   Test("later-reconciliation-does-not-rewrite-incomplete-record",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final,M7OfflineFault.CleanupExceptionOnce);c.Run();c.Manager.PublishM7Offline(c.Final,true);Need(!c.Manager.ReconcileM6Offline(c.Final,150),"cleanup exception absent");c.Manager.PublishM7CleanupOffline(c.Final);string before=M7Values.Hash(File.ReadAllBytes(p.FirstArtifactPath));var record=M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin);Need(record.OfflineAdverse=="OFFLINE_TEST_FAIL"&&!record.CleanupVerified,"incomplete cleanup promoted");c.Close();var later=M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin);Need(later.OfflineAdverse=="OFFLINE_TEST_FAIL"&&!later.CleanupVerified&&M7Values.Hash(File.ReadAllBytes(p.FirstArtifactPath))==before,"later cleanup rewrote durable security/history");Reject(()=>c.Manager.PublishM7CleanupOffline(c.Final));c.Manager.CloseM7Offline(c.Final);});
++   Test("fresh-unused-installation-still-dispatches",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();Need(c.Invocation.Configuration.Worker.Worker.OperationCalls==1&&c.Manager.PublishM7Offline(c.Final).ReadbackVerified,"blanket denial");c.Close();c.Manager.PublishM7CleanupOffline(c.Final);c.Manager.CloseM7Offline(c.Final);});
++   Console.WriteLine("M7_FAULT_GROUPS="+passed+" ASSERTIONS="+assertions+" FAILURES="+failed);return failed;
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Faults.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.Faults.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..f34e62c057fcf66d6b482526c5b81e3dfe984d81
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Faults.Tests.ps1
+@@ -0,0 +1,6 @@
++param([string]$EvidenceDirectory,[string]$Case)
++$ErrorActionPreference='Stop'
++& (Join-Path $PSScriptRoot 'PhaseA.M7.DurableEvidence.Tests.ps1') -LoadOnly
++if($EvidenceDirectory){[EtherMemories.PhaseA.M7.M7Tests]::SetEvidenceDirectory($EvidenceDirectory)}
++if($Case){[EtherMemories.PhaseA.M7.M7Tests]::SetCase($Case)}
++if([EtherMemories.PhaseA.M7.M7Tests]::RunFaults() -ne 0){throw 'M7_FAULT_TEST_FAILURE'}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Lifecycle.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.Lifecycle.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..b9a876f99f713b3a3b51a293ded6316613096d41
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Lifecycle.Tests.ps1
+@@ -0,0 +1,6 @@
++param([string]$EvidenceDirectory,[string]$Case)
++$ErrorActionPreference='Stop'
++& (Join-Path $PSScriptRoot 'PhaseA.M7.DurableEvidence.Tests.ps1') -LoadOnly
++if($EvidenceDirectory){[EtherMemories.PhaseA.M7.M7Tests]::SetEvidenceDirectory($EvidenceDirectory)}
++if($Case){[EtherMemories.PhaseA.M7.M7Tests]::SetCase($Case)}
++if([EtherMemories.PhaseA.M7.M7Tests]::RunPublication() -ne 0){throw 'M7_PUBLICATION_TEST_FAILURE'}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Loader.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.Loader.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..05364cc7e65992b5eb60694640cfc5f9b6e4af86
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Loader.Tests.ps1
+@@ -0,0 +1,30 @@
++param([ValidateSet('all','fresh','repeat','coexist','legacy-first','partial-feature','duplicate-feature','duplicate-base')][string]$Mode='all',[Parameter(Mandatory=$true)][string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++if($Mode -ceq 'all'){
++ [IO.Directory]::CreateDirectory([IO.Path]::GetFullPath($EvidenceDirectory))|Out-Null
++ $results=@()
++ foreach($case in @('fresh','repeat','coexist','legacy-first','partial-feature','duplicate-feature','duplicate-base')){
++  $log=Join-Path $EvidenceDirectory ($case+'.log');$ErrorActionPreference='Continue'
++  & powershell -NoProfile -File $PSCommandPath -Mode $case -EvidenceDirectory $EvidenceDirectory *> $log
++  $code=$LASTEXITCODE;$ErrorActionPreference='Stop';$results+=@{case=$case;exitCode=$code};Get-Content $log -Tail 2
++ }
++ [IO.File]::WriteAllText((Join-Path $EvidenceDirectory 'LOADER-RESULTS.json'),(ConvertTo-Json -InputObject $results))
++ if(@($results|Where-Object {$_.exitCode -ne 0}).Count){throw 'M7_LOADER_REGRESSION_FAILED'}
++ Write-Output 'PASS all7 M7 strict loader cases';return
++}
++. (Join-Path $PSScriptRoot 'PhaseA.M7.OfflineLoader.ps1')
++function Reject-Loader([string]$Reason){try{Initialize-PhaseAM7OfflineTypes|Out-Null;throw 'INVALID_TYPESET_ACCEPTED'}catch{if($_.Exception.Message -cne $Reason){throw}};Write-Output ('PASS '+$Mode+' rejected')}
++if($Mode -ceq 'legacy-first'){. (Join-Path $PSScriptRoot 'PhaseA.CanonicalLoader.ps1');Initialize-PhaseACanonicalTypes;Reject-Loader 'PHASEA_M7_TYPESET_PARTIAL';return}
++if($Mode -ceq 'partial-feature'){Add-Type -TypeDefinition 'namespace EtherMemories.PhaseA.M7 { internal sealed class M7OfflineSnapshot {} } public class M7PartialFixture {}';Reject-Loader 'PHASEA_M7_TYPESET_PARTIAL';return}
++$assembly=Initialize-PhaseAM7OfflineTypes
++if($Mode -cin @('duplicate-feature','duplicate-base')){
++ $name=if($Mode -ceq 'duplicate-feature'){'EtherMemories.PhaseA.M7.M7OfflineSnapshot'}else{'PhaseAIndependentControl'}
++ $builder=[AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]::new('M7Poison'+[Guid]::NewGuid().ToString('N')),[Reflection.Emit.AssemblyBuilderAccess]::Run)
++ $module=$builder.DefineDynamicModule('fixture');$null=$module.DefineType($name,[Reflection.TypeAttributes]::NotPublic).CreateType()
++ $reason=if($Mode -ceq 'duplicate-feature'){'PHASEA_M7_TYPESET_INCOMPATIBLE'}else{'PHASEA_M6_TYPESET_INCOMPATIBLE'}
++ Reject-Loader $reason;return
++}
++if($Mode -ceq 'repeat' -and (Initialize-PhaseAM7OfflineTypes) -ne $assembly){throw 'M7_TYPE_IDENTITY_CHANGED'}
++if($Mode -ceq 'coexist'){. (Join-Path $PSScriptRoot 'PhaseA.CanonicalLoader.ps1');Initialize-PhaseACanonicalTypes;if([PhaseACanonicalBinding]::ControllerType.Assembly -ne $assembly){throw 'M7_CANONICAL_ASSEMBLY_MISMATCH'}}
++if(@($assembly.GetExportedTypes()|Where-Object {$_.FullName.StartsWith('EtherMemories.PhaseA.M7.')} ).Count){throw 'M7_PRODUCT_PUBLIC_EXPORT'}
++Write-Output ('PASS '+$Mode+' same assembly / no public M7 product export')
+diff --git a/scripts/t3-phase-a/PhaseA.M7.OfflineLoader.ps1 b/scripts/t3-phase-a/PhaseA.M7.OfflineLoader.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..d940dcbcb2316fadeb22e818b5ac68c445d7bf4b
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.OfflineLoader.ps1
+@@ -0,0 +1,24 @@
++function Initialize-PhaseAM7OfflineTypes {
++ $ErrorActionPreference='Stop'
++ $names=@('EtherMemories.PhaseA.M7.M7OfflineSigningLease','EtherMemories.PhaseA.M7.M7OfflineSnapshot','EtherMemories.PhaseA.M7.M7OfflineRecoveryExpectation','EtherMemories.PhaseA.M7.M7HistoricalView','EtherMemories.PhaseA.M7.M7DurableEvidence','EtherMemories.PhaseA.M7.M7Stage2Capture','EtherMemories.PhaseA.M7.M7OfflinePublication','EtherMemories.PhaseA.M7.M7OfflineReader','EtherMemories.PhaseA.M7.M7IOView','EtherMemories.PhaseA.M7.M7IOState','EtherMemories.PhaseA.M7.M7OfflineFault','EtherMemories.PhaseA.M7.M7RecoveryFailure','EtherMemories.PhaseA.M3.M3EvidenceWork')
++ $found=@{}
++ foreach($name in $names){$types=@([AppDomain]::CurrentDomain.GetAssemblies()|ForEach-Object {$_.GetType($name,$false,$false)}|Where-Object {$null -ne $_});if($types.Count -gt 1){throw 'PHASEA_M7_TYPESET_INCOMPATIBLE'};if($types.Count -eq 1){$found[$name]=$types[0]}}
++ if($found.Count -ne 0 -and $found.Count -ne $names.Count){throw 'PHASEA_M7_TYPESET_PARTIAL'}
++ if($found.Count -eq 0){
++  if($null -ne ('PhaseAIndependentControl' -as [type])){throw 'PHASEA_M7_TYPESET_PARTIAL'}
++  $files=@('PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.ClaimBodyFormat.cs','PhaseA.ReceiptCanonicalJson.cs','PhaseA.ReceiptFormats.cs','PhaseA.OperationProtocolV2.cs','PhaseA.FixedOperationCore.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.M1Authority.cs','PhaseA.M1Prelaunch.cs','PhaseA.M2.FixedWorker.cs','PhaseA.M2.TypedTransport.cs','PhaseA.M3.OfflineAccounting.cs','PhaseA.M3.ResourceComposition.cs','PhaseA.M4.CoreOrigin.cs','PhaseA.M4.FixtureAttachment.cs','PhaseA.EvidenceCoordinator.cs','PhaseA.M5.OriginalEvidence.cs','PhaseA.M6.ContextLifecycle.cs','PhaseA.M7.DurableEvidence.cs','PhaseA.M7.OfflinePublication.cs')|ForEach-Object {Join-Path $PSScriptRoot $_}
++  Add-Type -Path $files -ErrorAction Stop
++  foreach($name in $names){$types=@([AppDomain]::CurrentDomain.GetAssemblies()|ForEach-Object {$_.GetType($name,$false,$false)}|Where-Object {$null -ne $_});if($types.Count -ne 1){throw 'PHASEA_M7_TYPESET_INCOMPATIBLE'};$found[$name]=$types[0]}
++ }
++ $assembly=$found[$names[0]].Assembly
++ foreach($name in $names){$type=$found[$name];if($type.Assembly -ne $assembly -or $type.IsPublic -or (!$type.IsSealed -and !$type.IsEnum)){throw 'PHASEA_M7_TYPESET_INCOMPATIBLE'}}
++ . (Join-Path $PSScriptRoot 'PhaseA.M6.OfflineLoader.ps1')
++ if((Initialize-PhaseAM6OfflineTypes) -ne $assembly){throw 'PHASEA_M7_TYPESET_INCOMPATIBLE'}
++ $static=[Reflection.BindingFlags]'NonPublic,Static';$instance=[Reflection.BindingFlags]'NonPublic,Instance'
++ $format=$found['EtherMemories.PhaseA.M7.M7DurableEvidence']
++ if($format.GetField('MaximumBytes',$static).GetRawConstantValue() -ne 1048576 -or $format.GetField('MaximumPayload',$static).GetRawConstantValue() -ne 1048167){throw 'PHASEA_M7_TYPESET_INCOMPATIBLE'}
++ $reader=$found['EtherMemories.PhaseA.M7.M7OfflineReader'].GetMethod('Read',$static)
++ if($null -eq $reader -or $reader.ReturnType -ne $found['EtherMemories.PhaseA.M7.M7HistoricalView'] -or $reader.GetParameters().Count -ne 3 -or @($reader.GetParameters()|Where-Object {$_.ParameterType -ne [string]}).Count -ne 0){throw 'PHASEA_M7_TYPESET_INCOMPATIBLE'}
++ foreach($name in @('DispatchEligible','ProductionSecurity')){if($null -eq $found['EtherMemories.PhaseA.M7.M7HistoricalView'].GetField($name,$instance)){throw 'PHASEA_M7_TYPESET_INCOMPATIBLE'}}
++ return $assembly
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs b/scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..43597fe7f2bcc3cc13188da55fe688af1e6da1a4
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs
+@@ -0,0 +1,170 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Text.RegularExpressions;
++using System.Diagnostics;
++using System.Threading;
++using System.Collections.Generic;
++using System.Collections;
++using System.Text;
++using Microsoft.Win32.SafeHandles;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.M6;
++using EtherMemories.PhaseA.M7;
++using EtherMemories.PhaseA.R16C3B;
++
++namespace EtherMemories.PhaseA.M7 {
++ // Closed injected failures for disposable tests only; no caller IO delegates.
++ internal enum M7OfflineFault {None,PartialWrite,BeforeFlush,CloseFailure,ReadbackFailure,PauseWrite,PendingMarkerFailure,ReadyMarkerFailure,CleanupExceptionOnce,CleanupPublicationPartial}
++ internal sealed class M7IOView {
++  internal readonly bool Captured,PublicationAttempted,WriteReturned,FlushReturned,CloseReturned,ReadbackVerified,InventoryVerified,Pending,RestartRecoveryVerified=false;
++  internal readonly string Error,CloseError;internal readonly long CaptureTicks,SignTicks,WriteTicks,FlushTicks,ReadbackTicks,RetainedCharge;
++  internal M7IOView(M7IOState s){Captured=s.Captured;PublicationAttempted=s.PublicationAttempted;WriteReturned=s.WriteReturned;FlushReturned=s.FlushReturned;CloseReturned=s.CloseReturned;ReadbackVerified=s.ReadbackVerified;InventoryVerified=s.InventoryVerified;Pending=s.Pending;Error=s.Error;CloseError=s.CloseError;CaptureTicks=s.CaptureTicks;SignTicks=s.SignTicks;WriteTicks=s.WriteTicks;FlushTicks=s.FlushTicks;ReadbackTicks=s.ReadbackTicks;RetainedCharge=s.RetainedCharge;}
++ }
++ internal sealed class M7IOState {
++  internal readonly object Gate=new object();internal bool Captured,PublicationAttempted,WriteReturned,FlushReturned,CloseReturned,ReadbackVerified,InventoryVerified,Pending;
++  internal string Error,CloseError;internal long CaptureTicks,SignTicks,WriteTicks,FlushTicks,ReadbackTicks,RetainedCharge;
++  internal M7IOView View(){lock(Gate)return new M7IOView(this);}
++ }
++ internal sealed class M7RecoveryFailure:InvalidOperationException {
++  internal readonly string OfflineAdverse,ProductionSecurity="UNVERIFIED";internal readonly bool RequiredUnresolved=true;
++  internal M7RecoveryFailure(string reason,bool floor,Exception cause):base(reason,cause){OfflineAdverse=floor?"OFFLINE_TEST_FAIL":"UNVERIFIED";}
++ }
++ internal static class M7OwnedPaths {
++  internal static string Scope(string root){
++   string parent=Path.GetFullPath(Path.Combine(Path.GetTempPath(),"EtherM1-Offline"));string canonical=Path.GetFullPath(root);
++   if(canonical!=root||!String.Equals(Path.GetDirectoryName(root),parent,StringComparison.OrdinalIgnoreCase)||!Regex.IsMatch(Path.GetFileName(root),"^[0-9a-f]{32}$",RegexOptions.CultureInvariant)||Path.GetFileName(root).All(c=>c=='0'))throw new ArgumentException("M7_FIXED_DISPOSABLE_SCOPE_REQUIRED");
++   var drive=new DriveInfo(Path.GetPathRoot(root));if(drive.DriveType!=DriveType.Fixed||drive.DriveFormat!="NTFS")throw new ArgumentException("M7_LOCAL_NTFS_REQUIRED");return canonical;
++  }
++  internal static byte[] ReadFile(string path,int bound){using(var opened=M1Native.Open(path,false))using(var stream=new FileStream(opened.Handle,FileAccess.Read)){if(stream.Length<1||stream.Length>bound)throw new ArgumentException("M7_READ_BOUND");byte[] header=null;if(bound==M7DurableEvidence.MaximumBytes){if(stream.Length<410)throw new ArgumentException("M7_ARTIFACT_BOUND");header=new byte[25];int at=0;while(at<header.Length){int n=stream.Read(header,at,header.Length-at);if(n==0)throw new ArgumentException("M7_TRUNCATED");at+=n;}if(Encoding.ASCII.GetString(header,0,21)!="PHASEA-M7-EVIDENCE-1\n")throw new ArgumentException("M7_HEADER");uint size=BitConverter.ToUInt32(header,21);if(size<1||size>M7DurableEvidence.MaximumPayload||25L+size+384!=stream.Length)throw new ArgumentException("M7_LENGTH");}var bytes=new byte[(int)stream.Length];if(header==null)M7OfflineSnapshot.ReadExactly(stream,bytes);else{Buffer.BlockCopy(header,0,bytes,0,25);int at=25;while(at<bytes.Length){int n=stream.Read(bytes,at,bytes.Length-at);if(n==0)throw new ArgumentException("M7_TRUNCATED");at+=n;}if(stream.ReadByte()!=-1)throw new ArgumentException("M7_TRAILING_BYTES");}opened.Revalidate();return bytes;}}
++  internal static void Current(List<M1Opened> roots){foreach(var root in roots)root.Revalidate();}
++ }
++ internal sealed class M7OfflinePublication {
++  readonly M6OfflineContext context;readonly M7OfflineSigningLease lease;readonly M3OfflineAccounting accounting;
++  readonly List<M1Opened> roots=new List<M1Opened>();readonly M1Opened evidenceRoot,authorityRoot;
++  readonly M7OfflineFault fault;readonly M7IOState first=new M7IOState(),later=new M7IOState();
++  M7OfflineSnapshot firstSnapshot,laterSnapshot;M7OfflineRecoveryExpectation firstExpectation;byte[] firstBytes,laterBytes;bool attempted,laterAttempted,closed,cleanupExceptionSeen,cleanupAttemptObserved;int currentRequired;
++  M7UntrustedStage2 stage2,laterStage2;string expectationPath,expectationPin;
++  internal readonly ManualResetEvent WriteEntered=new ManualResetEvent(false),WriteRelease;
++  internal readonly string ScopeRoot;internal string ExpectationPath{get{RequireCurrentExpectation();return expectationPath;}}internal string ExpectationPin{get{RequireCurrentExpectation();return expectationPin;}}internal string FirstArtifactPath{get;private set;}
++  internal string LastVerifiedExpectationPath{get;private set;}internal string LastVerifiedExpectationPin{get;private set;}
++  void RequireCurrentExpectation(){if(expectationPath==null||!Path.GetFileName(expectationPath).Contains("-"+currentRequired+"-"))throw new InvalidOperationException("M7_CURRENT_REQUIRED_EXPECTATION_UNAVAILABLE");}
++  internal string FirstArtifactSha256{get{return firstBytes==null?null:M7Values.Hash(firstBytes);}}internal int FirstLength{get{return firstBytes==null?0:firstBytes.Length;}}
++  internal int LaterLength{get{return laterBytes==null?0:laterBytes.Length;}}internal bool LaterCaptureRetained{get{return laterSnapshot!=null;}}
++  internal bool RootsClosed{get{return closed;}}internal bool Ready{get{var v=first.View();return v.ReadbackVerified&&v.InventoryVerified&&v.Error==null;}}internal bool Busy{get{return first.View().Pending||later.View().Pending;}}
++  internal bool LaterAttempted{get{return laterAttempted;}}internal bool LaterReady{get{var v=later.View();return v.ReadbackVerified&&v.InventoryVerified&&v.Error==null;}}
++  internal M7OfflinePublication(M6OfflineContext original,M7OfflineFault fault){
++   context=original;accounting=original.Resources.EvidenceAccounting;this.fault=fault;ScopeRoot=M7OwnedPaths.Scope(Path.GetDirectoryName(original.Invocation.Binding.Lease.RootPath));WriteRelease=new ManualResetEvent(fault!=M7OfflineFault.PauseWrite);
++   lock(accounting.Gate)accounting.Charge(196608); // Four bounded public fixture generations, including UTF16/parser metadata.
++   lease=M7OfflineSigningLease.Create(original);roots.AddRange(M1Native.Chain(ScopeRoot));
++   // Fixed children selected by the original manager, never a supplied path.
++   foreach(string name in new[]{"M7Evidence","M7Authority"}){string p=Path.Combine(ScopeRoot,name);if(Directory.Exists(p)||File.Exists(p))throw new InvalidOperationException("M7_DISPOSABLE_NAMESPACE_ALREADY_EXISTS");using(var created=M1Native.CreateRelative(roots[roots.Count-1].Handle,name,true)){} }
++   evidenceRoot=M1Native.Open(Path.Combine(ScopeRoot,"M7Evidence"),true);authorityRoot=M1Native.Open(Path.Combine(ScopeRoot,"M7Authority"),true);roots.Add(evidenceRoot);roots.Add(authorityRoot);
++  }
++  internal M7IOView FirstView(){return first.View();}internal M7IOView LaterView(){return later.View();}
++  internal void NoteCleanupAttempt(){cleanupAttemptObserved=true;if(fault==M7OfflineFault.CleanupExceptionOnce&&!cleanupExceptionSeen){cleanupExceptionSeen=true;throw new InvalidOperationException("M7_INJECTED_CLEANUP_EXCEPTION");}}
++  internal void AttachUntrustedStage2(string complete,string partial,IDictionary record,IDictionary owner,bool cleanup){
++   if(closed||Busy||(!cleanup&&(attempted||stage2!=null))||(cleanup&&(!cleanupAttemptObserved||laterAttempted||laterStage2!=null)))throw new InvalidOperationException("M7_STAGE2_CAPTURE_PHASE");
++   using(var work=accounting.BeginEvidenceWork(8L*1048576)){try{var data=new M7UntrustedStage2(context,complete,partial,record,owner);long retained=1048576L+2L*(M7Values.Null(data.Completed)?0:data.Completed.AsString().Length)+2L*(M7Values.Null(data.Partial)?0:data.Partial.AsString().Length);work.Complete(retained);if(cleanup)laterStage2=data;else stage2=data;}catch(OutOfMemoryException){throw;}catch{work.Complete(0);throw;}}
++  }
++  internal M7IOView Publish(bool cleanup,bool adverse){
++   if(closed||Busy||(cleanup?laterAttempted:attempted)||cleanup&&(!Ready||!cleanupAttemptObserved))throw new InvalidOperationException("M7_CREATE_ONCE_OR_ORIGINAL_BARRIER");if(cleanup){laterAttempted=true;currentRequired=1;}else attempted=true;
++   var state=cleanup?later:first;lock(state.Gate)state.Pending=true;
++   M3EvidenceWork work=null;byte[] artifact=null;M7OfflineSnapshot snapshot=null;
++   try{
++    work=accounting.BeginEvidenceWork(6L*1048576);M7OwnedPaths.Current(roots);long t=Stopwatch.GetTimestamp();snapshot=cleanup?M7OfflineSnapshot.CaptureCleanup(firstSnapshot,cleanupAttemptObserved,cleanupExceptionSeen?(bool?)true:null).Link(firstBytes).WithUntrustedStage2(laterStage2):M7OfflineSnapshot.Capture(context,lease,adverse).WithUntrustedStage2(stage2);
++    if(cleanup)laterSnapshot=snapshot;else firstSnapshot=snapshot;lock(state.Gate){state.Captured=true;state.CaptureTicks=Stopwatch.GetTimestamp()-t;}
++    var pending=lease.Expect(snapshot,null,adverse,cleanup?firstExpectation:null);expectationPath=Path.Combine(ScopeRoot,"M7Authority",lease.RecordId+"-"+currentRequired+"-pending.m7trust");expectationPin=pending.Pin;WriteExpectation(pending,cleanup,false);
++    t=Stopwatch.GetTimestamp();artifact=M7DurableEvidence.EncodeSigned(snapshot,lease);lock(state.Gate)state.SignTicks=Stopwatch.GetTimestamp()-t;
++    if(cleanup)laterBytes=artifact;else firstBytes=artifact;string hash=M7Values.Hash(artifact);string path=Path.Combine(ScopeRoot,"M7Evidence",hash+".m7e");if(!cleanup)FirstArtifactPath=path;
++    // Pending inventory is persisted before the artifact starts. The fixture
++    // hash pin belongs to this test manager, not to the artifact directory.
++    if(fault==M7OfflineFault.PauseWrite&&!cleanup){WriteEntered.Set();WriteRelease.WaitOne();}
++    M7OwnedPaths.Current(roots);lock(state.Gate)state.PublicationAttempted=true;
++    FileStream stream=null;string originalError=null;
++    try{
++     SafeFileHandle handle=M1Native.CreateRelative(evidenceRoot.Handle,hash+".m7e",false);
++     try{stream=fault==M7OfflineFault.CloseFailure?new M7CloseFaultStream(handle):new FileStream(handle,FileAccess.ReadWrite);}catch{handle.Dispose();throw;}
++     t=Stopwatch.GetTimestamp();if((!cleanup&&fault==M7OfflineFault.PartialWrite)||(cleanup&&fault==M7OfflineFault.CleanupPublicationPartial)){stream.Write(artifact,0,artifact.Length/2);throw new IOException("M7_INJECTED_PARTIAL_WRITE");}
++     stream.Write(artifact,0,artifact.Length);lock(state.Gate){state.WriteReturned=true;state.WriteTicks=Stopwatch.GetTimestamp()-t;}
++     if(fault==M7OfflineFault.BeforeFlush)throw new IOException("M7_INJECTED_BEFORE_FLUSH");t=Stopwatch.GetTimestamp();stream.Flush(true);lock(state.Gate){state.FlushReturned=true;state.FlushTicks=Stopwatch.GetTimestamp()-t;}
++    }catch(Exception error){originalError=Classify(error);}
++    finally{if(stream!=null){try{stream.Dispose();lock(state.Gate)state.CloseReturned=true;}catch(Exception error){lock(state.Gate)state.CloseError=Classify(error);if(originalError==null)originalError="M7_STREAM_CLOSE_UNRESOLVED";}}}
++    if(originalError!=null)throw new InvalidOperationException(originalError);M7OwnedPaths.Current(roots);
++    t=Stopwatch.GetTimestamp();if(fault==M7OfflineFault.ReadbackFailure)throw new IOException("M7_INJECTED_READBACK_FAILURE");byte[] disk=M7OwnedPaths.ReadFile(path,M7DurableEvidence.MaximumBytes);if(!M7Values.Equal(disk,artifact))throw new ArgumentException("M7_INDEPENDENT_READBACK_BYTES");
++    var ready=lease.Expect(snapshot,artifact,adverse,cleanup?firstExpectation:null);M7DurableEvidence.VerifyHistorical(disk,ready);lock(state.Gate){state.ReadbackVerified=true;state.ReadbackTicks=Stopwatch.GetTimestamp()-t;}
++    // This generation is installed only after the actual distinct readback.
++    WriteExpectation(ready,cleanup,true);if(!cleanup)firstExpectation=ready;lock(state.Gate)state.InventoryVerified=true;
++    M7OwnedPaths.Current(roots);long retained=3L*artifact.Length+524288;work.Complete(retained);lock(state.Gate)state.RetainedCharge=retained;
++   }catch(Exception error){lock(state.Gate)state.Error=Classify(error); // Preserve earlier actual IO facts; readiness is separate.
++    if(work!=null&&artifact!=null){long retained=3L*artifact.Length+524288;work.Complete(retained);lock(state.Gate)state.RetainedCharge=retained;}
++   }finally{if(work!=null)work.Dispose();lock(state.Gate)state.Pending=false;}
++   return state.View();
++  }
++  void WriteExpectation(M7OfflineRecoveryExpectation value,bool cleanup,bool ready){
++   string name=lease.RecordId+"-"+(cleanup?"1":"0")+"-"+(ready?"ready":"pending")+".m7trust";string path=Path.Combine(ScopeRoot,"M7Authority",name);byte[] bytes=value.CanonicalBytes;
++   M7OwnedPaths.Current(roots);using(var h=M1Native.CreateRelative(authorityRoot.Handle,name,false))using(var s=new FileStream(h,FileAccess.ReadWrite)){if((!ready&&fault==M7OfflineFault.PendingMarkerFailure)||(ready&&fault==M7OfflineFault.ReadyMarkerFailure)){s.Write(bytes,0,bytes.Length/2);throw new IOException("M7_INJECTED_EXPECTATION_INTERRUPTION");}s.Write(bytes,0,bytes.Length);s.Flush(true);}
++   if(!M7Values.Equal(M7OwnedPaths.ReadFile(path,16384),bytes))throw new ArgumentException("M7_EXPECTATION_READBACK");M7OwnedPaths.Current(roots);LastVerifiedExpectationPath=path;LastVerifiedExpectationPin=value.Pin;expectationPath=path;expectationPin=value.Pin;
++  }
++  internal void Close(){if(closed)return;if(Busy||!Ready||laterAttempted&&!LaterReady)throw new InvalidOperationException("M7_OWNERSHIP_UNRESOLVED");M7OwnedPaths.Current(roots);M1Native.Close(roots);lease.Dispose();WriteEntered.Dispose();WriteRelease.Dispose();closed=true;}
++  static string Classify(Exception e){if(e.Message.StartsWith("M7_",StringComparison.Ordinal))return e.Message;return e is M1Failure?"M7_FILESYSTEM_IDENTITY_UNRESOLVED":e is ArgumentException?"M7_REPRESENTATION_UNRESOLVED":e is IOException?"M7_IO_UNRESOLVED":"M7_PUBLICATION_UNRESOLVED";}
++  sealed class M7CloseFaultStream:FileStream {internal M7CloseFaultStream(SafeFileHandle h):base(h,FileAccess.ReadWrite){}protected override void Dispose(bool disposing){base.Dispose(disposing);if(disposing)throw new IOException("M7_INJECTED_MANAGED_DISPOSE_FAILURE");}}
++ }
++ internal static class M7OfflineReader {
++  static readonly M3OfflineAccounting recoveryAccounting=new M3OfflineAccounting();
++  static readonly object readGate=new object();
++  static readonly Dictionary<string,M7HistoricalView> verifiedViews=new Dictionary<string,M7HistoricalView>(StringComparer.Ordinal);
++  static M7OfflineReader(){lock(recoveryAccounting.Gate)recoveryAccounting.Charge(1048576);} // Fixed bounded authority/diagnostic workspace, retained.
++  internal static M7HistoricalView Read(string scope,string expectationName,string pin){
++   lock(readGate)return ReadOwned(scope,expectationName,pin);
++  }
++  static M7HistoricalView ReadOwned(string scope,string expectationName,string pin){
++   bool floor=false;var roots=new List<M1Opened>();M3EvidenceWork work=null;M7HistoricalView result=null,cached=null;Exception failure=null;string cacheKey=null;long retained=0;
++   try{
++    scope=M7OwnedPaths.Scope(scope);if(!Regex.IsMatch(expectationName??"","^[0-9a-f]{32}-[01]-(pending|ready)\\.m7trust$",RegexOptions.CultureInvariant)||pin==null||!Regex.IsMatch(pin,"^[0-9a-f]{64}$",RegexOptions.CultureInvariant))throw new ArgumentException("M7_RECOVERY_FIXED_INPUT");
++    roots.AddRange(M1Native.Chain(scope));roots.Add(M1Native.Open(Path.Combine(scope,"M7Authority"),true));roots.Add(M1Native.Open(Path.Combine(scope,"M7Evidence"),true));
++    byte[] fixture=M7OwnedPaths.ReadFile(Path.Combine(scope,"M7Authority",expectationName),16384);var expected=M7OfflineRecoveryExpectation.ParsePinned(fixture,pin);floor=expected.Root.Get("adverseFloor").AsString()=="OFFLINE_TEST_FAIL";
++    cacheKey=scope.ToUpperInvariant()+"\0"+pin;verifiedViews.TryGetValue(cacheKey,out cached);if(cached==null&&verifiedViews.Count>=128)throw new InvalidOperationException("M7_HISTORY_CAPACITY_UNAVAILABLE");
++    work=recoveryAccounting.BeginEvidenceWork(8L*1048576);
++    var required=expected.Root.Get("required");M7HistoricalView first=null,last=null;long bytes=fixture.Length;
++    if(!expectationName.StartsWith(expected.Root.Get("association").Get("recordId").AsString()+"-",StringComparison.Ordinal))throw new ArgumentException("M7_EXPECTATION_NAME_SCOPE");
++    for(int i=0;i<required.Count;i++){
++     var r=required.Get(i);if(r.Get("state").AsString()!="READBACK_VERIFIED")throw new InvalidOperationException("M7_PENDING_REQUIRED_INVENTORY");string hash=r.Get("artifactSha256").AsString();byte[] artifact=M7OwnedPaths.ReadFile(Path.Combine(scope,"M7Evidence",hash+".m7e"),M7DurableEvidence.MaximumBytes);bytes+=artifact.Length;last=M7DurableEvidence.VerifyHistorical(artifact,expected);floor|=last.OfflineAdverse=="OFFLINE_TEST_FAIL";if(last.Payload.Get("sequence").AsUInt()!=(uint)i)throw new ArgumentException("M7_REQUIRED_SEQUENCE_MISMATCH");if(i==0)first=last;else Compare(first,last);
++    }
++    var expectedNames=new HashSet<string>(Enumerable.Range(0,required.Count).Select(i=>required.Get(i).Get("artifactSha256").AsString()+".m7e"),StringComparer.Ordinal);int entries=0;
++    foreach(string path in Directory.EnumerateFileSystemEntries(Path.Combine(scope,"M7Evidence"))){if(++entries>2)throw new ArgumentException("M7_UNREGISTERED_EVIDENCE");string name=Path.GetFileName(path);if(expectedNames.Contains(name))continue;if(required.Count!=1||!Regex.IsMatch(name,"^[0-9a-f]{64}\\.m7e$",RegexOptions.CultureInvariant))throw new ArgumentException("M7_UNREGISTERED_EVIDENCE");byte[] extra=M7OwnedPaths.ReadFile(path,M7DurableEvidence.MaximumBytes);if(name!=M7Values.Hash(extra)+".m7e")throw new ArgumentException("M7_UNREGISTERED_EVIDENCE");var future=M7DurableEvidence.VerifyHistorical(extra,expected.ForHistoricalExtension(extra));if(future.Payload.Get("sequence").AsUInt()!=1)throw new ArgumentException("M7_DUPLICATE_EVIDENCE");Compare(first,future);}
++    M7OwnedPaths.Current(roots);retained=cached==null?3L*bytes+524288:0;result=cached??new M7HistoricalView(last.Payload,floor,first.Payload);
++   }catch(Exception error){failure=error;}
++   finally{try{M1Native.Close(roots);}catch(Exception error){if(failure==null)failure=error;}try{if(work!=null){if(!(failure is OutOfMemoryException))work.Complete(failure==null?retained:0);work.Dispose();}}catch(Exception error){if(failure==null)failure=error;}}
++   if(failure!=null)throw new M7RecoveryFailure("M7_REQUIRED_RECOVERY_UNRESOLVED",floor,failure);if(cached==null)verifiedViews.Add(cacheKey,result);return result;
++  }
++  static void Compare(M7HistoricalView first,M7HistoricalView later){
++   if(!M7Values.Equal(ReceiptCanonicalJson.Encode(first.Payload.Get("assessment")),ReceiptCanonicalJson.Encode(later.Payload.Get("assessment"))))throw new ArgumentException("M7_SECURITY_ASSESSMENT_REPLACED");
++   foreach(string name in new[]{"exceptionObserved","budgetExpired"}){var old=first.Payload.Get("cleanup").Get(name);var current=later.Payload.Get("cleanup").Get(name);if(!M7Values.Null(old)&&old.AsBool()&&(M7Values.Null(current)||!current.AsBool()))throw new ArgumentException("M7_ADVERSE_CLEANUP_FACT_REPLACED");}
++  }
++ }
++}
++
++public sealed partial class PhaseAIndependentControl {
++ sealed class M7Owned {
++  internal readonly M6OfflineContext Context;internal M7OfflinePublication Publication;internal bool Busy=true,Failed;
++  internal M7Owned(M6OfflineContext context){Context=context;}
++ }
++ readonly Dictionary<M6OfflineContext,M7Owned> m7Contexts=new Dictionary<M6OfflineContext,M7Owned>();
++ internal M7OfflinePublication OpenM7Offline(M6OfflineContext context){return OpenM7Offline(context,M7OfflineFault.None);}
++ internal M7OfflinePublication OpenM7Offline(M6OfflineContext context,M7OfflineFault fault){
++  M7Owned owned;M6Owned original;lock(gate){original=OwnM6(context);if(!Enum.IsDefined(typeof(M7OfflineFault),fault)||original.Dispatched||original.Access!=null||original.Closing||original.Reconciled||m7Contexts.ContainsKey(context))throw new InvalidOperationException("M7_ORIGINAL_OPEN_REQUIRED");owned=new M7Owned(context);m7Contexts.Add(context,owned);original.Access="M7_PROVISIONING";original.AccessThread=Thread.CurrentThread.ManagedThreadId;}
++  try{var publication=new M7OfflinePublication(context,fault);lock(gate)owned.Publication=publication;return publication;}catch{lock(gate)owned.Failed=true;throw;}finally{lock(gate){owned.Busy=false;ExitM6(original);}}
++ }
++ M7Owned OwnM7(M6OfflineContext context){OwnM6(context);M7Owned value;if(!m7Contexts.TryGetValue(context,out value)||!Object.ReferenceEquals(value.Context,context)||value.Publication==null||value.Failed)throw new InvalidOperationException("M7_ORIGINAL_PUBLICATION_REQUIRED");return value;}
++ internal M7IOView PublishM7Offline(M6OfflineContext context){return PublishM7Offline(context,false);}
++ internal M7IOView PublishM7Offline(M6OfflineContext context,bool adverseTest){return PublishM7(context,false,adverseTest);}
++ internal M7IOView PublishM7CleanupOffline(M6OfflineContext context){return PublishM7(context,true,false);}
++ M7IOView PublishM7(M6OfflineContext context,bool cleanup,bool adverse){M7Owned owned;M6Owned original;lock(gate){owned=OwnM7(context);original=OwnM6(context);if(owned.Busy||original.Access!=null||cleanup&&!owned.Publication.Ready||!cleanup&&original.Reconciled)throw new InvalidOperationException("M7_ORIGINAL_ACCESS_BUSY_OR_TERMINAL");owned.Busy=true;original.Closing=true;original.Access="M7_PUBLICATION";original.AccessThread=Thread.CurrentThread.ManagedThreadId;}
++  try{return owned.Publication.Publish(cleanup,adverse);}finally{lock(gate){owned.Busy=false;ExitM6(original);}}
++ }
++ internal void CloseM7Offline(M6OfflineContext context){M7Owned owned;lock(gate){owned=OwnM7(context);if(owned.Busy||!OwnM6(context).Reconciled)throw new InvalidOperationException("M7_RESOURCES_UNRECONCILED");owned.Busy=true;}try{owned.Publication.Close();}finally{lock(gate)owned.Busy=false;}}
++ internal void AttachM7UntrustedStage2(M6OfflineContext context,string complete,string partial,IDictionary record,IDictionary owner,bool cleanup){lock(gate){var state=OwnM7(context);if(state.Busy||OwnM6(context).Access!=null)throw new InvalidOperationException("M7_STAGE2_OWNER_BUSY");state.Publication.AttachUntrustedStage2(complete,partial,record,owner,cleanup);}}
++ partial void BeforeM6EvidenceCleanup(M6OfflineContext context,ref bool allow){M7Owned owned;if(!m7Contexts.TryGetValue(context,out owned))return;if(owned.Failed||owned.Busy||owned.Publication==null||owned.Publication.Busy||!owned.Publication.Ready||owned.Publication.LaterAttempted&&!owned.Publication.LaterReady){allow=false;return;}if(!OwnM6(context).Reconciled)owned.Publication.NoteCleanupAttempt();}
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Publication.Tests.cs b/scripts/t3-phase-a/PhaseA.M7.Publication.Tests.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..6dbc9629c80ffca6439f8b00c74b2b7d5f0365a6
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Publication.Tests.cs
+@@ -0,0 +1,20 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Threading;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.R16B;
++namespace EtherMemories.PhaseA.M7 {
++ public static partial class M7Tests {
++  public static int RunPublication(){
++   Test("actual-create-flush-close-independent-readback",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();var v=c.Manager.PublishM7Offline(c.Final);Need(v.Captured&&v.PublicationAttempted&&v.WriteReturned&&v.FlushReturned&&v.CloseReturned&&v.ReadbackVerified&&!v.RestartRecoveryVerified&&!v.Pending,"publication facts conflated");Need(File.Exists(p.FirstArtifactPath)&&M7Values.Hash(File.ReadAllBytes(p.FirstArtifactPath))==p.FirstArtifactSha256,"not actual disk bytes");var expected=M7OfflineRecoveryExpectation.ParsePinned(File.ReadAllBytes(p.ExpectationPath),p.ExpectationPin);var recovered=M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin);Need(recovered.SignatureVerified&&recovered.ProductionSecurity=="UNVERIFIED"&&!recovered.CleanupVerified,"precleanup promoted");Reject(()=>c.Manager.PublishM7Offline(c.Final));c.Close();var post=c.Manager.PublishM7CleanupOffline(c.Final);Need(post.ReadbackVerified,"cleanup publication missing");var later=M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin);Need(later.CleanupVerified&&later.ProductionSecurity=="UNVERIFIED","cleanup scope wrong");Need(c.Claim.SequenceEqual(File.ReadAllBytes(c.Invocation.Binding.ClaimPath)),"admission changed");c.Manager.CloseM7Offline(c.Final);Need(p.RootsClosed,"publication roots stranded");});
++   Test("pending-inventory-is-unresolved-not-a-record",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final,M7OfflineFault.PartialWrite);c.Run();var v=c.Manager.PublishM7Offline(c.Final);Need(v.Captured&&v.PublicationAttempted&&!v.WriteReturned&&!v.FlushReturned&&!v.ReadbackVerified&&!v.Pending,"partial write upgraded");Need(File.Exists(p.FirstArtifactPath)&&new FileInfo(p.FirstArtifactPath).Length<p.FirstLength,"partial file lost");Reject(()=>M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin));Reject(()=>c.Manager.PublishM7Offline(c.Final));Need(!c.Manager.ReconcileM6Offline(c.Final,150),"unpublished evidence cleaned");Need(c.Claim.SequenceEqual(File.ReadAllBytes(c.Invocation.Binding.ClaimPath)),"failed publication changed claim");});
++   Test("independent-history-does-not-restore-admission",()=>{var c=new Context(Scenario.OVERWRITE_PROTECTED_DENIED);var p=c.Manager.OpenM7Offline(c.Final);c.Run();c.Manager.PublishM7Offline(c.Final,true);c.Close();c.Manager.PublishM7CleanupOffline(c.Final);byte[] first=File.ReadAllBytes(p.FirstArtifactPath);for(int i=0;i<2;i++){var view=M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin);Need(view.OfflineAdverse=="OFFLINE_TEST_FAIL"&&view.CleanupVerified&&!view.DispatchEligible&&view.ProductionSecurity=="UNVERIFIED","D05 overwritten or promotion");}Need(first.SequenceEqual(File.ReadAllBytes(p.FirstArtifactPath)),"original evidence overwritten");Need(c.Claim.SequenceEqual(File.ReadAllBytes(c.Invocation.Binding.ClaimPath)),"recovery mutated consumption");c.Manager.CloseM7Offline(c.Final);});
++   Test("ready-marker-failure-preserves-actual-readback-fact",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final,M7OfflineFault.ReadyMarkerFailure);c.Run();var v=c.Manager.PublishM7Offline(c.Final);Need(v.WriteReturned&&v.FlushReturned&&v.CloseReturned&&v.ReadbackVerified,"completed actual readback fact erased by later authority failure");Need(!p.Ready&&v.Error!=null,"failed required inventory authorized cleanup");Need(p.ExpectationPath.EndsWith("-pending.m7trust",StringComparison.Ordinal)&&M7Values.Hash(File.ReadAllBytes(p.ExpectationPath))==p.ExpectationPin,"current pin advanced to incomplete expectation generation");Need(!c.Manager.ReconcileM6Offline(c.Final,150),"required inventory barrier bypassed");});
++   Test("historical-view-retains-original-operation-after-cleanup",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();c.Manager.PublishM7Offline(c.Final);c.Close();c.Manager.PublishM7CleanupOffline(c.Final);var v=M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin);var field=v.GetType().GetField("OriginalPayload",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance);Need(field!=null,"historical result drops the verified original precleanup payload");Need(field.GetValue(v)!=null,"original payload replaced by cleanup-only view");c.Manager.CloseM7Offline(c.Final);});
++   Test("captured-snapshot-survives-signing-failure",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();Field<M7OfflineSigningLease>(p,"lease").Dispose();var v=c.Manager.PublishM7Offline(c.Final);Need(v.Captured&&!v.PublicationAttempted&&!p.Ready,"signing failure upgraded");Need(Field<M7OfflineSnapshot>(p,"firstSnapshot")!=null,"captured original snapshot lost when signing failed");Need(!c.Manager.ReconcileM6Offline(c.Final,150),"failed signature released ownership");});
++   Test("later-capture-survives-signing-failure",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();c.Manager.PublishM7Offline(c.Final);c.Close();Field<M7OfflineSigningLease>(p,"lease").Dispose();var v=c.Manager.PublishM7CleanupOffline(c.Final);Need(v.Captured&&!v.PublicationAttempted&&!p.LaterReady,"later signing failure upgraded");var f=p.GetType().GetField("laterSnapshot",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);Need(f!=null&&f.GetValue(p)!=null,"later captured facts lost on signing failure");Reject(()=>c.Manager.CloseM7Offline(c.Final));});
++   Console.WriteLine("M7_PUBLICATION_GROUPS="+passed+" ASSERTIONS="+assertions+" FAILURES="+failed);return failed;
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.RecoveryFaults.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.RecoveryFaults.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..8390e3997d45a7b96418a44c7cbec75dd35a7876
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.RecoveryFaults.Tests.ps1
+@@ -0,0 +1,20 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++$root=[IO.Path]::GetFullPath($EvidenceDirectory);[IO.Directory]::CreateDirectory($root)|Out-Null
++& (Join-Path $PSScriptRoot 'PhaseA.M7.DurableEvidence.Tests.ps1') -LoadOnly
++[EtherMemories.PhaseA.M7.M7Tests]::SetEvidenceDirectory($root)
++$fixture=[EtherMemories.PhaseA.M7.M7Tests]::PrepareRestart('adverse')
++$copy=Join-Path $root 'reader-copy';[IO.Directory]::CreateDirectory($copy)|Out-Null
++$loader=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M7.OfflineLoader.ps1')
++$names=@([regex]::Matches($loader,"'([^']+\.cs)'")|ForEach-Object {$_.Groups[1].Value})+@('PhaseA.M7.OfflineLoader.ps1','PhaseA.M6.OfflineLoader.ps1','PhaseA.M4.OfflineLoader.ps1','PhaseA.M3.OfflineLoader.ps1','PhaseA.M2.OfflineLoader.ps1','PhaseA.CanonicalLoader.ps1','PhaseA.EvidenceCoordinatorLoader.ps1','PhaseA.M7.RestartVerifier.ps1')
++$originals=@()
++foreach($name in $names){$source=Join-Path $PSScriptRoot $name;$text=[IO.File]::ReadAllText($source);$originals+=@{name=$name;sha256=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash}
++ if($name -ceq 'PhaseA.M7.OfflinePublication.cs'){$anchor='M1Native.Close(roots);';$matches=[regex]::Matches($text,[regex]::Escape($anchor));if($matches.Count -ne 2){throw 'M7_RECOVERY_CLOSE_ANCHOR_INVALID'};$last=$matches[$matches.Count-1].Index;$text=$text.Substring(0,$last)+$anchor+'throw new InvalidOperationException("M7_INJECTED_AFTER_MANAGED_RECOVERY_CLOSE");'+$text.Substring($last+$anchor.Length)}
++ [IO.File]::WriteAllText((Join-Path $copy $name),$text,[Text.UTF8Encoding]::new($false))
++}
++$info=New-Object Diagnostics.ProcessStartInfo;$info.FileName=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe';$info.Arguments='-NoProfile -ExecutionPolicy Bypass -File "'+(Join-Path $copy 'PhaseA.M7.RestartVerifier.ps1')+'" -ScopeRoot "'+$fixture[0]+'" -ExpectationName "'+$fixture[1]+'" -Pin "'+$fixture[2]+'"';$info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
++$p=New-Object Diagnostics.Process;$p.StartInfo=$info;$null=$p.Start();$childPid=$p.Id;$out=$p.StandardOutput.ReadToEndAsync();$err=$p.StandardError.ReadToEndAsync();if(!$p.WaitForExit(30000)){throw 'M7_RECOVERY_FAULT_PROCESS_PENDING'};$code=$p.ExitCode;$stdout=$out.GetAwaiter().GetResult();[IO.File]::WriteAllText((Join-Path $root 'reader.stdout.json'),$stdout);[IO.File]::WriteAllText((Join-Path $root 'reader.stderr.txt'),$err.GetAwaiter().GetResult());$p.Dispose();$report=$stdout|ConvertFrom-Json
++if($code -ne 2 -or $childPid -eq $PID -or $report.restartRecoveryVerified -or $report.productionSecurity -cne 'UNVERIFIED' -or $report.offlineAdverse -cne 'OFFLINE_TEST_FAIL'){throw 'M7_VERIFIED_ADVERSE_FLOOR_MASKED_BY_RECOVERY_CLOSE_EXCEPTION'}
++foreach($item in $originals){if((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $item.name) -Algorithm SHA256).Hash -cne $item.sha256){throw 'M7_SOURCE_CHANGED_DURING_COPIED_FAULT'}}
++[IO.File]::WriteAllText((Join-Path $root 'RECOVERY-CLOSE-FAULT-RESULT.json'),(ConvertTo-Json -InputObject @{classification='COPIED_SOURCE_INJECTED_AFTER_ACTUAL_MANAGED_ROOT_CLOSE_NOT_NATIVE';sourceUnchanged=$true;report=$report;sourceIdentities=$originals} -Depth 7))
++Write-Output 'PASS verified offline adverse floor survives independent reader cleanup exception; source unchanged'
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Resources.Tests.cs b/scripts/t3-phase-a/PhaseA.M7.Resources.Tests.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..e864f8759fd4889e1229b2852b108538c4cc7201
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Resources.Tests.cs
+@@ -0,0 +1,37 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Diagnostics;
++using System.Collections.Generic;
++using System.Security.Cryptography;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.R16B;
++using EtherMemories.PhaseA.R16C3B;
++namespace EtherMemories.PhaseA.M7 {
++ public static partial class M7Tests {
++  static readonly List<object> measuredOwners=new List<object>();
++  static double Milliseconds(long ticks){return 1000.0*ticks/Stopwatch.Frequency;}
++  static int Nodes(ReceiptValue value){int count=1;if(value.Kind==ReceiptKind.Array||value.Kind==ReceiptKind.Object)for(int i=0;i<value.Count;i++)count+=Nodes(value.Get(i));return count;}
++  public static Dictionary<string,object>[] MeasureResources(){
++   AppDomain.MonitoringIsEnabled=true;var records=new List<Dictionary<string,object>>();
++   for(int trial=0;trial<3;trial++){
++    var c=new Context(trial==1?Scenario.OVERWRITE_PROTECTED_DENIED:Scenario.READ_PROTECTED_AUTHORIZED);measuredOwners.Add(c);
++    long initialCharge=c.Pool.Snapshot().ChargedBytes;long openAllocated=AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize;long start=Stopwatch.GetTimestamp();var p=c.Manager.OpenM7Offline(c.Final);double openMs=Milliseconds(Stopwatch.GetTimestamp()-start);long openBytes=AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize-openAllocated;
++    c.Run();c.Manager.VerifyM6Offline(c.Final);long heapBefore=GC.GetTotalMemory(true),allocatedBefore=AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize,beforeCharge=c.Pool.Snapshot().ChargedBytes;
++    var first=c.Manager.PublishM7Offline(c.Final,trial==1);long publicationAllocated=AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize-allocatedBefore;Need(p.Ready&&first.ReadbackVerified,"measurement publication failed");
++    var snapshot=Field<M7OfflineSnapshot>(p,"firstSnapshot");var lease=Field<M7OfflineSigningLease>(p,"lease");var key=Field<RSACryptoServiceProvider>(lease,"key");string provider=key.CspKeyContainerInfo.ProviderName;int providerType=key.CspKeyContainerInfo.ProviderType,keyBits=key.KeySize;
++    start=Stopwatch.GetTimestamp();byte[] canonical=ReceiptCanonicalJson.Encode(snapshot.Payload);double repeatEncodingMs=Milliseconds(Stopwatch.GetTimestamp()-start);
++    byte[] artifact=File.ReadAllBytes(p.FirstArtifactPath),preimage=artifact.Take(artifact.Length-384).ToArray();start=Stopwatch.GetTimestamp();byte[] signature=lease.Sign(snapshot,preimage);double repeatSigningMs=Milliseconds(Stopwatch.GetTimestamp()-start);Need(signature.SequenceEqual(artifact.Skip(artifact.Length-384)),"measured authentication differs from original signature");
++    long afterFirstCharge=c.Pool.Snapshot().ChargedBytes;c.Close();var post=c.Manager.PublishM7CleanupOffline(c.Final);Need(post.ReadbackVerified&&p.LaterReady,"measurement cleanup publication failed");c.Manager.CloseM7Offline(c.Final);
++    var artifacts=Directory.GetFiles(Path.Combine(p.ScopeRoot,"M7Evidence"),"*.m7e");var markers=Directory.GetFiles(Path.Combine(p.ScopeRoot,"M7Authority"),"*.m7trust");long heapAfter=GC.GetTotalMemory(true);var process=Process.GetCurrentProcess();process.Refresh();var account=c.Pool.Snapshot();
++    records.Add(new Dictionary<string,object>{
++     {"trial",trial+1},{"classification","DISPOSABLE_OFFLINE_MEASUREMENTS_NOT_PRODUCTION_OR_REALTIME_CERTIFICATION"},{"rsaBits",keyBits},{"providerType",providerType},{"providerName",provider},{"openMilliseconds",openMs},{"openManagedAllocatedBytes",openBytes},{"publicationManagedAllocatedBytes",publicationAllocated},{"retainedManagedHeapDelta",heapAfter-heapBefore},{"privateBytes",process.PrivateMemorySize64},{"peakWorkingSetBytes",process.PeakWorkingSet64},
++     {"initialLogicalCharge",initialCharge},{"beforePublicationLogicalCharge",beforeCharge},{"modeledPublicationPeakCharge",beforeCharge+6L*1048576},{"afterFirstLogicalCharge",afterFirstCharge},{"finalLogicalCharge",account.ChargedBytes},{"finalActive",account.Active},{"finalSeen",account.Seen},{"finalPendingPlusCompleted",account.PendingAndCompleted},{"candidateLogicalCapacity",M3OfflineAccounting.CapacityBytes},
++     {"firstArtifactBytes",p.FirstLength},{"laterArtifactBytes",p.LaterLength},{"payloadBytes",canonical.Length},{"payloadNodes",Nodes(snapshot.Payload)},{"artifactFiles",artifacts.Length},{"artifactDiskBytes",artifacts.Sum(f=>new FileInfo(f).Length)},{"expectationGenerations",markers.Length},{"expectationDiskBytes",markers.Sum(f=>new FileInfo(f).Length)},
++     {"captureMilliseconds",Milliseconds(first.CaptureTicks)},{"validateEncodeAndSignMilliseconds",Milliseconds(first.SignTicks)},{"writeMilliseconds",Milliseconds(first.WriteTicks)},{"flushMilliseconds",Milliseconds(first.FlushTicks)},{"independentReopenParseAndVerifyMilliseconds",Milliseconds(first.ReadbackTicks)},{"repeatCanonicalEncodingMilliseconds",repeatEncodingMs},{"repeatRsaSigningMilliseconds",repeatSigningMs},{"postWriteMilliseconds",Milliseconds(post.WriteTicks)},{"postFlushMilliseconds",Milliseconds(post.FlushTicks)},{"postReadbackMilliseconds",Milliseconds(post.ReadbackTicks)},{"rootsClosed",p.RootsClosed},{"productionSecurity","UNVERIFIED"}
++    });
++   }
++   return records.ToArray();
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Resources.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.Resources.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..e60890e53b54857df28170d20af4409c605c844a
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Resources.Tests.ps1
+@@ -0,0 +1,10 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++& (Join-Path $PSScriptRoot 'PhaseA.M7.DurableEvidence.Tests.ps1') -LoadOnly
++$root=[IO.Path]::GetFullPath($EvidenceDirectory);[IO.Directory]::CreateDirectory($root)|Out-Null
++[EtherMemories.PhaseA.M7.M7Tests]::SetEvidenceDirectory($root)
++$environment=@{classification='DEVELOPMENT_HOST_READ_ONLY_NOT_APPROVED_PRODUCTION_HOST';utc=[DateTime]::UtcNow.ToString('o');clientTimezone='Australia/Sydney';os=[Environment]::OSVersion.VersionString;powershell=$PSVersionTable.PSVersion.ToString();clr=[Environment]::Version.ToString();logicalProcessors=[Environment]::ProcessorCount;frameworkRelease=(Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full' -ErrorAction SilentlyContinue).Release}
++try{$environment.approximateProcessorLoadPercent=@(Get-CimInstance Win32_Processor -ErrorAction Stop|Select-Object -ExpandProperty LoadPercentage)}catch{$environment.approximateProcessorLoadPercent='UNAVAILABLE'}
++$records=[EtherMemories.PhaseA.M7.M7Tests]::MeasureResources()
++[IO.File]::WriteAllText((Join-Path $root 'RESOURCE-OBSERVATIONS.json'),(ConvertTo-Json -InputObject @{environment=$environment;trials=@($records);scope='Three observed trials; repeat encoding/signing are separately measured operations, not subtraction estimates; logical accounting is not a CLR heap limit; no R8 campaign or production performance certification'} -Depth 8))
++Write-Output ('PASS M7 resource observations; trials='+$records.Count+'; production PS remains pending')
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Restart.Tests.cs b/scripts/t3-phase-a/PhaseA.M7.Restart.Tests.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8b8493a1b8b67e9f465385d12761a4090da5f3c
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Restart.Tests.cs
+@@ -0,0 +1,39 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Collections.Generic;
++using EtherMemories.PhaseA.R16B;
++namespace EtherMemories.PhaseA.M7 {
++ public static partial class M7Tests {
++  static readonly List<Context> restartOriginals=new List<Context>();
++  public static string[] PrepareRestart(string variant){
++   if(!new[]{"success","adverse","partial","cleanup-partial","cleanup-exception","historical-reread","missing-inventory","stale-generation","substitution","tamper","truncated","oversize","missing-record","wrong-pin"}.Contains(variant)||evidence==null)throw new ArgumentException("M7_FIXED_RESTART_FIXTURE_REQUIRED");
++   var fault=variant=="partial"?M7OfflineFault.PartialWrite:variant=="cleanup-partial"?M7OfflineFault.CleanupPublicationPartial:variant=="cleanup-exception"?M7OfflineFault.CleanupExceptionOnce:M7OfflineFault.None;
++   var c=new Context(variant=="success"?Scenario.READ_PROTECTED_AUTHORIZED:Scenario.OVERWRITE_PROTECTED_DENIED);restartOriginals.Add(c);var p=c.Manager.OpenM7Offline(c.Final,fault);c.Run();var first=c.Manager.PublishM7Offline(c.Final,variant!="success");
++   string oldPath=p.ExpectationPath,oldPin=p.ExpectationPin;
++   if(variant!="partial"){
++    Need(first.ReadbackVerified&&p.Ready,"precleanup actual publication missing");if(variant=="cleanup-exception")Need(!c.Manager.ReconcileM6Offline(c.Final,150),"injected cleanup exception not observed");c.Close();var post=c.Manager.PublishM7CleanupOffline(c.Final);
++    if(variant!="cleanup-partial"){Need(post.ReadbackVerified&&p.LaterReady,"postcleanup actual publication missing");c.Manager.CloseM7Offline(c.Final);}
++   }
++   string name=Path.GetFileName(p.ExpectationPath),pin=p.ExpectationPin;
++   if(variant=="historical-reread"){name=Path.GetFileName(oldPath);pin=oldPin;}
++   if(variant=="stale-generation")name=Path.GetFileName(oldPath);
++   if(variant=="missing-inventory")name=Guid.NewGuid().ToString("N")+"-1-ready.m7trust";
++   if(variant=="wrong-pin")pin=new string('0',64);
++   if(new[]{"substitution","tamper","truncated","oversize","missing-record"}.Contains(variant)){
++    byte[] original=File.ReadAllBytes(p.FirstArtifactPath);string saved=Path.Combine(evidence,variant+"-original.m7e");if(File.Exists(saved))throw new InvalidOperationException("M7_PRESERVE_RAW_EVIDENCE");File.WriteAllBytes(saved,original);
++    if(variant=="missing-record"){
++     string src=Path.GetFullPath(p.FirstArtifactPath),dst=Path.GetFullPath(Path.Combine(evidence,variant+"-moved.m7e"));if(!src.StartsWith(Path.GetFullPath(Path.Combine(p.ScopeRoot,"M7Evidence"))+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)||!dst.StartsWith(Path.GetFullPath(evidence)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)||File.Exists(dst))throw new InvalidOperationException("M7_TEST_MOVE_BOUNDARY");File.Move(src,dst);
++    }else{
++     byte[] replacement;
++     if(variant=="substitution"){var other=new Context();restartOriginals.Add(other);var b=other.Manager.OpenM7Offline(other.Final);other.Run();other.Manager.PublishM7Offline(other.Final);other.Close();other.Manager.CloseM7Offline(other.Final);replacement=File.ReadAllBytes(b.FirstArtifactPath);}
++     else if(variant=="truncated")replacement=original.Take(original.Length-7).ToArray();else if(variant=="oversize")replacement=new byte[1048577];else{replacement=(byte[])original.Clone();replacement[replacement.Length-1]^=1;}
++     File.WriteAllBytes(p.FirstArtifactPath,replacement);
++    }
++   }
++   File.AppendAllText(Path.Combine(evidence,"restart-fixtures.tsv"),variant+"\t"+p.ScopeRoot+"\t"+name+"\t"+pin+"\t"+c.Invocation.Binding.ClaimPath+"\n");
++   return new[]{p.ScopeRoot,name,pin};
++  }
++  public static void VerifyRestartOriginals(){foreach(var c in restartOriginals){Need(c.Claim.SequenceEqual(File.ReadAllBytes(c.Invocation.Binding.ClaimPath)),"restart changed consumed claim");int calls=c.Invocation.Configuration.Worker.Worker.OperationCalls;Reject(()=>c.Manager.DispatchM6Offline(c.Final));Need(c.Invocation.Configuration.Worker.Worker.OperationCalls==calls,"historical recovery started another request");}}
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Restart.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.Restart.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..cda624e7d4b3df803016f955f8e0b9db15a87892
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Restart.Tests.ps1
+@@ -0,0 +1,37 @@
++param([string]$EvidenceDirectory,[string]$Case)
++$ErrorActionPreference='Stop'
++$verifier=Join-Path $PSScriptRoot 'PhaseA.M7.RestartVerifier.ps1'
++if(!(Test-Path -LiteralPath $verifier)){throw 'M7_RED_FIXED_INDEPENDENT_RESTART_READER_MISSING'}
++& (Join-Path $PSScriptRoot 'PhaseA.M7.DurableEvidence.Tests.ps1') -LoadOnly
++if(!$EvidenceDirectory){throw 'M7_PRIVATE_EVIDENCE_DIRECTORY_REQUIRED'}
++[EtherMemories.PhaseA.M7.M7Tests]::SetEvidenceDirectory($EvidenceDirectory)
++$variants=@('success','adverse','partial','cleanup-partial','cleanup-exception','historical-reread','missing-inventory','stale-generation','substitution','tamper','truncated','oversize','missing-record','wrong-pin')
++if($Case){if($Case -cnotin $variants){throw 'M7_UNKNOWN_RESTART_CASE'};$variants=@($Case)}
++$records=New-Object 'Collections.Generic.List[object]'
++foreach($variant in $variants){
++ $fixture=[EtherMemories.PhaseA.M7.M7Tests]::PrepareRestart($variant)
++ $info=New-Object Diagnostics.ProcessStartInfo
++ $info.FileName=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
++ $info.Arguments='-NoProfile -ExecutionPolicy Bypass -File "'+$verifier+'" -ScopeRoot "'+$fixture[0]+'" -ExpectationName "'+$fixture[1]+'" -Pin "'+$fixture[2]+'"'
++ $info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
++ $process=New-Object Diagnostics.Process;$process.StartInfo=$info;$watch=[Diagnostics.Stopwatch]::StartNew()
++ if(!$process.Start()){throw 'M7_VERIFIER_PROCESS_START_FAILED'}
++ $childPid=$process.Id;$output=$process.StandardOutput.ReadToEndAsync();$errors=$process.StandardError.ReadToEndAsync()
++ if(!$process.WaitForExit(30000)){throw 'M7_VERIFIER_TIMEOUT_OWNERSHIP_UNRESOLVED'}
++ $stdout=$output.GetAwaiter().GetResult();$stderr=$errors.GetAwaiter().GetResult();$watch.Stop();$code=$process.ExitCode;$process.Dispose()
++ [IO.File]::WriteAllText((Join-Path $EvidenceDirectory ($variant+'.stdout.json')),$stdout)
++ [IO.File]::WriteAllText((Join-Path $EvidenceDirectory ($variant+'.stderr.txt')),$stderr)
++ $report=$stdout|ConvertFrom-Json -ErrorAction Stop
++ $success=$variant -cin @('success','adverse','cleanup-exception','historical-reread')
++ if($childPid -eq $PID -or $report.processId -ne $childPid -or $report.productionSecurity -cne 'UNVERIFIED' -or $report.dispatchEligible -ne $false){throw ('M7_RESTART_SCOPE_ERROR: '+$variant)}
++ if($success){if($code -ne 0 -or !$report.restartRecoveryVerified){throw ('M7_RESTART_POSITIVE_FAILED: '+$variant+' '+$stderr)}}
++ else{if($code -ne 2 -or $report.restartRecoveryVerified){throw ('M7_RESTART_NEGATIVE_ACCEPTED: '+$variant)}}
++ if($variant -cin @('adverse','partial','cleanup-partial','cleanup-exception','historical-reread','tamper','truncated','oversize','missing-record') -and $report.offlineAdverse -cne 'OFFLINE_TEST_FAIL'){throw ('M7_RESTART_ADVERSE_FLOOR_LOST: '+$variant)}
++ if($success -and $variant -cne 'historical-reread' -and !$report.modeledCleanupObserved){throw ('M7_RESTART_CLEANUP_OBSERVATION_MISSING: '+$variant)}
++ if($variant -ceq 'cleanup-exception' -and !$report.cleanupExceptionObserved){throw 'M7_RESTART_CLEANUP_EXCEPTION_LOST'}
++ [EtherMemories.PhaseA.M7.M7Tests]::VerifyRestartOriginals()
++ $records.Add(@{case=$variant;exitCode=$code;parentProcessId=$PID;verifierProcessId=$childPid;elapsedMilliseconds=$watch.Elapsed.TotalMilliseconds;report=$report})
++ Write-Output ('PASS independent-process '+$variant+' EXIT='+$code)
++}
++[IO.File]::WriteAllText((Join-Path $EvidenceDirectory 'restart-results.json'),(ConvertTo-Json -InputObject $records.ToArray() -Depth 8))
++Write-Output ('M7_RESTART_CASES='+$records.Count+' FAILURES=0')
+diff --git a/scripts/t3-phase-a/PhaseA.M7.RestartVerifier.ps1 b/scripts/t3-phase-a/PhaseA.M7.RestartVerifier.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..c099661941418212e06e7113f11fa1baaceec9df
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.RestartVerifier.ps1
+@@ -0,0 +1,50 @@
++param([Parameter(Mandatory=$true)][string]$ScopeRoot,[Parameter(Mandatory=$true)][string]$ExpectationName,[Parameter(Mandatory=$true)][string]$Pin)
++# Fixed public-only historical test entry. No producer, private-key input,
++# command/executable selection, context construction or admission/dispatch API.
++$ErrorActionPreference='Stop'
++$report=[ordered]@{classification='OFFLINE_INDEPENDENT_VERIFIER_PROCESS_NOT_PRODUCTION';processId=$PID;restartRecoveryVerified=$false;signatureVerified=$false;productionSecurity='UNVERIFIED';dispatchEligible=$false;offlineAdverse='UNVERIFIED';modeledCleanupObserved=$null;cleanupExceptionObserved=$null;originalWriteCountKnown=$null;observedReturnedWriteBytes=$null;originalReadDigestObserved=$null;originalMappedFramePresent=$null;error=$null}
++try {
++ . (Join-Path $PSScriptRoot 'PhaseA.M7.OfflineLoader.ps1')
++ $assembly=Initialize-PhaseAM7OfflineTypes
++ $static=[Reflection.BindingFlags]'NonPublic,Static';$instance=[Reflection.BindingFlags]'NonPublic,Instance'
++ $reader=$assembly.GetType('EtherMemories.PhaseA.M7.M7OfflineReader',$true,$false)
++ $view=$reader.GetMethod('Read',$static).Invoke($null,@($ScopeRoot,$ExpectationName,$Pin))
++ $type=$view.GetType()
++ foreach($pair in @(@('signatureVerified','SignatureVerified'),@('dispatchEligible','DispatchEligible'),@('productionSecurity','ProductionSecurity'),@('offlineAdverse','OfflineAdverse'),@('modeledCleanupObserved','CleanupVerified'))){$report[$pair[0]]=$type.GetField($pair[1],$instance).GetValue($view)}
++ $value=$type.GetField('Payload',$instance).GetValue($view)
++ $get=@($value.GetType().GetMethods($instance)|Where-Object {$_.Name -ceq 'Get' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType -eq [string]})[0]
++ $cleanup=$get.Invoke($value,@('cleanup'));$exception=$get.Invoke($cleanup,@('exceptionObserved'))
++ if($exception.GetType().GetField('Kind',$instance).GetValue($exception).ToString() -ceq 'Bool'){$report.cleanupExceptionObserved=$exception.GetType().GetMethod('AsBool',$instance).Invoke($exception,@())}
++ $original=$type.GetField('OriginalPayload',$instance).GetValue($view)
++ if($null -ne $original){
++  # Diagnostic projections only: a supplied LIVE label is never provenance.
++  $originalObservations=$get.Invoke($original,@('observations'))
++  foreach($name in @('stage2Canonical','stage2PartialCanonical')){
++   $blob=$get.Invoke($originalObservations,@($name))
++   if($blob.GetType().GetField('Kind',$instance).GetValue($blob).ToString() -cne 'Null'){
++    $bytes=[Convert]::FromBase64String($blob.GetType().GetMethod('AsString',$instance).Invoke($blob,@()))
++    $hash=[Security.Cryptography.SHA256]::Create();try{$report[$name+'Sha256']=([BitConverter]::ToString($hash.ComputeHash($bytes))).Replace('-','').ToLowerInvariant()}finally{$hash.Dispose()}
++   }
++  }
++  foreach($pair in @(@('originalStage2Snapshot',$originalObservations,'stage2Snapshot'),@('originalStage2FinalInspection',$originalObservations,'stage2FinalInspection'),@('cleanupStage2Snapshot',$cleanup,'stage2Snapshot'))){
++   $projection=$get.Invoke($pair[1],@($pair[2]));$canonical=$assembly.GetType('EtherMemories.PhaseA.R16C3B.ReceiptCanonicalJson',$true,$false)
++   $encoded=$canonical.GetMethod('Encode',$static).Invoke($null,@($projection));$report[$pair[0]]=[Text.Encoding]::UTF8.GetString($encoded)|ConvertFrom-Json
++  }
++  $observations=$get.Invoke($original,@('observations'));$operation=$get.Invoke($observations,@('originalOperation'))
++  if($operation.GetType().GetField('Kind',$instance).GetValue($operation).ToString() -ceq 'Object'){
++   $stages=$get.Invoke($operation,@('stages'));$bool=$stages.GetType().GetMethod('AsBool',$instance)
++   $invoked=$bool.Invoke($get.Invoke($stages,@('writeInvoked')),@());$returned=$bool.Invoke($get.Invoke($stages,@('writeReturned')),@())
++   if($invoked){$report.originalWriteCountKnown=$returned;if($returned){$report.observedReturnedWriteBytes=$get.Invoke($stages,@('bytesWritten')).GetType().GetMethod('AsString',$instance).Invoke($get.Invoke($stages,@('bytesWritten')),@())}}
++   $report.originalReadDigestObserved=$bool.Invoke($get.Invoke($stages,@('readDigestReturned')),@())
++   $mapped=$get.Invoke($operation,@('mappedFrame'));$report.originalMappedFramePresent=($mapped.GetType().GetField('Kind',$instance).GetValue($mapped).ToString() -cne 'Null')
++  }
++ }
++ if(!$report.signatureVerified -or $report.dispatchEligible -or $report.productionSecurity -cne 'UNVERIFIED'){throw 'M7_RESTART_SCOPE_INVALID'}
++ $report.restartRecoveryVerified=$true
++ [Console]::Out.WriteLine((ConvertTo-Json -InputObject $report -Compress -Depth 5));exit 0
++} catch {
++ $current=$_.Exception
++ while($null -ne $current){if($current.GetType().FullName -ceq 'EtherMemories.PhaseA.M7.M7RecoveryFailure'){$report.offlineAdverse=$current.GetType().GetField('OfflineAdverse',[Reflection.BindingFlags]'NonPublic,Instance').GetValue($current)};$current=$current.InnerException}
++ $report.error=$_.Exception.GetBaseException().Message
++ [Console]::Out.WriteLine((ConvertTo-Json -InputObject $report -Compress -Depth 5));exit 2
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Review.Tests.cs b/scripts/t3-phase-a/PhaseA.M7.Review.Tests.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..0dd025b9c356cfc4876ad136e7d1ffbb502c49d4
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Review.Tests.cs
+@@ -0,0 +1,26 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Reflection;
++using System.Collections;
++using EtherMemories.PhaseA.M6;
++using EtherMemories.PhaseA.R16B;
++using EtherMemories.PhaseA.R16C3B;
++namespace EtherMemories.PhaseA.M7 {
++ public static partial class M7Tests {
++  static M6OfflineContext freezeContext;
++  public static void CancelDuringCapture(){var c=freezeContext;freezeContext=null;if(c!=null)c.Manager.CancelM6Offline(c);}
++  public static void RunFreezeRace(){var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();freezeContext=c.Final;Need(c.Manager.PublishM7Offline(c.Final).ReadbackVerified,"race publication failed");var o=Field<M7OfflineSnapshot>(p,"firstSnapshot").Payload.Get("observations");Need(o.Get("sourceStatus").AsString()=="ORIGINAL_OPERATION_ASSOCIATED_OFFLINE"&&!o.Get("sourceAborted").AsBool(),"signed source pair never existed under original gate");Need(c.Final.Source.Aborted,"cancellation injection missing");c.Close();c.Manager.PublishM7CleanupOffline(c.Final);c.Manager.CloseM7Offline(c.Final);Console.WriteLine("PASS actual copied-source cancellation between view and export; frozen source pair preserved");}
++  public static int RunReview(){
++   Test("no-unobserved-cleanup-attempt",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();c.Manager.PublishM7Offline(c.Final);Reject(()=>c.Manager.PublishM7CleanupOffline(c.Final));c.Close();Need(c.Manager.PublishM7CleanupOffline(c.Final).ReadbackVerified,"early rejection consumed slot");c.Manager.CloseM7Offline(c.Final);});
++   Test("original-consumed-claim-digest-retained",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();if(evidence!=null)File.WriteAllBytes(Path.Combine(evidence,"original-consumed-claim.v1"),c.Claim);File.WriteAllText(c.Invocation.Binding.ClaimPath,"different nonempty bytes");var v=c.Manager.PublishM7Offline(c.Final);Need(!p.Ready&&!v.PublicationAttempted&&v.Error!=null,"changed claim signed as original");Need(!c.Manager.ReconcileM6Offline(c.Final,150),"changed claim released ownership");});
++   Test("unregistered-evidence-rejected",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();c.Manager.PublishM7Offline(c.Final);c.Close();c.Manager.CloseM7Offline(c.Final);File.WriteAllText(Path.Combine(p.ScopeRoot,"M7Evidence","unregistered.txt"),"untrusted");Reject(()=>M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin));});
++   Test("later-required-signing-failure-not-old-current",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();c.Manager.PublishM7Offline(c.Final,true);string oldName=Path.GetFileName(p.ExpectationPath),oldPin=p.ExpectationPin;c.Close();Field<M7OfflineSigningLease>(p,"lease").Dispose();var v=c.Manager.PublishM7CleanupOffline(c.Final);Need(!p.LaterReady&&v.Error!=null,"signing failure absent");Reject(()=>M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin));Need(M7OfflineReader.Read(p.ScopeRoot,oldName,oldPin).OfflineAdverse=="OFFLINE_TEST_FAIL","explicit historical inspection lost");});
++   Test("owned-stage2-path-exists",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);var m=typeof(PhaseAIndependentControl).GetMethod("AttachM7UntrustedStage2",BindingFlags.Instance|BindingFlags.NonPublic);Need(m!=null,"isolated Stage2 mapper has no owned durable attachment path");});
++   Test("stage2-attachment-reserves-and-cannot-replace",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);var r=c.Invocation.OriginalRequest;var record=new Hashtable{{"experiment",r.Experiment},{"attempt",r.Attempt}};c.Manager.AttachM7UntrustedStage2(c.Final,null,null,record,null,false);Reject(()=>c.Manager.AttachM7UntrustedStage2(c.Final,null,null,record,null,false));var d=new Context();d.Manager.OpenM7Offline(d.Final);lock(d.Pool.Gate)d.Pool.Charge(EtherMemories.PhaseA.M3.M3OfflineAccounting.CapacityBytes-d.Pool.Snapshot().ChargedBytes-5L*1048576);var q=d.Invocation.OriginalRequest;Reject(()=>d.Manager.AttachM7UntrustedStage2(d.Final,null,null,new Hashtable{{"experiment",q.Experiment},{"attempt",q.Attempt}},null,false));Need(d.Pool.Snapshot().Active==1,"attachment failure released ownership");});
++   Test("repeat-history-is-not-new-retention",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);c.Run();c.Manager.PublishM7Offline(c.Final);c.Close();c.Manager.CloseM7Offline(c.Final);for(int i=0;i<40;i++)Need(M7OfflineReader.Read(p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin).SignatureVerified,"unchanged history rejected");});
++   Test("header-checked-before-full-artifact-read",()=>{var c=new Context();var p=c.Manager.OpenM7Offline(c.Final);string path=Path.Combine(p.ScopeRoot,"M7Evidence","bad-header.m7e");File.WriteAllBytes(path,new byte[1048576]);Reject(()=>M7OwnedPaths.ReadFile(path,1048576));});
++   Console.WriteLine("M7_REVIEW_GROUPS="+passed+" ASSERTIONS="+assertions+" FAILURES="+failed);return failed;
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Review.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.Review.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c8688889ed672a8d8eecdfd7fc61290478fa120
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Review.Tests.ps1
+@@ -0,0 +1,6 @@
++param([string]$EvidenceDirectory,[string]$Case)
++$ErrorActionPreference='Stop'
++& (Join-Path $PSScriptRoot 'PhaseA.M7.DurableEvidence.Tests.ps1') -LoadOnly
++if($EvidenceDirectory){[EtherMemories.PhaseA.M7.M7Tests]::SetEvidenceDirectory($EvidenceDirectory)}
++if($Case){[EtherMemories.PhaseA.M7.M7Tests]::SetCase($Case)}
++if([EtherMemories.PhaseA.M7.M7Tests]::RunReview() -ne 0){throw 'M7_REVIEW_REGRESSION_FAILURE'}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Stage2.Tests.cs b/scripts/t3-phase-a/PhaseA.M7.Stage2.Tests.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7e0487d4050b44a7191be2d26382263c018350d
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Stage2.Tests.cs
+@@ -0,0 +1,12 @@
++using System;
++using System.IO;
++using System.Collections;
++namespace EtherMemories.PhaseA.M7 {
++ public static partial class M7Tests {
++  static Context diagnosticContext;static M7OfflinePublication diagnosticPublication;
++  public static string[] BeginUntrustedDiagnostic(){diagnosticContext=new Context();diagnosticPublication=diagnosticContext.Manager.OpenM7Offline(diagnosticContext.Final);var r=diagnosticContext.Invocation.OriginalRequest;return new[]{r.Experiment,r.Attempt};}
++  public static void AttachUntrustedDiagnostic(string complete,string partial,IDictionary record,IDictionary owner,bool cleanup){diagnosticContext.Manager.AttachM7UntrustedStage2(diagnosticContext.Final,complete,partial,record,owner,cleanup);}
++  public static void PublishUntrustedDiagnostic(){var c=diagnosticContext;c.Run();Need(c.Manager.PublishM7Offline(c.Final,true).ReadbackVerified,"supplied diagnostic pre publication failed");c.Close();}
++  public static string[] FinishUntrustedDiagnostic(){var c=diagnosticContext;var p=diagnosticPublication;Need(c.Manager.PublishM7CleanupOffline(c.Final).ReadbackVerified,"supplied diagnostic cleanup publication failed");c.Manager.CloseM7Offline(c.Final);return new[]{p.ScopeRoot,Path.GetFileName(p.ExpectationPath),p.ExpectationPin};}
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M7.Stage2.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.Stage2.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..3e9a564ee487986c5b55720cea681c6c6e4f77ce
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.Stage2.Tests.ps1
+@@ -0,0 +1,47 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++& (Join-Path $PSScriptRoot 'PhaseA.M7.DurableEvidence.Tests.ps1') -LoadOnly
++$root=[IO.Path]::GetFullPath($EvidenceDirectory);[IO.Directory]::CreateDirectory($root)|Out-Null
++[EtherMemories.PhaseA.M7.M7Tests]::SetEvidenceDirectory($root)
++# Use only the existing data-formatting function; do not dot-source native Stage2.
++$evidenceSource=Join-Path $PSScriptRoot 'PhaseA.Evidence.ps1';$stageSource=Join-Path $PSScriptRoot 'PhaseA.Stage2.ps1'
++$tokens=$null;$errors=$null;$ast=[Management.Automation.Language.Parser]::ParseFile($evidenceSource,[ref]$tokens,[ref]$errors)
++$format=$ast.Find({param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -ceq 'Get-PhaseAProcessTokenCanonical'},$true)
++. ([scriptblock]::Create($format.Extent.Text))
++# Copy only the existing partial-diagnostic data builder. No owner/native guards,
++# coordinator publication, locator or producer status are executed by this fixture.
++$source=[IO.File]::ReadAllText($stageSource);$start=$source.IndexOf("  `$copy=[ordered]@{classification='PARTIAL_PRE_DISPATCH_ACQUISITION_NOT_CORROBORATED'")
++$end=$source.IndexOf('  if(-not $Coordinator.PublishOriginalEvidence',$start)
++if($start -lt 0 -or $end -le $start){throw 'M7_STAGE2_DATA_BUILDER_ANCHOR'}
++$builder=$source.Substring($start,$end-$start)
++[IO.File]::WriteAllText((Join-Path $root 'untrusted-partial-data-builder.ps1'),$builder)
++function New-UntrustedPartial([hashtable]$Record){. ([scriptblock]::Create($builder));return $snapshot}
++$association=[EtherMemories.PhaseA.M7.M7Tests]::BeginUntrustedDiagnostic()
++$token=@{pid=123;createdAt='2000-01-01T00:00:00Z';sid='S-1-5-21-1-2-3-1001';primary=$true;admin=$true;elevated=$false;standard=$false;tokenId='0000000000000001';authenticationId='0000000000000002';modifiedId='0000000000000003'}
++$record=@{source='LIVE';experiment=$association[0];attempt=$association[1];role='standard';accountSid=$token.sid;launchAttempted=$true;launchResult='CREATED';launchError='WIN32_ACCESS_DENIED';inspectionAttempted=$true;inspectionResult='OBSERVED';contained=$true;pid=123;createdAt=$token.createdAt;launchTokenId=$token.tokenId;launchAuthenticationId=$token.authenticationId;launchModifiedId=$token.modifiedId;postTokenId=$token.tokenId;postAuthenticationId=$token.authenticationId;postModifiedId=$token.modifiedId;first=$token.Clone();second=$token.Clone();final=$token.Clone();lifecycle=@{executionWait='TIMEOUT';executionExitCode=17;operationFailure='STAGE2_TIMEOUT';child=@{firstWait='TIMEOUT';processClose='NOT_ATTEMPTED'}}}
++$owner=@{launchFailure='PROCESS_OBSERVATION_FAILED'}
++$complete=Get-PhaseAProcessTokenCanonical $record;$partial=New-UntrustedPartial $record
++if([string]::IsNullOrEmpty($complete) -or [string]::IsNullOrEmpty($partial)){throw 'M7_EXISTING_DATA_FORMATTER_FAILED'}
++$bad=$record.Clone();$bad.attempt='mismatched';$rejected=$false
++try{[EtherMemories.PhaseA.M7.M7Tests]::AttachUntrustedDiagnostic($complete,$partial,$bad,$owner,$false)}catch{$rejected=$true}
++if(!$rejected){throw 'M7_SUPPLIED_ASSOCIATION_ACCEPTED'}
++[EtherMemories.PhaseA.M7.M7Tests]::AttachUntrustedDiagnostic($complete,$partial,$record,$owner,$false)
++# Mutations after attachment must not change the frozen pre-cleanup snapshot.
++$record.first.admin=$false;$record.final.admin=$false
++[EtherMemories.PhaseA.M7.M7Tests]::PublishUntrustedDiagnostic()
++$record.cleanup='RESOURCE_FAILED';$record.lifecycle.child.processClose='FAILED';$record.lifecycle.child.processCloseError='WIN32_INVALID_HANDLE'
++[EtherMemories.PhaseA.M7.M7Tests]::AttachUntrustedDiagnostic($null,$null,$record,$owner,$true)
++$fixture=[EtherMemories.PhaseA.M7.M7Tests]::FinishUntrustedDiagnostic()
++$info=New-Object Diagnostics.ProcessStartInfo;$info.FileName=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
++$info.Arguments='-NoProfile -ExecutionPolicy Bypass -File "'+(Join-Path $PSScriptRoot 'PhaseA.M7.RestartVerifier.ps1')+'" -ScopeRoot "'+$fixture[0]+'" -ExpectationName "'+$fixture[1]+'" -Pin "'+$fixture[2]+'"';$info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
++$process=New-Object Diagnostics.Process;$process.StartInfo=$info;$watch=[Diagnostics.Stopwatch]::StartNew();$null=$process.Start();$childPid=$process.Id;$out=$process.StandardOutput.ReadToEndAsync();$err=$process.StandardError.ReadToEndAsync()
++if(!$process.WaitForExit(30000)){throw 'M7_STAGE2_VERIFIER_PENDING_OWNERSHIP_UNRESOLVED'}
++$code=$process.ExitCode;$stdout=$out.GetAwaiter().GetResult();$stderr=$err.GetAwaiter().GetResult();$watch.Stop();$process.Dispose()
++[IO.File]::WriteAllText((Join-Path $root 'verifier.stdout.json'),$stdout);[IO.File]::WriteAllText((Join-Path $root 'verifier.stderr.txt'),$stderr)
++$report=$stdout|ConvertFrom-Json
++function Hash-Text([string]$Text){$hash=[Security.Cryptography.SHA256]::Create();try{return ([BitConverter]::ToString($hash.ComputeHash([Text.Encoding]::UTF8.GetBytes($Text)))).Replace('-','').ToLowerInvariant()}finally{$hash.Dispose()}}
++if($code -ne 0 -or $childPid -eq $PID -or !$report.restartRecoveryVerified -or $report.productionSecurity -cne 'UNVERIFIED' -or $report.dispatchEligible -or $report.offlineAdverse -cne 'OFFLINE_TEST_FAIL'){throw ('M7_STAGE2_RESTART_FAILED: '+$stdout+' '+$stderr)}
++if($report.stage2CanonicalSha256 -cne (Hash-Text $complete) -or $report.stage2PartialCanonicalSha256 -cne (Hash-Text $partial)){throw 'M7_OPAQUE_BYTES_CHANGED'}
++if(!$report.originalStage2Snapshot.first.admin -or !$report.originalStage2FinalInspection.admin -or $report.originalStage2Snapshot.launchError -cne 'WIN32_ACCESS_DENIED' -or $report.originalStage2Snapshot.lifecycle.operationFailure -cne 'STAGE2_TIMEOUT' -or $report.originalStage2Snapshot.lifecycle.executionExitCode -cne '17' -or $report.originalStage2Snapshot.lifecycle.child.processClose -cne 'NOT_ATTEMPTED' -or $report.cleanupStage2Snapshot.lifecycle.child.processClose -cne 'FAILED' -or $report.cleanupStage2Snapshot.lifecycle.child.processCloseError -cne 'WIN32_INVALID_HANDLE'){throw 'M7_STAGE2_OBSERVATIONS_CHANGED'}
++[IO.File]::WriteAllText((Join-Path $root 'STAGE2-RESULT.json'),(ConvertTo-Json -InputObject @{classification='COPIED_DATA_BUILDERS_AND_SUPPLIED_UNTRUSTED_RECORDS_NOT_NATIVE_OR_AUTHENTIC_PROVENANCE';parentPid=$PID;childPid=$childPid;elapsedMilliseconds=$watch.Elapsed.TotalMilliseconds;sourceHashes=@((Get-FileHash $evidenceSource).Hash,(Get-FileHash $stageSource).Hash);report=$report} -Depth 12))
++Write-Output 'PASS existing Stage2 data builders -> owned untrusted attachment -> signed disk -> independent verifier; immutable adverse/partial/later facts; mismatched association rejected'
+diff --git a/scripts/t3-phase-a/PhaseA.M7.UnknownWrite.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M7.UnknownWrite.Tests.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..05de47ae2e1181b54ba900b9632cc6e485690955
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M7.UnknownWrite.Tests.ps1
+@@ -0,0 +1,29 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory,[ValidateSet('UnknownWrite','CancelFreeze')][string]$Mode='UnknownWrite')
++$ErrorActionPreference='Stop'
++$root=[IO.Path]::GetFullPath($EvidenceDirectory);[IO.Directory]::CreateDirectory($root)|Out-Null
++$copy=Join-Path $root 'source-copy';[IO.Directory]::CreateDirectory($copy)|Out-Null
++$base=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M4.Tests.ps1')
++$names=@([regex]::Matches($base,"'([^']+\.cs)'")|ForEach-Object {$_.Groups[1].Value})+@('PhaseA.EvidenceCoordinator.cs','PhaseA.M5.OriginalEvidence.cs','PhaseA.M5.Integration.Tests.cs','PhaseA.M6.ContextLifecycle.cs','PhaseA.M6.Tests.cs','PhaseA.M7.DurableEvidence.cs','PhaseA.M7.OfflinePublication.cs','PhaseA.M7.DurableEvidence.Tests.cs','PhaseA.M7.Publication.Tests.cs','PhaseA.M7.Restart.Tests.cs','PhaseA.M7.Faults.Tests.cs','PhaseA.M7.Review.Tests.cs')
++$files=@();$originals=@()
++foreach($name in $names){
++ $source=Join-Path $PSScriptRoot $name;$body=[IO.File]::ReadAllText($source);$originals+=@{name=$name;sha256=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash}
++ if($name -ceq 'PhaseA.FixedOperationCore.cs' -and $Mode -ceq 'UnknownWrite'){$anchor='stream=new FileStream(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None);';if(([regex]::Matches($body,[regex]::Escape($anchor))).Count -ne 1){throw 'M7_UNKNOWN_WRITE_ANCHOR_INVALID'};$body=$body.Replace($anchor,'stream=new EtherMemories.PhaseA.M4.M4Tests.UnknownWriteStream(path,create);')}
++ if($name -ceq 'PhaseA.M7.DurableEvidence.cs' -and $Mode -ceq 'CancelFreeze'){$anchor='var view=original.Manager.ReadM6Offline(original);';if(([regex]::Matches($body,[regex]::Escape($anchor))).Count -ne 1){throw 'M7_FREEZE_ANCHOR_INVALID'};$body=$body.Replace($anchor,$anchor+'EtherMemories.PhaseA.M7.M7Tests.CancelDuringCapture();')}
++ $target=Join-Path $copy $name;[IO.File]::WriteAllText($target,$body,[Text.UTF8Encoding]::new($false));$files+=$target
++}
++Add-Type -Path $files -ErrorAction Stop
++[EtherMemories.PhaseA.M7.M7Tests]::SetEvidenceDirectory($root)
++if($Mode -ceq 'CancelFreeze'){
++ [EtherMemories.PhaseA.M7.M7Tests]::RunFreezeRace()
++ foreach($item in $originals){if((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $item.name) -Algorithm SHA256).Hash -cne $item.sha256){throw 'M7_SOURCE_CHANGED'}}
++ [IO.File]::WriteAllText((Join-Path $root 'FREEZE-RACE-RESULT.json'),(ConvertTo-Json -InputObject @{classification='COPIED_SOURCE_ACTUAL_CONTROLLER_CANCELLATION_NOT_NATIVE';sourceUnchanged=$true;sourceIdentities=$originals} -Depth 6));return
++}
++$fixture=[EtherMemories.PhaseA.M7.M7Tests]::RunUnknownWrite()
++$verifier=Join-Path $PSScriptRoot 'PhaseA.M7.RestartVerifier.ps1'
++$stdout=Join-Path $root 'verifier.stdout.json';$stderr=Join-Path $root 'verifier.stderr.txt'
++$info=New-Object Diagnostics.ProcessStartInfo;$info.FileName=Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe';$info.Arguments='-NoProfile -ExecutionPolicy Bypass -File "'+$verifier+'" -ScopeRoot "'+$fixture[0]+'" -ExpectationName "'+$fixture[1]+'" -Pin "'+$fixture[2]+'"';$info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
++$process=New-Object Diagnostics.Process;$process.StartInfo=$info;$null=$process.Start();$childPid=$process.Id;$out=$process.StandardOutput.ReadToEndAsync();$err=$process.StandardError.ReadToEndAsync();if(!$process.WaitForExit(30000)){throw 'M7_UNKNOWN_WRITE_RESTART_PENDING'};$code=$process.ExitCode;$text=$out.GetAwaiter().GetResult();[IO.File]::WriteAllText($stdout,$text);[IO.File]::WriteAllText($stderr,$err.GetAwaiter().GetResult());$process.Dispose();$report=$text|ConvertFrom-Json
++if($code -ne 0 -or $childPid -eq $PID -or !$report.restartRecoveryVerified -or $report.originalWriteCountKnown -ne $false -or $null -ne $report.observedReturnedWriteBytes -or $report.originalReadDigestObserved -ne $false -or $report.originalMappedFramePresent -ne $false -or $report.productionSecurity -cne 'UNVERIFIED'){throw 'M7_UNKNOWN_WRITE_RESTART_INTEGRITY_FAILED'}
++foreach($item in $originals){if((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $item.name) -Algorithm SHA256).Hash -cne $item.sha256){throw 'M7_PRODUCT_SOURCE_CHANGED'}}
++[IO.File]::WriteAllText((Join-Path $root 'UNKNOWN-WRITE-RESULT.json'),(ConvertTo-Json -InputObject @{classification='COPIED_SOURCE_ACTUAL_DISPOSABLE_WRITE_NOT_NATIVE';originalsUnchanged=$true;actualIndependentProcess=$true;parentPid=$PID;verifierPid=$childPid;report=$report;sourceIdentities=$originals} -Depth 7))
++Write-Output 'PASS independent restart preserves unknown write count / no frame / no fabricated Read digest; original source unchanged'
