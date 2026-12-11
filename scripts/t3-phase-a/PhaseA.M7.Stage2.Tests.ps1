@@ -25,7 +25,7 @@ if([string]::IsNullOrEmpty($complete) -or [string]::IsNullOrEmpty($partial)){thr
 $bad=$record.Clone();$bad.attempt='mismatched';$rejected=$false
 try{[EtherMemories.PhaseA.M7.M7Tests]::AttachUntrustedDiagnostic($complete,$partial,$bad,$owner,$false)}catch{$rejected=$true}
 if(!$rejected){throw 'M7_SUPPLIED_ASSOCIATION_ACCEPTED'}
-[EtherMemories.PhaseA.M7.M7Tests]::AttachUntrustedDiagnostic($complete,$partial,$record,$owner,$false)
+[EtherMemories.PhaseA.M7.M7Tests]::AttachUntrustedDiagnosticWithFinal($complete,$partial,$record,$owner,$record.final.Clone())
 # Mutations after attachment must not change the frozen pre-cleanup snapshot.
 $record.first.admin=$false;$record.final.admin=$false
 [EtherMemories.PhaseA.M7.M7Tests]::PublishUntrustedDiagnostic()

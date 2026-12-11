@@ -436,7 +436,7 @@ public sealed class EtherPhaseAAtomic : IDisposable {
       env=Marshal.AllocHGlobal(envBytes.Length); Marshal.Copy(envBytes,0,env,envBytes.Length);
       ProcessInfo info;
       if (useSelf) Require(CreateProcessW(app,new StringBuilder(command),IntPtr.Zero,IntPtr.Zero,withPipes,0x00080404,env,temp,ref start,out info));
-      else Require(CreateProcessAsUserW(token,app,new StringBuilder(command),IntPtr.Zero,IntPtr.Zero,false,0x00080404,env,temp,ref start,out info));
+      else Require(CreateProcessAsUserW(token,app,new StringBuilder(command),IntPtr.Zero,IntPtr.Zero,withPipes,0x00080404,env,temp,ref start,out info));
       return new EtherPhaseAAtomic(job,info);
     } finally {
       if(initialized) DeleteProcThreadAttributeList(list);

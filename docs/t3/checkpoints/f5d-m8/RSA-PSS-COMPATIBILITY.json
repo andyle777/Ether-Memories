@@ -1,0 +1,83 @@
+{
+  "classification": "EPHEMERAL_OFFLINE_ALGORITHM_COMPATIBILITY_ONLY_NOT_PRODUCTION_AUTHENTICATION",
+  "environment": {
+    "scope": "READ_ONLY_DEVELOPMENT_RUNTIME_NOT_APPROVED_PRODUCTION_HOST",
+    "powershell": "5.1.26100.10248",
+    "frameworkRelease": 534296,
+    "clr": "4.0.30319.42000",
+    "logicalProcessors": 4,
+    "approximateProcessorLoadPercent": "UNAVAILABLE",
+    "os": "Microsoft Windows NT 10.0.26300.0"
+  },
+  "observations": {
+    "keyGenerationMilliseconds": 245.9949,
+    "provider": "Microsoft Software Key Storage Provider",
+    "algorithm": "RSA",
+    "keyBits": 3072,
+    "ephemeral": true,
+    "publicOnlySigningDenied": true,
+    "existingCspPssRejected": true,
+    "cspPssRejectionType": "System.Security.Cryptography.CryptographicException",
+    "existingPkcs1Unchanged": true,
+    "trials": [
+      {
+        "trial": 1,
+        "signMilliseconds": 3.0799000000000003,
+        "verifyMilliseconds": 0.2199
+      },
+      {
+        "trial": 2,
+        "signMilliseconds": 2.3107,
+        "verifyMilliseconds": 0.13870000000000002
+      },
+      {
+        "trial": 3,
+        "signMilliseconds": 2.3043,
+        "verifyMilliseconds": 0.1364
+      },
+      {
+        "trial": 4,
+        "signMilliseconds": 2.2922000000000002,
+        "verifyMilliseconds": 0.1507
+      },
+      {
+        "trial": 5,
+        "signMilliseconds": 4.1154,
+        "verifyMilliseconds": 0.1917
+      },
+      {
+        "trial": 6,
+        "signMilliseconds": 2.326,
+        "verifyMilliseconds": 0.1452
+      },
+      {
+        "trial": 7,
+        "signMilliseconds": 2.3187,
+        "verifyMilliseconds": 0.1375
+      },
+      {
+        "trial": 8,
+        "signMilliseconds": 2.3048,
+        "verifyMilliseconds": 0.1366
+      },
+      {
+        "trial": 9,
+        "signMilliseconds": 2.3084000000000002,
+        "verifyMilliseconds": 0.1476
+      },
+      {
+        "trial": 10,
+        "signMilliseconds": 4.2658000000000005,
+        "verifyMilliseconds": 0.2778
+      }
+    ],
+    "managedAllocatedBytes": 57344,
+    "retainedManagedHeapDelta": 12936,
+    "privateKeyExported": false,
+    "productionKeyProvisioned": false,
+    "productionAuthorityVerified": false,
+    "productionFormatSelected": false,
+    "fallbackUsed": false
+  },
+  "limitations": "10 observed signatures; no R8 acceptance campaign, production key/provider custody, protected producer provenance, signing format approval or native performance certification"
+}

@@ -1,0 +1,106 @@
+DISPOSITION: M8_PRODUCTION_CONTRACTS_READY_FOR_OWNER_REVIEW
+OVERALL_M8: M8_PRODUCTION_CANDIDATE_PARTIAL
+CLIENT_DATE: 2026-12-11 Australia/Sydney
+BASELINE: b6dd3ce2164cc3f6e17bf2103023ffb2c547cfa7
+SUCCESSOR_BRANCH: dev/v0.8.0-t3-m8-production-candidate
+
+EXACT_CANDIDATE_CONTRACTS:
+M8-PROTECTED-MACHINE-PROFILE-CONTRACT.md
+21250 bytes / SHA256 5BFB180998637A93C02469247D75FEE7F9A463FB5468AD2AF3408CDD43F8FC69
+M8-PRODUCTION-DURABLE-EVIDENCE-CONTRACT.md
+49605 bytes / SHA256 E3960A58907AFDF4326D6602457686493DEA0FD975696189AF1A35E79EF100FD
+Focused approval is requested for these exact two candidates TOGETHER, including
+the explicit protected-verifier/original-corroboration and independent FAIL-retention
+qualification, byte representation and bounded-resource decisions. No M9 is created.
+
+IMPLEMENTED_NONBLOCKED_SOURCE:
+M8-A independent corrective-delta review closed three demonstrated M7 defects:
+separate final inspection, required namespace completeness, cache revalidation
+headroom. Existing M7 schemas/crypto/offline source and historical bytes are unchanged.
+The Atomic private intended future token-plus-pipes branch now passes withPipes
+to AsUser creation, as required by its existing selected handle list. The current
+public token wrapper still uses no pipes; no actual native join or launch is claimed.
+New focused tests and read-only/ephemeral compatibility scripts are source changes.
+SOURCE-TEST.patch and CHANGED-FILE-INVENTORY.csv are the exact bounded delta.
+
+VERIFICATION:
+M7 focused RED/GREEN: final 1 group/10 assertions; cache 1/8; disappearance 1/5.
+Affected original M7 format 29/150, review 8/61, faults 12/72, fourteen actual
+independent verifier restart processes, Stage2 and reader-close preservation pass.
+Atomic managed copied-source three argument cases pass with zero native creation;
+existing atomic-close and eleven canonical-loader checks pass. No native campaign.
+Fresh final product compile: 27 sources; strict original loader; 228 PS parses.
+Project typecheck/build pass; 61 test files, 1260 tests pass, one skipped. Exact
+locked dependency install retained. No TS/package/lock edits since that campaign.
+All initial REDs, test-helper/anchor and strict-loader orchestration failures retained.
+Ten ephemeral PSS trials plus independent public EMSA-PSS parameter verification
+establish development algorithm compatibility only. No production/named key generated.
+Thirteen data-only vectors / nine canonical payloads checked, invalid zero signatures
+remain invalid. Forty-five scoped review/test cases distinguish future trust/native
+implementation from actual current passes. No new production semantic tests claimed.
+
+INDEPENDENT_REVIEW:
+M7 raw closure SHA256 242B6BB48786E06894B1B4877EF50617A9C9F5BB5A2D1CC82A90611504032134.
+Initial consolidated review retained: two critical and three important findings.
+Final focused closure SHA256 2E96CF706499B3F03FF2FCC1443548398FA3E9E62C1AB3900760A64F95FB1ECE.
+Five findings closed for this contract-candidacy scope, including exact range-aware
+69-row provenance and 585 references to the 15 original operation mappings.
+M8-E remains preliminary, not final production/native acceptance adjudication.
+
+PRESERVATION:
+R9 archive SHA256 8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902;
+1892-member freeze and all26 historical runtime pins rehashed unchanged.
+M7 private archive unchanged: 8823694 bytes,3355 members,
+SHA256 69A65A0631584BB95D445BACDF4DB1F0F448CF7E5E3D7036D8623F4EE8BF1C80.
+Only five of819 baseline tracked files modified; all prior checkpoint documents,
+reference branches and main preserved. Six closed M7 files retain the exact reviewed
+LF/Git identities; historical raw CRLF bytes and normalization proof preserved privately.
+These are local recovery archives, not independent disaster protection.
+
+RESOURCE_QUALIFICATION:
+Per-receipt 1048576-byte ceiling does not approve aggregate allocations. Proposed
+production retained content ceiling 4288512 bytes/claim excludes native/provider,
+NTFS, parser, base64, immutable copies, cache and concurrent retention overhead.
+Existing 16MiB logical accounting and coordinator capacities are not increased.
+Oversize/capacity uncertainty holds execution and preserves original observations;
+no truncation, eviction, invented zero or apparent complete recovery. PS remains pending.
+
+EXACT_REMAINING_IMPLEMENTATION:
+See PRODUCTION-SOURCE-GAP-DISPOSITION.csv and the reuse/minimal-source proposal.
+After focused approval: protected-bootstrap/authority lease; genuine fixed worker
+main/artifact and original native factory/endpoints/fixture/coordinator association;
+final immutable production context; exact PSS production codec/key binding and
+independently protected inventory/original corroboration/FAIL retention; existing
+final.v1 verdict join. Genuine original native Read observer remains missing.
+No synthetic record, matching hash or signature supplies missing provenance.
+Actual production worker artifact/build/deployment/signing policy is NOT_PROVISIONED;
+the support DLL is compile verification and CONTROLLED_WAIT is lifecycle-only.
+
+PUBLICATION:
+Reviewed checkpoint is authorized for a non-force successor push after local packet
+validation. Exact final commit/tree/remote-head preservation/standard CI outcome are
+recorded in the post-publication private synchronization receipt and final response;
+they cannot be predeclared by a report inside the commit being verified. No PR,
+merge, runtime repin, provisioning, native activation or release is performed.
+
+NEXT_AUTHORIZED_ACTION:
+Owner focused decision on the exact candidate contract pair. No trust implementation
+before that approval. Thereafter continue directly with bounded remaining M8 source;
+WA/IA/PS, provisioning/NV, final acceptance and release remain separate decisions.
+
+WA=PENDING; IA=PENDING; PS=PENDING.
+PRODUCTION_AUTHORITY=NOT_PROVISIONED.
+PRODUCTION_SIGNING_AUTHORITY=NOT_PROVISIONED.
+PRODUCTION_CONTEXT_ISSUER=NOT_IMPLEMENTED.
+AUTHENTIC_PRODUCTION_PROVENANCE=UNVERIFIED.
+ORIGINAL_NATIVE_READ=UNVERIFIED/INDEPENDENT_OBSERVATION_MISSING.
+PRODUCTION_INTEGRATION=HOLD.
+FIX005=BLOCKED; FIX006=INCOMPLETE; NATIVE_EXECUTION=HOLD; LIVE=UNVERIFIED.
+T3_ACCEPTANCE=HOLD; RELEASE=NOT_AUTHORIZED.
+
+PUBLICATION_IDENTITY_QUALIFICATION:
+Public text is LF for exact Git/remote identity. Three supporting review-time CRLF
+identities are separately recorded in PUBLICATION-IDENTITY-QUALIFICATION.json;
+the vector-manifest pointer was rebound to its actual final LF file SHA256.
+Exact two contract documents, mapping, source, initial/final independent reports
+remain unchanged. Current SHA256SUMS gives final exact publication bytes.

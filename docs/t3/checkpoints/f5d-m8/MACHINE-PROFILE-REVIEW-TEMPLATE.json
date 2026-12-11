@@ -1,0 +1,139 @@
+{
+  "schema": "phasea.protected-machine-profile.v1",
+  "deploymentScope": "SINGLE_HOST_LOCAL_WINDOWS",
+  "host": {
+    "hostBindingId": "NOT_PROVISIONED",
+    "windowsMachineGuid": "NOT_PROVISIONED",
+    "architecture": "NOT_PROVISIONED",
+    "powershellVersion": "NOT_PROVISIONED",
+    "frameworkRelease": "NOT_PROVISIONED",
+    "frameworkVersion": "NOT_PROVISIONED",
+    "osVersion": "NOT_PROVISIONED"
+  },
+  "installation": {
+    "expectedInstallationId": "NOT_PROVISIONED"
+  },
+  "authorityFile": {
+    "canonicalPath": "NOT_PROVISIONED",
+    "volumeSerial": "NOT_PROVISIONED",
+    "fileIndex": "NOT_PROVISIONED",
+    "ownerSid": "NOT_PROVISIONED",
+    "securityDescriptorSha256": "NOT_PROVISIONED",
+    "contentSha256": "NOT_PROVISIONED"
+  },
+  "admissionStore": {
+    "canonicalPath": "NOT_PROVISIONED",
+    "volumeSerial": "NOT_PROVISIONED",
+    "fileIndex": "NOT_PROVISIONED",
+    "ownerSid": "NOT_PROVISIONED",
+    "securityDescriptorSha256": "NOT_PROVISIONED"
+  },
+  "worker": {
+    "imageName": "PhaseA.FixedWorker.exe",
+    "version": "NOT_PROVISIONED",
+    "image": {
+      "canonicalPath": "NOT_PROVISIONED",
+      "volumeSerial": "NOT_PROVISIONED",
+      "fileIndex": "NOT_PROVISIONED",
+      "ownerSid": "NOT_PROVISIONED",
+      "securityDescriptorSha256": "NOT_PROVISIONED",
+      "contentSha256": "NOT_PROVISIONED"
+    },
+    "dependencies": [],
+    "signingPolicy": {
+      "mode": "NOT_PROVISIONED",
+      "signerIdentity": "NOT_PROVISIONED"
+    }
+  },
+  "fixture": {
+    "root": {
+      "canonicalPath": "NOT_PROVISIONED",
+      "volumeSerial": "NOT_PROVISIONED",
+      "fileIndex": "NOT_PROVISIONED",
+      "ownerSid": "NOT_PROVISIONED",
+      "securityDescriptorSha256": "NOT_PROVISIONED"
+    },
+    "layout": "phasea.fixed-operation.inventory.v1",
+    "maximumFileBytes": 4096
+  },
+  "principals": {
+    "provisioner": "NOT_PROVISIONED",
+    "requestManager": "NOT_PROVISIONED",
+    "controller": "NOT_PROVISIONED",
+    "recoveryOwner": "NOT_PROVISIONED",
+    "evidenceSigner": "NOT_PROVISIONED",
+    "brokerActor": "NOT_PROVISIONED",
+    "legacyActor": "NOT_PROVISIONED"
+  },
+  "supervision": {
+    "releaseConfiguration": {
+      "schema": "phasea.release.supervision.v1",
+      "executionMode": "FIXED_PROCESS_TRANSPORT",
+      "environment": "PRODUCTION",
+      "workerConfiguration": {
+        "imageName": "PhaseA.FixedWorker.exe",
+        "version": "NOT_PROVISIONED",
+        "sha256": "NOT_PROVISIONED"
+      },
+      "processSupervisionConfiguration": {
+        "aggregateBudgetMs": 10000,
+        "cleanupMs": 150
+      }
+    },
+    "attemptBudgetMs": 1000
+  },
+  "evidence": {
+    "artifactRoot": {
+      "canonicalPath": "NOT_PROVISIONED",
+      "volumeSerial": "NOT_PROVISIONED",
+      "fileIndex": "NOT_PROVISIONED",
+      "ownerSid": "NOT_PROVISIONED",
+      "securityDescriptorSha256": "NOT_PROVISIONED"
+    },
+    "signingAuthority": {
+      "provider": "Microsoft Software Key Storage Provider",
+      "keyName": "NOT_PROVISIONED",
+      "keyId": "NOT_PROVISIONED",
+      "algorithm": "RSA3072-SHA256-PSS-MGF1SHA256-SALT32"
+    },
+    "verificationAuthorities": [
+      {
+        "canonicalPath": "NOT_PROVISIONED",
+        "volumeSerial": "NOT_PROVISIONED",
+        "fileIndex": "NOT_PROVISIONED",
+        "ownerSid": "NOT_PROVISIONED",
+        "securityDescriptorSha256": "NOT_PROVISIONED",
+        "contentSha256": "NOT_PROVISIONED"
+      }
+    ],
+    "recoveryVerifier": {
+      "canonicalPath": "NOT_PROVISIONED",
+      "volumeSerial": "NOT_PROVISIONED",
+      "fileIndex": "NOT_PROVISIONED",
+      "ownerSid": "NOT_PROVISIONED",
+      "securityDescriptorSha256": "NOT_PROVISIONED",
+      "contentSha256": "NOT_PROVISIONED"
+    },
+    "recoveryRoot": {
+      "canonicalPath": "NOT_PROVISIONED",
+      "volumeSerial": "NOT_PROVISIONED",
+      "fileIndex": "NOT_PROVISIONED",
+      "ownerSid": "NOT_PROVISIONED",
+      "securityDescriptorSha256": "NOT_PROVISIONED"
+    }
+  },
+  "approvals": {
+    "wa": {
+      "decisionId": "NOT_PROVISIONED",
+      "decisionSha256": "NOT_PROVISIONED"
+    },
+    "ia": {
+      "decisionId": "NOT_PROVISIONED",
+      "decisionSha256": "NOT_PROVISIONED"
+    },
+    "ps": {
+      "decisionId": "NOT_PROVISIONED",
+      "decisionSha256": "NOT_PROVISIONED"
+    }
+  }
+}

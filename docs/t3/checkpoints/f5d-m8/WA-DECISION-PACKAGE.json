@@ -1,0 +1,36 @@
+{
+  "category": "WA",
+  "approval": "PENDING",
+  "gate": "G02",
+  "intendedImageName": "PhaseA.FixedWorker.exe",
+  "productionWorkerArtifact": "NOT_PROVISIONED",
+  "productionWorkerMain": "NOT_IMPLEMENTED",
+  "productionBinarySha256": "NOT_PROVISIONED",
+  "reproducibleProductionBuild": "NOT_PROVISIONED",
+  "dependencyAndDeploymentManifest": "NOT_PROVISIONED",
+  "productionSigningPolicy": "PENDING_OWNER_SELECTION",
+  "existingReusableSource": [
+    "PhaseA.FixedOperationCore.cs",
+    "PhaseA.CoreObservationAdapter.cs",
+    "PhaseA.OperationProtocolV2.cs",
+    "PhaseA.M2.FixedWorker.cs",
+    "PhaseA.Atomic.cs"
+  ],
+  "scenarioCount": 15,
+  "operationCount": 5,
+  "existingLifecycleFixture": {
+    "sha256": "400F52074E6F61B3DD07F775B0542A097319028F809D46730B6E29C4D90D6351",
+    "bytes": 70656,
+    "operation": "CONTROLLED_WAIT_ONLY",
+    "eligibleAsProtectedOperationWorker": false
+  },
+  "supportAssembly": "Compile verification only, not a deployable worker or WA grant",
+  "requiredWorkerPacket": [
+    "non-test fixed main and original bootstrap/fixture/acquisition association",
+    "exact source/build command/compiler/runtime/PE/version identities",
+    "reproduced bytes and all dependency/deployment identities",
+    "owner-selected signing/trust policy and identity",
+    "closed original factory/endpoint linkage and applicable compatibility results"
+  ],
+  "activation": "HOLD"
+}
