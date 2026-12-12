@@ -1,0 +1,36 @@
+using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+
+// Diagnostic primitive only: a caller-supplied descriptor/token cannot establish
+// deployment authority. Production must bind actual held descriptors and the
+// original retained tokens before interpreting an access-check result.
+namespace EtherMemories.PhaseA.M8 {
+ internal static class WindowsAccess {
+  [StructLayout(LayoutKind.Sequential)]struct GenericMapping {internal uint Read,Write,Execute,All;}
+  [DllImport("advapi32.dll",SetLastError=true)]static extern bool DuplicateToken(IntPtr existing,int level,out IntPtr duplicate);
+  [DllImport("advapi32.dll",SetLastError=true)]static extern bool AccessCheck(IntPtr descriptor,IntPtr token,uint desired,ref GenericMapping mapping,IntPtr privileges,ref uint privilegeLength,out uint granted,[MarshalAs(UnmanagedType.Bool)]out bool access);
+  [DllImport("kernel32.dll",SetLastError=true)]static extern bool CloseHandle(IntPtr handle);
+  internal static bool CheckUntrusted(byte[] descriptor,IntPtr originalToken,uint desired){
+   if(descriptor==null||descriptor.Length<20||descriptor.Length>65536||originalToken==IntPtr.Zero||desired==0||(desired&(desired-1))!=0||(desired&~0x011f01ffU)!=0)throw new ArgumentException("ACCESS_INPUT_INVALID");
+   byte[] owned=(byte[])descriptor.Clone();try{var parsed=new RawSecurityDescriptor(owned,0);if(parsed.BinaryLength!=owned.Length)throw new ArgumentException("ACCESS_DESCRIPTOR_INVALID");}catch(ArgumentException){throw new ArgumentException("ACCESS_DESCRIPTOR_INVALID");}
+   IntPtr token=IntPtr.Zero,sd=IntPtr.Zero,priv=IntPtr.Zero;
+   try{
+    if(!DuplicateToken(originalToken,2,out token))throw new Win32Exception(Marshal.GetLastWin32Error(),"ACCESS_TOKEN_UNVERIFIED");
+    sd=Marshal.AllocHGlobal(owned.Length);Marshal.Copy(owned,0,sd,owned.Length);uint size=4096;priv=Marshal.AllocHGlobal((int)size);uint granted;bool access;
+    var mapping=new GenericMapping{Read=0x00120089,Write=0x00120116,Execute=0x001200a0,All=0x001f01ff};
+    if(!AccessCheck(sd,token,desired,ref mapping,priv,ref size,out granted,out access))throw new Win32Exception(Marshal.GetLastWin32Error(),"ACCESS_CHECK_UNVERIFIED");
+    return access&&(granted&desired)==desired;
+   }finally{if(priv!=IntPtr.Zero)Marshal.FreeHGlobal(priv);if(sd!=IntPtr.Zero)Marshal.FreeHGlobal(sd);if(token!=IntPtr.Zero)CloseHandle(token);}
+  }
+  // Each bit is an independent AccessCheck. A combined request returning false
+  // cannot prove absence of all mutation rights when any individual bit is granted.
+  internal static bool CheckAnyUntrusted(byte[] descriptor,IntPtr originalToken,uint rights){
+   if(descriptor==null||descriptor.Length<20||descriptor.Length>65536||originalToken==IntPtr.Zero||rights==0||(rights&~0x011f01ffU)!=0)throw new ArgumentException("ACCESS_INPUT_INVALID");
+   byte[] owned=(byte[])descriptor.Clone();
+   for(uint bit=1;bit!=0&&bit<=0x08000000U;bit<<=1)if((rights&bit)!=0&&CheckUntrusted(owned,originalToken,bit))return true;
+   return false;
+  }
+ }
+}
