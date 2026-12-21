@@ -219,6 +219,7 @@ internal interface IPhaseAFixedProcess {
 // worker thread. Reconciliation runs only after that thread has exited.
 internal sealed class PhaseAFixedProcessLifecycle {
  readonly IPhaseAFixedProcessOperations operations;
+ readonly PhaseAAtomicFixedProcessOperations atomic;
  System.Diagnostics.Stopwatch attemptClock;
  long deadline;
  PhaseAEtlPipes pipes;
@@ -226,7 +227,8 @@ internal sealed class PhaseAFixedProcessLifecycle {
  bool launchUnconfirmed,terminationRequested;
  long exitedAt,streamsCompleteAt;
  volatile string outcome="PROCESS_NOT_COMPLETED";
- internal PhaseAFixedProcessLifecycle(IPhaseAFixedProcessOperations operations){this.operations=operations;}
+ internal PhaseAFixedProcessLifecycle(IPhaseAFixedProcessOperations operations){this.operations=operations;atomic=operations as PhaseAAtomicFixedProcessOperations;}
+ internal bool IsDisposable{get{return atomic!=null&&atomic.IsDisposable;}}
  internal long ProcessExitedAt{get{return Interlocked.Read(ref exitedAt);}}
  internal long StreamsCompleteAt{get{return Interlocked.Read(ref streamsCompleteAt);}}
  internal string Outcome{get{return outcome;}}
@@ -250,12 +252,22 @@ internal sealed class PhaseAFixedProcessLifecycle {
  void RecordExit(){Interlocked.CompareExchange(ref exitedAt,System.Diagnostics.Stopwatch.GetTimestamp(),0);}
  void RecordStreams(){Interlocked.CompareExchange(ref streamsCompleteAt,System.Diagnostics.Stopwatch.GetTimestamp(),0);}
 
- internal void Execute(PhaseAWorkerRequest request,PhaseASyntheticAdmissionStore.Permit permit,Action noteDispatch){
-  RequireTime();
+ void AcquireSuspended(){
   launchUnconfirmed=true;
-  child=operations.CreateSuspended(pipes.ChildHandles());
+  var childHandles=IsDisposable?atomic.GetDisposableChildHandles():pipes.ChildHandles();
+  child=operations.CreateSuspended(childHandles);
   if(child==null)throw new InvalidOperationException("PROCESS_START_UNCONFIRMED");
   launchUnconfirmed=false;
+ }
+ internal IPhaseAFixedProcess AcquireDisposableSuspended(){
+  if(!IsDisposable)throw new InvalidOperationException("DISPOSABLE_ACQUISITION_REQUIRED");
+  AcquireSuspended();
+  return child;
+ }
+ internal void Execute(PhaseAWorkerRequest request,PhaseASyntheticAdmissionStore.Permit permit,Action noteDispatch){
+  if(IsDisposable)throw new InvalidOperationException("DISPOSABLE_ACQUISITION_ONLY");
+  RequireTime();
+  AcquireSuspended();
   RequireTime();
   pipes.CloseParentWriters();
   pipes.StartProcessReaders(request,operations);
@@ -281,6 +293,7 @@ internal sealed class PhaseAFixedProcessLifecycle {
  }
 
  internal bool Reconcile(System.Diagnostics.Stopwatch cleanupClock,int cleanupMs){
+  if(IsDisposable)return atomic.ReconcileDisposable(cleanupClock,cleanupMs);
   if(launchUnconfirmed)return false;
   if(child!=null){
    if(ProcessExitedAt==0 && !child.Wait(0)){
@@ -326,7 +339,7 @@ public sealed class PhaseAFixedTransportWorker : IPhaseAControlledWorker, IPhase
  void IPhaseAProcessDeadlineReceiver.SetProcessDeadline(System.Diagnostics.Stopwatch clock,long deadline){
   if(process!=null)process.SetDeadline(clock,deadline);
  }
- internal bool Bind(PhaseAWorkerRequest q,object manager,string run){lock(gate){if(request!=null || q==null || manager==null || !processOwnership.Reserve(q,processResource))return false;request=q;managerContext=manager;runId=run;return true;}}
+ internal bool Bind(PhaseAWorkerRequest q,object manager,string run){lock(gate){if(request!=null || q==null || manager==null || (process!=null&&process.IsDisposable) || !processOwnership.Reserve(q,processResource))return false;request=q;managerContext=manager;runId=run;return true;}}
  void IPhaseAControllerDecisionReceiver.OnControllerDecision(string value){if(value=="TIMEOUT_UNRESOLVED"){lock(gate){timedOut=true;}processOwnership.MarkTimeout();}}
  void IPhaseAControllerEntryReceiver.OnControllerEntry(){if(Interlocked.CompareExchange(ref authorizedThread,Thread.CurrentThread.ManagedThreadId,0)!=0)throw new InvalidOperationException("ENTRY_ALREADY_AUTHORIZED");}
  public bool RequestStarted{get{lock(gate)return started;}}

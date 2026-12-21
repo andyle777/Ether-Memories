@@ -25,14 +25,33 @@ namespace EtherMemories.PhaseA.M3 {
   internal void Completed(){active--;}
   internal M3ParseLease BeginParse(M3ReceiptTicket ticket){lock(Gate){if(ticket==null||!Object.ReferenceEquals(ticket.Pool,this)||!ticket.Adopted||parsing)throw new InvalidOperationException("M3_OFFLINE_PARSE_UNAVAILABLE");Charge(3L*IndividualBytes);parsing=true;return new M3ParseLease(this,ticket);}}
   internal void EndParse(){lock(Gate){parsing=false;charged-=3L*IndividualBytes;}}
-  internal M3EvidenceWork BeginEvidenceWork(long maximum){lock(Gate){if(parsing||maximum<1)throw new InvalidOperationException("M7_SHARED_PARSE_OR_IO_CAPACITY_UNAVAILABLE");Charge(maximum);parsing=true;return new M3EvidenceWork(this,maximum);}}
+  internal M3EvidenceWork BeginEvidenceWork(long maximum){lock(Gate){if(parsing||maximum<1)throw new InvalidOperationException("M7_SHARED_PARSE_OR_IO_CAPACITY_UNAVAILABLE");var work=new M3EvidenceWork(this,maximum);Charge(maximum);parsing=true;return work;}}
+  internal M3EvidenceWork BeginEvidenceWork(long maximum,object originalOwner){lock(Gate){if(originalOwner==null||parsing||maximum<1)throw new InvalidOperationException("M7_SHARED_PARSE_OR_IO_CAPACITY_UNAVAILABLE");var work=new M3EvidenceWork(this,maximum,originalOwner);Charge(maximum);parsing=true;return work;}}
   internal void EndEvidenceWork(long reserved,long retained,bool completed){lock(Gate){if(completed){if(retained<0||retained>reserved)throw new InvalidOperationException("M7_RETENTION_ACCOUNTING_INVALID");charged-=reserved-retained;}parsing=false;}}
  }
  internal sealed class M3EvidenceWork:IDisposable {
-  readonly M3OfflineAccounting owner;readonly long reserved;long retained;bool completed,disposed;
+  readonly M3OfflineAccounting owner;readonly long reserved;readonly object originalOwner;long retained;bool completed,disposed;
   internal M3EvidenceWork(M3OfflineAccounting owner,long reserved){this.owner=owner;this.reserved=reserved;}
-  internal void Complete(long bytes){if(disposed||completed||bytes<0||bytes>reserved)throw new InvalidOperationException("M7_RETENTION_ACCOUNTING_INVALID");retained=bytes;completed=true;}
-  public void Dispose(){if(disposed)return;disposed=true;owner.EndEvidenceWork(reserved,retained,completed);} // Uncertain allocations remain charged.
+  internal M3EvidenceWork(M3OfflineAccounting owner,long reserved,object originalOwner){this.owner=owner;this.reserved=reserved;this.originalOwner=originalOwner;}
+  internal void Complete(long bytes){lock(owner.Gate){if(disposed||completed||bytes<0||bytes>reserved)throw new InvalidOperationException("M7_RETENTION_ACCOUNTING_INVALID");retained=bytes;completed=true;}}
+  internal M3RetainedResource HandOff(object claimant,IM3RetainedResource resource,long bytes,long evidenceBytes=0){lock(owner.Gate){
+   if(disposed||completed||originalOwner==null||!Object.ReferenceEquals(originalOwner,claimant)||resource==null||bytes<0||bytes>reserved||evidenceBytes<0||evidenceBytes>bytes)throw new InvalidOperationException("M7_RETENTION_ACCOUNTING_INVALID");
+   var result=new M3RetainedResource(owner,originalOwner,resource,bytes,evidenceBytes);owner.EndEvidenceWork(reserved,bytes,true);disposed=true;return result;
+  }}
+  public void Dispose(){lock(owner.Gate){if(disposed)return;disposed=true;owner.EndEvidenceWork(reserved,retained,completed);}} // Uncertain allocations remain charged.
+ }
+ internal interface IM3RetainedResource {bool TryClose();}
+ internal sealed class M3RetainedResource {
+  readonly M3OfflineAccounting pool;readonly object originalOwner;readonly long bytes,evidenceBytes;IM3RetainedResource resource;bool closed,closing;
+  internal M3RetainedResource(M3OfflineAccounting pool,object originalOwner,IM3RetainedResource resource,long bytes,long evidenceBytes){this.pool=pool;this.originalOwner=originalOwner;this.resource=resource;this.bytes=bytes;this.evidenceBytes=evidenceBytes;}
+  internal bool Closed{get{lock(pool.Gate)return closed;}}
+  internal long HeldResourceBytes{get{lock(pool.Gate)return closed?0:bytes;}}
+  internal long RetainedEvidenceBytes{get{lock(pool.Gate)return closed?evidenceBytes:0;}}
+  internal bool Reconcile(object claimant){
+   IM3RetainedResource original;lock(pool.Gate){if(closed||closing||!Object.ReferenceEquals(originalOwner,claimant))return false;closing=true;original=resource;}
+   bool confirmed=false;try{confirmed=original.TryClose();}catch{}finally{lock(pool.Gate){if(confirmed){resource=null;closed=true;pool.ReturnTransient(bytes-evidenceBytes);}closing=false;}}
+   return confirmed;
+  }
  }
  internal sealed class M3ReceiptTicket {
   internal readonly M3OfflineAccounting Pool;byte[] fixture,acquisition;bool attempted,complete,fixtureCopy,acquisitionCopy,sourceAttempted;int fixedObservations;

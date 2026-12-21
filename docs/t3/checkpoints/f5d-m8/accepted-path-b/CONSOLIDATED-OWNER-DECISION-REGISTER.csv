@@ -1,0 +1,11 @@
+decision,exact_owner_input,current_state,gate,boundary
+CONTRACT-PROFILE,Focused approval of exact protected-bootstrap contract and proposed fixed locator/representation,CANDIDATE_FOR_OWNER_REVIEW,G03;G04,No new trust loader/context source before approval
+CONTRACT-EVIDENCE,Focused approval of exact production companion bytes/PSS/key/public-authority/inventory/freshness and later-observation rules,CANDIDATE_FOR_OWNER_REVIEW,G03;G04;G07,No production trust codec/signer/recovery integration before approval
+WA,Exact deployable protected-operation worker/build/binary/dependencies/signing/deployment identity,PENDING; ARTIFACT_NOT_PROVISIONED,G02,Lifecycle fixture/support DLL cannot qualify
+IA,Actual installation host/identity/provisioner/principals/owner/ACL/store/authority and independent verification/recovery configuration,PENDING; NOT_PROVISIONED,G03,No provisioning granted; existing records retained
+PS,Actual ownership/concurrency/resource/retention/cancellation/storage/key/recovery/timing policy,PENDING,G04,"10000/1000/150 proposed, not production guarantee"
+NV,Exact bounded environment and native campaign authorization,HOLD; NOT_GRANTED,G05,No privileged acquisition/protected operation execution
+NATIVE,Applicable adopted genuine lifecycle/native outcome evidence,UNVERIFIED,G06,Offline/CI does not substitute
+SECURITY,Claim-specific F01-F04/D05/original native Read/security dependencies,INCOMPLETE_AUTHENTIC_EVIDENCE,G07,M7 offline closure is limited; no false provenance
+FA,Explicit T3 final acceptance after all applicable outcomes/evidence,HOLD; NOT_GRANTED,G08,T4 not automatically authorized
+RA,Separate exact accepted artifact/source release authorization,NOT_AUTHORIZED,G09,No merge/repin/release

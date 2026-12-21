@@ -1,0 +1,67 @@
+{
+  "contract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+  "G01": "CLOSED_REQUIREMENTS_ADOPTED; not reopened",
+  "gates": [
+    {
+      "gate": "G02",
+      "category": "WA",
+      "state": "PENDING; ARTIFACT_NOT_PROVISIONED",
+      "closureNeeded": "Exact deployable protected-operation worker/build/binary/dependencies/signing/deployment identity",
+      "boundary": "Lifecycle fixture/support DLL cannot qualify"
+    },
+    {
+      "gate": "G03",
+      "category": "IA",
+      "state": "PENDING; NOT_PROVISIONED",
+      "closureNeeded": "Actual installation host/identity/provisioner/principals/owner/ACL/store/authority and independent verification/recovery configuration",
+      "boundary": "No provisioning granted; existing records retained"
+    },
+    {
+      "gate": "G04",
+      "category": "PS",
+      "state": "PENDING",
+      "closureNeeded": "Actual ownership/concurrency/resource/retention/cancellation/storage/key/recovery/timing policy",
+      "boundary": "10000/1000/150 proposed, not production guarantee"
+    },
+    {
+      "gate": "G05",
+      "category": "NV",
+      "state": "HOLD; NOT_GRANTED",
+      "closureNeeded": "Exact bounded environment and native campaign authorization",
+      "boundary": "No privileged acquisition/protected operation execution"
+    },
+    {
+      "gate": "G06",
+      "category": "NATIVE",
+      "state": "UNVERIFIED",
+      "closureNeeded": "Applicable adopted genuine lifecycle/native outcome evidence",
+      "boundary": "Offline/CI does not substitute"
+    },
+    {
+      "gate": "G07",
+      "category": "SECURITY",
+      "state": "INCOMPLETE_AUTHENTIC_EVIDENCE",
+      "closureNeeded": "Claim-specific F01-F04/D05/original native Read/security dependencies",
+      "boundary": "M7 offline closure is limited; no false provenance"
+    },
+    {
+      "gate": "G08",
+      "category": "FA",
+      "state": "HOLD; NOT_GRANTED",
+      "closureNeeded": "Explicit T3 final acceptance after all applicable outcomes/evidence",
+      "boundary": "T4 not automatically authorized"
+    },
+    {
+      "gate": "G09",
+      "category": "RA",
+      "state": "NOT_AUTHORIZED",
+      "closureNeeded": "Separate exact accepted artifact/source release authorization",
+      "boundary": "No merge/repin/release"
+    }
+  ],
+  "crossCuttingContractDecisions": [
+    "CONTRACT-PROFILE",
+    "CONTRACT-EVIDENCE"
+  ],
+  "newMilestoneCreated": false
+}

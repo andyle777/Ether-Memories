@@ -7,61 +7,81 @@
       "category": "WA",
       "state": "PENDING; ARTIFACT_NOT_PROVISIONED",
       "closureNeeded": "Exact deployable protected-operation worker/build/binary/dependencies/signing/deployment identity",
-      "boundary": "Lifecycle fixture/support DLL cannot qualify"
+      "boundary": "Lifecycle fixture/support DLL cannot qualify",
+      "priorStateAtG08": "PENDING; ARTIFACT_NOT_PROVISIONED",
+      "currentApplicability": "DEFERRED_PROFILE_ONLY; retained local essentials accepted via Path B dossier; no production approval or native PASS"
     },
     {
       "gate": "G03",
       "category": "IA",
       "state": "PENDING; NOT_PROVISIONED",
       "closureNeeded": "Actual installation host/identity/provisioner/principals/owner/ACL/store/authority and independent verification/recovery configuration",
-      "boundary": "No provisioning granted; existing records retained"
+      "boundary": "No provisioning granted; existing records retained",
+      "priorStateAtG08": "PENDING; NOT_PROVISIONED",
+      "currentApplicability": "DEFERRED_PROFILE_ONLY; retained local essentials accepted via Path B dossier; no production approval or native PASS"
     },
     {
       "gate": "G04",
       "category": "PS",
       "state": "PENDING",
       "closureNeeded": "Actual ownership/concurrency/resource/retention/cancellation/storage/key/recovery/timing policy",
-      "boundary": "10000/1000/150 proposed, not production guarantee"
+      "boundary": "10000/1000/150 proposed, not production guarantee",
+      "priorStateAtG08": "PENDING",
+      "currentApplicability": "DEFERRED_PROFILE_ONLY; retained local essentials accepted via Path B dossier; no production approval or native PASS"
     },
     {
       "gate": "G05",
       "category": "NV",
       "state": "HOLD; NOT_GRANTED",
       "closureNeeded": "Exact bounded environment and native campaign authorization",
-      "boundary": "No privileged acquisition/protected operation execution"
+      "boundary": "No privileged acquisition/protected operation execution",
+      "priorStateAtG08": "HOLD; NOT_GRANTED",
+      "currentApplicability": "DEFERRED_PROFILE_ONLY; retained local essentials accepted via Path B dossier; no production approval or native PASS"
     },
     {
       "gate": "G06",
       "category": "NATIVE",
       "state": "UNVERIFIED",
       "closureNeeded": "Applicable adopted genuine lifecycle/native outcome evidence",
-      "boundary": "Offline/CI does not substitute"
+      "boundary": "Offline/CI does not substitute",
+      "priorStateAtG08": "UNVERIFIED",
+      "currentApplicability": "DEFERRED_PROFILE_ONLY; retained local essentials accepted via Path B dossier; no production approval or native PASS"
     },
     {
       "gate": "G07",
       "category": "SECURITY",
       "state": "INCOMPLETE_AUTHENTIC_EVIDENCE",
       "closureNeeded": "Claim-specific F01-F04/D05/original native Read/security dependencies",
-      "boundary": "M7 offline closure is limited; no false provenance"
+      "boundary": "M7 offline closure is limited; no false provenance",
+      "priorStateAtG08": "INCOMPLETE_AUTHENTIC_EVIDENCE",
+      "currentApplicability": "DEFERRED_PROFILE_ONLY; retained local essentials accepted via Path B dossier; no production approval or native PASS"
     },
     {
       "gate": "G08",
       "category": "FA",
-      "state": "HOLD; NOT_GRANTED",
-      "closureNeeded": "Explicit T3 final acceptance after all applicable outcomes/evidence",
-      "boundary": "T4 not automatically authorized"
+      "state": "ACCEPTED_PATH_B_LOCAL_FIRST_SCOPE",
+      "closureNeeded": "CLOSED_BY_OWNER_G08_2026_12_21",
+      "boundary": "No acceptance/activation of deferred protected profile; no G09 release; T4 handoff preparation only.",
+      "priorStateAtG08": "HOLD; NOT_GRANTED"
     },
     {
       "gate": "G09",
       "category": "RA",
       "state": "NOT_AUTHORIZED",
       "closureNeeded": "Separate exact accepted artifact/source release authorization",
-      "boundary": "No merge/repin/release"
+      "boundary": "No merge/repin/release",
+      "priorStateAtG08": "NOT_AUTHORIZED",
+      "currentApplicability": "RELEASE_NOT_AUTHORIZED; unchanged separate decision"
     }
   ],
   "crossCuttingContractDecisions": [
     "CONTRACT-PROFILE",
     "CONTRACT-EVIDENCE"
   ],
-  "newMilestoneCreated": false
+  "newMilestoneCreated": false,
+  "currentScope": "OWNER_G08_ACCEPTED_PATH_B_LOCAL_FIRST",
+  "currentScopeAmendment": "T3-SCOPE-AMENDMENT-PATH-B.md",
+  "currentAcceptanceRecord": "T3-G08-ACCEPTANCE.json",
+  "productionAuthority": "DENIED",
+  "activation": "HOLD"
 }

@@ -1,0 +1,123 @@
+{
+  "schema": "t3.github.checkpoint.preparation.v1",
+  "preparedUtc": "2026-12-21T01:59:44.999946+00:00",
+  "repository": "andyle777/Ether-Memories",
+  "branch": "dev/v0.8.0-t3-m8-production-candidate",
+  "previousCommit": "4a995725b753d9258dd4783fab406c1719093d9d",
+  "ownerAuthorization": "Current operation checkpoint instruction authorizes this development commit and non-force push only.",
+  "trench3": "G08_ACCEPTED_CLOSED_PATH_B",
+  "productionAuthority": "DENIED",
+  "productionActivation": "HOLD",
+  "protectedProfile": "DEFERRED_DISABLED_UNQUALIFIED",
+  "publicationLineage": "T3-GITHUB-PUBLICATION-LINEAGE.json",
+  "runtimeAndTestSourceChangedForPublication": false,
+  "requirementDispositions": {
+    "count": 69,
+    "termsAndDispositionsUnchanged": true,
+    "deferredNotPassed": true
+  },
+  "reusedEvidence": {
+    "g08ClosureChecks": 1233,
+    "freshAffectedDocumentationTestsAtG08": 16,
+    "acceptedProjectTestsPassed": 1260,
+    "acceptedProjectTestsFailed": 0,
+    "existingDiagnosticSkipped": 1,
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "focusedM8SuitesPassed": 13,
+    "nativeQualificationRerun": false
+  },
+  "frozenArtifacts": [
+    {
+      "filename": "PhaseA.FixedWorker.exe",
+      "bytes": 207360,
+      "sha256": "7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+      "unchanged": true,
+      "uploaded": false
+    },
+    {
+      "filename": "PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 64000,
+      "sha256": "2c8b97730bc5d59b3589bceb1b468f21fc12a7023eda21d48f29560fef031db8",
+      "unchanged": true,
+      "uploaded": false
+    },
+    {
+      "filename": "PhaseA.M8.DisposableVerifier.exe",
+      "bytes": 45056,
+      "sha256": "24263df6657285ef2ee6e4a848c13b6a5e6f4ce2dfc028f98f6ee6d2618395c1",
+      "unchanged": true,
+      "uploaded": false
+    },
+    {
+      "filename": "PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 389632,
+      "sha256": "5d5f6edea9fd41e998305baa0c9a68b783e3340711436ad7d7fd526b88baa5fe",
+      "unchanged": true,
+      "uploaded": false
+    }
+  ],
+  "privacy": {
+    "documentation": "Machine paths, personal principal names and local account SIDs redacted in publication copies. Original identities preserved in lineage.",
+    "sourceCustodyPins": "The following historical source pins are required to preserve exact test/custody behavior and reproducibility. They are identifiers and denial constraints, not credentials. No source pin or authority predicate was changed.",
+    "sourceFilesWithRequiredPins": [
+      "scripts/t3-phase-a/PhaseA.M8.Desktop.Provision.Tests.cs",
+      "scripts/t3-phase-a/PhaseA.M8.LocalFixture.HostBootstrap.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Preflight.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Provision.ps1",
+      "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Run.Tests.Unit.ps1",
+      "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Run.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs",
+      "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs"
+    ],
+    "secretReview": "No private keys, access tokens or credentials detected by bounded pattern checks and manual review of credential handling. Modeled password sentinel is not used for logon; real passwords are runtime inputs/generated and never retained here.",
+    "excluded": "Executables/DLLs, archives, caches, raw private evidence, journals, credentials and temporary provisioning data remain local/ignored."
+  },
+  "preservation": "Exact pre-publication originals retained locally; public historical hashes continue to identify those originals. Published copies have separate identities. This is not independent backup.",
+  "releasePolicy": "No main merge, tag, release publication or version change. Continue development lineage through Trenches4-7; final v0.8 acceptance required before main merge.",
+  "trench4": "Handoff preserved; detailed established migration contract remains next-task input, not a T3 blocker.",
+  "finalReceipt": "Remote commit identity and push outcome are recorded after synchronization in the local checkpoint receipt and owner response; no self-referential commit hash asserted here.",
+  "freshCheckpointVerification": {
+    "documentationSuiteRuns": [
+      {
+        "resultFile": "publication-doc-tests.json",
+        "sha256": "efa46bb5f5e3387b4c37cbf39e872112fa7ba09300fe37a8691fa07e733bf029",
+        "exitCode": 0,
+        "passed": 16,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      },
+      {
+        "resultFile": "publication-doc-tests-final.json",
+        "sha256": "a0292820f73769ffd4a02ebcbf8f27c2f708f3573807db6d74f420bf595bfc4b",
+        "exitCode": 1,
+        "passed": 15,
+        "failed": 1,
+        "pending": 0,
+        "failures": [
+          {
+            "name": "v0.7.0 durable release-integrity smoke persists and exports the frozen store schema under release 0.7.0",
+            "durationMs": 5113.6052,
+            "reportedFailure": [
+              "Error: STACK_TRACE_ERROR; original complete stack retained in local raw evidence."
+            ]
+          }
+        ]
+      },
+      {
+        "resultFile": "publication-doc-tests-recheck.json",
+        "sha256": "90dc430ef5f20c8d6c9d7b33d17b2f58b3dee2d2c1f2a0d724f36b9ba47fac5e",
+        "exitCode": 0,
+        "passed": 16,
+        "failed": 0,
+        "pending": 0,
+        "failures": []
+      }
+    ],
+    "latestResult": "16_PASS_0_FAIL_0_SKIP_EXIT0",
+    "intermittentObservation": "One unchanged repeat hit the durable smoke test at 5113.6052 ms with the runner STACK_TRACE_ERROR timeout stack. The suite has a 5000 ms default timeout. A subsequent unchanged serial run passed. No persistence-source change or assertion/timeout relaxation; the failed result is preserved, not converted to PASS.",
+    "runtimeSourceChanged": false,
+    "nativeQualificationExecuted": false
+  }
+}

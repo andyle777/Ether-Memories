@@ -215,14 +215,27 @@ public sealed partial class PhaseAIndependentControl
     // Only the cleanup worker calls this method. Join must stay outside gate.
     internal bool WaitForFixedProcessWorker(IPhaseAControlledWorker worker, int milliseconds)
     {
+        return WaitForFixedProcessWorker(worker, milliseconds, null);
+    }
+
+    internal bool WaitForFixedProcessWorker(IPhaseAControlledWorker worker, int milliseconds, Stopwatch cleanupClock)
+    {
         Thread thread;
-        lock (gate)
+        if (cleanupClock == null) Monitor.Enter(gate);
+        else if (!Monitor.TryEnter(gate, WorkerJoinTimeLeft(milliseconds, cleanupClock))) return false;
+        try
         {
             if (retainedWorker == null) return retainedThread == null;
             if (retainedWorker != worker || !threadStartConfirmed || !decisionCompleted) return false;
             thread = retainedThread;
         }
-        return thread != null && thread.Join(milliseconds);
+        finally { Monitor.Exit(gate); }
+        int remaining = cleanupClock == null ? milliseconds : WorkerJoinTimeLeft(milliseconds, cleanupClock);
+        return thread != null && thread.Join(remaining);
+    }
+    static int WorkerJoinTimeLeft(int milliseconds, Stopwatch cleanupClock)
+    {
+        return (int)Math.Max(0, milliseconds - cleanupClock.ElapsedMilliseconds);
     }
 
     internal void ReleaseFixedProcessWorker(IPhaseAControlledWorker worker)

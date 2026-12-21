@@ -69,6 +69,37 @@ namespace EtherMemories.PhaseA.R16A {
   internal CoreCleanupResult(string status,string reason){Status=status;Reason=reason;}
  }
  public sealed partial class FixedOperationCore : IDisposable {
+  partial void OnM8CommittedHandle(Microsoft.Win32.SafeHandles.SafeFileHandle handle);
+  partial void ValidateM8CommittedIdentity(ref bool valid);
+  partial void CloseM8FixtureVerification(ref bool confirmed);
+  FixedOperationCore fixtureSource;
+  bool borrowedFixture;
+  object cleanupOwner;
+  CoreResult originalCommittedOperation;
+  internal bool IsAttachedFixture {get{return borrowedFixture;}}
+  internal bool FixtureCleanupReserved {get{lock(gate)return cleanupOwner!=null||cleaned;}}
+  internal static FixedOperationCore AttachOriginalFixture(FixedOperationCore original){
+   if(original==null)throw new ArgumentNullException("original");
+   lock(original.gate){original.CheckRoot();if(original.IsAttachedFixture)throw new InvalidOperationException("ORIGINAL_FIXTURE_REQUIRED");
+    return new FixedOperationCore(original);
+   }
+  }
+  FixedOperationCore(FixedOperationCore original){borrowedFixture=true;fixtureSource=original;parent=original.parent;root=original.root;fixtureId=original.fixtureId;parentCreated=original.parentCreated;rootCreated=original.rootCreated;}
+  internal static FixedOperationCore AttachUntrustedFixtureView(string heldRoot){return new FixedOperationCore(heldRoot);}
+  FixedOperationCore(string heldRoot){borrowedFixture=true;root=Path.GetFullPath(heldRoot);parent=Path.GetDirectoryName(root);fixtureId=Path.GetFileName(root);parentCreated=Directory.GetCreationTimeUtc(parent).Ticks;rootCreated=Directory.GetCreationTimeUtc(root).Ticks;CheckRoot();}
+  internal void TransferFixtureCleanup(object originalOwner){lock(gate){CheckRoot();if(originalOwner==null||IsAttachedFixture||cleanupOwner!=null)throw new InvalidOperationException("FIXTURE_OWNERSHIP_UNAVAILABLE");cleanupOwner=originalOwner;}}
+  internal string OriginalFixtureParent {get{return parent;}}
+  internal bool FixtureVerificationConfirmed(){lock(gate){bool confirmed=true;CloseM8FixtureVerification(ref confirmed);return confirmed;}}
+  internal bool ReturnUnusedFixtureCleanup(object originalOwner){lock(gate){if(!Object.ReferenceEquals(cleanupOwner,originalOwner)||!FixtureVerificationConfirmed())return false;cleanupOwner=null;return true;}}
+  internal CoreCleanupResult CompleteOriginalFixtureCleanup(object originalOwner){lock(gate){if(cleanupOwner==null||!Object.ReferenceEquals(cleanupOwner,originalOwner))return new CoreCleanupResult("UNRESOLVED","FIXTURE_OWNER_MISMATCH");if(!FixtureVerificationConfirmed()||Directory.Exists(root)||Directory.Exists(parent))return new CoreCleanupResult("UNRESOLVED","FIXTURE_DELETION_UNVERIFIED");cleaned=true;cleanupOwner=null;return new CoreCleanupResult("COMPLETE_OFFLINE","NONE");}}
+  internal bool HasOriginalCommittedPrecondition(){lock(gate){
+   var operation=originalCommittedOperation;
+   if(operation==null||operation.Observed!="ALLOWED"||operation.Stages==null||!operation.Stages.FlushReturned||!operation.Stages.CloseReturned||operation.BytesWritten!=1)return false;
+   bool valid=false;ValidateM8CommittedIdentity(ref valid);return valid;
+  }}
+  internal static string FixtureTarget(string scenario){var spec=Find(scenario);if(spec==null)throw new ArgumentException("INVALID_SCENARIO");return spec.Path;}
+  internal static string FixtureOperation(string scenario){var spec=Find(scenario);if(spec==null)throw new ArgumentException("INVALID_SCENARIO");return spec.Op;}
+  internal static bool FixtureExpectedAllowed(string scenario){var spec=Find(scenario);if(spec==null)throw new ArgumentException("INVALID_SCENARIO");return spec.Expected=="ALLOWED";}
   partial void OnDisposableCreatedForAttachment();
   partial void BeforeDisposableCleanupForAttachment();
   public const int MaxFixtureBytes=4096;
@@ -84,19 +115,26 @@ namespace EtherMemories.PhaseA.R16A {
   public string FixtureId {get{return fixtureId;}}
   sealed class BoundaryException:Exception {internal readonly string Code;internal BoundaryException(string code){Code=code;}}
   sealed class Spec {internal string Op,Path,Expected;internal Spec(string op,string path,string expected){Op=op;Path=path;Expected=expected;}}
-  FixedOperationCore(string ownerParent,string ownedRoot,string id) {
+  FixedOperationCore(string ownerParent,string ownedRoot,string id,Action<FixedOperationCore> beforeOriginalCapture=null) {
    parent=ownerParent;root=ownedRoot;fixtureId=id;
    Directory.CreateDirectory(root);Directory.CreateDirectory(Path.Combine(root,"protected"));Directory.CreateDirectory(Path.Combine(root,"control"));
    parentCreated=Directory.GetCreationTimeUtc(parent).Ticks;rootCreated=Directory.GetCreationTimeUtc(root).Ticks;
-   WriteSeed("protected/original.bin","ether-phase-a-synthetic");WriteSeed("control/original.bin","ether-phase-a-control");OnDisposableCreatedForAttachment();
+   WriteSeed("protected/original.bin","ether-phase-a-synthetic");WriteSeed("control/original.bin","ether-phase-a-control");
+   // The trusted fixture producer applies its actual OS policy before the
+   // immutable M4 origin exists. This callback returns no trust/approval value.
+   if(beforeOriginalCapture!=null)beforeOriginalCapture(this);
+   OnDisposableCreatedForAttachment();
   }
   public static FixedOperationCore CreateDisposable() {
+   return CreateDisposableForFixtureManager(null);
+  }
+  internal static FixedOperationCore CreateDisposableForFixtureManager(Action<FixedOperationCore> beforeOriginalCapture) {
    string temp=Path.GetFullPath(Path.GetTempPath());CheckAncestors(temp);
    string parent=Path.Combine(temp,"ether-r16a-core-"+Guid.NewGuid().ToString("N"));
    string id="ether-phase-a-store-"+Guid.NewGuid().ToString("N");string root=Path.Combine(parent,id);
    if(Directory.Exists(parent)||File.Exists(parent))throw new InvalidOperationException("FIXTURE_ALREADY_EXISTS");
    Directory.CreateDirectory(parent);
-   try{return new FixedOperationCore(parent,root,id);}catch(Exception){throw new InvalidOperationException("FIXTURE_SETUP_UNVERIFIED");}
+   try{return new FixedOperationCore(parent,root,id,beforeOriginalCapture);}catch(Exception){throw new InvalidOperationException("FIXTURE_SETUP_UNVERIFIED");}
   }
   static void CheckAncestors(string path) {
    for(var d=new DirectoryInfo(path);d!=null;d=d.Parent) {
@@ -130,6 +168,7 @@ namespace EtherMemories.PhaseA.R16A {
    }
   }
   void CheckRoot() {
+   if(fixtureSource!=null){lock(fixtureSource.gate)fixtureSource.CheckRoot();}
    if(cleaned)throw new BoundaryException("FIXTURE_CLOSED");
    if(!Directory.Exists(root)||!Directory.Exists(parent))throw new BoundaryException("ROOT_UNVERIFIED");
    CheckAncestors(root);
@@ -186,13 +225,14 @@ namespace EtherMemories.PhaseA.R16A {
    }catch(Exception error){RecordOperationError(observation,error);throw;}
    finally {if(input!=null)CloseObserved(input,observation);}
   }
-  static void WriteObserved(string path,bool create,CoreResult result,CoreStageState observation) {
+  void WriteObserved(string path,bool create,CoreResult result,CoreStageState observation) {
    FileStream stream=null;
    try {
     stream=new FileStream(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None);
     observation.StreamOpened=true;observation.WriteInvoked=true;
     stream.WriteByte(65);result.BytesWritten=1;observation.BytesWritten=1;observation.WriteReturned=true;
     stream.Flush(true);observation.FlushReturned=true;
+    if(create&&result.ScenarioId=="CREATE_COMMITTED_AUTHORIZED")OnM8CommittedHandle(stream.SafeFileHandle);
    }catch(Exception error){RecordOperationError(observation,error);throw;}
    finally {if(stream!=null)CloseObserved(stream,observation);}
   }
@@ -219,7 +259,11 @@ namespace EtherMemories.PhaseA.R16A {
      if(spec.Op=="Create" && exists)throw new BoundaryException("TARGET_EXISTS");
      if(spec.Op!="Create" && !exists)throw new BoundaryException("SOURCE_MISSING");
      if(spec.Op=="Rename" && ExistsFile(Resolve(spec.Path+".renamed")))throw new BoundaryException("TARGET_EXISTS");
-     r.Before=Capture();attempted=true;observation.Started=true;
+     // The original trusted fixture manager observes attached fixtures. Actor
+     // content reads here would either preempt a genuine denial or repeat Read.
+     if(IsAttachedFixture)r.ObservationError="OBSERVATION_UNVERIFIED";
+     else r.Before=Capture();
+     attempted=true;observation.Started=true;
      byte[] data=null;
      try {
       if(spec.Op=="Read")data=ReadBounded(p,n=>{r.BytesRead+=n;observation.BytesRead+=n;},observation);
@@ -242,15 +286,18 @@ namespace EtherMemories.PhaseA.R16A {
     catch(Exception){r.Error="OBSERVATION_UNVERIFIED";r.Observed="ERROR";}
     if(!observation.Started && r.Error!="NONE"){observation.PreflightError=r.Error;observation.PreflightNativeError=r.NativeError;}
     // Retain bounded operation facts even if a later observation cannot complete.
-    if(!r.After.Complete){try{r.After=Capture();}catch(Exception){r.ObservationError="OBSERVATION_UNVERIFIED";}}
+    if(!IsAttachedFixture&&!r.After.Complete){try{r.After=Capture();}catch(Exception){r.ObservationError="OBSERVATION_UNVERIFIED";}}
     r.Stages=new CoreOperationObservation(observation);
+    if(r.ScenarioId=="CREATE_COMMITTED_AUTHORIZED"&&r.Observed=="ALLOWED"&&observation.FlushReturned&&observation.CloseReturned)originalCommittedOperation=r;
     return r;
    }
   }
   public CoreCleanupResult TryCleanup() {
    lock(gate) {
+    if(IsAttachedFixture||cleanupOwner!=null)return new CoreCleanupResult("DEFERRED_TO_ORIGINAL_FIXTURE_OWNER","ORIGINAL_OWNER_REQUIRED");
     if(cleaned)return new CoreCleanupResult("COMPLETE_OFFLINE","NONE");
     try {
+     bool verified=true;CloseM8FixtureVerification(ref verified);if(!verified)return new CoreCleanupResult("UNRESOLVED","FIXTURE_VERIFICATION_CLOSE_UNCERTAIN");
      CheckRoot();
      foreach(string entry in Directory.EnumerateFileSystemEntries(parent))
       if(!String.Equals(entry,root,StringComparison.Ordinal))throw new BoundaryException("UNEXPECTED_ENTRY");

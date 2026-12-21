@@ -36,11 +36,14 @@ namespace EtherMemories.PhaseA.M1 {
   private M1PrelaunchBinding(M1Request request,M1Preparation worker,M1AuthorityLease lease,string run,string path,byte[] reservationNonce){Request=request;Preparation=worker;Lease=lease;Installation=lease.Installation;RunId=run;ClaimPath=path;OriginalClaimSha256=worker.OriginalClaimSha256;nonce=(byte[])reservationNonce.Clone();}
   internal static M1PrelaunchBinding Create(M1Request q,M1Preparation worker,M1AuthorityLease lease,string run,string path,byte[] nonce){return new M1PrelaunchBinding(q,worker,lease,run,path,nonce);}
  }
- internal sealed class M1Preparation:IPhaseAControlledWorker,IPhaseARetainedTransportWorker,IPhaseAControllerDecisionReceiver,IPhaseAControllerEntryReceiver,IPhaseAProcessDeadlineReceiver {
+ internal sealed partial class M1Preparation:IPhaseAControlledWorker,IPhaseARetainedTransportWorker,IPhaseAControllerDecisionReceiver,IPhaseAControllerEntryReceiver,IPhaseAProcessDeadlineReceiver {
   internal readonly M1Request Request;readonly M1OfflineScope scope;readonly object leaseGate=new object();
   PhaseAIndependentControl manager;PhaseAIndependentControl.M1Reservation reservation;M1AuthorityLease lease;
   volatile M1PrelaunchBinding binding;volatile string status="NOT_STARTED";volatile bool terminal;int bound,authorizedThread;
   Stopwatch clock;long deadline;
+  bool retainClaimForM8=false;
+  internal bool m8AcquisitionUncertain=false;
+  FileStream ownedM8Claim;
   internal M1PrelaunchBinding Binding{get{return binding;}}internal string Status{get{return status;}}
   internal string OriginalClaimSha256{get;private set;}
   internal M1Preparation(M1OfflineScope fixture,M1Request request){if(fixture==null||!fixture.Registered||request==null)throw new ArgumentException("OFFLINE_PREPARATION_INVALID");scope=fixture;Request=request;}
@@ -52,10 +55,15 @@ namespace EtherMemories.PhaseA.M1 {
   public void Execute(){
    if(Interlocked.CompareExchange(ref authorizedThread,-1,Thread.CurrentThread.ManagedThreadId)!=Thread.CurrentThread.ManagedThreadId||reservation==null||!reservation.TryUse(manager,Request,this))throw new M1Failure("MANAGER_CONTEXT_INVALID");
    try{
-    RequireCurrent();var acquired=M1AuthorityLoader.Load(scope,RequireCurrent);lock(leaseGate)lease=acquired;RequireCurrent();
+    RequireCurrent();M1AuthorityLease acquired;
+    try{acquired=M1AuthorityLoader.Load(scope,RequireCurrent);}catch{if(retainClaimForM8)m8AcquisitionUncertain=true;throw;}
+    lock(leaseGate)lease=acquired;RequireCurrent();
     string name=M1ClaimIdentity.Name(acquired.Installation,Request.Experiment,Request.Attempt);string path=Path.Combine(acquired.RootPath,name);string sid=WindowsIdentity.GetCurrent().User.Value;
     byte[] body=OfflineClaimBodyCodec.Serialize(acquired.Installation,Request.Experiment,Request.Attempt,reservation.RunId,sid,Request.Scenario);
-    using(var claim=acquired.CreateClaim(name,RequireCurrent)){M1ClaimIo.Complete(claim,body,()=>claim.Flush(true));}
+      FileStream claim;
+      try{claim=acquired.CreateClaim(name,RequireCurrent);}catch{if(retainClaimForM8)m8AcquisitionUncertain=true;throw;}
+      if(retainClaimForM8)ownedM8Claim=claim;
+      try{M1ClaimIo.Complete(claim,body,()=>claim.Flush(true));}finally{if(!retainClaimForM8)claim.Dispose();}
     using(var hash=SHA256.Create())OriginalClaimSha256=BitConverter.ToString(hash.ComputeHash(body)).Replace("-","").ToLowerInvariant();
     acquired.Revalidate(RequireCurrent);RequireCurrent();var result=manager.RegisterM1Binding(reservation,this,acquired,path);if(result==null)throw new M1Failure("MANAGER_CONTEXT_INVALID");binding=result;RequireCurrent();status="CONSUMED_OFFLINE_PRELAUNCH_ONLY";
    }catch(M1Failure e){status=e.Message;}catch(ArgumentException){status="AUTHORITY_INVALID";}catch{status="STORE_OR_CLAIM_UNVERIFIED";}

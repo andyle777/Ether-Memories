@@ -14,10 +14,13 @@ internal sealed class PhaseARequestWriter {
     private bool closed, streamClosed;
     internal string State { get { lock(gate) { return decision ?? result; } } }
     internal PhaseARequestWriter(Stream endpoint, byte[] request) : this(endpoint,request,null) {}
-    internal PhaseARequestWriter(Stream endpoint, byte[] request, Func<bool> beforeDeadline) {
+    internal PhaseARequestWriter(Stream endpoint, byte[] request, Func<bool> beforeDeadline)
+      : this(endpoint,request,beforeDeadline,bytes=>PhaseATransportProtocol.DecodeRequest(bytes)) {}
+    internal PhaseARequestWriter(Stream endpoint,byte[] request,Func<bool> beforeDeadline,Action<byte[]> validate) {
         if (endpoint == null || !endpoint.CanWrite || request == null) throw new ArgumentException("REQUEST_INVALID");
         byte[] detached = (byte[])request.Clone();
-        PhaseATransportProtocol.DecodeRequest(detached);
+        if(detached.Length>8192||validate==null)throw new ArgumentException("REQUEST_BOUND_INVALID");
+        validate(detached);
         this.endpoint = endpoint;
         this.request = detached;
         this.beforeDeadline = beforeDeadline;

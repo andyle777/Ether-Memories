@@ -12,43 +12,53 @@ internal interface IPhaseAPipeOperations {
   bool Close(IntPtr handle);
   Stream OpenRequest(IntPtr handle);
 }
-internal interface IPhaseAFixedJobOwner {
-  IntPtr Handle { get; }
-  bool IsEmpty();
-  void Close();
+internal interface IPhaseAFixedAcquisitionContext {
+  void RequireOriginalOwner();
+  IPhaseAFixedProcess CreateSuspended(IntPtr[] childHandles);
+}
+internal interface IPhaseAFixedDisposableAcquisitionContext : IPhaseAFixedAcquisitionContext {
+  IntPtr[] GetDisposableChildHandles();
+  IPhaseAFixedProcess CreateDisposableSuspended(IntPtr[] childHandles);
+  bool ReconcileDisposable(System.Diagnostics.Stopwatch clock,int milliseconds);
+}
+internal interface IPhaseADisposableOperationAuthorization {
+  bool ValidateOriginalAcquisition(EtherPhaseAAtomic process);
 }
 
-// The approved job owner and fixed image are production provisioning inputs.
-// The authority check remains closed in this tranche.
+// The adapter borrows the manager's acquisition context. It cannot establish
+// a second process or job owner.
 internal sealed class PhaseAAtomicFixedProcessOperations : IPhaseAFixedProcessOperations {
   readonly PhaseAEtlPipes.NativeOperations pipes = new PhaseAEtlPipes.NativeOperations();
-  readonly IPhaseAFixedJobOwner job;
-  internal PhaseAAtomicFixedProcessOperations(IPhaseAFixedJobOwner job) {
+  readonly IPhaseAFixedAcquisitionContext acquisition;
+  readonly IPhaseAFixedDisposableAcquisitionContext disposable;
+  internal PhaseAAtomicFixedProcessOperations(IPhaseAFixedAcquisitionContext acquisition) {
+    if(acquisition!=null)acquisition.RequireOriginalOwner();
     PhaseAFixedAdmission.RequireAuthoritativeClaim();
-    if(job==null)throw new ArgumentNullException("job");
-    this.job=job;
+    if(acquisition==null)throw new ArgumentNullException("acquisition");
+    this.acquisition=acquisition;
   }
-  public void CreatePair(out IntPtr read,out IntPtr write){pipes.CreatePair(out read,out write);}
-  public void MakePrivate(IntPtr handle){pipes.MakePrivate(handle);}
-  public bool Close(IntPtr handle){return pipes.Close(handle);}
-  public Stream OpenRequest(IntPtr handle){return pipes.OpenRequest(handle);}
-  public Stream OpenRead(IntPtr handle){return new FileStream(new SafeFileHandle(handle,true),FileAccess.Read,4096,false);}
+  private PhaseAAtomicFixedProcessOperations(IPhaseAFixedDisposableAcquisitionContext disposable) {
+    disposable.GetDisposableChildHandles();
+    this.disposable=disposable;
+    acquisition=disposable;
+  }
+  internal static PhaseAAtomicFixedProcessOperations BindDisposable(IPhaseAFixedDisposableAcquisitionContext owner) {
+    return new PhaseAAtomicFixedProcessOperations(owner);
+  }
+  internal bool IsDisposable{get{return disposable!=null;}}
+  internal IntPtr[] GetDisposableChildHandles(){return disposable.GetDisposableChildHandles();}
+  internal bool ReconcileDisposable(System.Diagnostics.Stopwatch clock,int milliseconds){return disposable.ReconcileDisposable(clock,milliseconds);}
+  void RequireTransportPipeAccess(){if(IsDisposable)throw new InvalidOperationException("M8_MANAGER_PIPE_OWNER_REQUIRED");}
+  public void CreatePair(out IntPtr read,out IntPtr write){RequireTransportPipeAccess();pipes.CreatePair(out read,out write);}
+  public void MakePrivate(IntPtr handle){RequireTransportPipeAccess();pipes.MakePrivate(handle);}
+  public bool Close(IntPtr handle){RequireTransportPipeAccess();return pipes.Close(handle);}
+  public Stream OpenRequest(IntPtr handle){RequireTransportPipeAccess();return pipes.OpenRequest(handle);}
+  public Stream OpenRead(IntPtr handle){RequireTransportPipeAccess();return new FileStream(new SafeFileHandle(handle,true),FileAccess.Read,4096,false);}
   public IPhaseAFixedProcess CreateSuspended(IntPtr[] handles){
+    acquisition.RequireOriginalOwner();
+    if(IsDisposable)return disposable.CreateDisposableSuspended(handles);
     PhaseAFixedAdmission.RequireAuthoritativeClaim();
-    string image=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"PhaseA.FixedWorker.exe");
-    var process=EtherPhaseAAtomic.CreateSelfWithRequestPipes(job.Handle,image,"\""+image+"\"",Path.GetTempPath(),handles[2],handles[0],handles[1]);
-    return new OwnedProcess(process,job);
-  }
-  sealed class OwnedProcess : IPhaseAFixedProcess {
-    readonly EtherPhaseAAtomic process;
-    readonly IPhaseAFixedJobOwner job;
-    internal OwnedProcess(EtherPhaseAAtomic process,IPhaseAFixedJobOwner job){this.process=process;this.job=job;}
-    public void Resume(){process.Resume();}
-    public bool Wait(int milliseconds){return process.Wait((uint)milliseconds);}
-    public int ExitCode(){return process.ExitCode();}
-    public void Terminate(){process.Terminate();}
-    public bool JobEmpty(){return job.IsEmpty();}
-    public void Close(){process.Dispose();job.Close();}
+    return acquisition.CreateSuspended(handles);
   }
 }
 public sealed class PhaseAEtlPipes : IDisposable {
@@ -62,9 +72,11 @@ public sealed class PhaseAEtlPipes : IDisposable {
   readonly Dictionary<string,string> endpointStates=new Dictionary<string,string>();
   readonly HashSet<IntPtr> closeAttempted=new HashSet<IntPtr>();
   readonly bool requestEnabled;
+  readonly bool checkedEndpointOwnership;
+  readonly object originalAcquisitionOwner;
   PhaseARequestWriter requestWriter;
   Stream requestEndpoint;
-  bool requestOpenUnconfirmed;
+  bool requestOpenUnconfirmed,requestCloseUncertain;
   string initializationStatus="INITIALIZING";
   bool cleanupFailed;
   Stream stdoutStream,stderrStream;
@@ -77,7 +89,7 @@ public sealed class PhaseAEtlPipes : IDisposable {
   long startupAcknowledgedAt;
   long operationEnteredAt;
   volatile bool overflow,readFailed;
-  bool writersClosed,disposed;
+  bool writersClosed,disposed,initializationAttempted,closingOwned;
   public IntPtr StdoutWrite {get{return stdoutWrite;}}
   public IntPtr StderrWrite {get{return stderrWrite;}}
   public bool Overflow {get{return overflow;}}
@@ -104,10 +116,17 @@ public sealed class PhaseAEtlPipes : IDisposable {
     if(!PhaseASyntheticAdmissionStore.BindPipe(permit,pipe))throw new InvalidOperationException("ADMISSION_PERMIT_INVALID");
     return pipe;
   }
-  internal PhaseAEtlPipes(int maxOut,int maxErr,bool request,IPhaseAPipeOperations backend) {
+  internal PhaseAEtlPipes(int maxOut,int maxErr,bool request,IPhaseAPipeOperations backend) : this(maxOut,maxErr,request,backend,false) {}
+  internal PhaseAEtlPipes(int maxOut,int maxErr,bool request,IPhaseAPipeOperations backend,bool deferInitialization,bool checkedEndpointOwnership=false,object originalOwner=null) {
     if(maxOut<1 || maxErr<1)throw new ArgumentOutOfRangeException();
     if(backend==null)throw new ArgumentNullException("backend");
-    stdoutLimit=maxOut;stderrLimit=maxErr;requestEnabled=request;operations=backend;
+    stdoutLimit=maxOut;stderrLimit=maxErr;requestEnabled=request;operations=backend;this.checkedEndpointOwnership=checkedEndpointOwnership;originalAcquisitionOwner=originalOwner;
+    if(!deferInitialization)InitializeOwnedEndpoints();
+  }
+  internal void InitializeOwnedEndpoints() {
+    lock(requestGate){
+    if(disposed||initializationAttempted)throw new InvalidOperationException("PIPE_INITIALIZATION_ALREADY_ATTEMPTED");
+    initializationAttempted=true;
     try {
       operations.CreatePair(out stdoutRead,out stdoutWrite);operations.MakePrivate(stdoutRead);
       operations.CreatePair(out stderrRead,out stderrWrite);operations.MakePrivate(stderrRead);
@@ -117,6 +136,7 @@ public sealed class PhaseAEtlPipes : IDisposable {
         if(h==IntPtr.Zero || !handles.Add(h))throw new InvalidOperationException("PIPE_INVALID_HANDLES");
       initializationStatus="READY";
     } catch {initializationStatus="INITIALIZATION_FAILED";}
+    }
   }
   public IntPtr[] ChildHandles(){
     lock(requestGate){
@@ -157,7 +177,7 @@ public sealed class PhaseAEtlPipes : IDisposable {
   bool StartRequestCore(byte[] frame,PhaseASyntheticAdmissionStore.Permit permit,Func<bool> beforeDeadline){
     lock(requestGate){
       if(!PhaseASyntheticAdmissionStore.AuthorizeWriter(permit,this,frame))throw new InvalidOperationException("ADMISSION_PERMIT_INVALID");
-      if(!requestEnabled || initializationStatus!="READY" || requestWrite==IntPtr.Zero || requestWriter!=null || requestOpenUnconfirmed || disposed)throw new InvalidOperationException("PIPE_REQUEST_UNAVAILABLE");
+      if(!requestEnabled || initializationStatus!="READY" || requestWrite==IntPtr.Zero || requestWriter!=null || requestOpenUnconfirmed || disposed || closingOwned)throw new InvalidOperationException("PIPE_REQUEST_UNAVAILABLE");
       PhaseATransportProtocol.DecodeRequest(frame);
       requestOpenUnconfirmed=true;
       requestEndpoint=operations.OpenRequest(requestWrite);
@@ -171,6 +191,18 @@ public sealed class PhaseAEtlPipes : IDisposable {
     }
   }
   public string WaitRequest(int ms){PhaseARequestWriter writer;lock(requestGate){writer=requestWriter;}if(writer==null)throw new InvalidOperationException("PIPE_REQUEST_NOT_STARTED");return writer.WaitDecision(ms);}
+  internal void StartOwnedBoundedRequest(byte[] frame,IPhaseAFixedDisposableAcquisitionContext owner,Func<bool> current,Action<byte[]> validate){
+    if(!checkedEndpointOwnership||owner==null||!Object.ReferenceEquals(owner,originalAcquisitionOwner))throw new InvalidOperationException("ORIGINAL_PIPE_OWNER_REQUIRED");
+    owner.RequireOriginalOwner();
+    lock(requestGate){
+      if(frame==null||frame.Length>8192||!requestEnabled||initializationStatus!="READY"||requestWrite==IntPtr.Zero||requestWriter!=null||requestOpenUnconfirmed||disposed||closingOwned)
+        throw new InvalidOperationException("PIPE_REQUEST_UNAVAILABLE");
+      validate(frame);requestOpenUnconfirmed=true;requestEndpoint=operations.OpenRequest(requestWrite);
+      requestWriter=new PhaseARequestWriter(requestEndpoint,frame,current,validate);requestWriter.Start();requestOpenUnconfirmed=false;
+    }
+  }
+  internal byte[] DiagnosticSnapshot(){lock(stderr)return stderr.ToArray();}
+  internal byte[] OwnedResponseBytes(){if(!WaitReaders(0)||Overflow||ReadFailed)throw new InvalidOperationException("PIPE_READ_PENDING_OR_ADVERSE");lock(stdout)return stdout.ToArray();}
   public string RequestState {get{lock(requestGate){return requestWriter==null?"NOT_STARTED":requestWriter.State;}}}
   public bool WaitRequestWorker(int ms){PhaseARequestWriter writer;lock(requestGate){writer=requestWriter;}if(writer==null)throw new InvalidOperationException("PIPE_REQUEST_NOT_STARTED");return writer.WaitWorker(ms);}
   public bool TryCloseRequest(){
@@ -198,7 +230,7 @@ public sealed class PhaseAEtlPipes : IDisposable {
         int n=input.Read(b,0,count);if(n==0)break;
         int allowed=Math.Max(0,limit-(int)output.Length);
         if(n>allowed)overflow=true;
-        if(allowed>0)output.Write(b,0,Math.Min(n,allowed));
+        if(allowed>0)lock(output)output.Write(b,0,Math.Min(n,allowed));
         if(startupAcknowledged!=null){
           if(output==stderr && Interlocked.Read(ref startupAcknowledgedAt)==0 && MatchesPrefix(output,readyMarker)){
             Interlocked.Exchange(ref startupAcknowledgedAt,System.Diagnostics.Stopwatch.GetTimestamp());
@@ -232,15 +264,21 @@ public sealed class PhaseAEtlPipes : IDisposable {
     StartReadersCore(backend);
   }
   void StartReadersCore(IPhaseAFixedProcessOperations backend){
+    lock(requestGate){
+    if(disposed||closingOwned)throw new InvalidOperationException("PIPE_READERS_UNAVAILABLE");
     if(stdoutThread!=null)throw new InvalidOperationException("PIPE_READERS_ALREADY_STARTED");
-    stdoutStream=OpenReader(stdoutRead,backend);stdoutRead=IntPtr.Zero;
-    stderrStream=OpenReader(stderrRead,backend);stderrRead=IntPtr.Zero;
+    stdoutStream=OpenReader(stdoutRead,backend);
+    if(!checkedEndpointOwnership)stdoutRead=IntPtr.Zero;
+    stderrStream=OpenReader(stderrRead,backend);
+    if(!checkedEndpointOwnership)stderrRead=IntPtr.Zero;
     stdoutThread=new Thread(()=>Drain(stdoutStream,stdout,stdoutLimit)){IsBackground=true};
     stderrThread=new Thread(()=>Drain(stderrStream,stderr,stderrLimit)){IsBackground=true};
     stdoutThread.Start();stderrThread.Start();
+    }
   }
   Stream OpenReader(IntPtr handle,IPhaseAFixedProcessOperations backend){
-    if(backend==null)return new FileStream(new SafeFileHandle(handle,true),FileAccess.Read,4096,false);
+    if(checkedEndpointOwnership&&backend!=null)throw new InvalidOperationException("PIPE_READER_OWNERSHIP_UNVERIFIED");
+    if(backend==null)return new FileStream(new SafeFileHandle(handle,!checkedEndpointOwnership),FileAccess.Read,4096,false);
     Stream reader=backend.OpenRead(handle);
     if(reader==null)throw new InvalidOperationException("PIPE_READER_UNAVAILABLE");
     return reader;
@@ -268,26 +306,88 @@ public sealed class PhaseAEtlPipes : IDisposable {
   }
   public string StdoutText(){if(!WaitReaders(0))throw new InvalidOperationException("PIPE_READ_PENDING");return Encoding.UTF8.GetString(stdout.ToArray());}
   public string StderrText(){if(!WaitReaders(0))throw new InvalidOperationException("PIPE_READ_PENDING");return Encoding.UTF8.GetString(stderr.ToArray());}
-  public void Dispose(){
+  internal bool WaitOwnedIo(System.Diagnostics.Stopwatch watch,int milliseconds){
+    int remaining=PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds);
+    if(remaining==0||!Monitor.TryEnter(requestGate,remaining))return false;
+    PhaseARequestWriter writer;
+    try{
+      closingOwned=true;
+      if(requestOpenUnconfirmed)return false;
+      writer=requestWriter;
+    }finally{Monitor.Exit(requestGate);}
+    return (writer==null||writer.WaitWorker(PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds)))&&
+      WaitReaders(PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds));
+  }
+  internal bool CloseUnusedChildEndpoints(System.Diagnostics.Stopwatch watch,int milliseconds){
+    Func<bool> beforeClose=()=>PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds)>0;
+    if(!Monitor.TryEnter(requestGate,PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds)))return false;
+    try{
+      closingOwned=true;
+      writersClosed=true;
+      // Parent copies can prevent a reader or writer from completing. These
+      // three endpoints are independent of the managed I/O on parent endpoints.
+      return CloseBeforeDeadline(ref stdoutWrite,"stdoutWrite",beforeClose)&&
+        CloseBeforeDeadline(ref stderrWrite,"stderrWrite",beforeClose)&&
+        CloseBeforeDeadline(ref requestRead,"requestRead",beforeClose);
+    }finally{Monitor.Exit(requestGate);}
+  }
+  internal bool CloseOwnedAfterIo(System.Diagnostics.Stopwatch watch,int milliseconds){
+    return DisposeCore(()=>PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds)>0);
+  }
+  public void Dispose(){DisposeCore(()=>true);}
+  bool DisposeCore(Func<bool> beforeClose){
     if(!WaitReaders(0))throw new InvalidOperationException("PIPE_READ_PENDING");
     lock(requestGate){
-    if(disposed){if(cleanupFailed)throw new InvalidOperationException("PIPE_CLOSE_FAILED");return;}
+    if(disposed){if(cleanupFailed)throw new InvalidOperationException("PIPE_CLOSE_FAILED");return true;}
     if(!WaitReaders(0))throw new InvalidOperationException("PIPE_READ_PENDING");
     if(requestOpenUnconfirmed)throw new InvalidOperationException("PIPE_REQUEST_OWNERSHIP_UNCONFIRMED");
-    if(requestWriter!=null && !TryCloseRequest())throw new InvalidOperationException("PIPE_REQUEST_PENDING_OR_FAILED");
-    disposed=true;
-    if(requestWriter==null && requestEndpoint!=null){
-      try{requestEndpoint.Dispose();}catch{cleanupFailed=true;throw;}
+    if(!beforeClose())return false;
+    if(requestWriter!=null&&!requestCloseUncertain&&!TryCloseRequest()){
+      if(!checkedEndpointOwnership)throw new InvalidOperationException("PIPE_REQUEST_PENDING_OR_FAILED");
+      requestCloseUncertain=true;
+      cleanupFailed=true;
     }
-    if(!writersClosed){writersClosed=true;CloseEndpoint(ref stdoutWrite,"stdoutWrite");CloseEndpoint(ref stderrWrite,"stderrWrite");CloseEndpoint(ref requestRead,"requestRead");}
-    CloseEndpoint(ref requestWrite,"requestWrite");
-    if(stdoutStream!=null){try{stdoutStream.Dispose();endpointStates["stdoutRead"]="MANAGED_DISPOSE_RETURNED";}catch{endpointStates["stdoutRead"]="FAILED_UNKNOWN";cleanupFailed=true;}}else CloseEndpoint(ref stdoutRead,"stdoutRead");
-    if(stderrStream!=null){try{stderrStream.Dispose();endpointStates["stderrRead"]="MANAGED_DISPOSE_RETURNED";}catch{endpointStates["stderrRead"]="FAILED_UNKNOWN";cleanupFailed=true;}}else CloseEndpoint(ref stderrRead,"stderrRead");
+    if(requestWriter==null&&requestEndpoint!=null&&!requestCloseUncertain){
+      try{requestEndpoint.Dispose();requestEndpoint=null;}
+      catch{
+        cleanupFailed=true;
+        if(!checkedEndpointOwnership){disposed=true;throw;}
+        requestCloseUncertain=true;
+      }
+    }
+    writersClosed=true;
+    if(!CloseBeforeDeadline(ref stdoutWrite,"stdoutWrite",beforeClose)||
+       !CloseBeforeDeadline(ref stderrWrite,"stderrWrite",beforeClose)||
+       !CloseBeforeDeadline(ref requestRead,"requestRead",beforeClose)||
+       (!requestCloseUncertain&&!CloseBeforeDeadline(ref requestWrite,"requestWrite",beforeClose))||
+       !CloseReader(ref stdoutStream,ref stdoutRead,"stdoutRead",beforeClose)||
+       !CloseReader(ref stderrStream,ref stderrRead,"stderrRead",beforeClose))return false;
+    disposed=true;
     try{stdout.Dispose();}catch{cleanupFailed=true;}
     try{stderr.Dispose();}catch{cleanupFailed=true;}
     if(startupAcknowledged!=null)startupAcknowledged.Dispose();
     if(cleanupFailed)throw new InvalidOperationException("PIPE_CLOSE_FAILED");
+    return true;
     }
+  }
+  bool CloseBeforeDeadline(ref IntPtr handle,string role,Func<bool> beforeClose){
+    if(handle==IntPtr.Zero)return true;
+    if(!beforeClose())return false;
+    CloseEndpoint(ref handle,role); // Failure stays recorded even when another endpoint can close.
+    return true;
+  }
+  bool CloseReader(ref Stream stream,ref IntPtr handle,string role,Func<bool> beforeClose){
+    if(stream!=null){
+      string state;
+      if(checkedEndpointOwnership&&endpointStates.TryGetValue(role,out state)&&state=="FAILED_UNKNOWN")return true;
+      if(!beforeClose())return false;
+      try{stream.Dispose();stream=null;if(!checkedEndpointOwnership)endpointStates[role]="MANAGED_DISPOSE_RETURNED";}
+      catch{
+        endpointStates[role]="FAILED_UNKNOWN";cleanupFailed=true;
+        if(checkedEndpointOwnership)return true;
+      }
+    }
+    return CloseBeforeDeadline(ref handle,role,beforeClose);
   }
 }
 public sealed class PhaseAHandleCloseResult {
@@ -299,18 +399,19 @@ public sealed class PhaseAHandleCloseResult {
 }
 public sealed class PhaseAHandleCloseState : IDisposable {
   readonly Func<string,int> close;
-  bool attempted;
   string threadStatus="NOT_ATTEMPTED",threadError="NONE",processStatus="NOT_ATTEMPTED",processError="NONE";
   internal PhaseAHandleCloseState(Func<string,int> callback) { if(callback==null) throw new ArgumentNullException("callback"); close=callback; }
   public static PhaseAHandleCloseState CreateInjected(Func<string,int> callback) { return new PhaseAHandleCloseState(callback); }
   static string Category(int code) { return code==5 ? "WIN32_ACCESS_DENIED" : code==6 ? "WIN32_INVALID_HANDLE" : "WIN32_OTHER"; }
   void CloseOne(string role, out string status, out string error) {
-    try { int code=close(role); status=code==0 ? "CLOSED" : "FAILED"; error=code==0 ? "NONE" : Category(code); }
+    try { int code=close(role); status=code==0 ? "CLOSED" : code==Int32.MinValue ? "DEFERRED" : "FAILED"; error=code==0 ? "NONE" : code==Int32.MinValue ? "ACTIVE_USE" : Category(code); }
     catch { status="FAILED"; error="CLOSE_EXCEPTION"; }
   }
-  public PhaseAHandleCloseResult CloseObserved() {
+  public PhaseAHandleCloseResult CloseObserved() {return CloseObserved(()=>true);}
+  internal PhaseAHandleCloseResult CloseObserved(Func<bool> beforeClose) {
     lock(this) {
-      if(!attempted) { attempted=true; CloseOne("thread",out threadStatus,out threadError); CloseOne("process",out processStatus,out processError); }
+      if((threadStatus=="NOT_ATTEMPTED"||threadStatus=="DEFERRED")&&beforeClose())CloseOne("thread",out threadStatus,out threadError);
+      if((processStatus=="NOT_ATTEMPTED"||processStatus=="DEFERRED")&&beforeClose())CloseOne("process",out processStatus,out processError);
       return new PhaseAHandleCloseResult(threadStatus,threadError,processStatus,processError);
     }
   }
@@ -327,6 +428,8 @@ public sealed class EtherPhaseAAtomic : IDisposable {
   [StructLayout(LayoutKind.Sequential)] struct ProcessInfo { public IntPtr process, thread; public int pid, tid; }
   [DllImport("kernel32.dll", SetLastError=true)] static extern IntPtr GetCurrentProcess();
   [DllImport("advapi32.dll", SetLastError=true)] static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+  [DllImport("advapi32.dll", EntryPoint="OpenProcessToken", SetLastError=true)]
+  static extern bool OpenProcessTokenForInspection(IntPtr process,uint access,out SafeFileHandle token);
   [DllImport("kernel32.dll", SetLastError=true)] static extern bool InitializeProcThreadAttributeList(IntPtr list, int count, int flags, ref IntPtr size);
   [DllImport("kernel32.dll", SetLastError=true)] static extern bool UpdateProcThreadAttribute(IntPtr list, uint flags, IntPtr attribute, IntPtr value, IntPtr size, IntPtr previous, IntPtr returned);
   [DllImport("kernel32.dll")] static extern void DeleteProcThreadAttributeList(IntPtr list);
@@ -340,24 +443,62 @@ public sealed class EtherPhaseAAtomic : IDisposable {
   [DllImport("kernel32.dll", SetLastError=true)] static extern bool GetExitCodeProcess(IntPtr process, out uint code);
   [DllImport("kernel32.dll", SetLastError=true)] static extern bool TerminateProcess(IntPtr process, uint code);
   [DllImport("kernel32.dll", SetLastError=true)] static extern bool CloseHandle(IntPtr handle);
-  readonly IntPtr job; IntPtr process, thread; readonly PhaseAHandleCloseState closeState;
+  readonly IntPtr job; IntPtr process, thread; volatile bool processCloseAttempted,threadCloseAttempted; int activeProcessWaits; readonly PhaseAHandleCloseState closeState;
   readonly object processLock = new object();
+  readonly IPhaseAFixedAcquisitionContext originalAcquisitionOwner;
+  ProcessInfo creation;
+  bool acquisitionStarted, creationEntered, creationReturned, creationSucceeded, terminationRequested, disposableNeverResume;
+  bool disposableVerifierOnly,disposableVerifierResumed,disposableFixedExecutionOnly,disposableOperationResumed;
+  string originalDisposableDesktop;
+  internal static readonly object UserEnvironmentGate=new object();
+  static int userEnvironmentUncertain;
+  internal static void MarkUserEnvironmentUncertain(){System.Threading.Interlocked.Exchange(ref userEnvironmentUncertain,1);}
+  internal static void RequireVerifiedUserEnvironment(){if(System.Threading.Interlocked.CompareExchange(ref userEnvironmentUncertain,0,0)!=0)throw new InvalidOperationException("PROCESS_USER_ENVIRONMENT_UNRESOLVED");}
+  Action originalAcquisitionCurrent;
+  internal void BindOriginalAcquisitionDeadline(IPhaseAFixedAcquisitionContext owner,Action current){
+    lock(processLock){if(acquisitionStarted||owner==null||!Object.ReferenceEquals(owner,originalAcquisitionOwner)||current==null||originalAcquisitionCurrent!=null)throw new InvalidOperationException("ORIGINAL_ACQUISITION_DEADLINE_REQUIRED");originalAcquisitionCurrent=current;}
+  }
+  uint ResumeOriginalThread(){
+    while(!System.Threading.Monitor.TryEnter(UserEnvironmentGate,1)){if(originalAcquisitionCurrent!=null)originalAcquisitionCurrent();}
+    try{RequireVerifiedUserEnvironment();if(originalAcquisitionCurrent!=null)originalAcquisitionCurrent();return ResumeThread(thread);}
+    finally{System.Threading.Monitor.Exit(UserEnvironmentGate);}
+  }
+  internal void BindOriginalDisposableDesktop(IPhaseAFixedAcquisitionContext owner,string desktop){
+    lock(processLock){
+      if(acquisitionStarted||owner==null||!Object.ReferenceEquals(owner,originalAcquisitionOwner)||
+         desktop==null||!desktop.StartsWith("EM8CP06-e2609d77f8c14949b591fe4018951e86-",StringComparison.Ordinal)||
+         !desktop.EndsWith("\\ProtectedWorker",StringComparison.Ordinal)||originalDisposableDesktop!=null)
+        throw new InvalidOperationException("ORIGINAL_DISPOSABLE_DESKTOP_REQUIRED");
+      originalDisposableDesktop=desktop;
+    }
+  }
+  internal bool TerminationObserved {get;private set;}
+  internal int TerminationRequestError {get;private set;}
+  internal int TerminationWaitError {get;private set;}
+  internal PhaseAHandleCloseResult AcquiredCloseResult {get;private set;}
   public int Pid { get; private set; }
-  EtherPhaseAAtomic(IntPtr j, ProcessInfo p) { job=j; process=p.process; thread=p.thread; Pid=p.pid; closeState=new PhaseAHandleCloseState(CloseOwned); }
+  internal EtherPhaseAAtomic(IntPtr job):this(job,null) {}
+  internal EtherPhaseAAtomic(IntPtr job,IPhaseAFixedAcquisitionContext originalOwner) {
+    this.job=job;
+    originalAcquisitionOwner=originalOwner;
+    closeState=new PhaseAHandleCloseState(CloseOwned);
+  }
   int CloseOwned(string role) {
     lock(processLock) {
     IntPtr handle;
-    if(role=="thread") { handle=thread; thread=IntPtr.Zero; }
-    else if(role=="process") { handle=process; process=IntPtr.Zero; }
+    if(role=="thread") { handle=thread; }
+    else if(role=="process") { handle=process; }
     else throw new ArgumentException("role");
     if(handle==IntPtr.Zero) return -1;
-    if(CloseHandle(handle)) return 0;
+    if(role=="process"&&activeProcessWaits!=0)return Int32.MinValue; // No native close was attempted.
+    if(role=="thread")threadCloseAttempted=true;else processCloseAttempted=true;
+    if(CloseHandle(handle)) { if(role=="thread")thread=IntPtr.Zero;else process=IntPtr.Zero;return 0; }
     int error=Marshal.GetLastWin32Error(); return error==0 ? -1 : error;
     }
   }
   public object InspectRetainedProcessToken() {
     lock(processLock) {
-      if(process==IntPtr.Zero) throw new InvalidOperationException("PROCESS_HANDLE_INVALID");
+      if(process==IntPtr.Zero||processCloseAttempted) throw new InvalidOperationException("PROCESS_HANDLE_INVALID");
       if(Exited()) throw new InvalidOperationException("Process exited");
       Type inspector=null;
       foreach(var assembly in AppDomain.CurrentDomain.GetAssemblies()) {
@@ -380,6 +521,7 @@ public sealed class EtherPhaseAAtomic : IDisposable {
   }
   static void Require(bool success) { if (!success) throw new Win32Exception(Marshal.GetLastWin32Error()); }
   public static EtherPhaseAAtomic CreateCurrentUser(IntPtr job, string app, string command) {
+    RequireVerifiedUserEnvironment();
     IntPtr token=IntPtr.Zero;
     try {
       Require(OpenProcessToken(GetCurrentProcess(), 0x000b, out token));
@@ -409,6 +551,85 @@ public sealed class EtherPhaseAAtomic : IDisposable {
     return stdinRead==IntPtr.Zero?new IntPtr[]{stdoutWrite,stderrWrite}:new IntPtr[]{stdoutWrite,stderrWrite,stdinRead};
   }
   static EtherPhaseAAtomic CreateCore(IntPtr token, IntPtr job, string app, string command, string tempPath, bool useSelf,IntPtr stdinRead,IntPtr stdoutWrite,IntPtr stderrWrite) {
+    var child=new EtherPhaseAAtomic(job);
+    child.AcquireCore(token,app,command,tempPath,useSelf,stdinRead,stdoutWrite,stderrWrite);
+    return child;
+  }
+  // The manager registers this same owner before an explicit-token launch.
+  // The fixed disposable image never runs. It inherits only the specified
+  // three request, result and diagnostic endpoints when they are supplied.
+  internal void AcquireDisposableSuspended(IntPtr token,IntPtr[] childHandles=null) {
+    string image=Path.Combine(Environment.SystemDirectory,"cmd.exe");
+    lock(processLock) {
+      if(acquisitionStarted)throw new InvalidOperationException("ATOMIC_ACQUISITION_ALREADY_ATTEMPTED");
+      disposableNeverResume=true;
+      if(childHandles==null){
+        AcquireCore(token,image,"\""+image+"\" /d /c exit 0",Path.GetTempPath(),false,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
+      }else{
+        if(childHandles.Length!=3||childHandles[2]==IntPtr.Zero)throw new ArgumentException("PIPE_CHILD_SELECTION_INVALID");
+        PipeHandlesForInheritance(childHandles[2],childHandles[0],childHandles[1]);
+        AcquireCore(token,image,"\""+image+"\" /d /c exit 0",Path.GetTempPath(),false,childHandles[2],childHandles[0],childHandles[1]);
+      }
+    }
+  }
+  // CP-05's separately built verifier has no operation core. Ordinary
+  // disposable owners and the production Resume entry keep their guards.
+  internal void AcquireDisposableVerifierSuspended(IntPtr token,string image,IntPtr[] childHandles){
+    lock(processLock){
+      if(acquisitionStarted||(Path.GetFileName(image)!="PhaseA.M8.DisposableVerifier.exe"&&Path.GetFileName(image)!="PhaseA.M8.DisposableFixedWorker.exe")||childHandles==null||childHandles.Length!=3)
+        throw new InvalidOperationException("DISPOSABLE_VERIFIER_IMAGE_INVALID");
+      disposableNeverResume=true;disposableVerifierOnly=true;
+      disposableFixedExecutionOnly=Path.GetFileName(image)=="PhaseA.M8.DisposableFixedWorker.exe";
+      AcquireCore(token,image,"\""+image+"\"",Path.GetDirectoryName(image),false,childHandles[2],childHandles[0],childHandles[1]);
+    }
+  }
+  internal void ResumeDisposableVerifierOnly(){
+    lock(processLock){
+      if(!disposableVerifierOnly||disposableVerifierResumed||threadCloseAttempted||processCloseAttempted||!InJob())
+        throw new InvalidOperationException("DISPOSABLE_VERIFIER_RESUME_DENIED");
+      disposableVerifierResumed=true;
+      uint previous=ResumeOriginalThread();
+      if(!ResumeReleased(previous))throw new InvalidOperationException("THREAD_SUSPEND_COUNT_UNVERIFIED");
+    }
+  }
+  [DllImport("kernel32.dll",SetLastError=true)]static extern uint SuspendThread(IntPtr thread);
+  [DllImport("kernel32.dll")]static extern uint GetThreadId(IntPtr thread);
+  internal uint OriginalThreadId(){lock(processLock){if(threadCloseAttempted||thread==IntPtr.Zero)throw new InvalidOperationException("THREAD_HANDLE_INVALID");return GetThreadId(thread);}}
+  internal bool ObserveDisposableBootstrapSuspended(){
+    lock(processLock){
+      if(!disposableFixedExecutionOnly||!disposableVerifierResumed||disposableOperationResumed||threadCloseAttempted||processCloseAttempted)
+        throw new InvalidOperationException("DISPOSABLE_BOOTSTRAP_STATE_INVALID");
+      uint previous=SuspendThread(thread);
+      if(previous==0xffffffff)throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+      uint undo=ResumeOriginalThread();
+      if(previous>1||undo!=previous+1)throw new InvalidOperationException("BOOTSTRAP_SUSPEND_COUNT_UNVERIFIED");
+      return previous==1;
+    }
+  }
+  internal void ResumeAuthorizedDisposableOperation(IPhaseADisposableOperationAuthorization owner){
+    if(owner==null||!Object.ReferenceEquals(owner,originalAcquisitionOwner)||!owner.ValidateOriginalAcquisition(this))
+      throw new InvalidOperationException("ORIGINAL_CONSUMED_AUTHORIZATION_REQUIRED");
+    lock(processLock){
+      if(!disposableFixedExecutionOnly||!disposableVerifierResumed||disposableOperationResumed||threadCloseAttempted||processCloseAttempted||!InJob())
+        throw new InvalidOperationException("DISPOSABLE_OPERATION_RESUME_DENIED");
+      disposableOperationResumed=true;
+      if(!ResumeReleased(ResumeOriginalThread()))throw new InvalidOperationException("THREAD_SUSPEND_COUNT_UNVERIFIED");
+    }
+  }
+  void AcquireCore(IntPtr token,string app,string command,string tempPath,bool useSelf,IntPtr stdinRead,IntPtr stdoutWrite,IntPtr stderrWrite) {
+    lock(processLock) {
+      if(acquisitionStarted||processCloseAttempted||threadCloseAttempted)
+        throw new InvalidOperationException("ATOMIC_ACQUISITION_ALREADY_ATTEMPTED");
+      acquisitionStarted=true;
+      CreateIntoOwner(token,app,command,tempPath,useSelf,stdinRead,stdoutWrite,stderrWrite);
+    }
+  }
+  void CreateIntoOwner(IntPtr token,string app,string command,string tempPath,bool useSelf,IntPtr stdinRead,IntPtr stdoutWrite,IntPtr stderrWrite) {
+    while(!System.Threading.Monitor.TryEnter(UserEnvironmentGate,1)){if(originalAcquisitionCurrent!=null)originalAcquisitionCurrent();}
+    try{RequireVerifiedUserEnvironment();if(originalAcquisitionCurrent!=null)originalAcquisitionCurrent();CreateIntoOwnerWithinEnvironment(token,app,command,tempPath,useSelf,stdinRead,stdoutWrite,stderrWrite);}
+    finally{System.Threading.Monitor.Exit(UserEnvironmentGate);}
+  }
+  void CreateIntoOwnerWithinEnvironment(IntPtr token,string app,string command,string tempPath,bool useSelf,IntPtr stdinRead,IntPtr stdoutWrite,IntPtr stderrWrite) {
     if ((!useSelf && token == IntPtr.Zero) || job == IntPtr.Zero || String.IsNullOrEmpty(app) || String.IsNullOrEmpty(command)) throw new ArgumentException();
     if (String.IsNullOrWhiteSpace(tempPath) || tempPath.IndexOf('\0')>=0 || tempPath.IndexOf('=')>=0) throw new ArgumentException();
     IntPtr list=IntPtr.Zero, value=IntPtr.Zero, inherited=IntPtr.Zero, env=IntPtr.Zero, size=IntPtr.Zero;
@@ -421,6 +642,7 @@ public sealed class EtherPhaseAAtomic : IDisposable {
       value=Marshal.AllocHGlobal(IntPtr.Size); Marshal.WriteIntPtr(value,job);
       Require(UpdateProcThreadAttribute(list,0,new IntPtr(0x2000d),value,new IntPtr(IntPtr.Size),IntPtr.Zero,IntPtr.Zero));
       StartupInfoEx start=new StartupInfoEx(); start.startup.cb=Marshal.SizeOf(typeof(StartupInfoEx)); start.attributes=list;
+      if(originalDisposableDesktop!=null){if(!disposableVerifierOnly)throw new InvalidOperationException("DISPOSABLE_DESKTOP_ONLY");start.startup.desktop=originalDisposableDesktop;}
       if(withPipes) {
         IntPtr[] selected=PipeHandlesForInheritance(stdinRead,stdoutWrite,stderrWrite);int count=selected.Length;
         inherited=Marshal.AllocHGlobal(count*IntPtr.Size);for(int i=0;i<count;i++)Marshal.WriteIntPtr(inherited,i*IntPtr.Size,selected[i]);
@@ -434,10 +656,21 @@ public sealed class EtherPhaseAAtomic : IDisposable {
       string environment="PATH=" + system + "\0SystemRoot=" + windows + "\0TEMP=" + temp + "\0TMP=" + temp + "\0WINDIR=" + windows + "\0\0";
       byte[] envBytes=Encoding.Unicode.GetBytes(environment);
       env=Marshal.AllocHGlobal(envBytes.Length); Marshal.Copy(envBytes,0,env,envBytes.Length);
-      ProcessInfo info;
-      if (useSelf) Require(CreateProcessW(app,new StringBuilder(command),IntPtr.Zero,IntPtr.Zero,withPipes,0x00080404,env,temp,ref start,out info));
-      else Require(CreateProcessAsUserW(token,app,new StringBuilder(command),IntPtr.Zero,IntPtr.Zero,withPipes,0x00080404,env,temp,ref start,out info));
-      return new EtherPhaseAAtomic(job,info);
+      var commandBuffer=new StringBuilder(command);
+      creationEntered=true;
+      try {
+        creationSucceeded=useSelf
+          ? CreateProcessW(app,commandBuffer,IntPtr.Zero,IntPtr.Zero,withPipes,0x00080404,env,temp,ref start,out creation)
+          : CreateProcessAsUserW(token,app,commandBuffer,IntPtr.Zero,IntPtr.Zero,withPipes,0x00080404,env,temp,ref start,out creation);
+        int error=Marshal.GetLastWin32Error();
+        creationReturned=true;
+        if(!creationSucceeded)throw new Win32Exception(error);
+      } finally {
+        process=creation.process;
+        thread=creation.thread;
+        Pid=creation.pid;
+        creation=new ProcessInfo();
+      }
     } finally {
       if(initialized) DeleteProcThreadAttributeList(list);
       if(list!=IntPtr.Zero) Marshal.FreeHGlobal(list);
@@ -446,12 +679,78 @@ public sealed class EtherPhaseAAtomic : IDisposable {
       if(env!=IntPtr.Zero) Marshal.FreeHGlobal(env);
     }
   }
-  public bool InJob() { bool yes; Require(IsProcessInJob(process,job,out yes)); return yes; }
-  public void Resume() { if (!InJob()) throw new InvalidOperationException("Child is not in job"); if (ResumeThread(thread)==0xffffffff) throw new Win32Exception(Marshal.GetLastWin32Error()); }
-  public bool Wait(uint ms) { uint r=WaitForSingleObject(process,ms); if(r==0xffffffff) throw new Win32Exception(Marshal.GetLastWin32Error()); return r==0; }
+  internal bool HasOriginalSuspendedHandles {
+    get { lock(processLock) return creationSucceeded&&process!=IntPtr.Zero&&thread!=IntPtr.Zero&&process!=thread; }
+  }
+  internal void UseOriginalAcquisitionHandles(Action<IntPtr,IntPtr> inspect){
+    lock(processLock){
+      if(!HasOriginalSuspendedHandles||processCloseAttempted||threadCloseAttempted||Wait(0))
+        throw new InvalidOperationException("ORIGINAL_ACQUISITION_UNAVAILABLE");
+      inspect(process,thread);
+    }
+  }
+  internal int OpenDisposableChildPrimaryToken(out SafeFileHandle token,ref bool openEntered) {
+    token=null;
+    lock(processLock) {
+      if(!disposableNeverResume||!creationReturned||!HasOriginalSuspendedHandles||
+         processCloseAttempted||threadCloseAttempted||Wait(0))
+        throw new InvalidOperationException("CHILD_TOKEN_ORIGINAL_PROCESS_UNAVAILABLE");
+      // CloseOwned holds the same lock. The output goes directly into the
+      // preparation's reserved token slot while the original handle is held.
+      const uint tokenQueryAndDuplicate=0x000a; // AccessCheck needs an impersonation duplicate.
+      openEntered=true;
+      if(OpenProcessTokenForInspection(process,tokenQueryAndDuplicate,out token))return 0;
+      int error=Marshal.GetLastWin32Error();
+      return error==0?-1:error;
+    }
+  }
+  internal bool ReconcileAcquiredProcess(System.Diagnostics.Stopwatch watch,int milliseconds,Action observeTerminated=null) {
+    if(AcquiredCloseResult!=null&&AcquiredCloseResult.ProcessClose=="CLOSED"&&AcquiredCloseResult.ThreadClose=="CLOSED")
+      return true;
+    lock(processLock) {
+      if(!creationEntered||(creationReturned&&!creationSucceeded))
+        return process==IntPtr.Zero&&thread==IntPtr.Zero;
+      if(!creationReturned||!creationSucceeded||process==thread||
+         (process==IntPtr.Zero&&!processCloseAttempted)||(thread==IntPtr.Zero&&!threadCloseAttempted))
+        return false;
+    }
+    if(!TerminationObserved) {
+      bool signalled=WaitForTermination(0);
+      if(!signalled) {
+        if(PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds)==0)return false;
+        if(!terminationRequested) {
+          terminationRequested=true;
+          try { Terminate(); }
+          catch(Win32Exception error) {
+            TerminationRequestError=error.NativeErrorCode;
+            signalled=WaitForTermination(0);
+            if(!signalled)return false;
+          }
+        }
+        if(!signalled&&!WaitForTermination((uint)PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds)))return false;
+      }
+      TerminationObserved=true;
+    }
+    if(PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds)==0)return false;
+    if(observeTerminated!=null)observeTerminated();
+    if(PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds)==0)return false;
+    AcquiredCloseResult=closeState.CloseObserved(()=>PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds)>0);
+    return AcquiredCloseResult.ProcessClose=="CLOSED"&&AcquiredCloseResult.ThreadClose=="CLOSED";
+  }
+  bool WaitForTermination(uint milliseconds){
+    try{return Wait(milliseconds);}
+    catch(Win32Exception error){
+      if(TerminationWaitError==0)TerminationWaitError=error.NativeErrorCode;
+      throw;
+    }
+  }
+  public bool InJob() { lock(processLock){if(processCloseAttempted)throw new InvalidOperationException("PROCESS_HANDLE_INVALID");bool yes; Require(IsProcessInJob(process,job,out yes)); return yes;} }
+  internal static bool ResumeReleased(uint previousSuspendCount){return previousSuspendCount==1;}
+  public void Resume() { lock(processLock){if(disposableNeverResume)throw new InvalidOperationException("DISPOSABLE_PROCESS_RESUME_DENIED");if(threadCloseAttempted)throw new InvalidOperationException("THREAD_HANDLE_INVALID");if (!InJob()) throw new InvalidOperationException("Child is not in job");uint previous=ResumeOriginalThread();if(previous==0xffffffff)throw new Win32Exception(Marshal.GetLastWin32Error());if(!ResumeReleased(previous))throw new InvalidOperationException("THREAD_SUSPEND_COUNT_UNVERIFIED");} }
+  public bool Wait(uint ms) { IntPtr held;lock(processLock){if(processCloseAttempted||process==IntPtr.Zero)throw new InvalidOperationException("PROCESS_HANDLE_INVALID");activeProcessWaits++;held=process;}try{uint r=WaitForSingleObject(held,ms);if(r==0xffffffff)throw new Win32Exception(Marshal.GetLastWin32Error());return r==0;}finally{lock(processLock)activeProcessWaits--;} }
   public bool Exited() { return Wait(0); }
-  public int ExitCode() { uint code; Require(GetExitCodeProcess(process,out code)); if (code==259) throw new InvalidOperationException("Process is still active"); return unchecked((int)code); }
-  public void Terminate() { Require(TerminateProcess(process,1)); }
+  public int ExitCode() { lock(processLock){if(processCloseAttempted)throw new InvalidOperationException("PROCESS_HANDLE_INVALID");uint code; Require(GetExitCodeProcess(process,out code)); if (code==259) throw new InvalidOperationException("Process is still active"); return unchecked((int)code);} }
+  public void Terminate() { lock(processLock){if(processCloseAttempted)throw new InvalidOperationException("PROCESS_HANDLE_INVALID");uint state=WaitForSingleObject(process,0);if(state==0)return;if(state==0xffffffff)throw new Win32Exception(Marshal.GetLastWin32Error());if(state!=258)throw new InvalidOperationException("PROCESS_STATE_UNVERIFIED");Require(TerminateProcess(process,1));} }
   public PhaseAHandleCloseResult CloseObserved() { return closeState.CloseObserved(); }
   public void Dispose() { closeState.Dispose(); }
 }

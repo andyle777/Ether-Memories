@@ -20,8 +20,8 @@ try{& $disabled.Run @{} @{} 'Read' 'untrusted-unused';throw 'MISSING_COORDINATOR
 try{Start-PhaseAProcessEvidenceReservation $c $owner $record $child;throw 'SYNTHETIC_OWNER_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'STAGE2_OBSERVATION_REJECTED'){throw}}
 try{[EtherPhaseANative]::InspectRetainedHandle([IntPtr]::Zero,123);throw 'ZERO_HANDLE_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'PROCESS_HANDLE_INVALID'){throw}}
 $flags=[Reflection.BindingFlags]'Instance,NonPublic'
-$info=[Activator]::CreateInstance([EtherPhaseAAtomic].GetNestedType('ProcessInfo',[Reflection.BindingFlags]'NonPublic'))
-$empty=[EtherPhaseAAtomic].GetConstructors($flags)[0].Invoke([object[]]@([IntPtr]::Zero,$info))
+$constructor=[EtherPhaseAAtomic].GetConstructor($flags,$null,[type[]]@([IntPtr]),$null)
+$empty=$constructor.Invoke([object[]]@([IntPtr]::Zero))
 try{$null=$empty.InspectRetainedProcessToken();throw 'ZERO_OWNED_HANDLE_ACCEPTED'}catch{if($_.Exception.GetBaseException().Message -cne 'PROCESS_HANDLE_INVALID'){throw}}
 'PASS M5 native denial: generic/legacy/copied sources, missing manager, synthetic owner and zero retained handles; no native launch or token acquisition'
 if($EvidenceDirectory){[IO.Directory]::CreateDirectory($EvidenceDirectory)|Out-Null;@{classification='OFFLINE_NEGATIVE_SOURCE_ONLY';nativeLaunches=0;privilegedAcquisitions=0;passed=$true}|ConvertTo-Json|Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'NATIVE-DENIAL-RESULT.json') -Encoding UTF8}

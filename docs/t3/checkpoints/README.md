@@ -1,4 +1,20 @@
-# T3 synchronization checkpoint through R16A
+# Current Trench 3 acceptance scope
+
+The owner selected Path B on 2026-12-21. The controlling applicability amendment
+is [T3-SCOPE-AMENDMENT-PATH-B.md](f5d-m8/T3-SCOPE-AMENDMENT-PATH-B.md), with an
+individual disposition for all 69 adopted rows and the finite
+[acceptance dossier](f5d-m8/T3-ACCEPTANCE-DOSSIER.md). The protected Windows
+production-execution/high-assurance evidence profile is deferred and disabled;
+it has not passed qualification. Local release-essential obligations remain.
+The owner has now [granted G08 acceptance and closed Trench 3](f5d-m8/T3-G08-CLOSURE.md)
+within Path B. The [Trench 4 handoff](f5d-m8/TRENCH-4-HANDOFF.md) preserves that
+foundation; release/publication and protected production activation remain unauthorized.
+
+The text below is the preserved R16A synchronization snapshot, not a current
+claim that later implementations are absent or that its full profile remains
+the amended release perimeter.
+
+# Historical T3 synchronization checkpoint through R16A
 
 This branch preserves the verified FIX_005 offline source lineage and R16A ordinary
 fixed-operation core. R9-R16A local frozen packages remain unchanged and local-only;

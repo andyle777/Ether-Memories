@@ -97,3 +97,16 @@ PhaseA.CoreObservationAdapter.cs -text whitespace=blank-at-eol,blank-at-eof,spac
 PhaseA.CoreObservation.Tests.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 PhaseA.CoreObservation.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 PhaseA.CoreObservation.Faults.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Preserve accepted M8 source bytes across platform checkouts.
+PhaseA.M8.* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.FixedWorker* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.Job.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
+# Existing original M1/M3/M5/native integration bytes are also immutable.
+.gitattributes -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.M1Authority.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.M1Prelaunch.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.M3.OfflineAccounting.cs -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.M5.NativeSource.Tests.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+PhaseA.Native.ps1 -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

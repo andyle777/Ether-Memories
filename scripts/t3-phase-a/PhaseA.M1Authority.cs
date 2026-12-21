@@ -16,7 +16,7 @@ namespace EtherMemories.PhaseA.M1 {
   internal M1Stamp(uint volume,uint high,uint low,uint attributes,uint links,string security){Volume=volume.ToString("x8");Index=((ulong)high<<32|low).ToString("x16");Attributes=attributes;Links=links;Security=security;}
   internal bool Same(M1Stamp other){return other!=null&&Volume==other.Volume&&Index==other.Index&&Attributes==other.Attributes&&Links==other.Links&&Security==other.Security;}
  }
- internal sealed class M1Opened:IDisposable {
+ internal sealed partial class M1Opened:IDisposable {
   internal readonly SafeFileHandle Handle;internal readonly string Path;internal readonly bool Directory;internal readonly M1Stamp Original;
   internal M1Opened(SafeFileHandle h,string path,bool directory){Handle=h;Path=path;Directory=directory;try{Original=M1Native.Stamp(h,directory);M1Native.RequirePath(h,path);}catch{h.Dispose();throw;}}
   internal void Revalidate(){if(Handle.IsClosed||Handle.IsInvalid||!Original.Same(M1Native.Stamp(Handle,Directory)))throw new M1Failure("AUTHORITY_CHANGED");M1Native.RequirePath(Handle,Path);}
@@ -76,7 +76,7 @@ namespace EtherMemories.PhaseA.M1 {
   }
   internal static M1OfflineScope Reopen(string id){Guid value;if(id==null||id.Length!=32||!Guid.TryParseExact(id,"N",out value)||value==Guid.Empty||value.ToString("N")!=id)throw new M1Failure("OFFLINE_FIXTURE_ID_INVALID");return new M1OfflineScope(id);}
  }
- internal sealed class M1AuthorityLease:IDisposable {
+ internal sealed partial class M1AuthorityLease:IDisposable {
   static readonly object registryGate=new object();static readonly HashSet<M1AuthorityLease> issued=new HashSet<M1AuthorityLease>();readonly object gate=new object();
   readonly List<M1Opened> held;readonly FileStream profile,authority,metadata;readonly byte[] profileBytes,authorityBytes,metadataBytes;
   readonly M1Opened root;bool disposed;

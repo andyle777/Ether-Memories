@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-$files=@('PhaseA.M8.EvidenceFrame.cs','PhaseA.M8.EvidenceSignature.Tests.cs')
+$files=@('PhaseA.M8.EvidenceFrame.cs','PhaseA.M8.RsaPss.cs','PhaseA.M8.EvidenceSignature.Tests.cs')
 if(Test-Path (Join-Path $PSScriptRoot 'PhaseA.M8.EvidenceSignature.cs')){$files+='PhaseA.M8.EvidenceSignature.cs'}
 Add-Type -Path @($files | ForEach-Object {Join-Path $PSScriptRoot $_})
 $root=Split-Path (Split-Path $PSScriptRoot -Parent) -Parent

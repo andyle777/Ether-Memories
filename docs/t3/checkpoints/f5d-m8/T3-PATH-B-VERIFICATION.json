@@ -1,0 +1,476 @@
+{
+  "schema": "t3.path-b.verification.v1",
+  "createdUtc": "2026-12-20T17:08:20.234475+00:00",
+  "amendmentAuthority": "OWNER_AUTHORIZED_SCOPE_AMENDMENT_RECORDED",
+  "finalOwnerAcceptance": "G08_ACCEPTED_PATH_B_ONLY",
+  "releaseAuthorization": "NOT_GRANTED",
+  "productionDispatch": "DENIED",
+  "protectedProfile": "DEFERRED_DISABLED_UNQUALIFIED",
+  "nativeQualificationPerformedThisTask": false,
+  "runtimeSourceChanged": false,
+  "functionalEvidenceReuse": {
+    "basis": "Same HEAD, clean src/tests/package/lock/config inputs, same Node runtime; no dependency install or runtime source change; all375 PhaseA hashes match prior tested evidence. Documentation-affected tests are rerun separately.",
+    "previousReport": {
+      "path": "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\docs\\t3\\checkpoints\\f5d-m8\\M8-VERIFICATION-RESULTS.json",
+      "bytes": 130203,
+      "sha256": "b27cab6b7c008f9ef1dc440b6b6e886a61b381b716e0de4c9326ae4c59aebb9d"
+    },
+    "previousEvidenceManifest": {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-final-88d5aeb8\\final-evidence-manifest.json",
+      "bytes": 3249,
+      "sha256": "4e34f3adf71712e07720fbbfbf6b582363b23288e0ffad010dded48286360f21"
+    },
+    "projectResult": {
+      "numTotalTests": 1261,
+      "numPassedTests": 1260,
+      "numFailedTests": 0,
+      "numPendingTests": 1,
+      "success": true
+    },
+    "focusedM8Suites": 13,
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "skippedDiagnostic": [
+      {
+        "file": "<LOCAL_PROFILE>/Documents/ether-memories-main/github-sync-20261130/m8-production-candidate/tests/adaptive-routing.test.ts",
+        "title": "T2 adaptive contract K12B: contains a rejected resolver promise with a poisoned constructor",
+        "status": "skipped"
+      }
+    ]
+  },
+  "boundary": {
+    "gitAndCallPath": {
+      "head": "4a995725b753d9258dd4783fab406c1719093d9d",
+      "trackedInputDiffExit": 0,
+      "trackedOrUntrackedInputChanges": [],
+      "node": "v24.19.0",
+      "sourceContainsChildProcessOrPhaseA": [],
+      "privateAdmissionReferences": [
+        "src\\persistence\\productionOperations.ts:39:export async function runPrivateT3Admission(input: { directory: string; io: DirectoryIO; base: CommittedTip;"
+      ]
+    },
+    "packCommand": [
+      "npm.cmd",
+      "pack",
+      "--dry-run",
+      "--ignore-scripts",
+      "--json"
+    ],
+    "packExit": 0,
+    "packageVersion": "0.7.0",
+    "files": 134,
+    "forbiddenProfileFiles": [],
+    "packageInventory": {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-pathb-c221a516\\pack-dry-run-original-user.json",
+      "bytes": 31044,
+      "sha256": "90c03f353170366f954cc628a7dfe9fb639edf92ec1539365978949ab71f786f"
+    },
+    "claim": "Outside supported public API/package perimeter; not an OS sandbox against a caller deliberately executing repository code."
+  },
+  "phaseSourcesPreserved": 375,
+  "frozenArtifacts": [
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\ether-m8-wa-candidate-1218a82bef9c46c8bb2ca0aebd2936f7\\final\\candidate\\PhaseA.FixedWorker.exe",
+      "bytes": 207360,
+      "sha256": "7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+      "unchanged": true,
+      "actualSha256": "7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+      "actualBytes": 207360
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\ether-m8-cp06-protected-edb4dbf371534ea1832df5adfeb3a66c\\final-connected\\PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 64000,
+      "sha256": "2c8b97730bc5d59b3589bceb1b468f21fc12a7023eda21d48f29560fef031db8",
+      "unchanged": true,
+      "actualSha256": "2c8b97730bc5d59b3589bceb1b468f21fc12a7023eda21d48f29560fef031db8",
+      "actualBytes": 64000
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\ether-m8-cp06-protected-edb4dbf371534ea1832df5adfeb3a66c\\CP05-repaired\\PhaseA.M8.DisposableVerifier.exe",
+      "bytes": 45056,
+      "sha256": "24263df6657285ef2ee6e4a848c13b6a5e6f4ce2dfc028f98f6ee6d2618395c1",
+      "unchanged": true,
+      "actualSha256": "24263df6657285ef2ee6e4a848c13b6a5e6f4ce2dfc028f98f6ee6d2618395c1",
+      "actualBytes": 45056
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\ether-m8-cp06-fixture-source-b0e1ff65300d48189ba6a4b85418785f\\build\\PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 389632,
+      "sha256": "5d5f6edea9fd41e998305baa0c9a68b783e3340711436ad7d7fd526b88baa5fe",
+      "unchanged": true,
+      "actualSha256": "5d5f6edea9fd41e998305baa0c9a68b783e3340711436ad7d7fd526b88baa5fe",
+      "actualBytes": 389632
+    }
+  ],
+  "baselineContracts": [
+    {
+      "path": "README.md",
+      "sha256": "48bd946fcd962fd8b36cd628ebbaf99a35256dde87a7eae907987e98cbff3819",
+      "bytes": 14663
+    },
+    {
+      "path": "SECURITY.md",
+      "sha256": "ed540ed133e799788b070e54e67940b6069e43487e9c92b8d112a65a2bf7cde5",
+      "bytes": 759
+    },
+    {
+      "path": "docs/t3/checkpoints/README.md",
+      "sha256": "0d13d8727952ea84a07617aec1a1a27af78c6382f53f7cacc61451fdef8fa4a1",
+      "bytes": 2153
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/README.md",
+      "sha256": "f093251404727494e26ca820b4414aced9a822885ee573f5e5459ad697ca8063",
+      "bytes": 1326
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/M8-VERIFICATION-RESULTS.json",
+      "sha256": "b27cab6b7c008f9ef1dc440b6b6e886a61b381b716e0de4c9326ae4c59aebb9d",
+      "bytes": 130203
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r12/T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+      "sha256": "abb89ec979f5c5892a46a878c058087257dad39d7cda768bb2f6832306a067dd",
+      "bytes": 141528
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+      "sha256": "cc2df0a895dfda6b389558ed4366c6723237b4f7b6ab9b951155d858df47f24e",
+      "bytes": 6846
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/M8-PROTECTED-MACHINE-PROFILE-CONTRACT.md",
+      "sha256": "5bfb180998637a93c02469247d75fee7f9a463fb5468ad2af3408cdd43f8fc69",
+      "bytes": 21250
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/M8-PRODUCTION-DURABLE-EVIDENCE-CONTRACT.md",
+      "sha256": "e3960a58907afdf4326d6602457686493dea0fd975696189af1a35e79ef100fd",
+      "bytes": 49605
+    }
+  ],
+  "scopeEvidenceNotNativePass": true,
+  "requirements": {
+    "count": 69,
+    "priorities": {
+      "P1": 31,
+      "P3": 2,
+      "P2": 28,
+      "P0": 8
+    },
+    "dispositions": {
+      "RETAINED_GOVERNANCE": 10,
+      "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE": 15,
+      "DEFERRED_PROTECTED_PROFILE": 28,
+      "NOT_APPLICABLE_DISABLED_NATIVE_PATH": 12,
+      "RETAINED_LOCAL": 4
+    },
+    "p0p1DependencyDecisions": 39
+  },
+  "observedOperationalFailures": [
+    {
+      "command": "npm pack --dry-run --ignore-scripts --json (sandbox)",
+      "exitCode": -4048,
+      "reason": "EPERM accessing npm cache",
+      "disposition": "ordinary-user dry-run passed; no security policy change"
+    }
+  ],
+  "remainingRuntimeEngineeringBlockers": [],
+  "documentValidation": {
+    "exitCode": 0,
+    "checks": 74,
+    "passedChecks": [
+      "all69_original_ids_once",
+      "all69_exact_original_wordings_preserved",
+      "all69_existing_priorities_preserved",
+      "all39_p0p1_dependencies_explicit",
+      "no_p0_wholly_deferred_or_na",
+      "native_p1_na_requires_boundary_evidence",
+      "no_native_pa_claim_verified_by_typescript",
+      "no_production_or_final_acceptance_promotion",
+      "all69_amended_wordings_and_acceptance_pending",
+      "csv_json_membership_matches",
+      "csv_json_amendment_text_matches",
+      "immutable_original_preserved:docs/t3/checkpoints/f5d-m8/M8-VERIFICATION-RESULTS.json",
+      "immutable_original_preserved:docs/t3/checkpoints/f5d-r12/T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+      "immutable_original_preserved:docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+      "immutable_original_preserved:docs/t3/checkpoints/f5d-m8/M8-PROTECTED-MACHINE-PROFILE-CONTRACT.md",
+      "immutable_original_preserved:docs/t3/checkpoints/f5d-m8/M8-PRODUCTION-DURABLE-EVIDENCE-CONTRACT.md",
+      "all375_phase_source_bytes_unchanged",
+      "frozen_binary_unchanged:7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+      "frozen_binary_unchanged:2c8b97730bc5d59b3589bceb1b468f21fc12a7023eda21d48f29560fef031db8",
+      "frozen_binary_unchanged:24263df6657285ef2ee6e4a848c13b6a5e6f4ce2dfc028f98f6ee6d2618395c1",
+      "frozen_binary_unchanged:5d5f6edea9fd41e998305baa0c9a68b783e3340711436ad7d7fd526b88baa5fe",
+      "core_test_build_lock_inputs_unchanged",
+      "no_untracked_or_tracked_core_input_changes",
+      "supported_exports_exclude_profile",
+      "build_excludes_phase_a",
+      "no_supported_source_native_profile_calls",
+      "private_admission_declaration_only",
+      "actual_package_excludes_profile_files",
+      "affected_doc_tests_16_pass",
+      "explicit_product_claim_boundary:README.md",
+      "explicit_product_claim_boundary:SECURITY.md",
+      "local_dossier_link:T3-SCOPE-AMENDMENT-PATH-B.md:OWNER-PATH-B-SCOPE-DECISION.txt",
+      "local_dossier_link:T3-SCOPE-AMENDMENT-PATH-B.md:T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "local_dossier_link:T3-ACCEPTANCE-DOSSIER.md:T3-SCOPE-AMENDMENT-PATH-B.md",
+      "local_dossier_link:T3-ACCEPTANCE-DOSSIER.md:T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "local_dossier_link:T3-ACCEPTANCE-DOSSIER.md:T3-PATH-B-REQUIREMENT-DISPOSITION.csv",
+      "local_dossier_link:T3-ACCEPTANCE-DOSSIER.md:T3-PATH-B-REQUIREMENT-REVIEW.md",
+      "local_dossier_link:T3-ACCEPTANCE-DOSSIER.md:T3-PATH-B-DEPENDENCIES.md",
+      "local_dossier_link:T3-ACCEPTANCE-DOSSIER.md:T3-PATH-B-VERIFICATION.json",
+      "local_dossier_link:T3-PATH-B-REQUIREMENT-REVIEW.md:T3-SCOPE-AMENDMENT-PATH-B.md",
+      "local_dossier_link:README.md:docs/t3/checkpoints/f5d-m8/T3-SCOPE-AMENDMENT-PATH-B.md",
+      "local_dossier_link:README.md:docs/dream-plan.md",
+      "local_dossier_link:README.md:docs/dream-analysis.md",
+      "local_dossier_link:README.md:docs/af1-tranche10-maintenance-orchestration.md",
+      "local_dossier_link:README.md:docs/t5-windows-recoverability.md",
+      "local_dossier_link:README.md:RELEASE-MANIFEST.md",
+      "local_dossier_link:README.md:docs/v0.6.0-integration.md",
+      "local_dossier_link:README.md:docs/memory-inspection.md",
+      "local_dossier_link:README.md:CONTRIBUTORS.md",
+      "local_dossier_link:SECURITY.md:docs/t3/checkpoints/f5d-m8/T3-SCOPE-AMENDMENT-PATH-B.md",
+      "local_dossier_link:README.md:f5d-m8/T3-SCOPE-AMENDMENT-PATH-B.md",
+      "local_dossier_link:README.md:f5d-m8/T3-ACCEPTANCE-DOSSIER.md",
+      "local_dossier_link:README.md:T3-SCOPE-AMENDMENT-PATH-B.md",
+      "local_dossier_link:README.md:T3-ACCEPTANCE-DOSSIER.md",
+      "local_dossier_link:README.md:T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "retained_dependency_suite_passed:durable-runtime-concurrency.test.ts",
+      "retained_dependency_suite_passed:b24-t3-session.test.ts",
+      "retained_dependency_suite_passed:b24-t3-pending-write.test.ts",
+      "retained_dependency_suite_passed:b24-t3-retry-identity.test.ts",
+      "retained_dependency_suite_passed:b24-t3-retry-barrier.test.ts",
+      "retained_dependency_suite_passed:b24-t3-retry-disappears.test.ts",
+      "retained_dependency_suite_passed:b24-phase1-public-receipts.test.ts",
+      "retained_dependency_suite_passed:mutation-history-verification.test.ts",
+      "retained_dependency_suite_passed:startup-recovery.test.ts",
+      "retained_dependency_suite_passed:recovery-mutation-index.test.ts",
+      "retained_dependency_suite_passed:persistence-codecs.test.ts",
+      "retained_dependency_suite_passed:persistence-contracts.test.ts",
+      "retained_dependency_suite_passed:portable-import.test.ts",
+      "retained_dependency_suite_passed:production-roundtrip.test.ts",
+      "retained_dependency_suite_passed:host-capabilities.test.ts",
+      "retained_dependency_suite_passed:adaptive-routing.test.ts",
+      "retained_dependency_suite_passed:windows-recoverable.test.ts",
+      "retained_dependency_suite_passed:windows-recoverable-integration.test.ts",
+      "verification_keeps_owner_and_production_boundaries"
+    ],
+    "evidenceClass": "DOCUMENTARY_SCOPE_AND_PRESERVATION_NOT_NATIVE_QUALIFICATION"
+  },
+  "affectedDocumentationTests": {
+    "command": [
+      "node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "tests/release-integrity.test.ts",
+      "--reporter=json",
+      "--outputFile=<evidence>/release-doc-tests.json"
+    ],
+    "exitCode": 0,
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "resultSha256": "b9655753c94a913d37871245f2d3306328433fceb8719ba96592a35fba5fbb76"
+  },
+  "retainedDependencySuiteEvidence": [
+    {
+      "name": "durable-runtime-concurrency.test.ts",
+      "status": "passed",
+      "passed": 8,
+      "skipped": 0
+    },
+    {
+      "name": "b24-t3-session.test.ts",
+      "status": "passed",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "name": "b24-t3-pending-write.test.ts",
+      "status": "passed",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "name": "b24-t3-retry-identity.test.ts",
+      "status": "passed",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "name": "b24-t3-retry-barrier.test.ts",
+      "status": "passed",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "name": "b24-t3-retry-disappears.test.ts",
+      "status": "passed",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "name": "b24-phase1-public-receipts.test.ts",
+      "status": "passed",
+      "passed": 5,
+      "skipped": 0
+    },
+    {
+      "name": "mutation-history-verification.test.ts",
+      "status": "passed",
+      "passed": 11,
+      "skipped": 0
+    },
+    {
+      "name": "startup-recovery.test.ts",
+      "status": "passed",
+      "passed": 46,
+      "skipped": 0
+    },
+    {
+      "name": "recovery-mutation-index.test.ts",
+      "status": "passed",
+      "passed": 38,
+      "skipped": 0
+    },
+    {
+      "name": "persistence-codecs.test.ts",
+      "status": "passed",
+      "passed": 36,
+      "skipped": 0
+    },
+    {
+      "name": "persistence-contracts.test.ts",
+      "status": "passed",
+      "passed": 11,
+      "skipped": 0
+    },
+    {
+      "name": "portable-import.test.ts",
+      "status": "passed",
+      "passed": 6,
+      "skipped": 0
+    },
+    {
+      "name": "production-roundtrip.test.ts",
+      "status": "passed",
+      "passed": 26,
+      "skipped": 0
+    },
+    {
+      "name": "host-capabilities.test.ts",
+      "status": "passed",
+      "passed": 42,
+      "skipped": 0
+    },
+    {
+      "name": "adaptive-routing.test.ts",
+      "status": "passed",
+      "passed": 94,
+      "skipped": 1
+    },
+    {
+      "name": "windows-recoverable.test.ts",
+      "status": "passed",
+      "passed": 12,
+      "skipped": 0
+    },
+    {
+      "name": "windows-recoverable-integration.test.ts",
+      "status": "passed",
+      "passed": 7,
+      "skipped": 0
+    }
+  ],
+  "sourceAndDossierIdentities": [
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\T3-SCOPE-AMENDMENT-PATH-B.md",
+      "bytes": 8963,
+      "sha256": "256544fefeea27b6e449ee123fef4f1f96dc5678e366cf76b8ef1f85b564c24d"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\T3-ACCEPTANCE-DOSSIER.md",
+      "bytes": 7544,
+      "sha256": "d0a5e045d65d7f7b678e49613574d3d0a6c926bf9c3546f68aff89c872fbbc19"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\T3-PATH-B-DEPENDENCIES.md",
+      "bytes": 8592,
+      "sha256": "6ddc78de1dc93d7aa404f0fafa5e1328f82e62c48b6d8a7c8d314341a9bc897d"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\T3-PATH-B-REQUIREMENT-REVIEW.md",
+      "bytes": 11916,
+      "sha256": "9829f734001e48ee96eed668e9faef36fe494120b5846edaf4aff535f2b6e26f"
+    },
+    {
+      "path": "README.md",
+      "bytes": 15497,
+      "sha256": "a4ecfa1b5e4affdc78b448fde1732808ae861571a576901f136d98495144def8"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 2042,
+      "sha256": "2b1fb4cacd4588c70831762eac0bfc274bde153af694ef0e223211f27b4a36d8"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\README.md",
+      "bytes": 2933,
+      "sha256": "aa812ef445cd79bbd582d97c2c76f1d9dda6462a84ef204485216798fccf5350"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\README.md",
+      "bytes": 2172,
+      "sha256": "0d393069cddaaec3d00d76ce7d1aec4c0033d49fdfa74a17c2b4b37e26c5527f"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\OWNER-PATH-B-SCOPE-DECISION.txt",
+      "bytes": 1938,
+      "sha256": "84ee6103e83a6367a849decf65a36d9bd6df5cbb7ea2a317e87bfce244e557b3"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "bytes": 150133,
+      "sha256": "46d3eeb1a29042bdb453ca8b368313da14b1b742be078e35a2195feeaee912c2"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\T3-PATH-B-REQUIREMENT-DISPOSITION.csv",
+      "bytes": 43338,
+      "sha256": "1c84a725f6f3abf30577201f4264975f8d1fa4b92654c724bbcaac20f6aac615"
+    }
+  ],
+  "validationScript": {
+    "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-pathb-c221a516\\validate-dossier.py",
+    "sha256": "90cba1b92a5fb85d65c39b4860ffe31a836acdcd78c3847233f27c1c1d6279f7"
+  },
+  "validatedUtc": "2026-12-20T20:27:02.928826+00:00",
+  "independentReview": {
+    "outcome": "NO_UNRESOLVED_IMPORTANT_FINDINGS",
+    "scope": "Path B amendment, 69 individual dispositions, dependency resolution and public claims",
+    "mode": "READ_ONLY",
+    "verified": [
+      "69 unique rows and exact R12 wording",
+      "JSON and CSV match",
+      "all39 P0/P1 retained duties/dependency decisions",
+      "no P0 wholly deferred or non-applicable",
+      "134-file package excludes native implementation artifacts",
+      "G08/G09 pending; no native PASS"
+    ],
+    "reportingNote": "Document validation completed after review read: exit0,74checks; affected documentation tests16pass."
+  },
+  "diffCheckExit": 0,
+  "dossierState": "CLOSED_BY_OWNER_G08_PATH_B",
+  "remainingClosureDecision": "NONE_FOR_T3; owner G08 granted. G09 release and future Trench4 implementation remain separate.",
+  "trench3": "CLOSED_PATH_B",
+  "productionAuthority": "DENIED",
+  "productionActivation": "HOLD",
+  "g08AcceptanceRecord": "T3-G08-ACCEPTANCE.json",
+  "g08RecordedUtc": "2026-12-20T23:56:00.519662+00:00",
+  "sourceAndDossierIdentityBasis": "These identify the accepted pre-G08 packet, preserved in accepted-path-b; current metadata status addenda are verified separately in T3-G08-CLOSURE-VERIFICATION.json.",
+  "_publication": {
+    "kind": "SANITIZED_DOCUMENTARY_COPY",
+    "originalSha256": "99c61f6adbe09bf2230fbd6896e3084d8cdf73b494de80a99fed3471aebfcd47",
+    "lineage": "T3-GITHUB-PUBLICATION-LINEAGE.json",
+    "historicalHashesAndVerificationReferTo": "PRESERVED_LOCAL_ORIGINALS; not recomputed tests on sanitized copies"
+  }
+}

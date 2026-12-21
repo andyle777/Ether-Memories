@@ -1,0 +1,1319 @@
+{
+  "schema": "t3.github.publication.lineage.v1",
+  "policy": "Original accepted source and evidence are preserved. Only private documentation metadata is redacted; source bytes, requirement semantics, adverse outcomes, approvals and denials are unchanged. Embedded historical hashes identify local originals, not sanitized public-copy bytes. The attribute addition preserves exact source bytes on checkout. No executable or private evidence upload.",
+  "files": [
+    {
+      "publishedPath": "README.md",
+      "originalSha256": "687898cde83f87f16f53a07eb812d44819ac6d00eeb4e7b277248ce4859e5d3f",
+      "publishedSha256": "5bffe2aee63d8da5891d8fafd4fe9f19d6ca7eea4dfdf8e70059abc4c8f9019f",
+      "originalBytes": 15589,
+      "publishedBytes": 15293,
+      "sanitized": false,
+      "formatPolicyOnly": true,
+      "originalPreservedLocally": true,
+      "formatOnlyNormalization": "ROOT_MARKDOWN_CRLF_TO_LF; or source attribute metadata CRLF_TO_LF_AND_EXACT_BYTE_RULES"
+    },
+    {
+      "publishedPath": "SECURITY.md",
+      "originalSha256": "d3108c7c7e430513d69ba1d10994facbb62df327223f58cedc25b029666259ae",
+      "publishedSha256": "045f08a305162e2b6ffe6955530e17ebea4e927ef960914a6f339ad1254a94fc",
+      "originalBytes": 2187,
+      "publishedBytes": 2148,
+      "sanitized": false,
+      "formatPolicyOnly": true,
+      "originalPreservedLocally": true,
+      "formatOnlyNormalization": "ROOT_MARKDOWN_CRLF_TO_LF; or source attribute metadata CRLF_TO_LF_AND_EXACT_BYTE_RULES"
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/README.md",
+      "originalSha256": "f8ff970da4b5363ffdac5c3fc05005acc848d315057ddccacf1a8d636f104c3f",
+      "publishedSha256": "f8ff970da4b5363ffdac5c3fc05005acc848d315057ddccacf1a8d636f104c3f",
+      "originalBytes": 3119,
+      "publishedBytes": 3119,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CONSOLIDATED-OWNER-DECISION-REGISTER.csv",
+      "originalSha256": "2ffe3f87abd25c46a7b2011f027c90ac65fdd24a0b944e1398f95daf2f83ceb9",
+      "publishedSha256": "2ffe3f87abd25c46a7b2011f027c90ac65fdd24a0b944e1398f95daf2f83ceb9",
+      "originalBytes": 3134,
+      "publishedBytes": 3134,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-ACTOR-PRIMARY-PREFLIGHT.md",
+      "originalSha256": "7bfd151a53da7e4a12f7e1d726378cffe768e673e13ec8b80e12e774f7b08717",
+      "publishedSha256": "e3cf7bb3ad4070fd6247e77f6361baa6f2023bd102cf8e522e6c01c2defb8ed5",
+      "originalBytes": 10221,
+      "publishedBytes": 10440,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-DISPOSABLE-FIXTURE-PROVISIONING-PLAN.md",
+      "originalSha256": "2f071816d411d689ebcd9165f53f8658de94a9c58542d169daa577a2b0310d7e",
+      "publishedSha256": "2f071816d411d689ebcd9165f53f8658de94a9c58542d169daa577a2b0310d7e",
+      "originalBytes": 21315,
+      "publishedBytes": 21315,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-DLL-INITIALIZATION-DIAGNOSIS.md",
+      "originalSha256": "d410cebdface20710b80ad094ae514caa04d1cc7d7f0787e88ab6e44d74b4226",
+      "publishedSha256": "d87fe60d5d938dfece2034d0ca262d8bf4a76cb3288da290a8996903f731e3d8",
+      "originalBytes": 9619,
+      "publishedBytes": 9836,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-FIXTURE-SOURCE-AND-VM-DISCOVERY.md",
+      "originalSha256": "dc95fbb83b955c029e4cdf3b275a1e520b84cc938fc95590a52011518a377bfc",
+      "publishedSha256": "d2e73e6404988cfede385432f3c8d51c12435a39819e630ac82cb2c3466127a0",
+      "originalBytes": 15215,
+      "publishedBytes": 15432,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-INSTRUMENTED-QUALIFICATION-RESULT.md",
+      "originalSha256": "f9f31337ec31fcf09b73a0dad39eba69b7d6e9faff671f884eda8a1351fbb49e",
+      "publishedSha256": "a23070f7af0b0a652b419cee86fc7eb82550d089d126de85cc8cb739b100a9a4",
+      "originalBytes": 8161,
+      "publishedBytes": 8378,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-NATIVE-1314-COMPATIBILITY.md",
+      "originalSha256": "d418177932979fa596552862be2a57f4c9e51a83f8167f7e08552b2d4378e661",
+      "publishedSha256": "612c35044241cf7196c113f1959fb7b118dcb92642816305fe219403327f9fc9",
+      "originalBytes": 13117,
+      "publishedBytes": 13347,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-NATIVE-LOCAL-FIXTURE-APPROVAL.md",
+      "originalSha256": "be342ea1708d644d9b098cb1a28be6492a61e03b2cf10fcef3f1dccb88c8c794",
+      "publishedSha256": "6a276d84ad1a834941d525b2233e8a2fdf38defbba13fb900fb714a2302e38e0",
+      "originalBytes": 22047,
+      "publishedBytes": 22264,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-NATIVE-LOCAL-QUALIFICATION-RESULT.md",
+      "originalSha256": "5fb9b7101a6edf029a9792aa31f5f9a35e3c6ab9282b063d4e67173ab82e6deb",
+      "publishedSha256": "ca4df93be603efdbc8061627e6b84ec82579f682307fd01ec3c79de67224867a",
+      "originalBytes": 15252,
+      "publishedBytes": 15395,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-NETWORK-QUALIFICATION-RESULT.md",
+      "originalSha256": "f36a5196f734b67cd6aa505a3ae7548c25fbf9b1009c13567b141d46b6b638e4",
+      "publishedSha256": "dbbc5f0d7c427daef307122a39a9495e2fe91a21ad7dd3c614382321f30b8ffb",
+      "originalBytes": 17445,
+      "publishedBytes": 17684,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-NONINTERACTIVE-DESKTOP-RESULT.md",
+      "originalSha256": "3ba14e67ae654392bbb88257c3c416d54092116e814217222116cfa0812b0fbf",
+      "publishedSha256": "2bd0f66084f4d696fcf576f29a383f8e38b939c9582d16ac18b76ba45a5828ad",
+      "originalBytes": 19714,
+      "publishedBytes": 19953,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-ORIGINAL-NATIVE-EVIDENCE-RESOLUTION.md",
+      "originalSha256": "73e38e55ea4aba268d988d87edf218ecdc383f4a76aa30d6448816fe9b20fe30",
+      "publishedSha256": "c70cc17813dcde4eb26c7d3f3f07dcd50fddae8f7d8c0a7e2c39029d83a1c027",
+      "originalBytes": 20285,
+      "publishedBytes": 20502,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-PROTECTED-EXECUTION-CLOSURE.md",
+      "originalSha256": "8eaf600f29bb2153fd70a9958219959278575ef9c249c7d469388cc5c99c0443",
+      "publishedSha256": "fee242ee8a5fbb85bd065117bd9d112c6c531b6c75450d8f8b95260544797ee9",
+      "originalBytes": 14087,
+      "publishedBytes": 14283,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-RUNTIME-PRIMARY-RESULT.md",
+      "originalSha256": "afbc4e10770eed446609efe4d40093766ecd0f9a4f82bed2f9a5ce97de39b73a",
+      "publishedSha256": "9984a597ba109ac6151d9e15c6a9b1a90f7af841bfbbae1f9dc231541c5d5b01",
+      "originalBytes": 17287,
+      "publishedBytes": 17515,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-STORAGE-INVENTORY-STOP.md",
+      "originalSha256": "0f6e4a8c105163c8334e76b60e437b05eafe685a0d74ec9d628863caa8ce9211",
+      "publishedSha256": "039bdcffc41f84310d3de9e66e141cf737a838f18317bd446d6d1a194f9bb701",
+      "originalBytes": 5222,
+      "publishedBytes": 5439,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-TEMPORARY-RUNTIME-RESULT.md",
+      "originalSha256": "d88e69a1d0b9a2f1ad2ed2e51af07ac4ad93239584a44afd10a5d2b122901362",
+      "publishedSha256": "301b4987c4db31b5dca358ed5d1628ffb44da80fb1c41b2469c7ad46fd32f9eb",
+      "originalBytes": 17185,
+      "publishedBytes": 17416,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-TRUSTED-ASSOCIATION-ENVIRONMENT-STOP.md",
+      "originalSha256": "f33495e1679ea54e3dba81300bbafc9b4cce033ee2c982ec530a0f8586ea0f01",
+      "publishedSha256": "bb8c06b59585876b312424f553fdce76e0347de262ad2dcc20be46fa5f8611ae",
+      "originalBytes": 5420,
+      "publishedBytes": 5637,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/CP06-VIRTUALBOX-ENVIRONMENT-QUALIFICATION.md",
+      "originalSha256": "7990cd2e30722525505f0dc5b7a520aa3ac76ba1731ad8af127ff399f96b8e9a",
+      "publishedSha256": "678574a3dc99f8e22ac39bff3fb65782303f92b72c43d0a718dc44cee0ee28f5",
+      "originalBytes": 15324,
+      "publishedBytes": 15541,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/G02-G09-DEPENDENCY-REGISTER.json",
+      "originalSha256": "54438414647e98447105302071470f465418dc5eb8e75f6477aa8109d910b3f4",
+      "publishedSha256": "54438414647e98447105302071470f465418dc5eb8e75f6477aa8109d910b3f4",
+      "originalBytes": 4107,
+      "publishedBytes": 4107,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/M8-CROSS-PROCESS-HANDOFF-CONTRACT.md",
+      "originalSha256": "55cb769313222a415a6fed11dc71a2ff3baac4ea3f93fef1e1d63975ec350b87",
+      "publishedSha256": "55cb769313222a415a6fed11dc71a2ff3baac4ea3f93fef1e1d63975ec350b87",
+      "originalBytes": 9294,
+      "publishedBytes": 9294,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/M8-RELEASE-ESSENTIALS.md",
+      "originalSha256": "144859b882af5f2d1ef7c838b80d335b5650423b7cb46b62a6ab55aa06f4e2a4",
+      "publishedSha256": "144859b882af5f2d1ef7c838b80d335b5650423b7cb46b62a6ab55aa06f4e2a4",
+      "originalBytes": 5409,
+      "publishedBytes": 5409,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/M8-REMAINING-BLOCKERS.md",
+      "originalSha256": "d06ee76a83acafc4195738d642b93f6697a6c38fb131b627b9ca373fb9caf513",
+      "publishedSha256": "349d602a238e1291483654eac81f474f65d3314880edfe24420a1a0305b823f1",
+      "originalBytes": 11502,
+      "publishedBytes": 11719,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/M8-SCOPE-RATIONALISATION.md",
+      "originalSha256": "88e788d6f1c23a248fcde2326deef7ea721afbe4d7b71f85b4453587a5282ded",
+      "publishedSha256": "88e788d6f1c23a248fcde2326deef7ea721afbe4d7b71f85b4453587a5282ded",
+      "originalBytes": 14749,
+      "publishedBytes": 14749,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/M8-VERIFICATION-RESULTS.json",
+      "originalSha256": "b27cab6b7c008f9ef1dc440b6b6e886a61b381b716e0de4c9326ae4c59aebb9d",
+      "publishedSha256": "119aafac3de6060d93256ebabd958079eb45defd6684b12ae65ef496a59abadd",
+      "originalBytes": 130203,
+      "publishedBytes": 128189,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/OWNER-G08-ACCEPTANCE.txt",
+      "originalSha256": "864f465e16343eab6416e389c59d1d6eeb749da8009bdbe85a400dafb3c10a44",
+      "publishedSha256": "864f465e16343eab6416e389c59d1d6eeb749da8009bdbe85a400dafb3c10a44",
+      "originalBytes": 1158,
+      "publishedBytes": 1158,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/OWNER-PATH-B-SCOPE-DECISION.txt",
+      "originalSha256": "84ee6103e83a6367a849decf65a36d9bd6df5cbb7ea2a317e87bfce244e557b3",
+      "publishedSha256": "84ee6103e83a6367a849decf65a36d9bd6df5cbb7ea2a317e87bfce244e557b3",
+      "originalBytes": 1938,
+      "publishedBytes": 1938,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/README.md",
+      "originalSha256": "c964c50f2d425971c55c81c77136f4e88b9e70df7ec74621868fbd8f1f84b3f3",
+      "publishedSha256": "c964c50f2d425971c55c81c77136f4e88b9e70df7ec74621868fbd8f1f84b3f3",
+      "originalBytes": 2423,
+      "publishedBytes": 2423,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-ACCEPTANCE-DOSSIER-PREPARATION.md",
+      "originalSha256": "564b8128c868726c28d63b8a2e6c8ca7661ab109c607ccf855c27b01e0382dfd",
+      "publishedSha256": "564b8128c868726c28d63b8a2e6c8ca7661ab109c607ccf855c27b01e0382dfd",
+      "originalBytes": 857,
+      "publishedBytes": 857,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-ACCEPTANCE-DOSSIER.md",
+      "originalSha256": "8b33cc4d3b481bae98f490b0dbdd4ea5b5d2eadfacc184b756350d280bd9bec1",
+      "publishedSha256": "8b33cc4d3b481bae98f490b0dbdd4ea5b5d2eadfacc184b756350d280bd9bec1",
+      "originalBytes": 7429,
+      "publishedBytes": 7429,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-G08-ACCEPTANCE.json",
+      "originalSha256": "0d5941277a6a2ea45c73abe530f29af1bc3a61e84a5da9246e1eb3148412390c",
+      "publishedSha256": "0d5941277a6a2ea45c73abe530f29af1bc3a61e84a5da9246e1eb3148412390c",
+      "originalBytes": 6569,
+      "publishedBytes": 6569,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-G08-ACCEPTED-FOUNDATIONS.json",
+      "originalSha256": "19b604fd173a8a29c082e73195ab67f9aced68a64484ba90413f0a1da86007d3",
+      "publishedSha256": "5a9e690fdc8745b2005372d315df8966166c8202124aec146afece368938c582",
+      "originalBytes": 194383,
+      "publishedBytes": 189623,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-G08-CLOSURE-IDENTITIES.json",
+      "originalSha256": "e7f61dfb80782d56a78f427b47e59e9559001bf436ded8ad7c4ed3b69e7e9842",
+      "publishedSha256": "b5319ba8f394500f83855d9c7e99594edc5a905924f66091e4afc86c300af361",
+      "originalBytes": 10774,
+      "publishedBytes": 10826,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-G08-CLOSURE-VERIFICATION.json",
+      "originalSha256": "9204eb435f21423d0631299693313a33808df657142aa9708a950ed6ea97acca",
+      "publishedSha256": "cfe58e252e39b18b85767890cbf7a45da1a61c51781a1c84d6e30e9c8c56c13f",
+      "originalBytes": 100259,
+      "publishedBytes": 99239,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-G08-CLOSURE.md",
+      "originalSha256": "109c44b848448b224a3e4ebd610d06f37f8e576dd557abda6d192a732afd4c7b",
+      "publishedSha256": "109c44b848448b224a3e4ebd610d06f37f8e576dd557abda6d192a732afd4c7b",
+      "originalBytes": 4682,
+      "publishedBytes": 4682,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-DEPENDENCIES.md",
+      "originalSha256": "6ddc78de1dc93d7aa404f0fafa5e1328f82e62c48b6d8a7c8d314341a9bc897d",
+      "publishedSha256": "6ddc78de1dc93d7aa404f0fafa5e1328f82e62c48b6d8a7c8d314341a9bc897d",
+      "originalBytes": 8592,
+      "publishedBytes": 8592,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-REQUIREMENT-DISPOSITION.csv",
+      "originalSha256": "4bcac5793f61894aeacfd58cef04f6a020124bff269c872e622b08074ba65dda",
+      "publishedSha256": "4bcac5793f61894aeacfd58cef04f6a020124bff269c872e622b08074ba65dda",
+      "originalBytes": 46029,
+      "publishedBytes": 46029,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "originalSha256": "cf316761166ae739da1e5fa2a22ab487016a5f41d7864a7af25b84964f4c19d9",
+      "publishedSha256": "cf316761166ae739da1e5fa2a22ab487016a5f41d7864a7af25b84964f4c19d9",
+      "originalBytes": 152912,
+      "publishedBytes": 152912,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-REQUIREMENT-REVIEW.md",
+      "originalSha256": "cf7c7a69dac26c0edaae1f00d325daba784e73ba9f80cdc0cea4292f5ba7ec89",
+      "publishedSha256": "cf7c7a69dac26c0edaae1f00d325daba784e73ba9f80cdc0cea4292f5ba7ec89",
+      "originalBytes": 12009,
+      "publishedBytes": 12009,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-VERIFICATION.json",
+      "originalSha256": "99c61f6adbe09bf2230fbd6896e3084d8cdf73b494de80a99fed3471aebfcd47",
+      "publishedSha256": "6733d27d6c9bad9bc222615534964ae416884fd15780def47c2ee1ba86496783",
+      "originalBytes": 19079,
+      "publishedBytes": 18928,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/T3-SCOPE-AMENDMENT-PATH-B.md",
+      "originalSha256": "256544fefeea27b6e449ee123fef4f1f96dc5678e366cf76b8ef1f85b564c24d",
+      "publishedSha256": "256544fefeea27b6e449ee123fef4f1f96dc5678e366cf76b8ef1f85b564c24d",
+      "originalBytes": 8963,
+      "publishedBytes": 8963,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/TRENCH-4-HANDOFF.md",
+      "originalSha256": "e9c41275e08ce61dad33297ed46742ca9e3ac5cba878b7ecd287dfeb545a43b8",
+      "publishedSha256": "0a17a45c5f8c647e57f8ba7767b1322a98e27e37c6a60bf894806fdc280e0c32",
+      "originalBytes": 4798,
+      "publishedBytes": 5015,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/WA-DECISION-PACKAGE.json",
+      "originalSha256": "452bf52374e813fce05a0285a262bf5c34f9c01bbb93ca4d1b43a1111ea64894",
+      "publishedSha256": "452bf52374e813fce05a0285a262bf5c34f9c01bbb93ca4d1b43a1111ea64894",
+      "originalBytes": 4307,
+      "publishedBytes": 4307,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/WA-PROTECTED-DEPLOYMENT-REVIEW.md",
+      "originalSha256": "5e99073b8ebaf48daf2b409deb7e6d9dc87e6b3ec821ca2d31a9f2209dbec74a",
+      "publishedSha256": "5e99073b8ebaf48daf2b409deb7e6d9dc87e6b3ec821ca2d31a9f2209dbec74a",
+      "originalBytes": 7293,
+      "publishedBytes": 7293,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/CHECKPOINT-README.md",
+      "originalSha256": "aa812ef445cd79bbd582d97c2c76f1d9dda6462a84ef204485216798fccf5350",
+      "publishedSha256": "aa812ef445cd79bbd582d97c2c76f1d9dda6462a84ef204485216798fccf5350",
+      "originalBytes": 2933,
+      "publishedBytes": 2933,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/CONSOLIDATED-OWNER-DECISION-REGISTER.csv",
+      "originalSha256": "f0427425e1f0c586050cb93b58daf60f753246018802902e07b02cb5a83d713b",
+      "publishedSha256": "f0427425e1f0c586050cb93b58daf60f753246018802902e07b02cb5a83d713b",
+      "originalBytes": 1724,
+      "publishedBytes": 1724,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/G02-G09-DEPENDENCY-REGISTER.json",
+      "originalSha256": "87178880ceb6987cfacdcba3044effce952c4eb8772b8070bb69bc00386eaa81",
+      "publishedSha256": "87178880ceb6987cfacdcba3044effce952c4eb8772b8070bb69bc00386eaa81",
+      "originalBytes": 2378,
+      "publishedBytes": 2378,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/M8-README.md",
+      "originalSha256": "0d393069cddaaec3d00d76ce7d1aec4c0033d49fdfa74a17c2b4b37e26c5527f",
+      "publishedSha256": "0d393069cddaaec3d00d76ce7d1aec4c0033d49fdfa74a17c2b4b37e26c5527f",
+      "originalBytes": 2172,
+      "publishedBytes": 2172,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/OWNER-PATH-B-SCOPE-DECISION.txt",
+      "originalSha256": "84ee6103e83a6367a849decf65a36d9bd6df5cbb7ea2a317e87bfce244e557b3",
+      "publishedSha256": "84ee6103e83a6367a849decf65a36d9bd6df5cbb7ea2a317e87bfce244e557b3",
+      "originalBytes": 1938,
+      "publishedBytes": 1938,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/PRODUCT-README.md",
+      "originalSha256": "a4ecfa1b5e4affdc78b448fde1732808ae861571a576901f136d98495144def8",
+      "publishedSha256": "a4ecfa1b5e4affdc78b448fde1732808ae861571a576901f136d98495144def8",
+      "originalBytes": 15497,
+      "publishedBytes": 15497,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/PRODUCT-SECURITY.md",
+      "originalSha256": "2b1fb4cacd4588c70831762eac0bfc274bde153af694ef0e223211f27b4a36d8",
+      "publishedSha256": "2b1fb4cacd4588c70831762eac0bfc274bde153af694ef0e223211f27b4a36d8",
+      "originalBytes": 2042,
+      "publishedBytes": 2042,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-ACCEPTANCE-DOSSIER-PREPARATION.md",
+      "originalSha256": "0ce791087e55e73e08255a8b1fb87bb31dc86457c2e4e42743218ce0fc4c749e",
+      "publishedSha256": "0ce791087e55e73e08255a8b1fb87bb31dc86457c2e4e42743218ce0fc4c749e",
+      "originalBytes": 1258,
+      "publishedBytes": 1258,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-ACCEPTANCE-DOSSIER.md",
+      "originalSha256": "d0a5e045d65d7f7b678e49613574d3d0a6c926bf9c3546f68aff89c872fbbc19",
+      "publishedSha256": "d0a5e045d65d7f7b678e49613574d3d0a6c926bf9c3546f68aff89c872fbbc19",
+      "originalBytes": 7544,
+      "publishedBytes": 7544,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-DEPENDENCIES.md",
+      "originalSha256": "6ddc78de1dc93d7aa404f0fafa5e1328f82e62c48b6d8a7c8d314341a9bc897d",
+      "publishedSha256": "6ddc78de1dc93d7aa404f0fafa5e1328f82e62c48b6d8a7c8d314341a9bc897d",
+      "originalBytes": 8592,
+      "publishedBytes": 8592,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-REQUIREMENT-DISPOSITION.csv",
+      "originalSha256": "1c84a725f6f3abf30577201f4264975f8d1fa4b92654c724bbcaac20f6aac615",
+      "publishedSha256": "1c84a725f6f3abf30577201f4264975f8d1fa4b92654c724bbcaac20f6aac615",
+      "originalBytes": 43338,
+      "publishedBytes": 43338,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "originalSha256": "46d3eeb1a29042bdb453ca8b368313da14b1b742be078e35a2195feeaee912c2",
+      "publishedSha256": "46d3eeb1a29042bdb453ca8b368313da14b1b742be078e35a2195feeaee912c2",
+      "originalBytes": 150133,
+      "publishedBytes": 150133,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-REQUIREMENT-REVIEW.md",
+      "originalSha256": "9829f734001e48ee96eed668e9faef36fe494120b5846edaf4aff535f2b6e26f",
+      "publishedSha256": "9829f734001e48ee96eed668e9faef36fe494120b5846edaf4aff535f2b6e26f",
+      "originalBytes": 11916,
+      "publishedBytes": 11916,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-VERIFICATION.json",
+      "originalSha256": "f9b2d0997af5597410a8cc3430a6f4925f5915c1dad71284c5a70715a9a9c8c4",
+      "publishedSha256": "844e3b2d942b689016448e8051885b661f4f5a5aeb987a5fc23c58ecb814ec88",
+      "originalBytes": 18667,
+      "publishedBytes": 18522,
+      "sanitized": true,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-SCOPE-AMENDMENT-PATH-B.md",
+      "originalSha256": "256544fefeea27b6e449ee123fef4f1f96dc5678e366cf76b8ef1f85b564c24d",
+      "publishedSha256": "256544fefeea27b6e449ee123fef4f1f96dc5678e366cf76b8ef1f85b564c24d",
+      "originalBytes": 8963,
+      "publishedBytes": 8963,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.Atomic.cs",
+      "originalSha256": "4aa89fd6b4a037c479435d9a08cabf004635ac4ceae1003083bc3046b7ed29f8",
+      "publishedSha256": "4aa89fd6b4a037c479435d9a08cabf004635ac4ceae1003083bc3046b7ed29f8",
+      "originalBytes": 49806,
+      "publishedBytes": 49806,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "originalSha256": "5cb9f86e1175084aa29dfff3702c71a61d396a4834b773a19f164c1b163e71d3",
+      "publishedSha256": "5cb9f86e1175084aa29dfff3702c71a61d396a4834b773a19f164c1b163e71d3",
+      "originalBytes": 23462,
+      "publishedBytes": 23462,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+      "originalSha256": "11c61cabd35e129757ce5085f70e0854190d7a67ca57b1b9b9771a35bb958dd0",
+      "publishedSha256": "11c61cabd35e129757ce5085f70e0854190d7a67ca57b1b9b9771a35bb958dd0",
+      "originalBytes": 36151,
+      "publishedBytes": 36151,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.FixedWorker.Build.ps1",
+      "originalSha256": "71c9fbb3868080f48c6909124db567379cdf796dfc47de205ca8a32ca2660e44",
+      "publishedSha256": "71c9fbb3868080f48c6909124db567379cdf796dfc47de205ca8a32ca2660e44",
+      "originalBytes": 5143,
+      "publishedBytes": 5143,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.FixedWorker.Tests.cs",
+      "originalSha256": "2192b62178f95743a447470c4314868ea43bf52d976a7205cd01a5d72765df0f",
+      "publishedSha256": "2192b62178f95743a447470c4314868ea43bf52d976a7205cd01a5d72765df0f",
+      "originalBytes": 6124,
+      "publishedBytes": 6124,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.FixedWorker.Tests.ps1",
+      "originalSha256": "af2dbe335520b6c523a1430d064ca5ff08ff1f9050a135ebc98617f731400d59",
+      "publishedSha256": "af2dbe335520b6c523a1430d064ca5ff08ff1f9050a135ebc98617f731400d59",
+      "originalBytes": 560,
+      "publishedBytes": 560,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.FixedWorker.cs",
+      "originalSha256": "198abc2138ab5d8ed465cc14070364a95920a0079101826d11c75c94326d9e40",
+      "publishedSha256": "198abc2138ab5d8ed465cc14070364a95920a0079101826d11c75c94326d9e40",
+      "originalBytes": 2415,
+      "publishedBytes": 2415,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.HostedSupervision.ps1",
+      "originalSha256": "ed318c921497c302df08dcd4fc929f9e509dd83f3b1acf9bc67356762d8b280d",
+      "publishedSha256": "ed318c921497c302df08dcd4fc929f9e509dd83f3b1acf9bc67356762d8b280d",
+      "originalBytes": 19801,
+      "publishedBytes": 19801,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.IndependentControl.cs",
+      "originalSha256": "0f135788dd4911e8330d09fd86858649ad0dec863a8063988009ae9649303043",
+      "publishedSha256": "0f135788dd4911e8330d09fd86858649ad0dec863a8063988009ae9649303043",
+      "originalBytes": 14455,
+      "publishedBytes": 14455,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.Job.cs",
+      "originalSha256": "af542de2f658f28cd4709abf2bc94a373029deaf41a3ebe9260393468f777541",
+      "publishedSha256": "af542de2f658f28cd4709abf2bc94a373029deaf41a3ebe9260393468f777541",
+      "originalBytes": 7358,
+      "publishedBytes": 7358,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+      "originalSha256": "1d6c6dda36689d0079cf11182435e0448fc6d1835731df147e9c90e41b5741fb",
+      "publishedSha256": "1d6c6dda36689d0079cf11182435e0448fc6d1835731df147e9c90e41b5741fb",
+      "originalBytes": 14461,
+      "publishedBytes": 14461,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+      "originalSha256": "6cc272bf93c7d54bc71d94e6e36b27b36c76bc78a76ea7a406cbc8911558fc36",
+      "publishedSha256": "6cc272bf93c7d54bc71d94e6e36b27b36c76bc78a76ea7a406cbc8911558fc36",
+      "originalBytes": 12658,
+      "publishedBytes": 12658,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "originalSha256": "3970835d33576b180cb3b7fc21c3d56cac990ec06c5c848b8b275d8a888813a1",
+      "publishedSha256": "3970835d33576b180cb3b7fc21c3d56cac990ec06c5c848b8b275d8a888813a1",
+      "originalBytes": 10268,
+      "publishedBytes": 10268,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M5.NativeSource.Tests.ps1",
+      "originalSha256": "7facb36195654640ff5e072fa25d4b85bc85cd2e8da62535e40ee60a8cf27111",
+      "publishedSha256": "7facb36195654640ff5e072fa25d4b85bc85cd2e8da62535e40ee60a8cf27111",
+      "originalBytes": 2692,
+      "publishedBytes": 2692,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.AuthorizationHandoff.Tests.cs",
+      "originalSha256": "c07fd1f4c112265cf7854707179f94ae1e8d21dde488fe46ea9873dcb2113b2b",
+      "publishedSha256": "c07fd1f4c112265cf7854707179f94ae1e8d21dde488fe46ea9873dcb2113b2b",
+      "originalBytes": 8903,
+      "publishedBytes": 8903,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.AuthorizationHandoff.Tests.ps1",
+      "originalSha256": "2c53ba8ff2599be79b62b28fd07bfc1587d38ec1d2ec9354b89de9411ed1d1e0",
+      "publishedSha256": "2c53ba8ff2599be79b62b28fd07bfc1587d38ec1d2ec9354b89de9411ed1d1e0",
+      "originalBytes": 313,
+      "publishedBytes": 313,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.AuthorizationHandoff.cs",
+      "originalSha256": "6ab0bf415c5b041170657d527ed653b513a071037e00351d3cf4b55eca504a49",
+      "publishedSha256": "6ab0bf415c5b041170657d527ed653b513a071037e00351d3cf4b55eca504a49",
+      "originalBytes": 8335,
+      "publishedBytes": 8335,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.AuthorizationHandoffSignature.Tests.cs",
+      "originalSha256": "68f4c854fc6079db95b1a2ec889e5c04ec812507bc58da25d8f9b9663d7a36d4",
+      "publishedSha256": "68f4c854fc6079db95b1a2ec889e5c04ec812507bc58da25d8f9b9663d7a36d4",
+      "originalBytes": 6406,
+      "publishedBytes": 6406,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.AuthorizationHandoffSignature.Tests.ps1",
+      "originalSha256": "8f07713d80210c79321d117a7e465f15e801002034e45c0fb7b0d89fe0ac748f",
+      "publishedSha256": "8f07713d80210c79321d117a7e465f15e801002034e45c0fb7b0d89fe0ac748f",
+      "originalBytes": 1624,
+      "publishedBytes": 1624,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.AuthorizationHandoffSignature.cs",
+      "originalSha256": "c681f17c9fdd1fd248fbc715d6bc6807254675448b2c62c14de04498de848133",
+      "publishedSha256": "c681f17c9fdd1fd248fbc715d6bc6807254675448b2c62c14de04498de848133",
+      "originalBytes": 1192,
+      "publishedBytes": 1192,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.BootstrapFrame.cs",
+      "originalSha256": "5c84c0cc7c5a6ab03a3dbedc288279ea9b995197ff383ae847034ec1bb4454a5",
+      "publishedSha256": "5c84c0cc7c5a6ab03a3dbedc288279ea9b995197ff383ae847034ec1bb4454a5",
+      "originalBytes": 2443,
+      "publishedBytes": 2443,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+      "originalSha256": "1b7f250d6b650333ed6c506edc3990fa109e8dc023e7018f983b9d16dc80835f",
+      "publishedSha256": "1b7f250d6b650333ed6c506edc3990fa109e8dc023e7018f983b9d16dc80835f",
+      "originalBytes": 8656,
+      "publishedBytes": 8656,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.ChildVerification.Manager.cs",
+      "originalSha256": "86152c99da1a9993c7ade1c4a6cb9df2d1244ed33a7ee335aa667dfbda659266",
+      "publishedSha256": "86152c99da1a9993c7ade1c4a6cb9df2d1244ed33a7ee335aa667dfbda659266",
+      "originalBytes": 7460,
+      "publishedBytes": 7460,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.ChildVerification.Process.Tests.cs",
+      "originalSha256": "e68d1edcf3c12359f6c6b6243213f308e620a21ee1542aaa232c3a0c8e922784",
+      "publishedSha256": "e68d1edcf3c12359f6c6b6243213f308e620a21ee1542aaa232c3a0c8e922784",
+      "originalBytes": 6173,
+      "publishedBytes": 6173,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.ChildVerification.Tests.cs",
+      "originalSha256": "d6f0bdd20472184434ce38aa49625e3fff28407d9f2469cd7c521121eb30b722",
+      "publishedSha256": "d6f0bdd20472184434ce38aa49625e3fff28407d9f2469cd7c521121eb30b722",
+      "originalBytes": 15563,
+      "publishedBytes": 15563,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.ChildVerification.Tests.ps1",
+      "originalSha256": "ae7e1fb091b2a3b9d70cbfb656afffd005cd1a2b368b8a573502016ee0969896",
+      "publishedSha256": "ae7e1fb091b2a3b9d70cbfb656afffd005cd1a2b368b8a573502016ee0969896",
+      "originalBytes": 2668,
+      "publishedBytes": 2668,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.Desktop.Provision.Tests.cs",
+      "originalSha256": "ee481480b72d7bc8b52f2ab206a2705f48fb15b597ea81c83b16be559b4ed9a3",
+      "publishedSha256": "ee481480b72d7bc8b52f2ab206a2705f48fb15b597ea81c83b16be559b4ed9a3",
+      "originalBytes": 6390,
+      "publishedBytes": 6390,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.Desktop.Supervisor.Tests.ps1",
+      "originalSha256": "593d9ab3c095738351a3f74b1028db5dbcf5abb50585d0c77f47723770605b9f",
+      "publishedSha256": "593d9ab3c095738351a3f74b1028db5dbcf5abb50585d0c77f47723770605b9f",
+      "originalBytes": 2437,
+      "publishedBytes": 2437,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.DesktopOwnership.Tests.cs",
+      "originalSha256": "01746b526f8d2c03b615898056fa52fffb32c8d6cde3f3926def55de9eff223a",
+      "publishedSha256": "01746b526f8d2c03b615898056fa52fffb32c8d6cde3f3926def55de9eff223a",
+      "originalBytes": 4248,
+      "publishedBytes": 4248,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.DesktopOwnership.Tests.ps1",
+      "originalSha256": "2ddf861266df3645467588bfe985da990e380192f72bc468ee0c9afb2ea7a149",
+      "publishedSha256": "2ddf861266df3645467588bfe985da990e380192f72bc468ee0c9afb2ea7a149",
+      "originalBytes": 248,
+      "publishedBytes": 248,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.DisposableFixedWorker.cs",
+      "originalSha256": "b1c23b2511e3454b44a038c5e8dbe713f6f01990e99bd2f8f3d6bf04eefab11d",
+      "publishedSha256": "b1c23b2511e3454b44a038c5e8dbe713f6f01990e99bd2f8f3d6bf04eefab11d",
+      "originalBytes": 9262,
+      "publishedBytes": 9262,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+      "originalSha256": "15a5fbd2ed74636117af9d990338fb712790a9fffa91e00257b830c96007ed2f",
+      "publishedSha256": "15a5fbd2ed74636117af9d990338fb712790a9fffa91e00257b830c96007ed2f",
+      "originalBytes": 67783,
+      "publishedBytes": 67783,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Tests.cs",
+      "originalSha256": "c93649f2f31ed42d58141236c7b5e311e0993cfa2d2a8c33113ec3b0bbdb4a3a",
+      "publishedSha256": "c93649f2f31ed42d58141236c7b5e311e0993cfa2d2a8c33113ec3b0bbdb4a3a",
+      "originalBytes": 20143,
+      "publishedBytes": 20143,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Tests.ps1",
+      "originalSha256": "c36eb022161a5702935a6a3843906df9518246dbb2205a8e52a1e1b687adc87d",
+      "publishedSha256": "c36eb022161a5702935a6a3843906df9518246dbb2205a8e52a1e1b687adc87d",
+      "originalBytes": 15540,
+      "publishedBytes": 15540,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.Tests.ps1",
+      "originalSha256": "560cd5a10a626ae762bb7b8f2cc42907229fa0b84bf2036759dcbd88467b23b9",
+      "publishedSha256": "560cd5a10a626ae762bb7b8f2cc42907229fa0b84bf2036759dcbd88467b23b9",
+      "originalBytes": 682,
+      "publishedBytes": 682,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs",
+      "originalSha256": "de1fda6ac3dabfe20d09c85d1b8f3b085602ff2d5bf2bc0dfb59175268ce4573",
+      "publishedSha256": "de1fda6ac3dabfe20d09c85d1b8f3b085602ff2d5bf2bc0dfb59175268ce4573",
+      "originalBytes": 732,
+      "publishedBytes": 732,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.FixtureIntegration.Tests.cs",
+      "originalSha256": "2be1450e9281d7059a56c02b46f0bcc99edcf1a39a4dd412ebde46f960bca40f",
+      "publishedSha256": "2be1450e9281d7059a56c02b46f0bcc99edcf1a39a4dd412ebde46f960bca40f",
+      "originalBytes": 26262,
+      "publishedBytes": 26262,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.Tests.cs",
+      "originalSha256": "5078b216705251693d193210c38fa0bcc673b1b95aecda13889a067f65b980ce",
+      "publishedSha256": "5078b216705251693d193210c38fa0bcc673b1b95aecda13889a067f65b980ce",
+      "originalBytes": 21394,
+      "publishedBytes": 21394,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.Tests.ps1",
+      "originalSha256": "51111490c4607aed1f723b2861a3ae5896701cbbc1977531ddec36954aa78bee",
+      "publishedSha256": "51111490c4607aed1f723b2861a3ae5896701cbbc1977531ddec36954aa78bee",
+      "originalBytes": 1330,
+      "publishedBytes": 1330,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+      "originalSha256": "df07a5c9fa9dcfdd36c4e186519446682b1aaa22bc30fa7105ee63b09640a83c",
+      "publishedSha256": "df07a5c9fa9dcfdd36c4e186519446682b1aaa22bc30fa7105ee63b09640a83c",
+      "originalBytes": 19620,
+      "publishedBytes": 19620,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.HostBootstrap.Tests.ps1",
+      "originalSha256": "6ac2cdcfabac37cb1eada62bf03031e3a5b1d5f3ff607ce0cf9da7f9b8318649",
+      "publishedSha256": "6ac2cdcfabac37cb1eada62bf03031e3a5b1d5f3ff607ce0cf9da7f9b8318649",
+      "originalBytes": 4528,
+      "publishedBytes": 4528,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Policy.Tests.ps1",
+      "originalSha256": "a91794a76d9939267c3db1d6c6b7846b0801cbf451408832e1f594fe736b2fa7",
+      "publishedSha256": "a91794a76d9939267c3db1d6c6b7846b0801cbf451408832e1f594fe736b2fa7",
+      "originalBytes": 1663,
+      "publishedBytes": 1663,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Preflight.Tests.ps1",
+      "originalSha256": "d9171e80a36b83a81b70d86cefaa84ba541477fbeee39cf1cce7731dcc84d07f",
+      "publishedSha256": "d9171e80a36b83a81b70d86cefaa84ba541477fbeee39cf1cce7731dcc84d07f",
+      "originalBytes": 2808,
+      "publishedBytes": 2808,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Privileges.Tests.cs",
+      "originalSha256": "8098d681953f529f81d15db9cd373ee8f16d70824b86cb9666ce3893f21ac5bd",
+      "publishedSha256": "8098d681953f529f81d15db9cd373ee8f16d70824b86cb9666ce3893f21ac5bd",
+      "originalBytes": 6329,
+      "publishedBytes": 6329,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Provision.Tests.ps1",
+      "originalSha256": "c9fce494d8030c1f234f68814d4e06dbb906848a0dba762834bc8f828e03b0c8",
+      "publishedSha256": "c9fce494d8030c1f234f68814d4e06dbb906848a0dba762834bc8f828e03b0c8",
+      "originalBytes": 10065,
+      "publishedBytes": 10065,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Provision.ps1",
+      "originalSha256": "d2265805a838b1cc841fef1bd82dd08d7dcf9cd84d36e5b00bf4a446be3a4231",
+      "publishedSha256": "d2265805a838b1cc841fef1bd82dd08d7dcf9cd84d36e5b00bf4a446be3a4231",
+      "originalBytes": 38084,
+      "publishedBytes": 38084,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Run.Tests.Unit.ps1",
+      "originalSha256": "7f3858b9e4856c9e236d2f805d789653af8b4c8133d1a02edcad6ab6a0224b01",
+      "publishedSha256": "7f3858b9e4856c9e236d2f805d789653af8b4c8133d1a02edcad6ab6a0224b01",
+      "originalBytes": 7949,
+      "publishedBytes": 7949,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Run.Tests.ps1",
+      "originalSha256": "46046e49d638290bae439417792e90d6439d20ccfc2f17e2f43303c79f4751f7",
+      "publishedSha256": "46046e49d638290bae439417792e90d6439d20ccfc2f17e2f43303c79f4751f7",
+      "originalBytes": 21350,
+      "publishedBytes": 21350,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.RuntimeEntry.Tests.ps1",
+      "originalSha256": "fd07432b147b5bc29ecabe639a062dc977eb97edb3bf11da594984afb56c39ee",
+      "publishedSha256": "fd07432b147b5bc29ecabe639a062dc977eb97edb3bf11da594984afb56c39ee",
+      "originalBytes": 696,
+      "publishedBytes": 696,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.SealRead.Tests.ps1",
+      "originalSha256": "0151f734817eddf268054a5914c69477335151d96fad128c622ef576d2e1beb0",
+      "publishedSha256": "0151f734817eddf268054a5914c69477335151d96fad128c622ef576d2e1beb0",
+      "originalBytes": 1422,
+      "publishedBytes": 1422,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.SealRequest.Tests.ps1",
+      "originalSha256": "478a5b50ffd5d4ab9ea1eea84b2bb4524f6741fe893ac72438c6f3813fa242a1",
+      "publishedSha256": "478a5b50ffd5d4ab9ea1eea84b2bb4524f6741fe893ac72438c6f3813fa242a1",
+      "originalBytes": 1657,
+      "publishedBytes": 1657,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs",
+      "originalSha256": "2a2e34f5f25b95f53b9175146121252d5e57eb2d6674d8b5d6dd5b777a7218d1",
+      "publishedSha256": "2a2e34f5f25b95f53b9175146121252d5e57eb2d6674d8b5d6dd5b777a7218d1",
+      "originalBytes": 28538,
+      "publishedBytes": 28538,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.Tests.cs",
+      "originalSha256": "89bb0bc481cff2da5e705eaa80edd386a379f8245b1fa850f4405230d708a5c0",
+      "publishedSha256": "89bb0bc481cff2da5e705eaa80edd386a379f8245b1fa850f4405230d708a5c0",
+      "originalBytes": 84229,
+      "publishedBytes": 84229,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.Tests.ps1",
+      "originalSha256": "fa126f498877e6eb8cd0ae4cdbf4367f0446fadc42f2e981e55d66196e842239",
+      "publishedSha256": "fa126f498877e6eb8cd0ae4cdbf4367f0446fadc42f2e981e55d66196e842239",
+      "originalBytes": 2230,
+      "publishedBytes": 2230,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+      "originalSha256": "0a22cffb33ea28259d1d47a0142fb3b6e2cc4a9eeaff0282ecb40128f69f55fe",
+      "publishedSha256": "0a22cffb33ea28259d1d47a0142fb3b6e2cc4a9eeaff0282ecb40128f69f55fe",
+      "originalBytes": 75896,
+      "publishedBytes": 75896,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.OneShotAuthorization.Tests.cs",
+      "originalSha256": "11a312f4d4b8eb1c068d0ab3156c7407c3e449ceb4481dbd8bf364db6b9390d6",
+      "publishedSha256": "11a312f4d4b8eb1c068d0ab3156c7407c3e449ceb4481dbd8bf364db6b9390d6",
+      "originalBytes": 13958,
+      "publishedBytes": 13958,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.OneShotAuthorization.Tests.ps1",
+      "originalSha256": "00f59e234e310818e4abe45562ac31b0c8d0f23abc7dc1d1972b7d84fcdab1c6",
+      "publishedSha256": "00f59e234e310818e4abe45562ac31b0c8d0f23abc7dc1d1972b7d84fcdab1c6",
+      "originalBytes": 1073,
+      "publishedBytes": 1073,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.OneShotAuthorization.cs",
+      "originalSha256": "bdc144fba8344bc2415a10d1325bf5cd45d0bbb673f43ca78bce2c23d8a49d83",
+      "publishedSha256": "bdc144fba8344bc2415a10d1325bf5cd45d0bbb673f43ca78bce2c23d8a49d83",
+      "originalBytes": 8748,
+      "publishedBytes": 8748,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.ProtectedClosure.Tests.cs",
+      "originalSha256": "c866c0a3b97eea4d1e81fb60442d6f29d1621fd847225eb989f70b1632a164a0",
+      "publishedSha256": "c866c0a3b97eea4d1e81fb60442d6f29d1621fd847225eb989f70b1632a164a0",
+      "originalBytes": 9526,
+      "publishedBytes": 9526,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.RsaPss.cs",
+      "originalSha256": "20fcbb9a2170e59b2b1c2d51145db1a4473a127a9847a721de94d36116509243",
+      "publishedSha256": "20fcbb9a2170e59b2b1c2d51145db1a4473a127a9847a721de94d36116509243",
+      "originalBytes": 2208,
+      "publishedBytes": 2208,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.Startup.Desktop.Tests.ps1",
+      "originalSha256": "468f5af4c4dfc3873b6ff59b8b02a080c8f1888c6036c539fd5b3627fde81fb3",
+      "publishedSha256": "468f5af4c4dfc3873b6ff59b8b02a080c8f1888c6036c539fd5b3627fde81fb3",
+      "originalBytes": 1846,
+      "publishedBytes": 1846,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.Startup.Network.Tests.ps1",
+      "originalSha256": "f7dd2f61b79634cf2db98dbad539d2fe9b61844b681d8ed150dce15a1fc71d13",
+      "publishedSha256": "f7dd2f61b79634cf2db98dbad539d2fe9b61844b681d8ed150dce15a1fc71d13",
+      "originalBytes": 810,
+      "publishedBytes": 810,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.Startup.Output.Tests.ps1",
+      "originalSha256": "2c60e5686028a0bd8875984933a06a30d758edb8be03040ebbe5150cc6e0040c",
+      "publishedSha256": "2c60e5686028a0bd8875984933a06a30d758edb8be03040ebbe5150cc6e0040c",
+      "originalBytes": 1256,
+      "publishedBytes": 1256,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.Startup.Process.Tests.cs",
+      "originalSha256": "bf0bb37101bf2a461ed83fe55e0474bc26615dc10fa5014cae39992932716d3a",
+      "publishedSha256": "bf0bb37101bf2a461ed83fe55e0474bc26615dc10fa5014cae39992932716d3a",
+      "originalBytes": 2186,
+      "publishedBytes": 2186,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.Startup.Tests.cs",
+      "originalSha256": "b90e2951c648fb5d61362cfe098b110ec2eac3f4ce594979a4e27b942702256b",
+      "publishedSha256": "b90e2951c648fb5d61362cfe098b110ec2eac3f4ce594979a4e27b942702256b",
+      "originalBytes": 20237,
+      "publishedBytes": 20237,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.WindowsAccess.Tests.cs",
+      "originalSha256": "1882fe3b300920f7d169f4069e8e64c0394d95e8b9c16fed009edb963ca7a7aa",
+      "publishedSha256": "1882fe3b300920f7d169f4069e8e64c0394d95e8b9c16fed009edb963ca7a7aa",
+      "originalBytes": 3535,
+      "publishedBytes": 3535,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.M8.WindowsAccess.cs",
+      "originalSha256": "d15e32d2690175e87766e4ab23ea349cecabcf0f35b4526c70cec3be9998f38a",
+      "publishedSha256": "d15e32d2690175e87766e4ab23ea349cecabcf0f35b4526c70cec3be9998f38a",
+      "originalBytes": 4657,
+      "publishedBytes": 4657,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.Native.ps1",
+      "originalSha256": "88d8b06317779b8a02024d59ebdf8f50e177bbff0c59de760260f7652dd1a118",
+      "publishedSha256": "88d8b06317779b8a02024d59ebdf8f50e177bbff0c59de760260f7652dd1a118",
+      "originalBytes": 6799,
+      "publishedBytes": 6799,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/PhaseA.RequestChannel.cs",
+      "originalSha256": "e48192c6226a8d3bb8a688f5838e22fca1d284a778a898d3f7a628b05a679bbe",
+      "publishedSha256": "e48192c6226a8d3bb8a688f5838e22fca1d284a778a898d3f7a628b05a679bbe",
+      "originalBytes": 3625,
+      "publishedBytes": 3625,
+      "sanitized": false,
+      "formatPolicyOnly": false,
+      "originalPreservedLocally": true
+    },
+    {
+      "publishedPath": "scripts/t3-phase-a/.gitattributes",
+      "originalSha256": "7e940580b6357fdfdbc80007886582a34f567f839cdc4bf39281d77556c3dd6d",
+      "publishedSha256": "da601e2d10b2f999d5f63a3da8cbc071828c8b869ada3121cf9fbdef5e42e437",
+      "originalBytes": 9791,
+      "publishedBytes": 10648,
+      "sanitized": false,
+      "formatPolicyOnly": true,
+      "originalPreservedLocally": true,
+      "formatOnlyNormalization": "ROOT_MARKDOWN_CRLF_TO_LF; or source attribute metadata CRLF_TO_LF_AND_EXACT_BYTE_RULES"
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "schema": "t3.g08.closure.identities.v1",
+  "recordedUtc": "2026-12-21T01:48:18.830464+00:00",
+  "trench3": "CLOSED_PATH_B",
+  "g08": "OWNER_ACCEPTED",
+  "productionAuthority": "DENIED",
+  "productionActivation": "HOLD",
+  "protectedProfile": "DEFERRED_DISABLED_UNQUALIFIED",
+  "releasePublication": "NOT_AUTHORIZED",
+  "runtimeSourceChanged": false,
+  "preExistingNonignoredFilesPreserved": 987,
+  "metadataFilesUpdated": 12,
+  "newClosureAndSnapshotFilesExcludingThisManifest": 21,
+  "allNewFilesAreDocumentary": true,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 15589,
+      "sha256": "687898cde83f87f16f53a07eb812d44819ac6d00eeb4e7b277248ce4859e5d3f"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 2187,
+      "sha256": "d3108c7c7e430513d69ba1d10994facbb62df327223f58cedc25b029666259ae"
+    },
+    {
+      "path": "docs/t3/checkpoints/README.md",
+      "bytes": 3119,
+      "sha256": "f8ff970da4b5363ffdac5c3fc05005acc848d315057ddccacf1a8d636f104c3f"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/CONSOLIDATED-OWNER-DECISION-REGISTER.csv",
+      "bytes": 3134,
+      "sha256": "2ffe3f87abd25c46a7b2011f027c90ac65fdd24a0b944e1398f95daf2f83ceb9"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/G02-G09-DEPENDENCY-REGISTER.json",
+      "bytes": 4107,
+      "sha256": "54438414647e98447105302071470f465418dc5eb8e75f6477aa8109d910b3f4"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/OWNER-G08-ACCEPTANCE.txt",
+      "bytes": 1158,
+      "sha256": "864f465e16343eab6416e389c59d1d6eeb749da8009bdbe85a400dafb3c10a44"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/README.md",
+      "bytes": 2423,
+      "sha256": "c964c50f2d425971c55c81c77136f4e88b9e70df7ec74621868fbd8f1f84b3f3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-ACCEPTANCE-DOSSIER-PREPARATION.md",
+      "bytes": 857,
+      "sha256": "564b8128c868726c28d63b8a2e6c8ca7661ab109c607ccf855c27b01e0382dfd"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-ACCEPTANCE-DOSSIER.md",
+      "bytes": 7429,
+      "sha256": "8b33cc4d3b481bae98f490b0dbdd4ea5b5d2eadfacc184b756350d280bd9bec1"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-G08-ACCEPTANCE.json",
+      "bytes": 6569,
+      "sha256": "0d5941277a6a2ea45c73abe530f29af1bc3a61e84a5da9246e1eb3148412390c"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-G08-ACCEPTED-FOUNDATIONS.json",
+      "bytes": 194383,
+      "sha256": "19b604fd173a8a29c082e73195ab67f9aced68a64484ba90413f0a1da86007d3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-G08-CLOSURE-VERIFICATION.json",
+      "bytes": 100259,
+      "sha256": "9204eb435f21423d0631299693313a33808df657142aa9708a950ed6ea97acca"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-G08-CLOSURE.md",
+      "bytes": 4682,
+      "sha256": "109c44b848448b224a3e4ebd610d06f37f8e576dd557abda6d192a732afd4c7b"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-REQUIREMENT-DISPOSITION.csv",
+      "bytes": 46029,
+      "sha256": "4bcac5793f61894aeacfd58cef04f6a020124bff269c872e622b08074ba65dda"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "bytes": 152912,
+      "sha256": "cf316761166ae739da1e5fa2a22ab487016a5f41d7864a7af25b84964f4c19d9"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-REQUIREMENT-REVIEW.md",
+      "bytes": 12009,
+      "sha256": "cf7c7a69dac26c0edaae1f00d325daba784e73ba9f80cdc0cea4292f5ba7ec89"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-VERIFICATION.json",
+      "bytes": 19079,
+      "sha256": "99c61f6adbe09bf2230fbd6896e3084d8cdf73b494de80a99fed3471aebfcd47"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/TRENCH-4-HANDOFF.md",
+      "bytes": 4798,
+      "sha256": "e9c41275e08ce61dad33297ed46742ca9e3ac5cba878b7ecd287dfeb545a43b8"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/CHECKPOINT-README.md",
+      "bytes": 2933,
+      "sha256": "aa812ef445cd79bbd582d97c2c76f1d9dda6462a84ef204485216798fccf5350"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/CONSOLIDATED-OWNER-DECISION-REGISTER.csv",
+      "bytes": 1724,
+      "sha256": "f0427425e1f0c586050cb93b58daf60f753246018802902e07b02cb5a83d713b"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/G02-G09-DEPENDENCY-REGISTER.json",
+      "bytes": 2378,
+      "sha256": "87178880ceb6987cfacdcba3044effce952c4eb8772b8070bb69bc00386eaa81"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/M8-README.md",
+      "bytes": 2172,
+      "sha256": "0d393069cddaaec3d00d76ce7d1aec4c0033d49fdfa74a17c2b4b37e26c5527f"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/OWNER-PATH-B-SCOPE-DECISION.txt",
+      "bytes": 1938,
+      "sha256": "84ee6103e83a6367a849decf65a36d9bd6df5cbb7ea2a317e87bfce244e557b3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/PRODUCT-README.md",
+      "bytes": 15497,
+      "sha256": "a4ecfa1b5e4affdc78b448fde1732808ae861571a576901f136d98495144def8"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/PRODUCT-SECURITY.md",
+      "bytes": 2042,
+      "sha256": "2b1fb4cacd4588c70831762eac0bfc274bde153af694ef0e223211f27b4a36d8"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-ACCEPTANCE-DOSSIER-PREPARATION.md",
+      "bytes": 1258,
+      "sha256": "0ce791087e55e73e08255a8b1fb87bb31dc86457c2e4e42743218ce0fc4c749e"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-ACCEPTANCE-DOSSIER.md",
+      "bytes": 7544,
+      "sha256": "d0a5e045d65d7f7b678e49613574d3d0a6c926bf9c3546f68aff89c872fbbc19"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-DEPENDENCIES.md",
+      "bytes": 8592,
+      "sha256": "6ddc78de1dc93d7aa404f0fafa5e1328f82e62c48b6d8a7c8d314341a9bc897d"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-REQUIREMENT-DISPOSITION.csv",
+      "bytes": 43338,
+      "sha256": "1c84a725f6f3abf30577201f4264975f8d1fa4b92654c724bbcaac20f6aac615"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "bytes": 150133,
+      "sha256": "46d3eeb1a29042bdb453ca8b368313da14b1b742be078e35a2195feeaee912c2"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-REQUIREMENT-REVIEW.md",
+      "bytes": 11916,
+      "sha256": "9829f734001e48ee96eed668e9faef36fe494120b5846edaf4aff535f2b6e26f"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-VERIFICATION.json",
+      "bytes": 18667,
+      "sha256": "f9b2d0997af5597410a8cc3430a6f4925f5915c1dad71284c5a70715a9a9c8c4"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-SCOPE-AMENDMENT-PATH-B.md",
+      "bytes": 8963,
+      "sha256": "256544fefeea27b6e449ee123fef4f1f96dc5678e366cf76b8ef1f85b564c24d"
+    }
+  ],
+  "rawTaskEvidence": [
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\freeze-accepted.py",
+      "bytes": 4659,
+      "sha256": "7073406239e6849175a7700d40b415933d6095224fe149406ae918d94a6c7831"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\record-closure.py",
+      "bytes": 11433,
+      "sha256": "2d3cf9491a50b6f21e924bacc8698c99712e07d8af2eddf2d1a4a510ef353e20"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\validate-closure.py",
+      "bytes": 9667,
+      "sha256": "b83b642ab51f2dfb305b7baea8353e04c24007974c4ccba841f5a34243ea2321"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\finalize-closure.py",
+      "bytes": 4708,
+      "sha256": "df71ecd2d0829ed3166759c5d619829319da1b588f67fac4d8900320e4bb44aa"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\release-doc-tests.json",
+      "bytes": 6434,
+      "sha256": "fed58595b9dc7a23682065ce116f0fe0be83eff899132b9a41b052b1efe8a348"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\release-doc-tests-exit.txt",
+      "bytes": 3,
+      "sha256": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\release-doc-tests.stdout.txt",
+      "bytes": 198,
+      "sha256": "5a276a44eb4f37e0da7848a4ce71e51f17e66a38154c31c71339e08accbb9602"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\release-doc-tests.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\diff-check-output.txt",
+      "bytes": 2854,
+      "sha256": "d8ac9ea6f377b83aeea8424543c802cd7b775fd3254b4c51105740808bf92cb5"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\diff-check-exit.txt",
+      "bytes": 6,
+      "sha256": "9585fbece5c402088f2d6a2def7e60d1c7ffecc24b16d32d5823a064b008935b"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\git-status-before.txt",
+      "bytes": 12292,
+      "sha256": "96d136444ab39a2871ede172ca4302ee835ad26542f9c96ce375b50bbfb497d3"
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\g08-task-only.patch",
+      "bytes": 735617,
+      "sha256": "9052849b582b836b91ce8e62b29d954116c7b1fb4b6bc297ba31909fef638302"
+    }
+  ],
+  "archive": {
+    "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-g08-5274cd67\\accepted-trench3-preclosure.zip",
+    "bytes": 2883710,
+    "sha256": "d9edc5881cbf25aa5db1c7063c5cac344fdd54199b17d334bc79eaf4f3adbd0a",
+    "readbackVerified": true,
+    "independentDisasterBackup": false
+  },
+  "verificationExitCode": 0,
+  "verificationChecks": 1233,
+  "freshAffectedDocumentationTests": {
+    "passed": 16,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "diffCheckExitCode": 0,
+  "identityScope": "This manifest hashes current closure records and accepted snapshots; it does not hash itself. Original accepted foundations and all frozen binaries are separately bound by the unchanged foundation manifest and G08 receipt.",
+  "evidenceRetentionLimitation": "Raw command evidence and the same-disk preservation ZIP are in the recorded temporary directory; this is not independent backup. Accepted snapshots and foundation identities are also retained in the worktree.",
+  "_publication": {
+    "kind": "SANITIZED_DOCUMENTARY_COPY",
+    "originalSha256": "e7f61dfb80782d56a78f427b47e59e9559001bf436ded8ad7c4ed3b69e7e9842",
+    "lineage": "T3-GITHUB-PUBLICATION-LINEAGE.json",
+    "historicalHashesAndVerificationReferTo": "PRESERVED_LOCAL_ORIGINALS; not recomputed tests on sanitized copies"
+  }
+}

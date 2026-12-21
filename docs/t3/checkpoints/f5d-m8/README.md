@@ -1,4 +1,23 @@
-# M8 focused production contract review checkpoint
+# M8 Path B acceptance dossier
+
+Current scope: the owner's 2026-12-21
+[Path B amendment](T3-SCOPE-AMENDMENT-PATH-B.md). The
+[acceptance dossier](T3-ACCEPTANCE-DOSSIER.md) and
+[69-row disposition](T3-PATH-B-REQUIREMENT-DISPOSITION.json) distinguish retained
+local essentials from deferred protected production functionality. Production
+dispatch remains denied; the deferred profile remains unqualified. Existing M1–M7
+closures and all earlier engineering/adverse evidence are preserved. The earlier
+M8 scope-rationalisation reports are historical recommendations; this explicit
+owner decision now supplies the applicability amendment they required.
+
+The owner has [accepted and closed Trench 3 under G08](T3-G08-CLOSURE.md).
+The [accepted foundation freeze](T3-G08-ACCEPTED-FOUNDATIONS.json) and
+[Trench 4 handoff](TRENCH-4-HANDOFF.md) preserve that baseline; no release or
+protected production activation is granted. The following is the historical
+production-contract review checkpoint, retained as provenance rather than a
+current absence/approval claim.
+
+# Historical M8 focused production contract review checkpoint
 
 The owner resumed M8 and separately authorized these two concrete contract candidates for focused review before their trust implementation. M8-A independently closed the actual M7 corrections. The new machine-profile and production-evidence trust paths remain NOT_IMPLEMENTED/NOT_PROVISIONED and activation is held.
 

@@ -14,6 +14,19 @@ npm install ether-memories@0.7.0
 
 **Civilian-grade, local-first memory infrastructure for humans and AI systems.**
 
+The v0.8.0 development scope follows the owner's
+[Trench 3 Path B amendment](docs/t3/checkpoints/f5d-m8/T3-SCOPE-AMENDMENT-PATH-B.md):
+local memory persistence, retrieval and recovery. The protected Windows
+production-execution and additional high-assurance evidence profile is deferred
+and disabled; production dispatch remains denied. This development scope does
+not claim privileged worker isolation, independent signed security attestation
+or tamper/rollback-resistant recovery against a writer with equivalent rights.
+Existing local durability and compatibility guarantees remain unchanged. The
+owner has [accepted and closed Trench 3 within Path B](docs/t3/checkpoints/f5d-m8/T3-G08-CLOSURE.md).
+Release publication remains unauthorized under this decision; the published
+release remains v0.7.0. Historical native evidence below describes that frozen
+release, not qualification of the deferred M8 profile.
+
 Ether Memories has three foundations:
 
 1. **Memory Notes** — durable explicit facts, preferences, and project knowledge.

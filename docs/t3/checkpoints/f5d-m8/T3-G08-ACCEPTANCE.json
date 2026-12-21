@@ -1,0 +1,133 @@
+{
+  "schema": "t3.g08.acceptance.record.v1",
+  "documentaryNotRuntimeAuthority": true,
+  "ownerDecision": "FINAL_G08_ACCEPTANCE",
+  "decisionSource": "Current owner conversation; normalized transcription in OWNER-G08-ACCEPTANCE.txt",
+  "decisionRecordSha256": "864f465e16343eab6416e389c59d1d6eeb749da8009bdbe85a400dafb3c10a44",
+  "ownerDecisionDate": "2026-12-21",
+  "recordedUtc": "2026-12-20T23:56:00.519662+00:00",
+  "acceptance": "GRANTED_PATH_B_LOCAL_FIRST_SCOPE_ONLY",
+  "trench3": "CLOSED",
+  "m8": "CLOSED_WITHIN_AMENDED_LOCAL_SCOPE",
+  "scopeAmendment": "T3-SCOPE-AMENDMENT-PATH-B.md",
+  "acceptedDossier": {
+    "snapshot": "accepted-path-b/T3-ACCEPTANCE-DOSSIER.md",
+    "sha256": "d0a5e045d65d7f7b678e49613574d3d0a6c926bf9c3546f68aff89c872fbbc19"
+  },
+  "acceptedVerification": {
+    "snapshot": "accepted-path-b/T3-PATH-B-VERIFICATION.json",
+    "sha256": "f9b2d0997af5597410a8cc3430a6f4925f5915c1dad71284c5a70715a9a9c8c4"
+  },
+  "acceptedPacket": [
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/T3-SCOPE-AMENDMENT-PATH-B.md",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-SCOPE-AMENDMENT-PATH-B.md",
+      "bytes": 8963,
+      "sha256": "256544fefeea27b6e449ee123fef4f1f96dc5678e366cf76b8ef1f85b564c24d"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/T3-ACCEPTANCE-DOSSIER.md",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-ACCEPTANCE-DOSSIER.md",
+      "bytes": 7544,
+      "sha256": "d0a5e045d65d7f7b678e49613574d3d0a6c926bf9c3546f68aff89c872fbbc19"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-DEPENDENCIES.md",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-DEPENDENCIES.md",
+      "bytes": 8592,
+      "sha256": "6ddc78de1dc93d7aa404f0fafa5e1328f82e62c48b6d8a7c8d314341a9bc897d"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-REQUIREMENT-REVIEW.md",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-REQUIREMENT-REVIEW.md",
+      "bytes": 11916,
+      "sha256": "9829f734001e48ee96eed668e9faef36fe494120b5846edaf4aff535f2b6e26f"
+    },
+    {
+      "originalPath": "README.md",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/PRODUCT-README.md",
+      "bytes": 15497,
+      "sha256": "a4ecfa1b5e4affdc78b448fde1732808ae861571a576901f136d98495144def8"
+    },
+    {
+      "originalPath": "SECURITY.md",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/PRODUCT-SECURITY.md",
+      "bytes": 2042,
+      "sha256": "2b1fb4cacd4588c70831762eac0bfc274bde153af694ef0e223211f27b4a36d8"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/README.md",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/CHECKPOINT-README.md",
+      "bytes": 2933,
+      "sha256": "aa812ef445cd79bbd582d97c2c76f1d9dda6462a84ef204485216798fccf5350"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/README.md",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/M8-README.md",
+      "bytes": 2172,
+      "sha256": "0d393069cddaaec3d00d76ce7d1aec4c0033d49fdfa74a17c2b4b37e26c5527f"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/OWNER-PATH-B-SCOPE-DECISION.txt",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/OWNER-PATH-B-SCOPE-DECISION.txt",
+      "bytes": 1938,
+      "sha256": "84ee6103e83a6367a849decf65a36d9bd6df5cbb7ea2a317e87bfce244e557b3"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-REQUIREMENT-DISPOSITION.json",
+      "bytes": 150133,
+      "sha256": "46d3eeb1a29042bdb453ca8b368313da14b1b742be078e35a2195feeaee912c2"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-REQUIREMENT-DISPOSITION.csv",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-REQUIREMENT-DISPOSITION.csv",
+      "bytes": 43338,
+      "sha256": "1c84a725f6f3abf30577201f4264975f8d1fa4b92654c724bbcaac20f6aac615"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/T3-PATH-B-VERIFICATION.json",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-PATH-B-VERIFICATION.json",
+      "bytes": 18667,
+      "sha256": "f9b2d0997af5597410a8cc3430a6f4925f5915c1dad71284c5a70715a9a9c8c4"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/T3-ACCEPTANCE-DOSSIER-PREPARATION.md",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/T3-ACCEPTANCE-DOSSIER-PREPARATION.md",
+      "bytes": 1258,
+      "sha256": "0ce791087e55e73e08255a8b1fb87bb31dc86457c2e4e42743218ce0fc4c749e"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/G02-G09-DEPENDENCY-REGISTER.json",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/G02-G09-DEPENDENCY-REGISTER.json",
+      "bytes": 2378,
+      "sha256": "87178880ceb6987cfacdcba3044effce952c4eb8772b8070bb69bc00386eaa81"
+    },
+    {
+      "originalPath": "docs/t3/checkpoints/f5d-m8/CONSOLIDATED-OWNER-DECISION-REGISTER.csv",
+      "snapshotPath": "docs/t3/checkpoints/f5d-m8/accepted-path-b/CONSOLIDATED-OWNER-DECISION-REGISTER.csv",
+      "bytes": 1724,
+      "sha256": "f0427425e1f0c586050cb93b58daf60f753246018802902e07b02cb5a83d713b"
+    }
+  ],
+  "foundationManifest": {
+    "path": "T3-G08-ACCEPTED-FOUNDATIONS.json",
+    "sha256": "19b604fd173a8a29c082e73195ab67f9aced68a64484ba90413f0a1da86007d3"
+  },
+  "acceptedSource": {
+    "branch": "dev/v0.8.0-t3-m8-production-candidate",
+    "head": "4a995725b753d9258dd4783fab406c1719093d9d",
+    "dirtyWorktreeIncluded": true,
+    "nonignoredFiles": 987
+  },
+  "requirementDispositionAcceptance": "All69 amended dispositions accepted; deferred/non-applicable is not a native PASS.",
+  "productionAuthority": "DENIED",
+  "productionActivation": "HOLD",
+  "protectedProfile": "DEFERRED_DISABLED_UNQUALIFIED",
+  "g09ReleaseAuthorization": "NOT_AUTHORIZED",
+  "releasePublicationAuthorized": false,
+  "additionalWindowsQualificationAuthorized": false,
+  "trench4Authorization": "HANDOFF_PREPARATION_ONLY; detailed established migration contract required before implementation, not a new T3 blocker.",
+  "freezePolicy": "Do not reopen accepted T3 foundations without a demonstrated regression. Preserve completed engineering/M1–M7/historical evidence/frozen artifacts/deferred functionality.",
+  "noNewMilestoneOrScopeExpansion": true
+}
