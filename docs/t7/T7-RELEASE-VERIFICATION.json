@@ -101,5 +101,23 @@
   "historicalT6LocalFailureRetained": true,
   "productionProtectedExecutionAuthority": "DENIED",
   "protectedExecutionActivation": "HOLD",
-  "finalReceipt": "External RELEASE-RECEIPT.json will record actual PR/main/tag/publishing outcomes without self-referential commit metadata."
+  "finalReceipt": "External RELEASE-RECEIPT.json will record actual PR/main/tag/publishing outcomes without self-referential commit metadata.",
+  "exactCandidateCiCorrection": {
+    "firstCheckpoint": "e481e9cf40e3a4996c4869b3d344f0256b364f3d",
+    "run": 51082397101,
+    "observedJob": 157730686194,
+    "failed": 2,
+    "passed": 1318,
+    "skipped": 1,
+    "cause": "Two current-version tests retained 0.7.0 literals; actual library/context correctly reported0.8.0.",
+    "repair": "Update four current-release expectations in Core/retrieval tests to0.8.0; fixture versions and product source unchanged.",
+    "affectedSuites": {
+      "command": "npm test -- tests/ether-memories.test.ts tests/retrieval-v05.test.ts",
+      "exitCode": 0,
+      "passed": 44,
+      "failed": 0,
+      "logSha256": "1953b2ffbc0195da3f8fe6f5d8ec52dba3dcd1e5b4d208d30785e18219c987f5"
+    },
+    "packageBytesUnchanged": true
+  }
 }
