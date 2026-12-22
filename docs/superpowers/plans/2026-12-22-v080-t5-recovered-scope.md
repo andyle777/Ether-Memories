@@ -1,6 +1,6 @@
 # v0.8 Trench 5 Integrated Verification Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Verify the owner-approved retained-scope integration, security,
 failure/recovery, concurrency and performance gates using accepted T1–T4 work.
@@ -53,8 +53,8 @@ and [owner recovered-scope decision](../../t5/OWNER-RECOVERED-SCOPE.txt).
   historical pending records and all four frozen artifact hashes.
 - [x] Recover the scope through the current owner's explicit adoption of the
   October 27 roadmap wording; do not substitute older v0.7 T5.
-- [ ] Validate links, JSON, staged manifest, secret patterns and whitespace.
-- [ ] Commit/push only these documents to the existing development branch;
+- [x] Validate links, JSON, staged manifest, secret patterns and whitespace.
+- [x] Commit/push only these documents to the existing development branch;
   verify remote SHA and main preservation before T5 source/test work.
 
 ### Task 2: Add only uncovered public-API composition tests
@@ -69,23 +69,23 @@ Inspect/reuse `tests/snapshot-migration.test.ts`,
 No public signature change.
 **Produces:** Integration assertions for matrix rows 1–4, 6–7.
 
-- [ ] Copy supported original-producer expected snapshot into a fresh standalone
+- [x] Copy supported original-producer expected snapshot into a fresh standalone
   source, migrate with explicit recoverable option on Windows, and open through
   the normal public factory. Verify original IDs/provenance and unchanged source.
-- [ ] Exercise denied host summary/adaptive requests against actual migrated
+- [x] Exercise denied host summary/adaptive requests against actual migrated
   data using observable callbacks/proxies: zero host access; deterministic local
   result; no secret/error disclosure. Exercise explicit authorized minimal
   payload and captured immutable data separately.
-- [ ] Submit the same mutation ID concurrently through the existing facade:
+- [x] Submit the same mutation ID concurrently through the existing facade:
   one durable effect, coherent original retry, no extra transaction. Reopen,
   retry again, and verify original result plus captured data fidelity.
-- [ ] Exercise pending/failed host work alongside independent durable work;
+- [x] Exercise pending/failed host work alongside independent durable work;
   preserve per-request disclosure decisions and honest pending-host outcomes.
   Reuse existing timer and writer-exclusion tests instead of duplicating them.
-- [ ] Run `npx vitest run tests/t5-system-integration.test.ts` and the directly
+- [x] Run `npx vitest run tests/t5-system-integration.test.ts` and the directly
   affected routing/migration/concurrency suites. Record actual exits. If a
   defect appears, RED-to-GREEN repair only its proven cause.
-- [ ] Check Review Focus 1–4. Test success on existing implementation is valid
+- [x] Check Review Focus 1–4. Test success on existing implementation is valid
   new coverage, not a claim that a missing production feature was implemented.
 
 ### Task 3: Establish a reproducible performance/resource baseline
@@ -95,21 +95,21 @@ No public signature change.
 **Produces:** JSON measurements with environment, workload, observations, exact
 source/dependency identity and existing-bound assertions; no new runtime API.
 
-- [ ] Use a fixed-size synthetic Notes/Diary/graph snapshot, fresh absent
+- [x] Use a fixed-size synthetic Notes/Diary/graph snapshot, fresh absent
   destination and ordinary disposable NTFS fixture. Keep the source unchanged.
   Declare corpus size and encoded bytes before measuring.
-- [ ] Measure repeated deterministic local/denied routing, migration/open,
+- [x] Measure repeated deterministic local/denied routing, migration/open,
   concurrent mutation/retry and reopen using `performance.now()`. Declare
   warmup/sample counts; retain raw sample durations and median/range.
-- [ ] Record Node/platform/architecture/CPU and `process.memoryUsage()` at
+- [x] Record Node/platform/architecture/CPU and `process.memoryUsage()` at
   named boundaries, explicitly sampled rather than peak or per-request limits.
   Record any process maximum RSS only with its actual API semantics/units.
-- [ ] Assert only existing structural limits and behavior (bounded output,
+- [x] Assert only existing structural limits and behavior (bounded output,
   denied host calls, exactly-once retry, unchanged source and checked close).
   Do not introduce new time, heap or throughput acceptance thresholds.
-- [ ] Run twice in fresh disposable directories to establish reproducibility
+- [x] Run twice in fresh disposable directories to establish reproducibility
   of the recipe, not identical timings/UUIDs. Check Review Focus 5.
-- [ ] Test failure cleanup and ensure fixture deletion follows runtime close;
+- [x] Test failure cleanup and ensure fixture deletion follows runtime close;
   preserve evidence if completion/close cannot be established.
 
 ### Task 4: Final integrated verification and finite dossier
@@ -119,17 +119,17 @@ source/dependency identity and existing-bound assertions; no new runtime API.
 **Consumes:** New tests/measurements, unchanged source hashes, accepted T1–T4 CI.
 **Produces:** Actual nine-row results and precise remaining limitations.
 
-- [ ] Run `npm run verify:toolchain`, `npm run typecheck`, final `npm test`
+- [x] Run `npm run verify:toolchain`, `npm run typecheck`, final `npm test`
   and `npm run verify:workers`, then build and run the measurement recipe.
   Record commands/exits/counts and source/dependency identities.
-- [ ] Reuse run 50945986050's nine Windows cases for unchanged production
+- [x] Reuse run 50945986050's nine Windows cases for unchanged production
   recovery paths. Run a native probe only if a demonstrated relevant source
   change invalidates that evidence. No protected execution campaign.
-- [ ] Confirm all accepted runtime/public/package/format/fixture identities
+- [x] Confirm all accepted runtime/public/package/format/fixture identities
   remain unchanged unless an actual documented repair was necessary.
-- [ ] Record new test/measurement identities and reused evidence separately.
+- [x] Record new test/measurement identities and reused evidence separately.
   Complete the bounded nine-row matrix; retain genuine failures.
-- [ ] Produce a finite T5 recommendation, preserving T6 independent review,
+- [x] Produce a finite T5 recommendation, preserving T6 independent review,
   exact-candidate cross-platform verification, packed consumer and freeze;
   T7 final integration/release remain separate. Do not begin either automatically.
 
@@ -143,3 +143,7 @@ missing-input history remains valid as history, not a current blocker.
 
 Execution follows T4 closure synchronization. Checkbox completion requires
 observed work, not an anticipated passing result.
+
+## Observed execution result
+
+T4 closure synchronized at 7f632fa22ce66f7d9a52e082f2e9fd5df27a4006. T5 final full suite: 1,316 PASS, zero FAIL, one existing skip, 64 files. Five new composition/cleanup tests pass. Two deliberate leak controls passed the weak harness before repair and are rejected afterward; uncertain cleanup regression RED/GREEN observed. Two final measurement runs and injected-failure cleanup control pass. Production source and all 134 compiled files remain identical to accepted T4. See [verification results](../../t5/T5-VERIFICATION-RESULTS.json). No T6/T7 execution or release action.
