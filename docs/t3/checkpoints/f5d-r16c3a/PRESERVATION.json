@@ -1,0 +1,148 @@
+{
+  "baseline": "328b279231f1edf0f36646d53a1d48574b5591f1",
+  "oldTrackedFiles": 567,
+  "existingFileChanges": [],
+  "approvedInputs": {
+    "CLAIM-BODY-COMPATIBILITY-PROPOSAL.md": "07203DC7BC25C6E1AA460C06AE77A5D0A8B6CD1A945A6E326083A6D94B238001",
+    "RECEIPT-INTERFACE-DECISIONS.md": "1E8FAE4FB446451214C7EC65B9481FF9D72B9DA91F4BAA396807A69215248AE4"
+  },
+  "r9ArchiveSha256": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+  "runtimePinsCount": 26,
+  "runtimePins": [
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.deps.json",
+      "bytes": 439,
+      "sha256": "E59C0531A3596F5B478AEA28F149F9775DE5EBA55C0B0CA7772406BD0211BFB4"
+    },
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.dll",
+      "bytes": 42496,
+      "sha256": "5ACA8C2888518FE12FBF5474D6BFC6F3F25C74D5D727B3DFD1B12283D7189597"
+    },
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.exe",
+      "bytes": 162304,
+      "sha256": "8EF0B09D03A1D1C2EB9F11B29F7A24CE8CBD5396D8E2610BB9603FC829C3C7FB"
+    },
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.runtimeconfig.json",
+      "bytes": 270,
+      "sha256": "256DDA2706E1151BB95987B6B5BE610BF68D64E058285B19E7E958222FC90414"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/amd64/KernelTraceControl.dll",
+      "bytes": 266696,
+      "sha256": "98DE2F1DE4FB1711688C04E2CB0187BF8C47E627771E8F51329671F296BFC688"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/amd64/msdia140.dll",
+      "bytes": 1798584,
+      "sha256": "52B87B5CACBAD5A32362EF467693DD559F380B626AF310D3875B05CB5ED81A98"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/arm64/KernelTraceControl.dll",
+      "bytes": 258504,
+      "sha256": "45B6D97A6C64229976B71A0FE709617190267FD02147A5C7E1E4FB9B17FA2956"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/arm64/msdia140.dll",
+      "bytes": 3494800,
+      "sha256": "4C330AB3B24CF8D1ACA253014FDFBA33DC24198AA0D9B6C3A4EDE06486546C17"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Dia2Lib.dll",
+      "bytes": 59024,
+      "sha256": "6C4CAC68010FE032218EFE5E9FCF46EEF9F77BFAA5F3BD33F03C5FF77D5A8FAC"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.deps.json",
+      "bytes": 6937,
+      "sha256": "FA56CD29540EFF3C06B28F125164A0F135894E9205B57B38EE44ECA29C22AB7F"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.dll",
+      "bytes": 17920,
+      "sha256": "6783BA2AB4AAA9158E724846D7A3DF8BED3B5B9ED3D9B3E6DC1D57E4EFACDD0B"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.exe",
+      "bytes": 162304,
+      "sha256": "4EB560FE19E61271FC948F425AB03CE7A47178FABCABE50055662ED6ED2E122D"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.runtimeconfig.json",
+      "bytes": 270,
+      "sha256": "256DDA2706E1151BB95987B6B5BE610BF68D64E058285B19E7E958222FC90414"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Diagnostics.FastSerialization.dll",
+      "bytes": 76336,
+      "sha256": "83E89BAF0BBECCA8CFA194CFF13365F716849E22EFC374B669206F26998A019F"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Diagnostics.NETCore.Client.dll",
+      "bytes": 146368,
+      "sha256": "BAED2D25CA5BC53A3447C237D5572C92EAC1FD842807B3E72602A711749B1B22"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Diagnostics.Tracing.TraceEvent.dll",
+      "bytes": 3213360,
+      "sha256": "401E948DAC99D0F9756EF96D5A8B8E4736E19E9F82CE8CDD744495951E3A94BB"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+      "bytes": 43632,
+      "sha256": "9CCD830351AA28BC683D4F8D1CEFD9E724161F972D25BFB64EEE5BF55C48C5E3"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.dll",
+      "bytes": 81536,
+      "sha256": "2AA8182B5356A8CC5C35FC3641A87E814857D8D9BE399AC78F260343754D09E0"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Logging.Abstractions.dll",
+      "bytes": 62064,
+      "sha256": "D575C9D1543CA726CE14DBDFFD103E93EA527CD46BB28316DA1F4122DBC55D56"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Logging.dll",
+      "bytes": 44656,
+      "sha256": "183650081B551DFAD967A7CBF79946A229CB79458B8D04A12DB7C44B03BB9AB7"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Options.dll",
+      "bytes": 59008,
+      "sha256": "786112CB2F6646EF1170219A8C0BB813C9F14A6781E67C6266414F55A679565D"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Primitives.dll",
+      "bytes": 40048,
+      "sha256": "8CE9A85927EC7507B11FFE90080E7A811D51304A9E8B1DA20C350159BA403902"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/TraceReloggerLib.dll",
+      "bytes": 23216,
+      "sha256": "6830C0F1D3F3C17719181E73DD5CFA8CCBB3F3C575329D2120576545103467B5"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/x86/KernelTraceControl.dll",
+      "bytes": 185800,
+      "sha256": "7A4B8319F36304A7686576EA130A351818F73FABF90C511E243B957FDFA8CBB0"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/x86/KernelTraceControl.Win61.dll",
+      "bytes": 159952,
+      "sha256": "B7A83F51EAE2824E9259FFE567F0FB42177D7B02674BE760EB88DF270459D8BF"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/x86/msdia140.dll",
+      "bytes": 1503152,
+      "sha256": "6D05DD14282DCB59B9D347F8ED0C81BF2CB46A43A17295F8352F3E213F8844C2"
+    }
+  ],
+  "FIX006Reference": "d3b837fc75754c388586b4f922fab2af6b679223",
+  "originalRaceModel": "RED_SIMULATED_CAPACITY_OVERSUBSCRIBED_129_PRESERVED_NOT_RERUN",
+  "legacy500msRegression": "RED_PRESERVED",
+  "LateAckRootCause": "INSUFFICIENT_EVIDENCE",
+  "timingThresholds": "UNCHANGED; no complete timing campaign repeated"
+}

@@ -1,0 +1,70 @@
+{
+  "purpose": "Source compatibility/reference identity; no FIX006 implementation or fresh execution inferred",
+  "inputs": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "revision": "328b279231f1edf0f36646d53a1d48574b5591f1",
+      "sha256": "7D6B6BEE44ABDBD0982DCFD841C9A70311E52982EF113C178BA5405015AE2D67"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs",
+      "revision": "328b279231f1edf0f36646d53a1d48574b5591f1",
+      "sha256": "27300FC883351CE09B46AB40A3E13AB4BC7CC5EE3609E729DA65674182704619"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+      "revision": "328b279231f1edf0f36646d53a1d48574b5591f1",
+      "sha256": "AA9633A4B23653F4978E970E42E89AEA8F2A97D3ACA4EE63EDA946254465B65B"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r15/ADOPTED-OPERATION-EVIDENCE-MAP.csv",
+      "revision": "328b279231f1edf0f36646d53a1d48574b5591f1",
+      "sha256": "DB9905C9503FF927752E94C5D784A936C151DD26809F86C69A11C6727F578498"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+      "revision": "328b279231f1edf0f36646d53a1d48574b5591f1",
+      "sha256": "71B9839D224F85744CFB563B8FF0FABA370439DE1B410F991C11C551C5FB1F44"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/RECEIPT-INTERFACE-DECISIONS.md",
+      "revision": "328b279231f1edf0f36646d53a1d48574b5591f1",
+      "sha256": "1E8FAE4FB446451214C7EC65B9481FF9D72B9DA91F4BAA396807A69215248AE4"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/CLAIM-BODY-COMPATIBILITY-PROPOSAL.md",
+      "revision": "328b279231f1edf0f36646d53a1d48574b5591f1",
+      "sha256": "07203DC7BC25C6E1AA460C06AE77A5D0A8B6CD1A945A6E326083A6D94B238001"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "42F29526681534DBA5C764BBC22B2C60D7777F840F3E577CBAB0CC808535EA12"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "282BFCC73497B58E0208649616239BFD48914BB86DC95AC7CB8A3CDC466C28A0"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "238263C767C30EFB5B6EC1DA93E8D484BC6ED608AA72428E1F27F05D6FC445C6"
+    },
+    {
+      "path": "scripts/t3-phase-a/Invoke-PhaseA.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "A86B92EE87CF8CA546E7BC3F5B6423142B832B34683BF6ECBD00E53F38F278A8"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.Tests.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "068AA38BB3106F33B04C4FD0E926581BAEABAF13BE95DC547D18065269C7A314"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "3483E339483B5E6DAE34BB6DB1DD0E6FF89E0A19D3FFCBDBF40401FB09466160"
+    }
+  ]
+}

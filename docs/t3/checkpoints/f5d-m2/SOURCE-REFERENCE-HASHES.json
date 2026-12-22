@@ -1,0 +1,102 @@
+{
+  "baseline": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+  "unchangedInputs": [
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/FINITE-INTEGRATION-SEQUENCE.md",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "D54540880EAC91A52D756A3D4E9D355FCA1B87E1B7C34175E0609CE955943DD3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/PROPOSED-NEXT-INTEGRATION-SCOPE.json",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "525F3F44FD63CEE4969D728439431A099B150DF73658354905629B31E872B8D3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "71B9839D224F85744CFB563B8FF0FABA370439DE1B410F991C11C551C5FB1F44"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/SHA256-MANIFEST.json",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "A31625A5DE22879F25237BC9E3A3A68E5B6B34C6D990B3EB9EC9DE2447615FC1"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/RESOURCE-RECOMMENDATIONS-M3-M5.md",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "905BAAB436810D980D11868B16F5B0E6131875A1F45346FFA9F3375BEB4A959E"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "B21B6B796D8611A1139D0FBCFCC8D0522CEC23A706DEAE51F52E11B05B017FF0"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReleaseSupervision.ps1",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "39D37573B57FB31A11352E5D4E9493675A7C64AA2DCF5F36F22D6A14BACA8224"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "7D6B6BEE44ABDBD0982DCFD841C9A70311E52982EF113C178BA5405015AE2D67"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "3E8C60C5DA4C27C6C15072EEF7314526B45CCB8741F9C89B3D102A21F6B25DA8"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "27300FC883351CE09B46AB40A3E13AB4BC7CC5EE3609E729DA65674182704619"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.TransportProtocol.cs",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "855385B23E27039B017C74C3073BB4E1D7AEA5151036BBCD1E73E6E8B37F6B41"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.IndependentControl.cs",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "5E58E1C92B8CD9CD5B2EF6E78FF8C278E5A7873886A29E6273912A4185626D20"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "AA9633A4B23653F4978E970E42E89AEA8F2A97D3ACA4EE63EDA946254465B65B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+      "revision": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+      "sha256": "D1CBC3615A6463358DD7B3A3017188AD78CBF7551A54116AB40F2BEFC671E42B"
+    }
+  ],
+  "minimalM1Extension": {
+    "path": "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+    "baselineSha256": "A86596EAFC0EC8AB5DD68E781D66427A8061E019A3A2D078217F44E9E342D3BE",
+    "currentSha256": "0BF3E1AB931545DF87CCCB2478D42A4157DF785EAC175A95D6F93624212CC33E",
+    "scope": "Two optional partial hooks and call sites; original M1-IR-01 guard retained"
+  },
+  "FIX006": {
+    "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+    "readOnlyPaths": [
+      {
+        "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
+        "sha256": "42F29526681534DBA5C764BBC22B2C60D7777F840F3E577CBAB0CC808535EA12"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
+        "sha256": "282BFCC73497B58E0208649616239BFD48914BB86DC95AC7CB8A3CDC466C28A0"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+        "sha256": "238263C767C30EFB5B6EC1DA93E8D484BC6ED608AA72428E1F27F05D6FC445C6"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
+        "sha256": "3483E339483B5E6DAE34BB6DB1DD0E6FF89E0A19D3FFCBDBF40401FB09466160"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+# Resource observations and outstanding PS decisions
+
+The owner provisionally accepts1,048,576 **encoded bytes per receipt**, not aggregate production memory. New parser rejects input beyond that bound before cloning/UTF-8 decoding. Tree/reader/writer structural caps are16 depth,4096 value nodes,32 object members and8 array elements; the fixed schemas fit far below these bounds. No coordinator/producer pool or count limit is changed. A malformed/oversized receipt returns no successful record and is never truncated into one.
+
+## Actual isolated observations
+
+Windows test process:64-bit, CLR4.0.30319.42000, OS version10.0.26300.0. These identify the development measurement environment, not an approved production host. Three allocation trials per profile used AppDomain.MonitoringTotalAllocatedMemorySize deltas. That CLR counter reports allocation blocks: zero delta is not proof of zero allocation. Managed retained costs are GC.GetTotalMemory measurements after full collection while128 parsed receipt objects remain held; the container is a plain offline list, not a production coordinator or approved pool. Working-set/private-byte peaks include test/runtime overhead and are not a production capacity guarantee. Every measured value is retained in RESOURCE-OBSERVATIONS.json.
+
+| Profile | Encoded bytes | Parsed value nodes | Parse allocated bytes/trial | Serialize allocated bytes/trial | Defensive copy allocated bytes/trial |128 retained managed heap delta |
+|---|---:|---:|---:|---:|---:|---:|
+| fixture-small | 7,982 | 334 | 253,632..261,824 | 90,160..98,352 | 8,192..8,192 | 7,717,952 |
+| acquisition-complete | 5,733 | 292 | 208,176..216,368 | 73,776..81,968 | 0..8,192 | 6,149,160 |
+| fixture-near-limit | 968,150 | 334 | 20,627,768..20,635,960 | 14,700,472..14,706,928 | 968,176..968,176 | 376,422,464 |
+
+The near-limit fixture contains11 actually constructed in-memory65,536-byte relative security descriptors, with3,274 ACEs each, preserved as canonical base64. No operating-system permission is read/changed to construct this untrusted test data. Its968,150-byte encoding exercises a truthful large record rather than padding or truncation. Parsed text, immutable node values, descriptor validation, canonical re-encoding, bounded output buffers and defensive snapshots make allocation substantially greater than wire size. The largest observed parse allocation is about20.6MB;128 retained near-limit objects add about376.4MB of managed heap. Peak process working set in this final campaign was747,671,552 bytes. These results make aggregate approval an explicit blocker, not an inferred benefit of a1MiB cap.
+
+Oversize input1,048,577 bytes is preallocated outside the measured operation. Three individual rejections report0 counter-delta bytes at its block granularity; a batch of1000 reports417,792 bytes total, consistent with exception overhead rather than payload copies. Source-order/negative tests establish the pre-clone guard; a zero counter sample alone does not. Constructor bounds and immutable copies are tested separately. Resource runs are not a reporting-lateness or native acceptance campaign; no approved timing threshold changes.
+
+## Bounded costs and decisions still required
+
+- Parse temporarily retains an input snapshot, decoded text, value strings/tree, decoded/validated SD structures, canonical re-encoding buffers and the immutable result snapshot. Getter calls clone canonical bytes. These are measured costs, not a claim that encoded size equals live heap. Serialization grows a bounded buffer up to1MiB and returns an exact copy; no global cache, unbounded producer registry or persistence service is introduced.
+- Accepted record shapes have small fixed object/array counts; malicious wide/deep inputs reject structurally. SD decoding is bounded by canonical base64 length/raw limit, but managed ACL validation itself allocates additional bounded objects. Retention/disposal and concurrent parse/copy policy still need PS approval under representative native load.
+- Existing coordinator active32, seen128 and completed-plus-pending128 limits remain unchanged. They count entries, not heap or bytes; fixture-manager retention may be additional. The128-record experiments do not approve retaining128 maximum receipts, two receipts per attempt, or concurrent32 parses. Do not multiply a raw byte cap into a production memory promise.
+- PS must separately decide aggregate retained-byte/heap budget, admission-time reservation of byte capacity, maximum in-flight parsing/copy concurrency, fixture/acquisition sharing and lifetime, recovery retention, peak-headroom/error behavior and whether a source-supported copy optimization is needed. No cap is silently increased, no record is silently dropped/truncated and no old count/replay/consumption rule changes.
+- WA/IA/PS, exact actual host/principals/authority/worker and authorized native resource validation remain separate. No actual production configuration value is assigned. If measured native cost is unacceptable, return an evidence-supported bounded change proposal for separate approval; do not weaken receipt truth, observations, coordinator limits or acceptance requirements.
+
+Aggregate production memory approval: **PENDING_PS**. Provisional individual encoded maximum: **1,048,576 bytes**. Authentic producer, original coordinator/launcher/verifier bridge and production context issuer: **NOT_IMPLEMENTED**.

@@ -1,0 +1,179 @@
+{
+  "baseline": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+  "disposition": "M1_AUTHORITY_ADMISSION_PRELAUNCH_VERIFIED_OFFLINE",
+  "focused": {
+    "groups": 13,
+    "assertions": 145,
+    "failed": 0,
+    "exactFinalLog": "15-exact-final-focused.log",
+    "independentReview": "Static/source and raw-evidence review, no independent suite execution"
+  },
+  "crossProcess": {
+    "claims": 1,
+    "workerOperationLaunches": 0,
+    "raceStatuses": [
+      "ATTEMPT_CONSUMED",
+      "ATTEMPT_CONSUMED",
+      "CONSUMED_OFFLINE_PRELAUNCH_ONLY",
+      "ATTEMPT_CONSUMED",
+      "ATTEMPT_CONSUMED",
+      "ATTEMPT_CONSUMED",
+      "ATTEMPT_CONSUMED",
+      "ATTEMPT_CONSUMED"
+    ],
+    "classification": "OFFLINE_REAL_NTFS_CROSS_PROCESS_ONLY",
+    "restartReplay": "ATTEMPT_CONSUMED",
+    "claimBytesUnchanged": true,
+    "successfulConsumptions": 1,
+    "children": 8,
+    "restoration": "ATTEMPT_CONSUMED",
+    "productionAuthorization": false,
+    "substitution": "INSTALLATION_IDENTITY_MISMATCH_BEFORE_ANOTHER_CLAIM"
+  },
+  "filesystem": [
+    {
+      "fault": "authority-hardlink",
+      "claims": 0,
+      "permissionsChanged": false,
+      "status": "AUTHORITY_OBJECT_INVALID"
+    },
+    {
+      "fault": "store-junction",
+      "claims": 0,
+      "permissionsChanged": false,
+      "status": "AUTHORITY_OBJECT_INVALID"
+    },
+    {
+      "fault": "authority-ancestor-junction",
+      "claims": 0,
+      "permissionsChanged": false,
+      "status": "AUTHORITY_OBJECT_INVALID"
+    },
+    {
+      "fault": "store-replaced",
+      "claims": 0,
+      "permissionsChanged": false,
+      "status": "AUTHORITY_INVALID"
+    }
+  ],
+  "ioFailureScope": "Actual disposable files through real completion helper with test-only wrappers: partial7-byte write, flush/read exception, readback mismatch; no hardware/kernel flush/power-loss certification",
+  "deadlineScope": "Actual authority acquired; deterministic test-owned publication contention; existing independent deadline expires, active ownership retained until exit, no late binding/claim",
+  "compatibility": {
+    "namespace": "Exact historical I/E/T digest/name; no run in key",
+    "claimBody": "Accepted exact nine-field codec; existing legacy/new/empty/partial/oversized bytes remain consumed and unchanged",
+    "existingGuards": "PASS production release/native-factory denial; operation launch count0",
+    "combinedCompilation": "All canonical product sources plus M1 compile; zero new exported M1 types",
+    "allExistingFiles": "603 unchanged; previous component/timing campaigns reused, not relabeled as fresh"
+  },
+  "parseAndProject": {
+    "powershellFiles": 171,
+    "parseFailures": 0,
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "localProjectTestExit": 0,
+    "localProjectFilesPassed": 61,
+    "localProjectTestsPassed": 1260,
+    "localProjectTestsSkipped": 1,
+    "localDurationSeconds": 417.48,
+    "notice": "npm update availability notice only; no update or repinning performed",
+    "standardCI": "PENDING_POST_PUSH; exact final run/head/four jobs recorded externally"
+  },
+  "sourceArtifacts": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+      "bytes": 14174,
+      "sha256": "D1CBC3615A6463358DD7B3A3017188AD78CBF7551A54116AB40F2BEFC671E42B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+      "bytes": 11582,
+      "sha256": "A86596EAFC0EC8AB5DD68E781D66427A8061E019A3A2D078217F44E9E342D3BE"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1.Tests.cs",
+      "bytes": 15986,
+      "sha256": "DA5227285EEA529C9C1C122D64CE296557D3BE8F83DFE7B3DE5E496E139E0877"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1.Tests.ps1",
+      "bytes": 1144,
+      "sha256": "C8C898ECE95ADC3C0B10FB76D09AAE747DCA41C785910E2BFE06C35B09C6B578"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1.CrossProcess.Tests.ps1",
+      "bytes": 4634,
+      "sha256": "9F422CB8EBF5B778D76A2DA6042D1F34798068719FE8A130D42A45775BFE2431"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1.Filesystem.Tests.ps1",
+      "bytes": 2201,
+      "sha256": "D09EC2DFF60CE84B5BE08D27ACD88930F33845CADFE2405EA69A84E730A35A11"
+    }
+  ],
+  "failureHistory": [
+    {
+      "evidence": "01-missing-components-red.log",
+      "kind": "EXPECTED_RED",
+      "result": "Two approved M1 components absent before implementation."
+    },
+    {
+      "evidence": "02-first-implementation.log;03-chain-probe.log",
+      "kind": "SANDBOX_DENIAL_PRESERVED",
+      "result": "READ_CONTROL denied on home ancestor; loader denied. Authorized outside-sandbox fixtures passed without weakening checks/permissions."
+    },
+    {
+      "evidence": "06-cross-process.log;07-cross-process-reproduction.log",
+      "kind": "TEST_HARNESS_REPAIR",
+      "result": "First outer logger stopped on stderr and left06 empty; complete07 reproduced dot-sourced typed Child switch colliding with foreach hashtable. Invoked loader in separate script scope."
+    },
+    {
+      "evidence": "08-wrong-manager-red.log",
+      "kind": "DEMONSTRATED_P1_SOURCE_DEFECT_REPAIRED",
+      "result": "Foreign empty controller could reconcile/close original lease. Added original registered manager/session/worker and exact retainedWorker guard; failed bind removes unusable reservation. RED11pass1fail125; GREEN12/129; exact final13/145."
+    },
+    {
+      "evidence": "09-cross-process-repair.log;cross-process-03",
+      "kind": "TEST_HARNESS_EXIT_ACCOUNTING_REPAIR",
+      "result": "Parent rejected a completed child despite one-consume/seven-denial stdout and empty stderr; original child exit value was not captured. Retained process handle and waited output completion; strict zero/non-null checks retained. Final complete race/restart04 passed. No demonstrated consumption-source defect inferred."
+    },
+    {
+      "evidence": "project-test.log",
+      "kind": "SANDBOX_PROJECT_STARTUP_FAILURE",
+      "result": "esbuild denied directory/config access before tests. Authorized outside-sandbox full suite passed61 files/1260 tests;1 skipped."
+    }
+  ],
+  "patchReplay": {
+    "baseline": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+    "patch": "docs/t3/checkpoints/lineage/M1-authority-admission-prelaunch-source-tests.patch",
+    "sha256": "F06958E3BB5EE0D2B9AFAE429B1FA154F8E104D0FE0E84D18D61404D06C94820",
+    "paths": [
+      "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+      "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+      "scripts/t3-phase-a/PhaseA.M1.Tests.cs",
+      "scripts/t3-phase-a/PhaseA.M1.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M1.CrossProcess.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M1.Filesystem.Tests.ps1"
+    ],
+    "replayedFiles": 6,
+    "byteExact": true
+  },
+  "authenticProductionAuthorityVerified": false,
+  "finalContextIssued": false,
+  "canDispatch": false,
+  "rawEvidence": "PRIVATE_LOCAL_ONLY; original temporary claim fixtures preserved",
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "AUTHENTIC_RECEIPT_PRODUCERS": "NOT_IMPLEMENTED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

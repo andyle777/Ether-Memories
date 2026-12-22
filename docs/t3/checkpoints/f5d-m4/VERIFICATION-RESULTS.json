@@ -1,0 +1,304 @@
+{
+  "baseline": "b5108ba2621ffc29aa676545584b0999f6957f42",
+  "disposition": "M4_FIXTURE_ASSOCIATION_VERIFIED_OFFLINE",
+  "focused": {
+    "groups": 31,
+    "assertions": 333,
+    "failed": 0,
+    "exactSourceLog": "16-extended-focus.log",
+    "positiveScenarios": 15,
+    "fixedOperations": 5
+  },
+  "controlledFaults": {
+    "cases": 5,
+    "failed": 0,
+    "evidence": "14-faults-repaired.log;faults-02/FAULT-RESULTS.json",
+    "classification": "Checked copied-source substitutions with actual disposable filesystem IO; original source unchanged",
+    "casesCovered": [
+      "Partial preflight3 returned bytes/no digest/no operation",
+      "Partial later verification cannot replace original Read",
+      "IOException injected before actual directory Dispose; retained actual handle later disposed",
+      "Actual byte written with unknown completed write count; subsequent verification cannot create frame",
+      "Pending actual follow-up read retains directory lifetime and original-owner cleanup"
+    ]
+  },
+  "actualFilesystem": {
+    "junction": "PASS actual unprivileged same-fixture junction rejection; target bytes preserved; original directory restored before cleanup",
+    "hardlink": "PASS actual disposable hardlink rejected before core, alias removed by test owner before cleanup",
+    "rootSubstitution": "PASS copied creation time does not bypass actual factory identity; replacement root not deleted",
+    "seedSubstitution": "PASS original seed ID mismatch rejects; original file restored before cleanup"
+  },
+  "loader": {
+    "freshProcessCases": 9,
+    "failed": 0,
+    "selectedTypes": 38,
+    "productSources": 22,
+    "newPublicM4Types": 0,
+    "exactStandaloneCompileAndStrictLoader": "PASS"
+  },
+  "existingRegressions": [
+    {
+      "name": "core",
+      "exitCode": 0,
+      "log": "core.log"
+    },
+    {
+      "name": "v2",
+      "exitCode": 0,
+      "log": "v2.log"
+    },
+    {
+      "name": "v1",
+      "exitCode": 0,
+      "log": "v1.log"
+    },
+    {
+      "name": "adapter",
+      "exitCode": 0,
+      "log": "adapter.log"
+    },
+    {
+      "name": "adapter-faults",
+      "exitCode": 0,
+      "log": "adapter-faults.log"
+    },
+    {
+      "name": "authority-context",
+      "exitCode": 0,
+      "log": "authority-context.log"
+    },
+    {
+      "name": "claim",
+      "exitCode": 0,
+      "log": "claim.log"
+    },
+    {
+      "name": "receipt",
+      "exitCode": 0,
+      "log": "receipt.log"
+    },
+    {
+      "name": "M1-standalone",
+      "exitCode": 0,
+      "log": "M1-standalone.log"
+    },
+    {
+      "name": "M1-in-M3",
+      "exitCode": 0,
+      "log": "M1-in-M3.log"
+    },
+    {
+      "name": "M2-standalone",
+      "exitCode": 0,
+      "log": "M2-standalone.log"
+    },
+    {
+      "name": "M2-in-M3",
+      "exitCode": 0,
+      "log": "M2-in-M3.log"
+    },
+    {
+      "name": "ownership",
+      "exitCode": 0,
+      "log": "ownership.log"
+    },
+    {
+      "name": "M2-faults",
+      "exitCode": 0,
+      "log": "M2-faults.log"
+    },
+    {
+      "name": "M1-in-M4",
+      "exitCode": 0,
+      "log": "M1-in-M4.log"
+    },
+    {
+      "name": "M2-in-M4",
+      "exitCode": 0,
+      "log": "M2-in-M4.log"
+    },
+    {
+      "name": "M3-standalone",
+      "exitCode": 0,
+      "log": "M3-standalone.log"
+    },
+    {
+      "name": "M3-in-M4",
+      "exitCode": 0,
+      "log": "M3-in-M4.log"
+    },
+    {
+      "name": "canonical",
+      "exitCode": 0,
+      "log": "canonical.log"
+    },
+    {
+      "name": "release-denial",
+      "exitCode": 0,
+      "log": "release-denial.log"
+    }
+  ],
+  "parseAndProject": {
+    "powershellFiles": 184,
+    "parseFailures": 0,
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "projectTestExit": 0,
+    "filesPassed": 61,
+    "testsPassed": 1260,
+    "testsSkipped": 1,
+    "durationSeconds": 376.15,
+    "standardCI": "PENDING_POST_PUSH_EXACT_HEAD_AND_FOUR_JOBS_PRIVATE_DELIVERY_RECEIPT"
+  },
+  "evidenceClasses": {
+    "actual": "Disposable NTFS handle/file-ID/security/verification-read observations, held directory leases, fixed worker IO and original envelope reference associations",
+    "untrusted": "Supplied complete/partial/failed receipt records and their hashes/clocks; byte consistency is not authentic producer/authorization",
+    "simulated": "M3 process/actor/token/Job/endpoint states; no native containment or process proof"
+  },
+  "assuranceLimits": [
+    "Read handles close before original fixed operation; actual directory leases and pre-op facts do not provide handle-bound native original-operation provenance or race-free hostile filesystem protection.",
+    "File IDs are scoped/lifetime observations, not independent authority. Path-based core cleanup remains scoped to owned disposable fixtures.",
+    "SafeHandle.Dispose return/IsClosed are managed disposal observations, not independent native CloseHandle error detection; injected close failure occurs before Dispose.",
+    "M4 does not issue authentic production receipts/context, authorization or final security verdict; F01/F02 and relied-upon F03/F04/D05 remain separate."
+  ],
+  "failureHistory": [
+    {
+      "evidence": "01-missing-components-red.log;02-tests-before-implementation.log",
+      "classification": "EXPECTED_RED",
+      "result": "M4 source components absent before implementation."
+    },
+    {
+      "evidence": "03-first-focus.log",
+      "classification": "SANDBOX_INSPECTION_DENIAL",
+      "result": "M1 READ_CONTROL ancestor check denied; outside-sandbox disposable runs preserve checks and permissions."
+    },
+    {
+      "evidence": "05-partial-directory-red.log",
+      "classification": "DEMONSTRATED_PARTIAL_OBSERVATION_DEFECT_REPAIRED",
+      "result": "Later failed child-directory open erased already-acquired root metadata. Capture retains root/control directory facts and unknown file states.09 GREEN; full31/333 PASS."
+    },
+    {
+      "evidence": "06-missing-accounting-red.log",
+      "classification": "DEMONSTRATED_FAILED_ATTACHMENT_CHARGE_DEFECT_REPAIRED",
+      "result": "Rejected supplied receipt retained factory evidence without the M4 origin reservation. Charge existing original ticket before receipt eligibility checks.10 GREEN."
+    },
+    {
+      "evidence": "07-capacity-observation-red.log",
+      "classification": "DEMONSTRATED_FAILURE_RECORD_DEFECT_REPAIRED",
+      "result": "Snapshot reservation failure threw before producing an explicit failed preflight record. Preserve empty/unknown partial snapshot with exact capacity failure.11 GREEN."
+    },
+    {
+      "evidence": "13-faults-first.log;faults-01",
+      "classification": "TEST_HELPER_ACCESSIBILITY_REPAIRED",
+      "result": "Public test-only DisposeFault method exposed internal M1Opened parameter and failed C# compilation. Method is internal within copied test assembly;14 all5 cases pass. No product assertion weakened."
+    },
+    {
+      "evidence": "17-resource-observations.log",
+      "classification": "PRIVATE_OBSERVER_TYPE_LOOKUP_REPAIRED",
+      "result": "PowerShell could not resolve an assembly-internal enum by public type literal. Reflect exact loaded enum types instead;19 three actual measured trials pass. No product/source/budget change."
+    },
+    {
+      "evidence": "targeted-cases.ps1;targeted logs",
+      "classification": "PRIVATE_LOGGING_SCOPE_REPAIR",
+      "result": "Dot-sourced LoadOnly wrapper reset its caller EvidenceDirectory parameter, so early targeted raw folders were not written; textual RED/GREEN logs remain. Invoking wrapper in separate script scope fixes it; complete final focused/fault/filesystem raw records are present."
+    }
+  ],
+  "sourceArtifacts": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "bytes": 18585,
+      "sha256": "7301F334072992C8FF428990AE41AA690DEF65717AAB27FDACE83CAD5FB7A269"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "bytes": 6087,
+      "sha256": "0D90F57B3D22076F75F24F19AE319D11A6AE687E13F2B8AF4D7A9A63055ED2F3"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs",
+      "bytes": 17488,
+      "sha256": "8D404B32C015ED9A42CA5CB4592434392EE2BB5C02B7DD0D783BD42BC631678B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.CoreOrigin.cs",
+      "bytes": 10257,
+      "sha256": "B75CA5D4B6927E02A0B2B12398EF9E5E3106CAFF22C44003449D7157CF154F67"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs",
+      "bytes": 12233,
+      "sha256": "54312D23FB40B6D40886C8E4613085EBFD88E489CB649AA72E4F96394187DD78"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.OfflineLoader.ps1",
+      "bytes": 5204,
+      "sha256": "E3513E38F6D629E949141213FB034DF9D4D962EBAD588F1FBCD0BD16C8AD0D56"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Tests.cs",
+      "bytes": 26217,
+      "sha256": "7731B29DF89212C5173EA05D399DA80A5F9609837E66707E5BEC0D88C2247614"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Tests.ps1",
+      "bytes": 1217,
+      "sha256": "0833BFADBDF5AFCA90D570AAD2EB8745D909EF466F3CF097D3B4B37FF22ABC7C"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Loader.Tests.ps1",
+      "bytes": 4473,
+      "sha256": "07BFA3905325A23188BBEE7780FB5FB3F95C024DEA805FE1A2324DFC6044629C"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Faults.Tests.ps1",
+      "bytes": 4125,
+      "sha256": "46E9AAADDE9685FA1692239DF70C0B743F0061C431F45B8497D38FBA9ED62A43"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.Filesystem.Tests.ps1",
+      "bytes": 965,
+      "sha256": "8EF231C535CD98B6665C94ABC960937F6F73F3BCA6C8E54258B8AE4C5652AB2B"
+    }
+  ],
+  "patchReplay": {
+    "baseline": "b5108ba2621ffc29aa676545584b0999f6957f42",
+    "patch": "docs/t3/checkpoints/lineage/M4-fixture-association-source-tests.patch",
+    "sha256": "752735B54E31912EAEC52301A352B031C6B7B1202C50A7D60F557744DE86F84D",
+    "paths": [
+      "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs",
+      "scripts/t3-phase-a/PhaseA.M4.CoreOrigin.cs",
+      "scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs",
+      "scripts/t3-phase-a/PhaseA.M4.OfflineLoader.ps1",
+      "scripts/t3-phase-a/PhaseA.M4.Tests.cs",
+      "scripts/t3-phase-a/PhaseA.M4.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M4.Loader.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M4.Faults.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M4.Filesystem.Tests.ps1"
+    ],
+    "replayedFiles": 11,
+    "seededBaselinePaths": [
+      "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs"
+    ],
+    "byteExact": true
+  },
+  "independentReview": "Independent source/static plus executor raw-evidence review; no independent test rerun",
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "AUTHENTIC_RECEIPT_PRODUCERS": "NOT_IMPLEMENTED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

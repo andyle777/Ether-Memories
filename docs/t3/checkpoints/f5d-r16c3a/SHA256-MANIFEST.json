@@ -1,0 +1,94 @@
+{
+  "algorithm": "SHA-256",
+  "baseline": "328b279231f1edf0f36646d53a1d48574b5591f1",
+  "scope": "Final exact source/test/document/patch bytes; this manifest excludes itself. External delivery receipt identifies manifest and archive.",
+  "files": [
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/CHANGED-FILES.json",
+      "bytes": 1454,
+      "sha256": "A08A6600FC72442F0AB7AE5C853027509049A65C453675FA460595B7DEE33402"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/CLAIM-FORMAT-VERIFICATION.json",
+      "bytes": 4663,
+      "sha256": "496BB49561C67B19DAFF32F774676A9C26031C9BF0DE5FD56C985E439569C963"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/IMPLEMENTATION-PLAN.md",
+      "bytes": 4330,
+      "sha256": "8B8B50E96FEEF07C53769FC2A524F4F8F58AA48B4023602879AEADE5712F8D2A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/INDEPENDENT-REVIEW.md",
+      "bytes": 8248,
+      "sha256": "DFDF235D7084A69104C6C3EEEBF11BCF828C137FA48AECF4FEA966EB4A49F0FF"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/LEGACY-COMPATIBILITY-ASSESSMENT.md",
+      "bytes": 4607,
+      "sha256": "74C29C30F5704436E480A86E19A2FFFF336FCA8A4939E3980D2B7513C750A2A6"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/PRESERVATION.json",
+      "bytes": 5906,
+      "sha256": "6F7DE882F398802CAC12BD7B1A479EB0C9CFF8D48BB1A8EC81D6423C7F8ED00C"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/R16C3A-REPORT.txt",
+      "bytes": 4343,
+      "sha256": "D34E831A00074095F1519DC1BED67FAD41B1EB5D3B679AF5F3E089E2802EA216"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/README.md",
+      "bytes": 1297,
+      "sha256": "4C2EEA0C7973FBCE98DFC377AEE9EE377918D5A4E0023594F5F4E29B50CC0127"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/RECEIPT-CONTRACT-OWNER-REVIEW.md",
+      "bytes": 27091,
+      "sha256": "53FF8310B687C3596D02B77503759C83C2D8534EB4544C166E493B6EBF182138"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/SOURCE-REFERENCE-HASHES.json",
+      "bytes": 3100,
+      "sha256": "FD44AB6A7F15D3FF785B6B1F723F512F0F6C7BD9E307B5390E83E64101ECDD70"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/UPDATED-DEPENDENCY-REGISTER.json",
+      "bytes": 11822,
+      "sha256": "547C673392C196CCD72B236E4D0EC34C1FC46DE207519135F1FCA94A48401ADA"
+    },
+    {
+      "path": "docs/t3/checkpoints/lineage/R16C3A-claim-body-source-tests.patch",
+      "bytes": 17286,
+      "sha256": "8E50FCD3A77F9A8FAD7235641040DC4B7AB6B1DA35B4958D04BCD39963DBD081"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.cs",
+      "bytes": 9197,
+      "sha256": "8B10A0FA8CE0BFA184B069D60B8AAFC2DD6831652F467F6724D425C3007E779B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.ps1",
+      "bytes": 421,
+      "sha256": "A01F168F5D5D2EEA717A849B26519C39B19E3D850D1D4ED7945E731427972CA9"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.cs",
+      "bytes": 6781,
+      "sha256": "307A373EE109083FE6927F34868F31AF86086865CC1276063FE080F494839E94"
+    }
+  ],
+  "privateArtifacts": [
+    {
+      "name": "PhaseA.ClaimBodyFormat.Offline.dll",
+      "sha256": "A97B99907B683C0196C29F14F862D6CF84F2C7C60A712B3DE9D2A987608321BA",
+      "classification": "ISOLATED_UNTRUSTED_OFFLINE_LIBRARY_NOT_WORKER"
+    },
+    {
+      "name": "INDEPENDENT-REVIEW.md",
+      "sha256": "FB7FB6E9838C2209295A0673A754C0A1DA907D8021EE97C274B8BF8990D11170",
+      "classification": "Original review with local path; public copy sanitized"
+    }
+  ]
+}

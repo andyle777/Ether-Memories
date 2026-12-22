@@ -1,0 +1,138 @@
+{
+  "baseline": "b712ebe556fc6870394fc0790f019f27c818aa91",
+  "unchangedInputs": [
+    {
+      "path": "docs/t3/checkpoints/f5d-m2/M3-INTEGRATION-DEPENDENCIES.md",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "FCBE27E65E0CA775DCB94CB0486375128D19858ED55D7411ABAB746227FBEE15"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m2/SHA256-MANIFEST.json",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "97AF43AD309BC7E5C106DD76F5EFF703695E6CE5BA6C3AF91913676F91A379A8"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m1/RESOURCE-RECOMMENDATIONS-M3-M5.md",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "905BAAB436810D980D11868B16F5B0E6131875A1F45346FFA9F3375BEB4A959E"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/FINITE-INTEGRATION-SEQUENCE.md",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "D54540880EAC91A52D756A3D4E9D355FCA1B87E1B7C34175E0609CE955943DD3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/PROPOSED-NEXT-INTEGRATION-SCOPE.json",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "525F3F44FD63CEE4969D728439431A099B150DF73658354905629B31E872B8D3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "71B9839D224F85744CFB563B8FF0FABA370439DE1B410F991C11C551C5FB1F44"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r15/ADOPTED-OPERATION-EVIDENCE-MAP.csv",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "DB9905C9503FF927752E94C5D784A936C151DD26809F86C69A11C6727F578498"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Atomic.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "FC14215AAD8952CF67334E2CFB69DB4F57A579B51DB79F8285017E55725089CB"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "AA9633A4B23653F4978E970E42E89AEA8F2A97D3ACA4EE63EDA946254465B65B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.IndependentControl.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "5E58E1C92B8CD9CD5B2EF6E78FF8C278E5A7873886A29E6273912A4185626D20"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "0BF3E1AB931545DF87CCCB2478D42A4157DF785EAC175A95D6F93624212CC33E"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "D1CBC3615A6463358DD7B3A3017188AD78CBF7551A54116AB40F2BEFC671E42B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "7D6B6BEE44ABDBD0982DCFD841C9A70311E52982EF113C178BA5405015AE2D67"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "3E8C60C5DA4C27C6C15072EEF7314526B45CCB8741F9C89B3D102A21F6B25DA8"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "27300FC883351CE09B46AB40A3E13AB4BC7CC5EE3609E729DA65674182704619"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "B21B6B796D8611A1139D0FBCFCC8D0522CEC23A706DEAE51F52E11B05B017FF0"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.OfflineLoader.ps1",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "5F59F1BEF3F7753A27DF54B1603AE323D3BDF069BAABCA538FEC7107907D8C94"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReleaseSupervision.ps1",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "39D37573B57FB31A11352E5D4E9493675A7C64AA2DCF5F36F22D6A14BACA8224"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptFormats.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "B35441B77E0FF71C40BA2821F7274D48BE977FF511AC5AD1E37A4A84E0DBE615"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs",
+      "revision": "b712ebe556fc6870394fc0790f019f27c818aa91",
+      "sha256": "2DCF67A6D685A37E34A047106380726E9A53A932CE4D6BC523A4CF1D91077241"
+    }
+  ],
+  "minimalM2Extensions": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.FixedWorker.cs",
+      "baselineSha256": "40524CC383266A47560376DD7DB2EBC18F0DB178AB800ECBDC8DAF83FFCD1227",
+      "currentSha256": "E644C4A66F40777CE6871B3B6618DF4C3018AD280572036CA958758D51CA746C"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs",
+      "baselineSha256": "FE5710005192B61042B302AA27A705B1AF2565549A1D029153D7D95F95F868B3",
+      "currentSha256": "A89509E82B1471C39CF70C5AA56DF1E0E6981FC0172A5A907D2628EBD21327E2"
+    }
+  ],
+  "FIX006": {
+    "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+    "paths": [
+      {
+        "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
+        "sha256": "42F29526681534DBA5C764BBC22B2C60D7777F840F3E577CBAB0CC808535EA12"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
+        "sha256": "282BFCC73497B58E0208649616239BFD48914BB86DC95AC7CB8A3CDC466C28A0"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+        "sha256": "238263C767C30EFB5B6EC1DA93E8D484BC6ED608AA72428E1F27F05D6FC445C6"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
+        "sha256": "3483E339483B5E6DAE34BB6DB1DD0E6FF89E0A19D3FFCBDBF40401FB09466160"
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+M3 -- Suspended factory and resource ownership composition
+Date: 2026-12-08 Australia/Sydney
+BASELINE: b712ebe556fc6870394fc0790f019f27c818aa91
+BRANCH: dev/v0.8.0-t3-r16c-integration
+ACKNOWLEDGED: M2_FIXED_WORKER_TYPED_TRANSPORT_VERIFIED_OFFLINE
+DISPOSITION: M3_FACTORY_RESOURCE_COMPOSITION_VERIFIED_OFFLINE
+
+IMPLEMENTATION: two new C# product files plus strict offline loader, four test
+files/runners, minimal optional composition hooks in two existing M2 files.
+The original M1 manager/request/reservation, consumed attempt, M2 typed
+invocation/thread and exact original deadline remain. Existing pipe ownership
+and factory signatures compose a closed symbolic process/actor/Job/three-endpoint
+model around actual M2 disposable worker IO. Native backend never instantiated.
+No second controller, arbitrary launcher or production authority/context/producer.
+
+VERIFICATION: final24 groups/178 assertions/0 failures; deterministic copied-source
+start/reconcile race passes.9 fresh-process loader cases pass; final20-product
+standalone compile/strict M3/M2/canonical load with zero new M3 public exports.
+16 applicable component groups pass including M1 standalone/combined13/145,
+M2 standalone/combined25/487 and six original M2 partial/error/late fault cases;
+core/v1/v2/adapter/authority/claim/receipt/canonical/ownership/release denials.
+179 PowerShell files parse. Typecheck/build and full local project61 files,
+1260 tests pass,1 skipped (485.90s). Standard CI and exact remote identity remain
+PENDING until post-push verification; final private delivery receipt records
+their actual outcome. Standard CI is not native/T3/security acceptance.
+
+INDEPENDENT REVIEW: three concrete defects reproduced and closed: P1 stale
+pre-run reconciliation could close resources beneath core entry; P2 successful
+direct M2 cleanup stranded M3 accounting; P2 completed owner retained two actual
+helper events. Initial RED and all snapshots retained. Atomic closing/attachment
+guards, after-M2 finalization and actual event disposal repair them. Further RED
+proved late cleanup success and missing worker-wait expiry reporting; final
+elapsed checks retain expiry/actual late facts without changing original result.
+Review is independent source/static plus executor evidence inspection, not an
+independent suite rerun. Wrapper and strict-loader/harness repairs are classified
+separately in VERIFICATION-RESULTS.json; no thresholds/assertions weakened.
+
+RESOURCE OBSERVATIONS: near-limit receipt pair973883 encoded bytes;
+1947766 charged bytes for retained originals plus M3 canonical copies.
+Three large-fixture parse allocation observations20629816/20644432/20626408 bytes;
+copy allocation968176 each; first-pair managed heap delta974712; process peak
+working set108670976. Seven pairs adopted before conservative byte backpressure;
+15731514 bytes charged including next retained reservation,8 active tickets.
+Shared original-manager/one-parse/copy/count/capacity/no-eviction tests pass.
+These are candidate logical allocation observations, not a heap maximum or
+production installation-wide enforcement. Existing parsed data and GC/strings/
+process memory exceed encoded charges.1MiB/16MiB/2MiB, one parse,32/128/128 and
+copy/retention/recovery/headroom/timing decisions remain PENDING_PS.
+
+BOUNDARIES: actual disposable NTFS/worker observations and managed thread/event
+cleanup are separate from symbolic process/token/Job/endpoint states. No native
+containment, independent termination, authentic acquisition, final security verdict
+or production reconciliation is established. Ordinary fixture cleanup is
+synchronously observed and may pend; late completion cannot return successful
+in-budget cleanup. This supplies no real-time native cleanup-return guarantee.
+Unknown-write-count no-frame and original partial/adverse observations survive.
+
+PRESERVATION:645/647 baseline blobs unchanged; only two necessary M2 extensions.
+All prior tracked evidence, exact v1 74/71 and v2 172/220, all15 scenarios/five
+operations, original M1/M2 corrections, R9 archive and26 runtime pins preserved.
+Legacy500ms RED, LateAck INSUFFICIENT_EVIDENCE, separate FIX006 original RED and
+d3b837fc75754c388586b4f922fab2af6b679223 remain unchanged. No full timing campaign.
+
+NEXT: separately authorize bounded M4 verified-fixture consumer/attachment and
+original-operation evidence association using exact existing adopted mapping.
+Authentic fixture/actor/operation producers remain absent. M5 F01/F02 and
+relied-upon M7 F03/F04/D05 need separate FIX006 authorization; M6/M8 source,
+provisioning/native/final/release decisions remain separate. No M4-M8 simultaneous
+implementation or production activation is authorized by this M3 checkpoint.
+
+WA=PENDING; IA=PENDING; PS=PENDING.
+PRODUCTION_AUTHORITY=NOT_PROVISIONED.
+AUTHENTIC_RECEIPT_PRODUCERS=NOT_IMPLEMENTED.
+PRODUCTION_CONTEXT_ISSUER=NOT_IMPLEMENTED.
+PRODUCTION_INTEGRATION=HOLD.
+FIX005=BLOCKED; FIX006=INCOMPLETE; NATIVE_EXECUTION=HOLD; LIVE=UNVERIFIED;
+T3_ACCEPTANCE=HOLD; RELEASE=NOT_AUTHORIZED.

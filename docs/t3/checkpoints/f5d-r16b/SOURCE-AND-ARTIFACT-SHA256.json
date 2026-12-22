@@ -1,0 +1,56 @@
+{
+  "source": [
+    {
+      "path": "scripts/t3-phase-a/.gitattributes",
+      "sha256": "06FBDF0F2EF6022D51D83DB01E61D00F4D11ED6DC656681345AB7A6544A78C75",
+      "bytes": 9274,
+      "workingBytesSha256": "402234D76ACCFCE3DB3487C516A4651DCF5C9B4CE6BF42297EE07BF79B590646",
+      "workingBytes": 9369,
+      "publicationNormalization": "METADATA_CRLF_TO_LF_ONLY"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs",
+      "sha256": "27300FC883351CE09B46AB40A3E13AB4BC7CC5EE3609E729DA65674182704619",
+      "bytes": 15959,
+      "publicationNormalization": "NONE_EXACT_REVIEWED_BYTES"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.cs",
+      "sha256": "B2B83918AF465409FA1BF98573480B91E936B0212B12DA1031F1B239811D24FF",
+      "bytes": 24955,
+      "publicationNormalization": "NONE_EXACT_REVIEWED_BYTES"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.ps1",
+      "sha256": "265D903FE42B37F1AE5ADC6BE3395EECE04C2D09771151F842D96C7FD1770669",
+      "bytes": 530,
+      "publicationNormalization": "NONE_EXACT_REVIEWED_BYTES"
+    }
+  ],
+  "sourcePatch": {
+    "path": "docs/t3/checkpoints/lineage/R16B-offline-protocol.patch",
+    "sha256": "8546F712F03DD8175EAD725DC7E1620AECEDC13921DBEBE2019D5EFAF942DCF6",
+    "bytes": 43563
+  },
+  "offlineLibrary": {
+    "name": "PhaseA.OperationProtocolV2.offline.dll",
+    "sha256": "719436DB81FE6B27B73C51D6DFE982B94C432E8198695DA962C85E433540CEB7",
+    "bytes": 13824,
+    "exportedTypes": 0,
+    "entryPoint": null,
+    "published": false,
+    "workerApproval": false
+  },
+  "privateEvidenceArchive": {
+    "name": "R16B-offline-codec-source-evidence.zip",
+    "sha256": "4FC206E70C1AE928D6E3A2A04288ABBBCE011D014E5055E007547E5D7D38B8E7",
+    "bytes": 196313,
+    "members": 73,
+    "published": false
+  },
+  "independentReview": {
+    "path": "INDEPENDENT-REVIEW.md",
+    "sha256": "481E58B2394183641E046AA067C780E9292E3E793DD15EBB04C76AA96E5AF3DC"
+  },
+  "identities": "Exact bytes; private archive excludes final delivery reports to avoid a hash cycle. DLL is an offline library, not an approved production worker. No deterministic DLL/archive reproduction is claimed. Source rows identify committed blob bytes; metadata working-byte identity is separately recorded. The private archive retains those original working metadata bytes."
+}

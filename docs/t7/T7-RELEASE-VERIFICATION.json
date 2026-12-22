@@ -1,0 +1,123 @@
+{
+  "schema": "ether.t7.release-source-verification.v1",
+  "status": "LOCAL_CHECKS_PASS_REQUIRED_EXACT_CANDIDATE_AND_MAIN_CI_PENDING",
+  "acceptedT6": "621644103a285a3515364b67929be0ce87db9a46",
+  "acceptedT6Ci": 51072258760,
+  "mainBefore": "382d5f20e99c07764f69463c9e1ab287bb9cd783",
+  "versionRed": {
+    "exitCode": 1,
+    "expected": "0.8.0",
+    "actual": "0.7.0"
+  },
+  "sandboxAttempt": "Native compiler spawn blocked; actual RED rerun outside sandbox.",
+  "metadataRepair": {
+    "before": {
+      "failed": 2,
+      "passed": 14
+    },
+    "after": {
+      "failed": 0,
+      "passed": 16
+    },
+    "change": "Restore manifest identity fields and contiguous recovery-contract phrase; assertions retained."
+  },
+  "commands": [
+    {
+      "check": "toolchain",
+      "command": "npm run verify:toolchain",
+      "exitCode": 0,
+      "seconds": 0.493,
+      "logSha256": "ca49904dff8b7d012f41bbc431b3ca6d33f22f04299f0d60c7dfc6568b724c7f"
+    },
+    {
+      "check": "typecheck",
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "seconds": 11.084,
+      "logSha256": "184709ec54e27e207392f9b640baff3d6af848dd49ece947fe63685811c26066"
+    },
+    {
+      "check": "release-integrity",
+      "command": "npm test -- tests/release-integrity.test.ts",
+      "exitCode": 0,
+      "seconds": 20.384,
+      "logSha256": "2361b2a1cee65ba72f46059b57a760f77780fa6bd766f4ddf4c29a5c46babf9d"
+    },
+    {
+      "check": "build",
+      "command": "npm run build",
+      "exitCode": 0,
+      "seconds": 9.38,
+      "logSha256": "a1520142e9d4a88228fd6e69db6532560f6acd503181a83710e4d3365bc59e30"
+    },
+    {
+      "check": "audit-full",
+      "command": "npm audit --json --registry=https://registry.npmjs.org",
+      "exitCode": 0,
+      "seconds": 2.47,
+      "logSha256": "ce22044a18e15d60aaa3d4bf1e8edadecce824097744f087d540b626bf370605"
+    },
+    {
+      "check": "audit-production",
+      "command": "npm audit --omit=dev --json --registry=https://registry.npmjs.org",
+      "exitCode": 0,
+      "seconds": 2.613,
+      "logSha256": "ce22044a18e15d60aaa3d4bf1e8edadecce824097744f087d540b626bf370605"
+    },
+    {
+      "check": "pack",
+      "command": "npm pack --json --pack-destination [T7_EVIDENCE]",
+      "exitCode": 0,
+      "seconds": 16.915,
+      "logSha256": "956fc5befd0de7b84b77b153974e2efb465bfb423d87f4a57c299b2fd4eb76e7"
+    },
+    {
+      "check": "packed-consumer",
+      "command": "npm run verify:packed -- [T7_EVIDENCE]\\ether-memories-0.8.0.tgz",
+      "exitCode": 0,
+      "seconds": 13.499,
+      "logSha256": "7f53fa8254771a08e82a3bc2d9a565f5560a290c4677eae974751b137aee6318"
+    }
+  ],
+  "audits": {
+    "full": 0,
+    "production": 0,
+    "meaning": "vulnerability totals on 2026-12-23; not a guarantee of absence of unknown vulnerabilities"
+  },
+  "schemasUnchanged": true,
+  "compiledFiles": 134,
+  "compiledUnchanged": 132,
+  "changedCompiled": [
+    "dist/version.js",
+    "dist/version.d.ts"
+  ],
+  "frozenBinariesVerified": 4,
+  "historicalManifestPreservedSha256": "5dd4a573c22ac05b6842d81456f23e262da1db7d33e8e5f3beee88a09461bc8c",
+  "existingEvidenceReused": [
+    "Accepted T1-T6 engineering and independent review",
+    "T6 exact SHA CI51072258760: four successful full suites,1320 pass/0 fail/1 skip each",
+    "T6 Windows nine native recovery/migration cases per Windows job"
+  ],
+  "historicalT6LocalFailureRetained": true,
+  "productionProtectedExecutionAuthority": "DENIED",
+  "protectedExecutionActivation": "HOLD",
+  "finalReceipt": "External RELEASE-RECEIPT.json will record actual PR/main/tag/publishing outcomes without self-referential commit metadata.",
+  "exactCandidateCiCorrection": {
+    "firstCheckpoint": "e481e9cf40e3a4996c4869b3d344f0256b364f3d",
+    "run": 51082397101,
+    "observedJob": 157730686194,
+    "failed": 2,
+    "passed": 1318,
+    "skipped": 1,
+    "cause": "Two current-version tests retained 0.7.0 literals; actual library/context correctly reported0.8.0.",
+    "repair": "Update four current-release expectations in Core/retrieval tests to0.8.0; fixture versions and product source unchanged.",
+    "affectedSuites": {
+      "command": "npm test -- tests/ether-memories.test.ts tests/retrieval-v05.test.ts",
+      "exitCode": 0,
+      "passed": 44,
+      "failed": 0,
+      "logSha256": "1953b2ffbc0195da3f8fe6f5d8ec52dba3dcd1e5b4d208d30785e18219c987f5"
+    },
+    "packageBytesUnchanged": true
+  }
+}

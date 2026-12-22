@@ -1,0 +1,990 @@
+--- a/scripts/t3-phase-a/PhaseA.AggregateSupervisor.ps1
++++ b/scripts/t3-phase-a/PhaseA.AggregateSupervisor.ps1
+@@ -7,7 +7,7 @@
+  $d=New-PhaseAWitnessDeadline $Clock
+  $adapter=$null
+  if($Backend.ContainsKey('ExecutionMode')){
+-  if($Backend.Count -ne 3 -or $Backend.ExecutionMode -cnotin @('INDEPENDENT_SYNTHETIC','INDEPENDENT_OWNED_SYNTHETIC','FIXED_INJECTED_TRANSPORT') -or -not $Backend.ContainsKey('Request') -or -not $Backend.ContainsKey('Worker')){throw 'AGGREGATE_ADAPTER_REJECTED'}
++  if($Backend.Count -ne 3 -or $Backend.ExecutionMode -cnotin @('INDEPENDENT_SYNTHETIC','INDEPENDENT_OWNED_SYNTHETIC','FIXED_INJECTED_TRANSPORT','FIXED_PROCESS_TRANSPORT') -or -not $Backend.ContainsKey('Request') -or -not $Backend.ContainsKey('Worker')){throw 'AGGREGATE_ADAPTER_REJECTED'}
+   if($null -eq $Backend.Request -or $Backend.Request.GetType() -ne ('PhaseAWorkerRequest' -as [type]) -or $null -eq $Backend.Worker){throw 'AGGREGATE_ADAPTER_REJECTED'}
+   if($Backend.ExecutionMode -ceq 'INDEPENDENT_SYNTHETIC'){
+    if($Backend.Worker.GetType() -ne ('PhaseASyntheticWorker' -as [type])){throw 'AGGREGATE_ADAPTER_REJECTED'}
+@@ -16,6 +16,9 @@
+    if($Backend.Worker.GetType() -ne ('PhaseAOwnedSyntheticWorker' -as [type])){throw 'AGGREGATE_ADAPTER_REJECTED'}
+    $adapter=[PhaseAOwnedSyntheticAdapter]::new($BudgetMs,$Backend.Request,$Backend.Worker)
+   }else{
++   if($Backend.ExecutionMode -ceq 'FIXED_PROCESS_TRANSPORT'){
++    if($Backend.Worker.GetType() -ne [PhaseAFixedTransportWorker] -or -not $Backend.Worker.IsProcessBacked){throw 'AGGREGATE_PROCESS_WORKER_REQUIRED'}
++   }elseif($Backend.Worker.GetType() -eq [PhaseAFixedTransportWorker] -and $Backend.Worker.IsProcessBacked){throw 'AGGREGATE_PROCESS_MODE_REQUIRED'}
+    if($Backend.Worker.GetType() -ne ('PhaseAFixedTransportWorker' -as [type])){throw 'AGGREGATE_ADAPTER_REJECTED'}
+    $adapter=[PhaseAFixedTransportAdapter]::new($BudgetMs,$Backend.Request,$Backend.Worker)
+   }
+@@ -26,7 +29,15 @@
+ }
+ function Invoke-PhaseAAggregateAttempt([hashtable]$Session,[int]$AttemptMs,[int]$CleanupMs,[string]$Mode) {
+  $r=@{classification='UNVERIFIED';reason='NONE';operationReason='NOT_OBSERVED';source='LOCAL_UNTRUSTED';pid=$null;createdAt=$null;termination='NOT_REQUESTED';wait='NOT_OBSERVED';cleanup='NOT_CONFIRMED';descendants='UNVERIFIED';resourceEvidence='NOT_OBSERVED'}
+- if($Session.halted -or $Session.active){$r.reason='RESOURCE_UNRESOLVED';return $r}
++ if($Session.halted -or $Session.active){
++  $r.reason='RESOURCE_UNRESOLVED'
++  $bound=$Session.adapter
++  if(!$Session.active -and $null -ne $bound -and [PhaseAAggregateBinding]::Matches($Session,$bound) -and
++     $bound.GetType() -eq [PhaseAFixedTransportAdapter] -and $bound.IsProcessBacked -and $bound.CleanupStatus -ceq 'CONFIRMED'){
++   $r.reason='ATTEMPT_REPLAY'
++  }
++  return $r
++ }
+  if($AttemptMs -lt 1 -or $AttemptMs -gt 60000 -or $CleanupMs -lt 1 -or $CleanupMs -gt 5000 -or $Mode -cnotin @('NORMAL','STALL')){$r.reason='INVALID_LIMIT';return $r}
+  try{$start=Get-PhaseAWitnessDeadlineElapsed $Session.deadline}catch{$Session.halted=$true;$r.reason='CLOCK_UNVERIFIED';return $r}
+  if($start -ge $Session.budgetTicks){$r.reason='AGGREGATE_EXPIRED';return $r}
+@@ -38,14 +49,16 @@
+  if($null -eq $Session.adapter -and $Session.backend.ContainsKey('ExecutionMode')){$Session.halted=$true;$r.reason='ADAPTER_UNVERIFIED';return $r}
+  if($null -ne $Session.adapter){
+   if($Session.adapter.GetType() -ne ('PhaseAAggregateSyntheticAdapter' -as [type]) -and $Session.adapter.GetType() -ne ('PhaseAOwnedSyntheticAdapter' -as [type]) -and $Session.adapter.GetType() -ne ('PhaseAFixedTransportAdapter' -as [type])){$Session.halted=$true;$r.reason='ADAPTER_UNVERIFIED';return $r}
+-  $r.execution=if($Session.adapter.GetType() -eq ('PhaseAFixedTransportAdapter' -as [type])){'FIXED_INJECTED_TRANSPORT'}elseif($Session.adapter.GetType() -eq ('PhaseAOwnedSyntheticAdapter' -as [type])){'INDEPENDENT_OWNED_SYNTHETIC'}else{'INDEPENDENT_SYNTHETIC'};$r.workerStarted=$false
++  $fixed=$Session.adapter.GetType() -eq [PhaseAFixedTransportAdapter]
++  $process=$fixed -and $Session.adapter.IsProcessBacked
++  $r.execution=if($process){'FIXED_PROCESS_TRANSPORT'}elseif($fixed){'FIXED_INJECTED_TRANSPORT'}elseif($Session.adapter.GetType() -eq ('PhaseAOwnedSyntheticAdapter' -as [type])){'INDEPENDENT_OWNED_SYNTHETIC'}else{'INDEPENDENT_SYNTHETIC'};$r.workerStarted=$false
+   if($AttemptMs -ne $Session.adapter.AttemptBudgetMs){$r.reason='INVALID_REQUEST_BUDGET';return $r}
+   $Session.active=$true
+   try {
+-   $r.reason=$Session.adapter.Run()
++   $r.reason=if($process){$Session.adapter.RunProcess($CleanupMs)}else{$Session.adapter.Run()}
+    $r.operationReason=$r.reason
+    $r.workerStarted=$Session.adapter.WorkerStarted
+-   if($r.execution -ceq 'FIXED_INJECTED_TRANSPORT'){
++   if($fixed){
+     if($r.reason -ceq 'WORKER_FAILED_UNRESOLVED' -and $Session.adapter.AdmissionStatus -ceq 'INSTALLATION_IDENTITY_MISMATCH'){
+      $r.operationReason=$Session.adapter.AdmissionStatus
+     }
+@@ -55,11 +68,27 @@
+     $r.entryTimestamp=$Session.adapter.EntryTimestamp
+     $r.decisionTimestamp=$Session.adapter.DecisionTimestamp
+    }
++   if($process){
++    $ack=$Session.adapter.StartupAcknowledgedAt
++    $operationAt=$Session.adapter.OperationEnteredAt
++    $exitAt=$Session.adapter.ProcessExitedAt
++    $streamsAt=$Session.adapter.StreamsCompleteAt
++    $r.startupAcknowledgedAt=if($ack -gt 0 -and $ack -le $r.decisionTimestamp){$ack}else{0}
++    $r.operationEnteredAt=if($operationAt -gt 0 -and $operationAt -le $r.decisionTimestamp){$operationAt}else{0}
++    $r.processExited=$exitAt -gt 0 -and $exitAt -le $r.decisionTimestamp
++    $r.streamsComplete=$streamsAt -gt 0 -and $streamsAt -le $r.decisionTimestamp
++    $r.processOutcome=$Session.adapter.ProcessOutcome
++   }
+   } catch {$r.reason='INDEPENDENT_CONTROLLER_FAILURE'}
+   finally {
+-   # The fixed in-process worker is test-only; no native cleanup is implied.
+-   $Session.halted=$true;$Session.retained=$Session.adapter;$Session.active=$false
+-   $r.cleanup='RESOURCE_RETAINED'
++   $Session.active=$false
++   if($process){
++    $r.cleanup=$Session.adapter.CleanupStatus
++    if($Session.adapter.ProcessAttemptStarted){$Session.halted=$true;$Session.retained=$Session.adapter}
++   }else{
++    $Session.halted=$true;$Session.retained=$Session.adapter
++    $r.cleanup='RESOURCE_RETAINED'
++   }
+   }
+   return $r
+  }
+@@ -112,6 +141,12 @@
+  }
+  return $r
+ }
++function Start-PhaseAAggregateReconciliation([hashtable]$Session,[int]$CleanupMs) {
++ $adapter=$Session.adapter
++ if($null -eq $adapter -or -not [PhaseAAggregateBinding]::Matches($Session,$adapter) -or
++    $adapter.GetType() -ne [PhaseAFixedTransportAdapter] -or -not $adapter.IsProcessBacked){return $false}
++ return $adapter.StartReconciliation($CleanupMs)
++}
+ function New-PhaseAAggregateNativeBackend {
+  . "$PSScriptRoot/PhaseA.Native.ps1"
+  . "$PSScriptRoot/PhaseA.Atomic.ps1"
+--- a/scripts/t3-phase-a/PhaseA.Atomic.cs
++++ b/scripts/t3-phase-a/PhaseA.Atomic.cs
+@@ -11,6 +11,45 @@
+   void MakePrivate(IntPtr handle);
+   bool Close(IntPtr handle);
+   Stream OpenRequest(IntPtr handle);
++}
++internal interface IPhaseAFixedJobOwner {
++  IntPtr Handle { get; }
++  bool IsEmpty();
++  void Close();
++}
++
++// The approved job owner and fixed image are production provisioning inputs.
++// The authority check remains closed in this tranche.
++internal sealed class PhaseAAtomicFixedProcessOperations : IPhaseAFixedProcessOperations {
++  readonly PhaseAEtlPipes.NativeOperations pipes = new PhaseAEtlPipes.NativeOperations();
++  readonly IPhaseAFixedJobOwner job;
++  internal PhaseAAtomicFixedProcessOperations(IPhaseAFixedJobOwner job) {
++    PhaseAFixedAdmission.RequireAuthoritativeClaim();
++    if(job==null)throw new ArgumentNullException("job");
++    this.job=job;
++  }
++  public void CreatePair(out IntPtr read,out IntPtr write){pipes.CreatePair(out read,out write);}
++  public void MakePrivate(IntPtr handle){pipes.MakePrivate(handle);}
++  public bool Close(IntPtr handle){return pipes.Close(handle);}
++  public Stream OpenRequest(IntPtr handle){return pipes.OpenRequest(handle);}
++  public Stream OpenRead(IntPtr handle){return new FileStream(new SafeFileHandle(handle,true),FileAccess.Read,4096,false);}
++  public IPhaseAFixedProcess CreateSuspended(IntPtr[] handles){
++    PhaseAFixedAdmission.RequireAuthoritativeClaim();
++    string image=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"PhaseA.FixedWorker.exe");
++    var process=EtherPhaseAAtomic.CreateSelfWithRequestPipes(job.Handle,image,"\""+image+"\"",Path.GetTempPath(),handles[2],handles[0],handles[1]);
++    return new OwnedProcess(process,job);
++  }
++  sealed class OwnedProcess : IPhaseAFixedProcess {
++    readonly EtherPhaseAAtomic process;
++    readonly IPhaseAFixedJobOwner job;
++    internal OwnedProcess(EtherPhaseAAtomic process,IPhaseAFixedJobOwner job){this.process=process;this.job=job;}
++    public void Resume(){process.Resume();}
++    public bool Wait(int milliseconds){return process.Wait((uint)milliseconds);}
++    public int ExitCode(){return process.ExitCode();}
++    public void Terminate(){process.Terminate();}
++    public bool JobEmpty(){return job.IsEmpty();}
++    public void Close(){process.Dispose();job.Close();}
++  }
+ }
+ public sealed class PhaseAEtlPipes : IDisposable {
+   [StructLayout(LayoutKind.Sequential)] struct SecurityAttributes { public int length; public IntPtr descriptor; public int inherit; }
+@@ -28,10 +67,15 @@
+   bool requestOpenUnconfirmed;
+   string initializationStatus="INITIALIZING";
+   bool cleanupFailed;
+-  FileStream stdoutStream,stderrStream;
++  Stream stdoutStream,stderrStream;
+   readonly MemoryStream stdout=new MemoryStream(),stderr=new MemoryStream();
+   readonly int stdoutLimit,stderrLimit;
+   Thread stdoutThread,stderrThread;
++  static readonly byte[] readyMarker=Encoding.ASCII.GetBytes("PHASEA_READY\n");
++  byte[] operationPrefix;
++  ManualResetEvent startupAcknowledged;
++  long startupAcknowledgedAt;
++  long operationEnteredAt;
+   volatile bool overflow,readFailed;
+   bool writersClosed,disposed;
+   public IntPtr StdoutWrite {get{return stdoutWrite;}}
+@@ -40,7 +84,7 @@
+   public bool ReadFailed {get{return readFailed;}}
+   public string InitializationStatus {get{return initializationStatus;}}
+   static void Require(bool ok){if(!ok)throw new Win32Exception(Marshal.GetLastWin32Error());}
+-  sealed class NativeOperations : IPhaseAPipeOperations {
++  internal sealed class NativeOperations : IPhaseAPipeOperations {
+     public void CreatePair(out IntPtr read,out IntPtr write){var sa=new SecurityAttributes{length=Marshal.SizeOf(typeof(SecurityAttributes)),inherit=1};Require(CreatePipe(out read,out write,ref sa,0));}
+     public void MakePrivate(IntPtr h){Require(SetHandleInformation(h,1,0));}
+     public bool Close(IntPtr h){return CloseHandle(h);}
+@@ -105,14 +149,25 @@
+     PhaseAFixedAdmission.RequireAuthoritativeClaim();
+   }
+   internal void StartRequest(byte[] frame,PhaseASyntheticAdmissionStore.Permit permit){
++    StartRequestCore(frame,permit,null);
++  }
++  internal bool StartProcessRequest(byte[] frame,PhaseASyntheticAdmissionStore.Permit permit,Func<bool> beforeDeadline){
++    return StartRequestCore(frame,permit,beforeDeadline);
++  }
++  bool StartRequestCore(byte[] frame,PhaseASyntheticAdmissionStore.Permit permit,Func<bool> beforeDeadline){
+     lock(requestGate){
+       if(!PhaseASyntheticAdmissionStore.AuthorizeWriter(permit,this,frame))throw new InvalidOperationException("ADMISSION_PERMIT_INVALID");
+       if(!requestEnabled || initializationStatus!="READY" || requestWrite==IntPtr.Zero || requestWriter!=null || requestOpenUnconfirmed || disposed)throw new InvalidOperationException("PIPE_REQUEST_UNAVAILABLE");
+       PhaseATransportProtocol.DecodeRequest(frame);
+       requestOpenUnconfirmed=true;
+       requestEndpoint=operations.OpenRequest(requestWrite);
+-      requestWriter=new PhaseARequestWriter(requestEndpoint,frame);requestWriter.Start();
++      if(beforeDeadline!=null && !beforeDeadline()){
++        requestOpenUnconfirmed=false;
++        return false;
++      }
++      requestWriter=new PhaseARequestWriter(requestEndpoint,frame,beforeDeadline);requestWriter.Start();
+       requestOpenUnconfirmed=false;
++      return true;
+     }
+   }
+   public string WaitRequest(int ms){PhaseARequestWriter writer;lock(requestGate){writer=requestWriter;}if(writer==null)throw new InvalidOperationException("PIPE_REQUEST_NOT_STARTED");return writer.WaitDecision(ms);}
+@@ -135,24 +190,70 @@
+     if(!ok1||!ok2||!ok3)throw new InvalidOperationException("PIPE_WRITER_CLOSE_FAILED");
+     }
+   }
+-  void Drain(FileStream input,MemoryStream output,int limit){
++  void Drain(Stream input,MemoryStream output,int limit){
+     byte[] b=new byte[4096];
+     try {
+       while(true){
+-        int n=input.Read(b,0,b.Length);if(n==0)break;
++        int count=startupAcknowledged==null?b.Length:Math.Min(b.Length,limit-(int)output.Length+1);
++        int n=input.Read(b,0,count);if(n==0)break;
+         int allowed=Math.Max(0,limit-(int)output.Length);
+         if(n>allowed)overflow=true;
+         if(allowed>0)output.Write(b,0,Math.Min(n,allowed));
++        if(startupAcknowledged!=null){
++          if(output==stderr && Interlocked.Read(ref startupAcknowledgedAt)==0 && MatchesPrefix(output,readyMarker)){
++            Interlocked.Exchange(ref startupAcknowledgedAt,System.Diagnostics.Stopwatch.GetTimestamp());
++            startupAcknowledged.Set();
++          }
++          if(output==stdout && Interlocked.Read(ref operationEnteredAt)==0 && MatchesPrefix(output,operationPrefix))
++            Interlocked.Exchange(ref operationEnteredAt,System.Diagnostics.Stopwatch.GetTimestamp());
++          if(n>allowed)break;
++        }
+       }
+     } catch {readFailed=true;}
+   }
++  static bool MatchesPrefix(MemoryStream output,byte[] prefix){
++    if(output.Length<prefix.Length)return false;
++    byte[] captured=output.GetBuffer();
++    for(int i=0;i<prefix.Length;i++)if(captured[i]!=prefix[i])return false;
++    return true;
++  }
++  internal static void WriteStartupMarker(Stream diagnostic){
++    diagnostic.Write(readyMarker,0,readyMarker.Length);
++    diagnostic.Flush();
++  }
+   public void StartReaders(){
++    StartReadersCore(null);
++  }
++  internal void StartProcessReaders(PhaseAWorkerRequest request,IPhaseAFixedProcessOperations backend){
++    byte[] frame=PhaseATransportProtocol.EncodeSyntheticResponse(request,true);
++    operationPrefix=new byte[frame.Length-1];
++    Array.Copy(frame,operationPrefix,operationPrefix.Length);
++    startupAcknowledged=new ManualResetEvent(false);
++    StartReadersCore(backend);
++  }
++  void StartReadersCore(IPhaseAFixedProcessOperations backend){
+     if(stdoutThread!=null)throw new InvalidOperationException("PIPE_READERS_ALREADY_STARTED");
+-    stdoutStream=new FileStream(new SafeFileHandle(stdoutRead,true),FileAccess.Read,4096,false);stdoutRead=IntPtr.Zero;
+-    stderrStream=new FileStream(new SafeFileHandle(stderrRead,true),FileAccess.Read,4096,false);stderrRead=IntPtr.Zero;
++    stdoutStream=OpenReader(stdoutRead,backend);stdoutRead=IntPtr.Zero;
++    stderrStream=OpenReader(stderrRead,backend);stderrRead=IntPtr.Zero;
+     stdoutThread=new Thread(()=>Drain(stdoutStream,stdout,stdoutLimit)){IsBackground=true};
+     stderrThread=new Thread(()=>Drain(stderrStream,stderr,stderrLimit)){IsBackground=true};
+     stdoutThread.Start();stderrThread.Start();
++  }
++  Stream OpenReader(IntPtr handle,IPhaseAFixedProcessOperations backend){
++    if(backend==null)return new FileStream(new SafeFileHandle(handle,true),FileAccess.Read,4096,false);
++    Stream reader=backend.OpenRead(handle);
++    if(reader==null)throw new InvalidOperationException("PIPE_READER_UNAVAILABLE");
++    return reader;
++  }
++  internal long StartupAcknowledgedAt{get{return Interlocked.Read(ref startupAcknowledgedAt);}}
++  internal long OperationEnteredAt{get{return Interlocked.Read(ref operationEnteredAt);}}
++  internal bool WaitStartup(int milliseconds){return startupAcknowledged.WaitOne(milliseconds);}
++  internal string CompleteProcessResponse(PhaseAWorkerRequest request){
++    if(!WaitReaders(0) || Overflow || ReadFailed)throw new InvalidOperationException("PROCESS_RESPONSE_UNVERIFIED");
++    byte[] frame=stdout.ToArray();
++    var decoder=new PhaseAResponseDecoder(request);
++    decoder.Feed(frame,0,frame.Length);
++    return decoder.CompleteInput();
+   }
+   public bool WaitReaders(int ms){
+     if(ms<0)throw new ArgumentOutOfRangeException("ms");
+@@ -175,12 +276,16 @@
+     if(requestOpenUnconfirmed)throw new InvalidOperationException("PIPE_REQUEST_OWNERSHIP_UNCONFIRMED");
+     if(requestWriter!=null && !TryCloseRequest())throw new InvalidOperationException("PIPE_REQUEST_PENDING_OR_FAILED");
+     disposed=true;
++    if(requestWriter==null && requestEndpoint!=null){
++      try{requestEndpoint.Dispose();}catch{cleanupFailed=true;throw;}
++    }
+     if(!writersClosed){writersClosed=true;CloseEndpoint(ref stdoutWrite,"stdoutWrite");CloseEndpoint(ref stderrWrite,"stderrWrite");CloseEndpoint(ref requestRead,"requestRead");}
+     CloseEndpoint(ref requestWrite,"requestWrite");
+     if(stdoutStream!=null){try{stdoutStream.Dispose();endpointStates["stdoutRead"]="MANAGED_DISPOSE_RETURNED";}catch{endpointStates["stdoutRead"]="FAILED_UNKNOWN";cleanupFailed=true;}}else CloseEndpoint(ref stdoutRead,"stdoutRead");
+     if(stderrStream!=null){try{stderrStream.Dispose();endpointStates["stderrRead"]="MANAGED_DISPOSE_RETURNED";}catch{endpointStates["stderrRead"]="FAILED_UNKNOWN";cleanupFailed=true;}}else CloseEndpoint(ref stderrRead,"stderrRead");
+     try{stdout.Dispose();}catch{cleanupFailed=true;}
+     try{stderr.Dispose();}catch{cleanupFailed=true;}
++    if(startupAcknowledged!=null)startupAcknowledged.Dispose();
+     if(cleanupFailed)throw new InvalidOperationException("PIPE_CLOSE_FAILED");
+     }
+   }
+--- a/scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1
++++ b/scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1
+@@ -18,5 +18,7 @@
+   if([PhaseACanonicalBinding]::Version -cne 'phase-a-canonical-v3' -or [PhaseACanonicalBinding]::LauncherType -ne $found['EtherPhaseAAtomic'] -or [PhaseACanonicalBinding]::ControllerType -ne $found['PhaseAIndependentControl'] -or [PhaseACanonicalBinding]::RequestWriterType -ne $found['PhaseARequestWriter'] -or [PhaseACanonicalBinding]::FixedTransportType -ne $found['PhaseAFixedTransportAdapter']){throw 'invalid'}
+   $status=$found['PhaseAFixedTransportAdapter'].GetProperty('AdmissionStatus')
+   if($null -eq $status -or $status.PropertyType -ne [string] -or $null -eq $status.GetGetMethod() -or $status.GetGetMethod().IsStatic){throw 'invalid'}
++  $process=$found['PhaseAFixedTransportAdapter'].GetProperty('IsProcessBacked')
++  if($null -eq $process -or $process.PropertyType -ne [bool] -or $null -eq $process.GetGetMethod() -or $process.GetGetMethod().IsStatic){throw 'invalid'}
+  } catch { throw 'PHASEA_TYPESET_INCOMPATIBLE' }
+ }
+--- a/scripts/t3-phase-a/PhaseA.FixedTransport.cs
++++ b/scripts/t3-phase-a/PhaseA.FixedTransport.cs
+@@ -187,17 +187,145 @@
+   if(input.ReadByte()!=-1)throw new ArgumentException("FRAME_TRAILING");
+   return PhaseATransportProtocol.DecodeRequest(frame);
+  }
++
++ // Writes the correlated acknowledgement before the fixed operation completes.
++ public static void RunControlledWait(Stream input,Stream output,Stream diagnostic) {
++  PhaseAEtlPipes.WriteStartupMarker(diagnostic);
++  var request=Read(input);
++  byte[] response=PhaseATransportProtocol.EncodeSyntheticResponse(request,true);
++  output.Write(response,0,response.Length-1);
++  output.Flush();
++  Thread.Sleep(1);
++  output.WriteByte(response[response.Length-1]);
++  output.Flush();
++ }
++}
++
++internal interface IPhaseAFixedProcessOperations : IPhaseAPipeOperations {
++ IPhaseAFixedProcess CreateSuspended(IntPtr[] childHandles);
++ Stream OpenRead(IntPtr handle);
++}
++
++internal interface IPhaseAFixedProcess {
++ void Resume();
++ bool Wait(int milliseconds);
++ int ExitCode();
++ void Terminate();
++ bool JobEmpty();
++ void Close();
++}
++
++// Owned by one fixed worker. Startup, I/O and observation run on its controller
++// worker thread. Reconciliation runs only after that thread has exited.
++internal sealed class PhaseAFixedProcessLifecycle {
++ readonly IPhaseAFixedProcessOperations operations;
++ System.Diagnostics.Stopwatch attemptClock;
++ long deadline;
++ PhaseAEtlPipes pipes;
++ IPhaseAFixedProcess child;
++ bool launchUnconfirmed,terminationRequested;
++ long exitedAt,streamsCompleteAt;
++ volatile string outcome="PROCESS_NOT_COMPLETED";
++ internal PhaseAFixedProcessLifecycle(IPhaseAFixedProcessOperations operations){this.operations=operations;}
++ internal long ProcessExitedAt{get{return Interlocked.Read(ref exitedAt);}}
++ internal long StreamsCompleteAt{get{return Interlocked.Read(ref streamsCompleteAt);}}
++ internal string Outcome{get{return outcome;}}
++ internal void SetDeadline(System.Diagnostics.Stopwatch clock,long end){attemptClock=clock;deadline=end;}
++ internal void OwnPipes(PhaseAEtlPipes value){pipes=value;}
++ internal long AcknowledgedAt{get{return pipes==null?0:pipes.StartupAcknowledgedAt;}}
++ internal long OperationEnteredAt{get{return pipes==null?0:pipes.OperationEnteredAt;}}
++ static int WaitMilliseconds(long ticks){
++  if(ticks<=0)return 0;
++  return (int)Math.Min(60000,Math.Ceiling(ticks*1000.0/System.Diagnostics.Stopwatch.Frequency));
++ }
++ int Remaining(){return WaitMilliseconds(deadline-attemptClock.ElapsedTicks);}
++ void RequireTime(){if(Remaining()==0)throw new TimeoutException("PROCESS_DEADLINE_EXPIRED");}
++ void ExpireWait(){
++  // WaitOne/WaitForExit can return just before the Stopwatch deadline.
++  // Keep the controller's exact deadline authoritative for the decision.
++  int left;
++  while((left=Remaining())>0)Thread.Sleep(left);
++  throw new TimeoutException("PROCESS_DEADLINE_EXPIRED");
++ }
++ void RecordExit(){Interlocked.CompareExchange(ref exitedAt,System.Diagnostics.Stopwatch.GetTimestamp(),0);}
++ void RecordStreams(){Interlocked.CompareExchange(ref streamsCompleteAt,System.Diagnostics.Stopwatch.GetTimestamp(),0);}
++
++ internal void Execute(PhaseAWorkerRequest request,PhaseASyntheticAdmissionStore.Permit permit,Action noteDispatch){
++  RequireTime();
++  launchUnconfirmed=true;
++  child=operations.CreateSuspended(pipes.ChildHandles());
++  if(child==null)throw new InvalidOperationException("PROCESS_START_UNCONFIRMED");
++  launchUnconfirmed=false;
++  RequireTime();
++  pipes.CloseParentWriters();
++  pipes.StartProcessReaders(request,operations);
++  RequireTime();
++  child.Resume();
++  if(!pipes.WaitStartup(Remaining()))ExpireWait();
++  RequireTime();
++  if(!pipes.StartProcessRequest(PhaseATransportProtocol.EncodeRequest(request),permit,()=>Remaining()>0))ExpireWait();
++  noteDispatch();
++  string write=pipes.WaitRequest(Remaining());
++  if(write=="WRITE_UNRESOLVED")ExpireWait();
++  if(write!="WRITE_COMPLETED")throw new InvalidOperationException("PROCESS_REQUEST_UNVERIFIED");
++  if(!pipes.WaitRequestWorker(Remaining()))ExpireWait();
++  if(!pipes.TryCloseRequest())throw new InvalidOperationException("PROCESS_REQUEST_UNVERIFIED");
++  if(!child.Wait(Remaining()))ExpireWait();
++  RecordExit();
++  if(!pipes.WaitReaders(Remaining()))ExpireWait();
++  RecordStreams();
++  string result=pipes.CompleteProcessResponse(request);
++  if(OperationEnteredAt==0 || child.ExitCode()!=0 || result!="SYNTHETIC_SUCCESS")
++   throw new InvalidOperationException("PROCESS_OPERATION_UNVERIFIED");
++  outcome=result;
++ }
++
++ internal bool Reconcile(System.Diagnostics.Stopwatch cleanupClock,int cleanupMs){
++  if(launchUnconfirmed)return false;
++  if(child!=null){
++   if(ProcessExitedAt==0 && !child.Wait(0)){
++    if(!terminationRequested){terminationRequested=true;child.Terminate();}
++    if(!child.Wait(CleanupLeft(cleanupClock,cleanupMs)))return false;
++   }
++   RecordExit();
++   if(!child.JobEmpty())return false;
++  }
++  if(pipes!=null){
++   if(pipes.RequestState!="NOT_STARTED" && !pipes.WaitRequestWorker(CleanupLeft(cleanupClock,cleanupMs)))return false;
++   if(!pipes.WaitReaders(CleanupLeft(cleanupClock,cleanupMs)))return false;
++   RecordStreams();
++   pipes.Dispose();
++  }
++  if(child!=null)child.Close();
++  return true;
++ }
++ internal static int CleanupLeft(System.Diagnostics.Stopwatch clock,int milliseconds){
++  return Math.Max(0,milliseconds-(int)Math.Min(clock.ElapsedMilliseconds,milliseconds));
++ }
+ }
+ 
+ // Only assembly-internal resource injection is available. This is a fixed
+-// synthetic transport path, not a native process dispatcher.
+-public sealed class PhaseAFixedTransportWorker : IPhaseAControlledWorker, IPhaseARetainedTransportWorker, IPhaseAControllerDecisionReceiver, IPhaseAControllerEntryReceiver {
++// synthetic transport path. Native authority remains independently guarded.
++public sealed class PhaseAFixedTransportWorker : IPhaseAControlledWorker, IPhaseARetainedTransportWorker, IPhaseAControllerDecisionReceiver, IPhaseAControllerEntryReceiver, IPhaseAProcessDeadlineReceiver {
+  readonly object gate=new object(); readonly IPhaseAPipeOperations backend;
++ readonly PhaseAFixedProcessLifecycle process;
++ int processAttemptOwned;
+  readonly PhaseASyntheticOwnership processOwnership=new PhaseASyntheticOwnership();
+  readonly PhaseASyntheticProcessResource processResource=new PhaseASyntheticProcessResource();
+  PhaseAWorkerRequest request; PhaseAEtlPipes owner; string requestState="REQUEST_PENDING";object managerContext;string runId;string admissionStatus="NOT_ATTEMPTED";
+  bool timedOut,started,ownerCreated; long enteredAt,workerExitAt,writerExitAt; int authorizedThread;
+- internal PhaseAFixedTransportWorker(IPhaseAPipeOperations backend){if(backend==null)throw new ArgumentNullException("backend");this.backend=backend;}
++ internal PhaseAFixedTransportWorker(IPhaseAPipeOperations backend){
++  if(backend==null)throw new ArgumentNullException("backend");
++  this.backend=backend;
++  var operations=backend as IPhaseAFixedProcessOperations;
++  if(operations!=null)process=new PhaseAFixedProcessLifecycle(operations);
++ }
++ public bool IsProcessBacked{get{return process!=null;}}
++ internal PhaseAFixedProcessLifecycle ProcessLifecycle{get{return process;}}
++ internal bool TryOwnProcessAttempt(){return Interlocked.CompareExchange(ref processAttemptOwned,1,0)==0;}
++ void IPhaseAProcessDeadlineReceiver.SetProcessDeadline(System.Diagnostics.Stopwatch clock,long deadline){
++  if(process!=null)process.SetDeadline(clock,deadline);
++ }
+  internal bool Bind(PhaseAWorkerRequest q,object manager,string run){lock(gate){if(request!=null || q==null || manager==null || !processOwnership.Reserve(q,processResource))return false;request=q;managerContext=manager;runId=run;return true;}}
+  void IPhaseAControllerDecisionReceiver.OnControllerDecision(string value){if(value=="TIMEOUT_UNRESOLVED"){lock(gate){timedOut=true;}processOwnership.MarkTimeout();}}
+  void IPhaseAControllerEntryReceiver.OnControllerEntry(){if(Interlocked.CompareExchange(ref authorizedThread,Thread.CurrentThread.ManagedThreadId,0)!=0)throw new InvalidOperationException("ENTRY_ALREADY_AUTHORIZED");}
+@@ -225,10 +353,16 @@
+    admissionPermit=admission.Capability;
+    lock(gate){admissionStatus=admission.Status;if(timedOut)return;}
+    if(admission.Capability==null)throw new InvalidOperationException("ADMISSION_UNVERIFIED");
+-   PhaseAEtlPipes p=PhaseAEtlPipes.CreateWithRequest(1024,1024,backend,admission.Capability,managerContext,this,q);
++   PhaseAEtlPipes p=PhaseAEtlPipes.CreateWithRequest(process==null?1024:PhaseATransportProtocol.MaxResponseBytes,1024,backend,admission.Capability,managerContext,this,q);
+    lock(gate){owner=p;ownerCreated=true;}
++   if(process!=null)process.OwnPipes(p);
+    if(p.InitializationStatus!="READY")throw new InvalidOperationException("PIPE_INITIALIZATION_FAILED");
+    lock(gate){if(timedOut)return;}
++   if(process!=null){
++    process.Execute(q,admission.Capability,()=>{lock(gate){started=true;requestState="REQUEST_STARTED";}});
++    lock(gate){requestState="REQUEST_COMPLETED";}
++    return;
++   }
+    byte[] frame=PhaseATransportProtocol.EncodeRequest(q);
+    p.StartRequest(frame,admission.Capability);lock(gate){started=true;requestState="REQUEST_STARTED";}
+    string result=p.WaitRequest(q.BudgetMs);
+@@ -264,6 +398,14 @@
+  }
+ 
+  public string RunFixedTransport(PhaseAWorkerRequest request,PhaseAFixedTransportWorker worker){
++  if(worker!=null && worker.IsProcessBacked)return "PROCESS_ADAPTER_REQUIRED";
++  return RunFixedTransportCore(request,worker);
++ }
++ internal string RunFixedProcessTransport(PhaseAWorkerRequest request,PhaseAFixedTransportWorker worker){
++  if(worker==null || !worker.IsProcessBacked)return "PROCESS_WORKER_REQUIRED";
++  return RunFixedTransportCore(request,worker);
++ }
++ string RunFixedTransportCore(PhaseAWorkerRequest request,PhaseAFixedTransportWorker worker){
+   if(request==null || worker==null || worker.GetType()!=typeof(PhaseAFixedTransportWorker))return "WORKER_TYPE_REJECTED";
+   long attemptStarted;
+   lock(gate){
+@@ -285,16 +427,69 @@
+ }
+ public sealed class PhaseAFixedTransportAdapter {
+  readonly PhaseAIndependentControl control;readonly PhaseAWorkerRequest request;readonly PhaseAFixedTransportWorker worker;
++ static PhaseAFixedTransportAdapter processLane;
++ readonly object cleanupGate=new object();
++ int processStarted;
++ volatile string cleanup="NOT_ATTEMPTED";
++ bool mayReconcile;
+  public PhaseAFixedTransportAdapter(int budget,PhaseAWorkerRequest request,PhaseAFixedTransportWorker worker){if(request==null || worker==null)throw new ArgumentException("INVALID_FIXED_ADAPTER");this.request=request;this.worker=worker;control=new PhaseAIndependentControl(budget);}
+  public int AttemptBudgetMs{get{return request.BudgetMs;}}
+  public bool WorkerStarted{get{return control.WorkerStarted;}}
+  public string State{get{return control.State;}}
+  public string RequestDecision{get{return worker.RequestDecision;}}
+  public string AdmissionStatus{get{return worker.AdmissionStatus;}}
++ public bool IsProcessBacked{get{return worker.IsProcessBacked;}}
++ public bool ProcessExited{get{return ProcessExitedAt>0;}}
++ public bool StreamsComplete{get{return StreamsCompleteAt>0;}}
++ public long ProcessExitedAt{get{return IsProcessBacked?worker.ProcessLifecycle.ProcessExitedAt:0;}}
++ public long StreamsCompleteAt{get{return IsProcessBacked?worker.ProcessLifecycle.StreamsCompleteAt:0;}}
++ public long StartupAcknowledgedAt{get{return IsProcessBacked?worker.ProcessLifecycle.AcknowledgedAt:0;}}
++ public long OperationEnteredAt{get{return IsProcessBacked?worker.ProcessLifecycle.OperationEnteredAt:0;}}
++ public string ProcessOutcome{get{return !IsProcessBacked?"NOT_APPLICABLE":State=="TIMEOUT_UNRESOLVED"?"PROCESS_TIMED_OUT":worker.ProcessLifecycle.Outcome;}}
++ public string CleanupStatus{get{return cleanup;}}
++ public bool ProcessAttemptStarted{get{return Volatile.Read(ref processStarted)!=0;}}
+  public long ReservationTimestamp{get{return control.ReservationTimestamp;}}
+  public long DispatchTimestamp{get{return control.DispatchTimestamp;}}
+  public long DecisionTimestamp{get{return control.DecisionTimestamp;}}
+  public long EntryTimestamp{get{return worker.EntryTimestamp;}}
+  public long WriterExitTimestamp{get{return worker.WriterExitTimestamp;}}
+- public string Run(){return control.RunFixedTransport(request,worker);}
+-}
++ public string Run(){return IsProcessBacked?RunProcess(1000):control.RunFixedTransport(request,worker);}
++ public string RunProcess(int cleanupMs){
++  if(!IsProcessBacked || cleanupMs<1 || cleanupMs>5000)throw new ArgumentException("PROCESS_ADAPTER_INVALID");
++  if(Interlocked.CompareExchange(ref processLane,this,null)!=null)return "RESOURCE_UNRESOLVED";
++  if(!worker.TryOwnProcessAttempt()){
++   Interlocked.CompareExchange(ref processLane,null,this);
++   return "ATTEMPT_REPLAY";
++  }
++  Volatile.Write(ref processStarted,1);
++  cleanup="RESOURCE_RETAINED";
++  string decision=control.RunFixedProcessTransport(request,worker);
++  lock(cleanupGate){mayReconcile=true;}
++  StartReconciliation(cleanupMs);
++  return decision;
++ }
++ public bool StartReconciliation(int cleanupMs){
++  if(!IsProcessBacked || cleanupMs<1 || cleanupMs>5000)return false;
++  lock(cleanupGate){
++   if(!mayReconcile || cleanup!="RESOURCE_RETAINED")return false;
++   cleanup="IN_PROGRESS";
++   try{
++    var thread=new Thread(()=>Reconcile(cleanupMs)){IsBackground=true};
++    thread.Start();
++    return true;
++   }catch{cleanup="FAILED";return false;}
++  }
++ }
++ void Reconcile(int cleanupMs){
++  var watch=System.Diagnostics.Stopwatch.StartNew();
++  try{
++   if(!control.WaitForFixedProcessWorker(worker,cleanupMs) || !worker.ProcessLifecycle.Reconcile(watch,cleanupMs)){
++    cleanup="RESOURCE_RETAINED";
++    return;
++   }
++   control.ReleaseFixedProcessWorker(worker);
++   Interlocked.CompareExchange(ref processLane,null,this);
++   cleanup="CONFIRMED";
++  }catch{cleanup="FAILED";}
++ }
++}
+--- a/scripts/t3-phase-a/PhaseA.IndependentControl.cs
++++ b/scripts/t3-phase-a/PhaseA.IndependentControl.cs
+@@ -8,6 +8,7 @@
+ internal interface IPhaseARetainedTransportWorker { }
+ internal interface IPhaseAControllerDecisionReceiver { void OnControllerDecision(string decision); }
+ internal interface IPhaseAControllerEntryReceiver { void OnControllerEntry(); }
++internal interface IPhaseAProcessDeadlineReceiver { void SetProcessDeadline(Stopwatch clock, long deadline); }
+ 
+ public sealed class PhaseAWorkerRequest
+ {
+@@ -156,6 +157,8 @@
+             long attemptTicks = MillisecondsToTicks(attemptMilliseconds, Stopwatch.Frequency);
+             deadline = BoundedAttemptDeadline(attemptStarted, attemptTicks, budgetTicks);
+             if (now >= deadline) { state = now >= budgetTicks ? "AGGREGATE_EXPIRED" : "TIMEOUT_UNRESOLVED"; decisionTimestamp=Stopwatch.GetTimestamp(); OnWorkerDecision(worker,state); completion.Dispose(); return state; }
++            var processWorker = worker as IPhaseAProcessDeadlineReceiver;
++            if (processWorker != null) processWorker.SetProcessDeadline(aggregate, deadline);
+             state = "RUNNING";
+             retainedWorker = worker;
+             retainedCompletion = completion;
+@@ -198,6 +201,31 @@
+             }
+         }
+     }
++
++    // Only the cleanup worker calls this method. Join must stay outside gate.
++    internal bool WaitForFixedProcessWorker(IPhaseAControlledWorker worker, int milliseconds)
++    {
++        Thread thread;
++        lock (gate)
++        {
++            if (retainedWorker == null) return retainedThread == null;
++            if (retainedWorker != worker || !threadStartConfirmed || !decisionCompleted) return false;
++            thread = retainedThread;
++        }
++        return thread != null && thread.Join(milliseconds);
++    }
++
++    internal void ReleaseFixedProcessWorker(IPhaseAControlledWorker worker)
++    {
++        lock (gate)
++        {
++            if (retainedWorker != worker || retainedThread == null || retainedThread.IsAlive) return;
++            retainedCompletion.Dispose();
++            retainedCompletion = null;
++            retainedThread = null;
++            retainedWorker = null;
++        }
++    }
+ }
+ // Fixed synthetic adapter: no arbitrary callbacks, process handles, or LIVE authority.
+ public sealed class PhaseAAggregateSyntheticAdapter
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ProcessTransport.Tests.cs
+@@ -0,0 +1,149 @@
++using System;
++using System.Diagnostics;
++using System.IO;
++using System.Threading;
++
++public sealed class PhaseAProcessFixture {
++    readonly TestOperations operations;
++    public PhaseAFixedTransportWorker Worker { get; private set; }
++
++    public static string Provision() { return PhaseASyntheticAdmissionStore.Provision(); }
++    public static bool NativeDenied() {
++        try { new PhaseAAtomicFixedProcessOperations(null); return false; }
++        catch(InvalidOperationException error) { return error.Message=="ADMISSION_AUTHORITY_UNAVAILABLE"; }
++    }
++    public PhaseAProcessFixture(PhaseAWorkerRequest request,string mode,string image) {
++        operations=new TestOperations(request,mode,image);
++        Worker=new PhaseAFixedTransportWorker(operations);
++    }
++    public bool LaunchEntered {get{return operations.LaunchEntered.IsSet;}}
++    public bool ChildEntered {get{return operations.Resumed.IsSet;}}
++    public bool WriteEntered {get{return operations.WriteEntered.IsSet;}}
++    public bool OpenEntered {get{return operations.OpenEntered.IsSet;}}
++    public bool ReadPending {get{return operations.ReadPending.IsSet;}}
++    public int LaunchCount {get{return operations.LaunchCount;}}
++    public int CloseCount {get{return operations.CloseCount;}}
++    public int ProcessPid {get{return operations.ProcessPid;}}
++    public bool Released {get{return operations.Release.IsSet;}}
++    public void Unblock(){operations.Release.Set();}
++
++    sealed class TestOperations : IPhaseAFixedProcessOperations, IPhaseAFixedProcess {
++        readonly byte[] response;
++        readonly string mode, image;
++        internal readonly ManualResetEventSlim LaunchEntered=new ManualResetEventSlim(false);
++        internal readonly ManualResetEventSlim Resumed=new ManualResetEventSlim(false);
++        internal readonly ManualResetEventSlim ReadPending=new ManualResetEventSlim(false);
++        internal readonly ManualResetEventSlim WriteEntered=new ManualResetEventSlim(false);
++        internal readonly ManualResetEventSlim RequestReceived=new ManualResetEventSlim(false);
++        internal readonly ManualResetEventSlim OpenEntered=new ManualResetEventSlim(false);
++        internal readonly ManualResetEventSlim Release=new ManualResetEventSlim(false);
++        internal int LaunchCount,CloseCount,ProcessPid;
++        int handle,lastWait;
++        volatile bool terminated;
++        Process real;
++        internal TestOperations(PhaseAWorkerRequest request,string mode,string image) {
++            response=PhaseATransportProtocol.EncodeSyntheticResponse(request,true);
++            if(mode=="Oversize")Array.Resize(ref response,response.Length+1);
++            this.mode=mode;this.image=image;
++        }
++        public void CreatePair(out IntPtr read,out IntPtr write) {
++            read=new IntPtr(++handle);write=new IntPtr(++handle);
++        }
++        public void MakePrivate(IntPtr h) {}
++        public bool Close(IntPtr h){return true;}
++        public IPhaseAFixedProcess CreateSuspended(IntPtr[] handles) {
++            if(handles.Length!=3 || handles[0].ToInt32()!=2 ||
++               handles[1].ToInt32()!=4 || handles[2].ToInt32()!=5)
++                throw new Exception("WRONG_INHERITED_HANDLES");
++            Interlocked.Increment(ref LaunchCount);
++            LaunchEntered.Set();
++            if(mode=="DelayedStartup")AwaitRelease();
++            if(mode=="Real"){
++                var start=new ProcessStartInfo(image);
++                start.UseShellExecute=false;
++                start.CreateNoWindow=true;
++                start.RedirectStandardInput=true;
++                start.RedirectStandardOutput=true;
++                start.RedirectStandardError=true;
++                real=Process.Start(start);
++                if(real==null)throw new Exception("FIXTURE_START_FAILED");
++                ProcessPid=real.Id;
++            }
++            return this;
++        }
++        public Stream OpenRead(IntPtr h){
++            if(real!=null)return h.ToInt32()==1?real.StandardOutput.BaseStream:real.StandardError.BaseStream;
++            if(h.ToInt32()==3)return new ReadyStream(this);
++            return new ResponseStream(this);
++        }
++        public Stream OpenRequest(IntPtr h){
++            if(h.ToInt32()!=6)throw new Exception("WRONG_REQUEST_HANDLE");
++            OpenEntered.Set();
++            if(mode=="DelayedOpen")AwaitRelease();
++            return real!=null?real.StandardInput.BaseStream:new RequestStream(this);
++        }
++        public void Resume(){Resumed.Set();}
++        public bool Wait(int ms){
++            if(real!=null)return real.WaitForExit(ms);
++            if(mode=="DelayedOpen")return terminated;
++            if(mode=="LateException" && ms>0 && Interlocked.Increment(ref lastWait)==1){
++                AwaitRelease();
++                throw new IOException("INJECTED_LATE_EXCEPTION");
++            }
++            if(mode=="Blocked" || mode=="LateException" || mode=="CleanupFailed" || mode=="LateAck")
++                return Release.Wait(ms);
++            return true;
++        }
++        public int ExitCode(){return real==null?0:real.ExitCode;}
++        public void Terminate(){
++            if(real!=null && !real.HasExited)real.Kill();
++            terminated=true;
++            if(mode=="DelayedOpen")RequestReceived.Set();
++        }
++        public bool JobEmpty(){return mode!="JobPending" || Release.IsSet;}
++        public void Close(){
++            Interlocked.Increment(ref CloseCount);
++            if(mode=="CleanupFailed")throw new IOException("INJECTED_CLOSE_FAILURE");
++            if(real!=null)real.Dispose();
++        }
++        void AwaitRelease(){if(!Release.Wait(10000))throw new IOException("FIXTURE_RELEASE_MISSING");}
++
++        sealed class RequestStream : MemoryStream {
++            readonly TestOperations test;
++            internal RequestStream(TestOperations test){this.test=test;}
++            public override void Write(byte[] buffer,int offset,int count){
++                test.WriteEntered.Set();
++                if(test.mode=="PendingWrite")test.AwaitRelease();
++                base.Write(buffer,offset,count);
++            }
++            protected override void Dispose(bool disposing){
++                if(disposing)test.RequestReceived.Set();
++                base.Dispose(disposing);
++            }
++        }
++        sealed class ReadyStream : MemoryStream {
++            readonly TestOperations test;
++            internal ReadyStream(TestOperations test){this.test=test;PhaseAEtlPipes.WriteStartupMarker(this);Position=0;}
++            public override int Read(byte[] buffer,int offset,int count){
++                if(!test.Resumed.Wait(10000))throw new IOException("FIXTURE_RESUME_MISSING");
++                if(Position==0 && test.mode=="LateAck")Thread.Sleep(450);
++                return base.Read(buffer,offset,count);
++            }
++        }
++        sealed class ResponseStream : MemoryStream {
++            readonly TestOperations test;
++            internal ResponseStream(TestOperations test) : base(test.response,false){this.test=test;}
++            public override int Read(byte[] buffer,int offset,int count){
++                if(!test.RequestReceived.Wait(10000))throw new IOException("FIXTURE_REQUEST_MISSING");
++                if(test.mode=="DelayedOpen" && test.terminated)return 0;
++                int prefix=PhaseATransportProtocol.MaxResponseBytes-1;
++                if(Position<prefix)count=Math.Min(count,prefix-(int)Position);
++                else if(test.mode=="Blocked" || test.mode=="PendingRead" || test.mode=="CleanupFailed" || test.mode=="LateAck"){
++                    test.ReadPending.Set();
++                    test.AwaitRelease();
++                }
++                return base.Read(buffer,offset,count);
++            }
++        }
++    }
++}
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ProcessTransport.Tests.ps1
+@@ -0,0 +1,164 @@
++param(
++ [switch]$Probe,
++ [ValidateSet('All','Provision','Real','DelayedStartup','DelayedOpen','Blocked','LateAck','LateException','PendingRead','PendingWrite','CleanupFailed','JobPending','Oversize')][string]$Mode='All',
++ [string]$Evidence,
++ [string]$Image,
++ [ValidateSet('Real','DelayedStartup','DelayedOpen','Blocked','LateAck','LateException','PendingRead','PendingWrite','CleanupFailed','JobPending','Oversize')]
++ [string[]]$Cases=@('Real','DelayedStartup','DelayedOpen','Blocked','LateAck','LateException','PendingRead','PendingWrite','CleanupFailed','JobPending','Oversize')
++)
++$ErrorActionPreference='Stop'
++if($Probe){
++ . "$PSScriptRoot/PhaseA.AggregateSupervisor.ps1"
++ $request=[PhaseAWorkerRequest]::Parse(@{schema='phasea.worker.synthetic.v1';experiment=('a'*32);attempt=('b'*32);operation='CONTROLLED_WAIT';budgetMs=1000;role='SYNTHETIC';source='SYNTHETIC'})
++ $clock={ [long]([Diagnostics.Stopwatch]::GetTimestamp() * (10000000.0 / [Diagnostics.Stopwatch]::Frequency)) }
++ try {
++  $null=New-PhaseAAggregateSession 5000 @{ExecutionMode='FIXED_PROCESS_TRANSPORT';Request=$request;Worker=[PhaseASyntheticWorker]::new()} $clock
++  throw 'WRONG_PROCESS_WORKER_ACCEPTED'
++ } catch {
++  if($_.Exception.Message -cne 'AGGREGATE_PROCESS_WORKER_REQUIRED'){throw}
++ }
++ 'PASS process mode rejects the in-process worker'
++ return
++}
++
++function Need($condition,[string]$message){if(!$condition){throw $message}}
++$canonical=@('PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs')
++if($Mode -ceq 'All'){
++ Need (![string]::IsNullOrWhiteSpace($Evidence)) 'DISPOSABLE_EVIDENCE_REQUIRED'
++ $run=Join-Path (Resolve-Path -LiteralPath $Evidence).Path ('p'+[Guid]::NewGuid().ToString('N').Substring(0,7))
++ $local=Join-Path $run 'local'
++ [void][IO.Directory]::CreateDirectory($local)
++ $copy=Join-Path $run 'src'
++ Copy-Item -LiteralPath $PSScriptRoot -Destination $copy -Recurse
++ $fixed=Join-Path $copy 'PhaseA.FixedTransport.cs'
++ $body=[IO.File]::ReadAllText($fixed)
++ $rootCall='System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),'
++ $provisionCall='System.IO.Path.GetFullPath(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))'
++ foreach($anchor in @($rootCall,$provisionCall)){
++  Need ($body.IndexOf($anchor) -ge 0 -and $body.IndexOf($anchor) -eq $body.LastIndexOf($anchor)) 'FIXTURE_PATH_ANCHOR_MISMATCH'
++ }
++ $body=$body.Replace($rootCall,('System.IO.Path.Combine(@"'+$local+'",')).Replace($provisionCall,('System.IO.Path.GetFullPath(@"'+$local+'")'))
++ [IO.File]::WriteAllText($fixed,$body)
++ $imagePath=Join-Path $run 'PhaseA.FixedWorker.exe'
++ $csc=Join-Path ([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()) 'csc.exe'
++ $files=@($canonical+'PhaseA.ProcessTransport.Worker.Tests.cs' | ForEach-Object {Join-Path $copy $_})
++ & $csc /nologo /target:exe "/out:$imagePath" @files 2>&1 | Tee-Object -FilePath (Join-Path $run 'compile.log')
++ Need ($LASTEXITCODE -eq 0) 'FIXED_CHILD_COMPILATION_FAILED'
++ $test=Join-Path $copy 'PhaseA.ProcessTransport.Tests.ps1'
++ $failed=@()
++ foreach($case in (@('Provision')+$Cases)){
++  $log=Join-Path $run "$case.log"
++  $ErrorActionPreference='Continue'
++  & "$PSHOME\powershell.exe" -NoProfile -NonInteractive -File $test -Mode $case -Image $imagePath 2>&1 | Tee-Object -FilePath $log
++  $exitCode=$LASTEXITCODE
++  "EXIT $exitCode" | Tee-Object -FilePath $log -Append
++  if($exitCode -ne 0){$failed+=$case}
++ }
++ Need ($failed.Count -eq 0) ("PROCESS_CASES_FAILED: "+($failed -join ', '))
++ "PASS process integration matrix: $run"
++ return
++}
++
++$runRoot=Split-Path -Parent $PSScriptRoot
++$isolatedLocal=Join-Path $runRoot 'local'
++$fixedSource=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'PhaseA.FixedTransport.cs'))
++Need ((Split-Path -Leaf $PSScriptRoot) -ceq 'src' -and
++      $Image -ceq (Join-Path $runRoot 'PhaseA.FixedWorker.exe') -and
++      (Test-Path -LiteralPath $isolatedLocal -PathType Container) -and
++      $fixedSource.Contains(('System.IO.Path.GetFullPath(@"'+$isolatedLocal+'")'))) 'NOT_DISPOSABLE_PROCESS_FIXTURE'
++$types=@($canonical+'PhaseA.ProcessTransport.Tests.cs' | ForEach-Object {Join-Path $PSScriptRoot $_})
++Add-Type -Path $types
++. "$PSScriptRoot/PhaseA.AggregateSupervisor.ps1"
++if($Mode -ceq 'Provision'){
++ $status=[PhaseAProcessFixture]::Provision()
++ Need ($status -ceq 'SYNTHETIC_STORE_PROVISIONED') "PROVISION_FAILED_$status"
++ Need ([PhaseAProcessFixture]::NativeDenied()) 'NATIVE_AUTHORITY_OPENED'
++ 'PASS disposable synthetic provision and native denial'
++ return
++}
++$budget=if($Mode -ceq 'Real'){5000}elseif($Mode -cin @('JobPending','Oversize')){2000}elseif($Mode -ceq 'LateAck'){1600}else{1000}
++function New-Request([int]$budget){
++ [PhaseAWorkerRequest]::Parse(@{schema='phasea.worker.synthetic.v1';experiment=[Guid]::NewGuid().ToString('N');attempt=[Guid]::NewGuid().ToString('N');operation='CONTROLLED_WAIT';budgetMs=$budget;role='SYNTHETIC';source='SYNTHETIC'})
++}
++$clock={ [long]([Diagnostics.Stopwatch]::GetTimestamp() * (10000000.0 / [Diagnostics.Stopwatch]::Frequency)) }
++$request=New-Request $budget
++$fixture=[PhaseAProcessFixture]::new($request,$Mode,$Image)
++$session=New-PhaseAAggregateSession 10000 @{ExecutionMode='FIXED_PROCESS_TRANSPORT';Request=$request;Worker=$fixture.Worker} $clock
++$timer=[Diagnostics.Stopwatch]::StartNew()
++$result=Invoke-PhaseAAggregateAttempt $session $budget 150 NORMAL
++$timer.Stop()
++$adapter=$session.adapter
++Need ($result.execution -ceq 'FIXED_PROCESS_TRANSPORT' -and $result.workerStarted -and $fixture.LaunchEntered) 'PROCESS_ADAPTER_DID_NOT_ENTER'
++Need ($result.entryTimestamp -gt 0 -and $result.decisionTimestamp -gt $result.entryTimestamp) 'PROCESS_TIMELINE_INVALID'
++Need ($fixture.Worker.AdmissionStatus -ceq 'CLAIM_RECORDED_SYNTHETIC_ONLY') 'PROCESS_ADMISSION_MISSING'
++if($Mode -cin @('Real','JobPending')){
++ Need ($result.reason -ceq 'WORKER_COMPLETE_CLEANUP_UNVERIFIED' -and $result.processOutcome -ceq 'SYNTHETIC_SUCCESS') "NORMAL_PROCESS_FAILED_$($result.reason)"
++ Need ($result.processExited -and $result.streamsComplete -and $result.startupAcknowledgedAt -gt $result.entryTimestamp -and
++       $result.operationEnteredAt -gt $result.startupAcknowledgedAt -and $result.operationEnteredAt -lt $result.decisionTimestamp) 'NORMAL_OBSERVATIONS_MISSING'
++ if($Mode -ceq 'Real'){Need ($fixture.ProcessPid -gt 0 -and $fixture.ProcessPid -ne $PID) 'SEPARATE_PROCESS_MISSING'}
++}elseif($Mode -ceq 'Oversize'){
++ Need ($result.reason -ceq 'WORKER_FAILED_UNRESOLVED' -and $result.processOutcome -ceq 'PROCESS_NOT_COMPLETED') 'OVERSIZE_RESPONSE_ACCEPTED'
++}else{
++ Need ($result.reason -ceq 'TIMEOUT_UNRESOLVED' -and $result.classification -ceq 'UNVERIFIED' -and
++       $result.processOutcome -ceq 'PROCESS_TIMED_OUT' -and $timer.ElapsedMilliseconds -lt 2500 -and !$fixture.Released) "INDEPENDENT_TIMEOUT_MISSING_$($result.reason)_$($timer.ElapsedMilliseconds)"
++ if($Mode -ceq 'DelayedStartup'){
++  Need (!$fixture.ChildEntered -and $result.startupAcknowledgedAt -eq 0) 'LATE_START_ACKNOWLEDGED'
++ }else{
++  Need ($fixture.ChildEntered) 'BLOCKED_CHILD_NEVER_ENTERED'
++  Need ($result.startupAcknowledgedAt -gt $result.entryTimestamp -and $result.startupAcknowledgedAt -lt $result.decisionTimestamp) 'BLOCKED_CHILD_NOT_ACKNOWLEDGED'
++  if($Mode -cnotin @('PendingWrite','DelayedOpen')){Need ($result.operationEnteredAt -gt $result.startupAcknowledgedAt) 'BLOCKED_OPERATION_NOT_ENTERED'}
++ }
++ if($Mode -ceq 'PendingRead'){Need ($fixture.ReadPending -and $result.processExited -and !$result.streamsComplete) 'PROCESS_EXIT_CONFUSED_WITH_STREAM_END'}
++ if($Mode -ceq 'PendingWrite'){Need ($fixture.WriteEntered -and !$result.streamsComplete) 'BLOCKED_REQUEST_NOT_OBSERVED'}
++ if($Mode -ceq 'DelayedOpen'){Need ($fixture.OpenEntered -and !$fixture.WriteEntered -and $result.operationEnteredAt -eq 0) 'BLOCKED_OPEN_NOT_OBSERVED'}
++ if($Mode -ceq 'LateAck'){
++  $frequency=[Diagnostics.Stopwatch]::Frequency
++  $ackMs=($result.startupAcknowledgedAt-$result.entryTimestamp)*1000.0/$frequency
++  $decisionMs=($result.decisionTimestamp-$result.reservationTimestamp)*1000.0/$frequency
++  Need ($ackMs -ge 400 -and $decisionMs -lt ($budget+250)) "ACK_RESET_DEADLINE_$ackMs/$decisionMs"
++ }
++}
++if($Mode -cnotin @('Real','Oversize')){
++ $nextRequest=New-Request $budget
++ $nextFixture=[PhaseAProcessFixture]::new($nextRequest,'JobPending',$Image)
++ $next=New-PhaseAAggregateSession 10000 @{ExecutionMode='FIXED_PROCESS_TRANSPORT';Request=$nextRequest;Worker=$nextFixture.Worker} $clock
++ $denied=Invoke-PhaseAAggregateAttempt $next $budget 150 NORMAL
++ Need ($denied.reason -ceq 'RESOURCE_UNRESOLVED' -and $nextFixture.LaunchCount -eq 0 -and $fixture.CloseCount -eq 0) 'UNRESOLVED_RESOURCE_RELEASED'
++ $fixture.Unblock()
++}
++$reconcile=[Diagnostics.Stopwatch]::StartNew()
++while($adapter.CleanupStatus -cnotin @('CONFIRMED','FAILED') -and $reconcile.ElapsedMilliseconds -lt 4500){
++ $null=Start-PhaseAAggregateReconciliation $session 250
++ Start-Sleep -Milliseconds 15
++}
++$expected=if($Mode -ceq 'CleanupFailed'){'FAILED'}else{'CONFIRMED'}
++Need ($adapter.CleanupStatus -ceq $expected -and $fixture.CloseCount -eq 1) "RECONCILIATION_$($adapter.CleanupStatus)"
++if($Mode -cnotin @('Real','JobPending','Oversize')){
++ Need ($adapter.State -ceq 'TIMEOUT_UNRESOLVED' -and $adapter.ProcessOutcome -ceq 'PROCESS_TIMED_OUT') 'LATE_OUTCOME_OVERWROTE_TIMEOUT'
++ if($Mode -ceq 'DelayedStartup'){Need (!$fixture.ChildEntered -and $adapter.ProcessExited) 'LATE_START_NOT_RETAINED_AND_CLOSED'}
++ if($Mode -ceq 'DelayedOpen'){Need (!$fixture.WriteEntered -and !$fixture.Worker.RequestStarted) 'WRITER_STARTED_AFTER_DEADLINE'}
++}
++if($Mode -ceq 'CleanupFailed'){
++ $after=Invoke-PhaseAAggregateAttempt $next $budget 150 NORMAL
++ Need ($after.reason -ceq 'RESOURCE_UNRESOLVED' -and $nextFixture.LaunchCount -eq 0) 'CLEANUP_FAILURE_ALLOWED_RETRY'
++}elseif($Mode -ceq 'JobPending'){
++ $nextFixture.Unblock()
++ $after=Invoke-PhaseAAggregateAttempt $next $budget 150 NORMAL
++ Need ($after.reason -ceq 'WORKER_COMPLETE_CLEANUP_UNVERIFIED' -and $nextFixture.LaunchCount -eq 1) 'RECONCILED_LANE_NOT_REUSABLE'
++}
++if($expected -ceq 'CONFIRMED'){
++ $replay=Invoke-PhaseAAggregateAttempt $session $budget 150 NORMAL
++ Need ($replay.reason -ceq 'ATTEMPT_REPLAY') 'RECONCILED_ATTEMPT_REUSED'
++}
++if($Mode -ceq 'Real'){
++ $duplicateFixture=[PhaseAProcessFixture]::new($request,'Real',$Image)
++ $duplicateSession=New-PhaseAAggregateSession 10000 @{ExecutionMode='FIXED_PROCESS_TRANSPORT';Request=$request;Worker=$duplicateFixture.Worker} $clock
++ $duplicate=Invoke-PhaseAAggregateAttempt $duplicateSession $budget 150 NORMAL
++ Need ($duplicate.reason -ceq 'WORKER_FAILED_UNRESOLVED' -and $duplicateFixture.Worker.AdmissionStatus -ceq 'ATTEMPT_CONSUMED' -and
++       $duplicateFixture.LaunchCount -eq 0) 'DURABLE_DUPLICATE_REACHED_PROCESS_LAUNCH'
++ . "$PSScriptRoot/PhaseA.StateOnlyAdmission.ps1"
++ $never=Join-Path $runRoot 'state-only-must-not-create'
++ $wrapper=Invoke-PhaseAStateOnlyAttempt $never ('a'*32) $budget $session.backend $clock
++ Need ($wrapper.reason -ceq 'PROCESS_SESSION_REQUIRED' -and !(Test-Path -LiteralPath $never)) 'STATE_ONLY_LOST_PROCESS_SESSION'
++}
++"PASS $Mode pid=$($fixture.ProcessPid) entry=$($result.entryTimestamp) ack=$($result.startupAcknowledgedAt) operation=$($result.operationEnteredAt) decision=$($result.decisionTimestamp) elapsedMs=$($timer.ElapsedMilliseconds) reason=$($result.reason) cleanup=$($adapter.CleanupStatus)"
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ProcessTransport.Worker.Tests.cs
+@@ -0,0 +1,9 @@
++using System;
++
++// Compiled into the fixed, ordinary child used by the offline smoke test.
++internal static class PhaseAProcessTestMain {
++    static int Main() {
++        PhaseAFixedWorkerInput.RunControlledWait(Console.OpenStandardInput(), Console.OpenStandardOutput(), Console.OpenStandardError());
++        return 0;
++    }
++}
+--- a/scripts/t3-phase-a/PhaseA.RequestChannel.cs
++++ b/scripts/t3-phase-a/PhaseA.RequestChannel.cs
+@@ -7,17 +7,20 @@
+     private readonly object gate = new object();
+     private readonly ManualResetEvent completed = new ManualResetEvent(false);
+     private readonly Stream endpoint;
++    private readonly Func<bool> beforeDeadline;
+     private byte[] request;
+     private Thread worker;
+     private string result = "REQUEST_RESERVED", decision;
+     private bool closed, streamClosed;
+     internal string State { get { lock(gate) { return decision ?? result; } } }
+-    internal PhaseARequestWriter(Stream endpoint, byte[] request) {
++    internal PhaseARequestWriter(Stream endpoint, byte[] request) : this(endpoint,request,null) {}
++    internal PhaseARequestWriter(Stream endpoint, byte[] request, Func<bool> beforeDeadline) {
+         if (endpoint == null || !endpoint.CanWrite || request == null) throw new ArgumentException("REQUEST_INVALID");
+         byte[] detached = (byte[])request.Clone();
+         PhaseATransportProtocol.DecodeRequest(detached);
+         this.endpoint = endpoint;
+         this.request = detached;
++        this.beforeDeadline = beforeDeadline;
+     }
+     internal void Start() {
+         lock (gate) {
+@@ -31,7 +34,11 @@
+         string outcome = "WRITE_COMPLETED";
+         try {
+             // Stream.Write is all-or-throw; one-byte writes also exercise bounded chunks.
+-            for (int i = 0; i < request.Length; i++) endpoint.Write(request, i, 1);
++            for (int i = 0; i < request.Length; i++) {
++                if(beforeDeadline!=null && !beforeDeadline())throw new TimeoutException("PROCESS_DEADLINE_EXPIRED");
++                endpoint.Write(request, i, 1);
++            }
++            if(beforeDeadline!=null && !beforeDeadline())throw new TimeoutException("PROCESS_DEADLINE_EXPIRED");
+             endpoint.Flush();
+         } catch { outcome = "WRITE_FAILED"; }
+         try { endpoint.Dispose(); streamClosed = true; } catch { outcome = "WRITE_FAILED"; }
+--- a/scripts/t3-phase-a/PhaseA.StateOnlyAdmission.ps1
++++ b/scripts/t3-phase-a/PhaseA.StateOnlyAdmission.ps1
+@@ -4,6 +4,7 @@
+ function Invoke-PhaseAStateOnlyAttempt([string]$Directory,[string]$SessionId,[int]$BudgetMs,[hashtable]$Backend,[scriptblock]$Clock,[scriptblock]$Fault=$null,[scriptblock]$Flush=$null) {
+  $out=@{source='LOCAL_UNTRUSTED';status='UNVERIFIED';reason='ADMISSION_DENIED';record='NOT_PUBLISHED'}
+  if($Backend.ContainsKey('NativeGate') -and $Backend.NativeGate -ceq $true){$out.reason='PROTOTYPE_INCIDENT_UNRESOLVED';return $out}
++ if($Backend.ContainsKey('ExecutionMode') -and $Backend.ExecutionMode -ceq 'FIXED_PROCESS_TRANSPORT'){$out.reason='PROCESS_SESSION_REQUIRED';return $out}
+  $lease=$null;$owner=$null
+  try {
+   $owner=Initialize-PhaseAAdmissionStore $Directory $Fault $Flush

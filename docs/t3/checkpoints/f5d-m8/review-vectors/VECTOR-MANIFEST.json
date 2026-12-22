@@ -1,0 +1,94 @@
+{
+  "classification": "DATA_ONLY_REVIEW_EXAMPLES_NOT_PROVISIONED_NOT_AUTHENTICATED_NO_PRODUCTION_KEY",
+  "headerASCII": "PHASEA-M8-PRODUCTION-EVIDENCE-1\n",
+  "headerHex": "5048415345412d4d382d50524f44554354494f4e2d45564944454e43452d310a",
+  "headerBytes": 32,
+  "payloadLengthFieldBytes": 4,
+  "signatureBytes": 384,
+  "maximumArtifactBytes": 1048576,
+  "maximumPayloadBytes": 1048156,
+  "keyFingerprintDomainASCII": "PHASEA-M8-PRODUCTION-KEY-1\n",
+  "keyFingerprintDomainBytes": 27,
+  "notes": [
+    "All IDs, SIDs, paths, hashes and approval references are fictional untrusted review data.",
+    "Machine-profile path is intentionally outside the fixed bootstrap and cannot establish deployment authority.",
+    "Artifact signatures are all zero; no production or ephemeral signing key was created by this generator.",
+    "A profile is never accepted from these files or a caller DTO; exact canonical representation alone gives no authority.",
+    "The hex files encode exact proposed bytes for review only; they are not artifact publication."
+  ],
+  "files": [
+    {
+      "file": "machine-profile.payload.json",
+      "bytes": 4535,
+      "sha256": "a62e3de728fe5d9e12ac7c5c359a5522ec3c671fb3d84459c52b397a6c064a90"
+    },
+    {
+      "file": "production-0.payload.json",
+      "bytes": 2140,
+      "sha256": "39379363d36c0af4500f54a96c0430533834b2815f6ad6f984b7dc84fda10324"
+    },
+    {
+      "file": "production-0.preimage.hex",
+      "bytes": 4353,
+      "sha256": "5ac56bd11e29f345e78bffbeeed5126b17b9b30da57b3aeea7066edd8a4d0e06"
+    },
+    {
+      "file": "production-0.INVALID-artifact.hex",
+      "bytes": 5121,
+      "sha256": "be1d199dd518059310d5b642de9b62cf3dc8c9274d7de0fb525f4784d7591a10",
+      "decodedBytes": 2560,
+      "decodedSha256": "12ef16fd466b6139826ad0d9aa5cf77985f8010aa0624a90a9ddd89fde63f231",
+      "signature": "384_ZERO_BYTES_INTENTIONALLY_INVALID_NO_SIGNING_KEY",
+      "expectedRuntimeDisposition": "REJECT_AUTHENTICATION_FAILURE_NOT_PRODUCTION_EVIDENCE"
+    },
+    {
+      "file": "production-1.payload.json",
+      "bytes": 1852,
+      "sha256": "dcf25b594ba3a76dd998087ed72801a135620a4be0f70206ecb0935722c68910"
+    },
+    {
+      "file": "production-1.preimage.hex",
+      "bytes": 3777,
+      "sha256": "03c85c73c39093f0da61b114bdc0cf3311c35305d0aa43212cfbd5430e481e57"
+    },
+    {
+      "file": "production-1.INVALID-artifact.hex",
+      "bytes": 4545,
+      "sha256": "81f784c4e8d61abfa2c236fc3a6877d0a6a19b800aed8cb00cecf30786fa07ba",
+      "decodedBytes": 2272,
+      "decodedSha256": "fcbd4448913e74c89acda16ea70530ce0e596001ca64b1684c79a8d5b16d2c8d",
+      "signature": "384_ZERO_BYTES_INTENTIONALLY_INVALID_NO_SIGNING_KEY",
+      "expectedRuntimeDisposition": "REJECT_AUTHENTICATION_FAILURE_NOT_PRODUCTION_EVIDENCE"
+    },
+    {
+      "file": "inventory-0.payload.json",
+      "bytes": 747,
+      "sha256": "6c36704e3d91514aa1fa62503e97ceb515e5b9bcdc9f431e13d043b920c74c1a"
+    },
+    {
+      "file": "current-0.payload.json",
+      "bytes": 428,
+      "sha256": "e522916fe067844de139928610a5d7741fcb072419f40ec75e772aa882c89a71"
+    },
+    {
+      "file": "verification-required.payload.json",
+      "bytes": 282,
+      "sha256": "c559ff08f96376b43e1d1ea2d90d5fca0f0763f809f1a9552e02e0cf416ed818"
+    },
+    {
+      "file": "verification-final.INCOMPLETE.payload.json",
+      "bytes": 2439,
+      "sha256": "6f9b3965fece694d90fa28c60e2055d892407369b63bcdaec24be7426b99f575"
+    },
+    {
+      "file": "verified-fail.UNSUPPORTED-ASSERTION.payload.json",
+      "bytes": 2556,
+      "sha256": "542d1dea5edc4d33a0fb8d210a6f624d80e7a7794a3c09a568d8b494fa97a2be"
+    },
+    {
+      "file": "post-final-hold.payload.json",
+      "bytes": 266,
+      "sha256": "d15355e0216941461ff8e610fef7946f7e9f77cb2db2c08e496f2901a723b807"
+    }
+  ]
+}

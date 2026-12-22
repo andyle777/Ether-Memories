@@ -1,0 +1,38 @@
+{
+  "contract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+  "disposition": "PROSPECTIVE_CONTRACT_READY_FOR_OWNER_REVIEW",
+  "status": "PENDING_OWNER_ADOPTION",
+  "historicalContract": "NOT_ESTABLISHED",
+  "ownerApprovalReference": "NOT_PROVIDED",
+  "ballotSelectionsRecorded": false,
+  "artifacts": {
+    "T3-PROSPECTIVE-ACCEPTANCE-v1.0-DRAFT.md": {
+      "sha256": "837cdf49b8b41cb547ab2186c023b7914df75af77cb75b3e17b6d15b2f73797e",
+      "bytes": 24546
+    },
+    "T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv": {
+      "sha256": "abb89ec979f5c5892a46a878c058087257dad39d7cda768bb2f6832306a067dd",
+      "bytes": 141528
+    },
+    "OWNER-DECISION-BALLOT.md": {
+      "sha256": "fdc6b47e758f75d294a771314f91ab8b73c443eaab60e24cbe6dda1abd25ed57",
+      "bytes": 28666
+    },
+    "REQUIREMENT-PROVENANCE.json": {
+      "sha256": "dc5b975d819ff8af4457b7361d31e71a31a229cc702600ef36106b79a412efe1",
+      "bytes": 170453
+    },
+    "FIX-005-REMAINING-GATES.md": {
+      "sha256": "e5d4333e9363498caf7b5848d1ff79f7d1486d69495786da146e809b3dcede9e",
+      "bytes": 5265
+    },
+    "FIX-006-DEPENDENCY-MAP.md": {
+      "sha256": "21b852c4d6b992cc967ab0affa4b7c9429c06bad88a729d0a2cef988c92f8608",
+      "bytes": 5735
+    },
+    "R12-REPORT.txt": {
+      "sha256": "6c737bac14e42bf8a5df35e1a53044779980a3fb85acbe1e7b0c765f5a47f7dd",
+      "bytes": 7996
+    }
+  }
+}

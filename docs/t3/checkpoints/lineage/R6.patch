@@ -1,0 +1,215 @@
+--- a/scripts/t3-phase-a/PhaseA.FixedTransport.cs
++++ b/scripts/t3-phase-a/PhaseA.FixedTransport.cs
+@@ -7,6 +7,7 @@
+ // Synthetic claim storage only. No returned record is a dispatch permit, and
+ // this class cannot authorize native or LIVE execution.
+ internal static class PhaseASyntheticAdmissionStore {
++ internal const string InstallationIdentityMismatch="INSTALLATION_IDENTITY_MISMATCH";
+  internal sealed class Permit {
+   internal readonly object Manager;internal readonly PhaseAFixedTransportWorker Worker;internal readonly PhaseAWorkerRequest Request;internal readonly string RunId,Installation;
+   internal int Stage;internal PhaseAEtlPipes Pipe;
+@@ -135,7 +136,8 @@
+     byte[] data=new byte[34];int count=0,n;while(count<data.Length&&(n=stream.Read(data,count,data.Length-count))>0)count+=n;
+     if(count!=33||data[32]!=10)throw new InvalidOperationException("STORE_INSTALLATION_INVALID");
+     install=System.Text.Encoding.ASCII.GetString(data,0,32);if(!Hex(install))throw new InvalidOperationException("STORE_INSTALLATION_INVALID");
+-    if(!String.Equals(install,expected,StringComparison.Ordinal))throw new InvalidOperationException("STORE_INSTALLATION_MISMATCH");
++    if(!String.Equals(install,expected,StringComparison.Ordinal))
++     return new Result(InstallationIdentityMismatch);
+    }
+    string key="phasea-admission-v1|"+expected+"|"+q.Experiment+"|"+q.Attempt;
+    string digest;using(var sha=System.Security.Cryptography.SHA256.Create())digest=BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(key))).Replace("-","").ToLowerInvariant();
+@@ -288,6 +290,7 @@
+  public bool WorkerStarted{get{return control.WorkerStarted;}}
+  public string State{get{return control.State;}}
+  public string RequestDecision{get{return worker.RequestDecision;}}
++ public string AdmissionStatus{get{return worker.AdmissionStatus;}}
+  public long ReservationTimestamp{get{return control.ReservationTimestamp;}}
+  public long DispatchTimestamp{get{return control.DispatchTimestamp;}}
+  public long DecisionTimestamp{get{return control.DecisionTimestamp;}}
+--- a/scripts/t3-phase-a/PhaseA.AggregateSupervisor.ps1
++++ b/scripts/t3-phase-a/PhaseA.AggregateSupervisor.ps1
+@@ -45,7 +45,16 @@
+    $r.reason=$Session.adapter.Run()
+    $r.operationReason=$r.reason
+    $r.workerStarted=$Session.adapter.WorkerStarted
+-   if($Session.adapter.GetType() -eq ('PhaseAFixedTransportAdapter' -as [type])){$r.requestState=$Session.adapter.RequestDecision;$r.reservationTimestamp=$Session.adapter.ReservationTimestamp;$r.dispatchTimestamp=$Session.adapter.DispatchTimestamp;$r.entryTimestamp=$Session.adapter.EntryTimestamp;$r.decisionTimestamp=$Session.adapter.DecisionTimestamp}
++   if($r.execution -ceq 'FIXED_INJECTED_TRANSPORT'){
++    if($r.reason -ceq 'WORKER_FAILED_UNRESOLVED' -and $Session.adapter.AdmissionStatus -ceq 'INSTALLATION_IDENTITY_MISMATCH'){
++     $r.operationReason=$Session.adapter.AdmissionStatus
++    }
++    $r.requestState=$Session.adapter.RequestDecision
++    $r.reservationTimestamp=$Session.adapter.ReservationTimestamp
++    $r.dispatchTimestamp=$Session.adapter.DispatchTimestamp
++    $r.entryTimestamp=$Session.adapter.EntryTimestamp
++    $r.decisionTimestamp=$Session.adapter.DecisionTimestamp
++   }
+   } catch {$r.reason='INDEPENDENT_CONTROLLER_FAILURE'}
+   finally {
+    # The fixed in-process worker is test-only; no native cleanup is implied.
+--- a/scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1
++++ b/scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1
+@@ -16,5 +16,7 @@
+  foreach($name in $names){if($found[$name].Assembly -ne $assembly){throw 'PHASEA_TYPESET_INCOMPATIBLE'}}
+  try {
+   if([PhaseACanonicalBinding]::Version -cne 'phase-a-canonical-v3' -or [PhaseACanonicalBinding]::LauncherType -ne $found['EtherPhaseAAtomic'] -or [PhaseACanonicalBinding]::ControllerType -ne $found['PhaseAIndependentControl'] -or [PhaseACanonicalBinding]::RequestWriterType -ne $found['PhaseARequestWriter'] -or [PhaseACanonicalBinding]::FixedTransportType -ne $found['PhaseAFixedTransportAdapter']){throw 'invalid'}
++  $status=$found['PhaseAFixedTransportAdapter'].GetProperty('AdmissionStatus')
++  if($null -eq $status -or $status.PropertyType -ne [string] -or $null -eq $status.GetGetMethod() -or $status.GetGetMethod().IsStatic){throw 'invalid'}
+  } catch { throw 'PHASEA_TYPESET_INCOMPATIBLE' }
+ }
+--- a/scripts/t3-phase-a/PhaseA.StateOnlyAdmission.ps1
++++ b/scripts/t3-phase-a/PhaseA.StateOnlyAdmission.ps1
+@@ -10,10 +10,13 @@
+   $lease=Open-PhaseAAdmissionLease $owner $SessionId $Fault $Flush
+   $s=New-PhaseAAggregateSession $BudgetMs $Backend $Clock
+   $r=Invoke-PhaseAAggregateAttempt $s $BudgetMs 1000 'NORMAL'
+-  if($r.source -cne 'LOCAL_UNTRUSTED' -or $r.classification -cne 'OBSERVED' -or $r.cleanup -cne 'CONFIRMED'){$out.reason='SYNTHETIC_ATTEMPT_UNRESOLVED';return $out}
++  if($r.source -cne 'LOCAL_UNTRUSTED' -or $r.classification -cne 'OBSERVED' -or $r.cleanup -cne 'CONFIRMED'){
++   $out.reason=if($r.operationReason -ceq 'INSTALLATION_IDENTITY_MISMATCH'){$r.operationReason}else{'SYNTHETIC_ATTEMPT_UNRESOLVED'}
++   return $out
++  }
+   Publish-PhaseAStateOnlyClean $lease $r $Fault $Flush
+   $out.status='SIMULATED_COMPLETE';$out.reason='SYNTHETIC_ONLY';$out.record='CLEAN'
+  } catch {$out.reason='ADMISSION_OR_PUBLICATION_FAILED'}
+  finally {if($null -ne $lease){Close-PhaseAAdmissionLease $lease}elseif($null -ne $owner){Close-PhaseAAdmissionLease $owner}}
+  return $out
+-}
+\ No newline at end of file
++}
+--- a/scripts/t3-phase-a/PhaseA.SyntheticAdmission.Tests.cs
++++ b/scripts/t3-phase-a/PhaseA.SyntheticAdmission.Tests.cs
+@@ -13,28 +13,51 @@
+   return PhaseASyntheticAdmissionStore.Claim(q).Status;
+  }
+  public static string PermitProbe(){
+-  var q=PhaseAWorkerRequest.Parse(new Hashtable {{"schema","phasea.worker.synthetic.v1"},{"experiment",Guid.NewGuid().ToString("N")},{"attempt",Guid.NewGuid().ToString("N")},{"operation","CONTROLLED_WAIT"},{"budgetMs",500},{"role","SYNTHETIC"},{"source","SYNTHETIC"}});
++  var fields=new Hashtable {{"schema","phasea.worker.synthetic.v1"},{"experiment",Guid.NewGuid().ToString("N")},{"attempt",Guid.NewGuid().ToString("N")},{"operation","CONTROLLED_WAIT"},{"budgetMs",500},{"role","SYNTHETIC"},{"source","SYNTHETIC"}};
++  var q=PhaseAWorkerRequest.Parse(fields);
+   var worker=new PhaseAFixedTransportWorker(new ConnectedFake());
+   var unowned=PhaseASyntheticAdmissionStore.ClaimForWorker(q,new object(),worker,Guid.NewGuid().ToString("N"));
+   if(unowned.Status!="MANAGER_CONTEXT_INVALID"||unowned.Capability!=null)return "UNOWNED_MANAGER_ACCEPTED";
+   var manager=PhaseAIndependentControl.CreateConnectedFixtureReservation(q,worker);
+-  var wrongRun=PhaseASyntheticAdmissionStore.ClaimForWorker(q,manager,worker,new string('0',32));
+-  if(wrongRun.Status!="MANAGER_CONTEXT_INVALID"||wrongRun.Capability!=null)return "WRONG_RUN_ACCEPTED";
++  try{
++   new PhaseAIndependentControl.FixedReservation(new object(),q,worker);
++   return "CALLER_ISSUER_ACCEPTED";
++  }catch(InvalidOperationException e){if(e.Message!="MANAGER_CONTEXT_INVALID")throw;}
++  if(!DeniedContext(PhaseAWorkerRequest.Parse(fields),manager,worker,manager.RunId))return "COPIED_REQUEST_ACCEPTED";
++  var otherWorker=new PhaseAFixedTransportWorker(new ConnectedFake());
++  if(!DeniedContext(q,manager,otherWorker,manager.RunId))return "WRONG_WORKER_ACCEPTED";
++  if(!DeniedContext(q,manager,worker,new string('1',32)))return "WRONG_RUN_ACCEPTED";
++  fields["attempt"]=Guid.NewGuid().ToString("N");
++  var modified=PhaseAWorkerRequest.Parse(fields);
++  if(!DeniedContext(modified,manager,worker,manager.RunId))return "MODIFIED_ATTEMPT_ACCEPTED";
++  fields["operation"]="UNREVIEWED";
++  try{PhaseAWorkerRequest.Parse(fields);return "MODIFIED_OPERATION_ACCEPTED";}
++  catch(ArgumentException e){if(e.Message!="INVALID_REQUEST")throw;}
+   var result=PhaseASyntheticAdmissionStore.ClaimForWorker(q,manager,worker,manager.RunId);
+   if(result.Status!="CLAIM_RECORDED_SYNTHETIC_ONLY"||result.Capability==null)return "CLAIM_NOT_ISSUED";
+   var used=PhaseASyntheticAdmissionStore.ClaimForWorker(q,manager,worker,manager.RunId);
+   if(used.Status!="MANAGER_CONTEXT_INVALID"||used.Capability!=null)return "RESERVATION_REUSED";
++  var replay=PhaseAIndependentControl.CreateConnectedFixtureReservation(q,otherWorker);
++  var duplicate=PhaseASyntheticAdmissionStore.ClaimForWorker(q,replay,otherWorker,replay.RunId);
++  if(duplicate.Status!="ATTEMPT_CONSUMED"||duplicate.Capability!=null)return "NEW_RUN_REPLAY_ACCEPTED";
+   var fake=PhaseASyntheticAdmissionStore.Permit.Issue(manager,worker,q,manager.RunId,result.Capability.Installation);
+   try{PhaseAEtlPipes.CreateWithRequest(1024,1024,new ConnectedFake(),fake,manager,worker,q);return "FAKE_ACCEPTED";}catch(InvalidOperationException){}
+   var otherManager=PhaseAIndependentControl.CreateConnectedFixtureReservation(q,worker);
+   try{PhaseAEtlPipes.CreateWithRequest(1024,1024,new ConnectedFake(),result.Capability,otherManager,worker,q);return "WRONG_MANAGER_ACCEPTED";}catch(InvalidOperationException){}
+   var pipe=PhaseAEtlPipes.CreateWithRequest(1024,1024,new ConnectedFake(),result.Capability,manager,worker,q);
+   try {
+-   var bytes=PhaseATransportProtocol.EncodeRequest(q);var wrong=(byte[])bytes.Clone();wrong[6]=(byte)(wrong[6]==(byte)'a'?'b':'a');
++   var bytes=PhaseATransportProtocol.EncodeRequest(q);var wrong=(byte[])bytes.Clone();wrong[38]=(byte)(wrong[38]==(byte)'a'?'b':'a');
+    try{pipe.StartRequest(wrong,result.Capability);return "WRONG_REQUEST_ACCEPTED";}catch(InvalidOperationException){}
+    pipe.StartRequest(bytes,result.Capability);if(pipe.WaitRequest(3000)!="WRITE_COMPLETED"||!pipe.WaitRequestWorker(3000))return "WRITE_UNCONFIRMED";
+    try{pipe.StartRequest(bytes,result.Capability);return "DUPLICATE_ACCEPTED";}catch(InvalidOperationException){}
+    if(!pipe.TryCloseRequest())return "CLOSE_UNCONFIRMED";pipe.CloseParentWriters();return "PERMIT_PROBE_PASS";
+-  } finally {pipe.Dispose();}
++  } finally {
++   try{pipe.Dispose();}
++   finally{PhaseASyntheticAdmissionStore.Release(result.Capability);}
++  }
++ }
++ static bool DeniedContext(PhaseAWorkerRequest request,object manager,PhaseAFixedTransportWorker worker,string run){
++  var result=PhaseASyntheticAdmissionStore.ClaimForWorker(request,manager,worker,run);
++  return result.Status=="MANAGER_CONTEXT_INVALID" && result.Capability==null;
+  }
+ }
+--- a/scripts/t3-phase-a/PhaseA.SyntheticAdmission.Authority.Tests.ps1
++++ b/scripts/t3-phase-a/PhaseA.SyntheticAdmission.Authority.Tests.ps1
+@@ -186,7 +186,24 @@
+  [IO.File]::WriteAllText((Join-Path $root 'installation.id'),([Guid]::NewGuid().ToString('N')+"`n"))
+ }
+ try{
+- $decision=$control.RunFixedTransport($q,$worker)
++ if($Mode -eq 'installation-swap'){
++  . (Join-Path $Source 'PhaseA.AggregateSupervisor.ps1')
++  $clock={ [long]([Diagnostics.Stopwatch]::GetTimestamp() * (10000000.0 / [Diagnostics.Stopwatch]::Frequency)) }
++  $session=New-PhaseAAggregateSession 10000 @{ExecutionMode='FIXED_INJECTED_TRANSPORT';Request=$q;Worker=$worker} $clock
++  $result=Invoke-PhaseAAggregateAttempt $session $q.BudgetMs 100 NORMAL
++  Need ($result.classification -ceq 'UNVERIFIED') 'MISMATCH_CLASSIFICATION_CHANGED'
++  Need ($result.operationReason -ceq 'INSTALLATION_IDENTITY_MISMATCH') "MISMATCH_DIAGNOSTIC_MISSING_$($result.operationReason)"
++  $decision=$result.reason
++  . (Join-Path $Source 'PhaseA.StateOnlyAdmission.ps1')
++  $stateDirectory=Join-Path $Fixture 'state-only'
++  [void][IO.Directory]::CreateDirectory($stateDirectory)
++  $stateWorker=[PhaseAFixedTransportFixture]::Create($false)
++  $stateResult=Invoke-PhaseAStateOnlyAttempt $stateDirectory ([Guid]::NewGuid().ToString('N')) $q.BudgetMs @{ExecutionMode='FIXED_INJECTED_TRANSPORT';Request=$q;Worker=$stateWorker} $clock
++  Need ($stateResult.reason -ceq 'INSTALLATION_IDENTITY_MISMATCH' -and $stateResult.status -ceq 'UNVERIFIED' -and $stateResult.record -ceq 'NOT_PUBLISHED') "STATE_ONLY_DIAGNOSTIC_MISSING_$($stateResult.reason)"
++  Need (-not $stateWorker.RequestStarted -and -not $stateWorker.OwnerCreated) 'STATE_ONLY_MISMATCH_DISPATCHED'
++ }else{
++  $decision=$control.RunFixedTransport($q,$worker)
++ }
+  $files=@(Get-ChildItem -LiteralPath $root -Filter 'claim-*.v1' -ErrorAction SilentlyContinue)
+  if($Mode -eq 'positive'){
+   Need ($decision -ceq 'TIMEOUT_UNRESOLVED' -and $worker.RequestStarted -and [PhaseAFixedTransportFixture]::Entered() -and $worker.OwnershipRetained) 'POSITIVE_DISPATCH_MISSING'
+@@ -199,7 +216,7 @@
+   Need $rejected 'PATH_IDENTIFIER_ACCEPTED'
+   Need ([PhaseASyntheticAdmissionFixture]::ProductionStatus() -ceq 'AUTHORITY_NOT_PROVISIONED') 'PRODUCTION_AUTHORITY_AVAILABLE'
+  }else{
+-  $status=switch($Mode){'missing'{'STORE_NOT_PROVISIONED'} 'authority-absent'{'AUTHORITY_NOT_PROVISIONED'} 'replay'{'ATTEMPT_CONSUMED'} default{'STORE_OR_CLAIM_UNVERIFIED'}}
++  $status=switch($Mode){'missing'{'STORE_NOT_PROVISIONED'} 'authority-absent'{'AUTHORITY_NOT_PROVISIONED'} 'replay'{'ATTEMPT_CONSUMED'} 'installation-swap'{'INSTALLATION_IDENTITY_MISMATCH'} default{'STORE_OR_CLAIM_UNVERIFIED'}}
+   Need ($decision -ceq 'WORKER_FAILED_UNRESOLVED' -and $worker.AdmissionStatus -ceq $status) "DENIAL_EXPECTED mode=$Mode decision=$decision status=$($worker.AdmissionStatus) started=$($worker.RequestStarted)"
+   Need (-not $worker.RequestStarted -and -not $worker.OwnerCreated -and [PhaseAFixedTransportFixture]::PairCount() -eq 0) 'DENIED_WORKER_TOUCHED_TRANSPORT'
+   Need ([FaultObserver]::FactoryEntries -eq 0 -and [FaultObserver]::WriterEntries -eq 0) 'DENIED_REQUEST_ENTERED_FACTORY_OR_WRITER'
+@@ -210,7 +227,6 @@
+    'invalid-acl'{'InvalidOperationException:STORE_ACL_INVALID'}
+    'bad-id'{'InvalidOperationException:STORE_INSTALLATION_INVALID'}
+    'authority-root'{'InvalidOperationException:STORE_AUTHORITY_INVALID'}
+-   'installation-swap'{'InvalidOperationException:STORE_INSTALLATION_MISMATCH'}
+    'reparse'{'InvalidOperationException:STORE_PATH_INVALID'}
+    'volume'{'InvalidOperationException:STORE_VOLUME_INVALID'}
+    default{''}
+--- a/scripts/t3-phase-a/PhaseA.CanonicalLoader.Tests.ps1
++++ b/scripts/t3-phase-a/PhaseA.CanonicalLoader.Tests.ps1
+@@ -1,7 +1,7 @@
+ param([string]$Mode='all')
+ $ErrorActionPreference='Stop'
+ if($Mode -eq 'all') {
+- foreach($item in @('fresh','repeat','aggregate','wrappers','reverse','partial','partial-support','partial-internal','partial-admission','incompatible')) {
++ foreach($item in @('fresh','repeat','aggregate','wrappers','reverse','partial','partial-support','partial-internal','partial-admission','incompatible','stale-admission')) {
+   & "$PSHOME/powershell.exe" -NoProfile -NonInteractive -File $PSCommandPath -Mode $item
+   if($LASTEXITCODE -ne 0){throw "LOADER_TEST_FAILED:$item"}
+  }
+@@ -9,6 +9,22 @@
+ }
+ $loader=Join-Path $PSScriptRoot 'PhaseA.CanonicalLoader.ps1'
+ switch($Mode) {
++ 'stale-admission' {
++  $stale=Join-Path ([IO.Path]::GetTempPath()) ('phasea-stale-'+[guid]::NewGuid().ToString('N')+'.cs')
++  $assemblySources=@('PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.CanonicalBinding.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++  $body=[IO.File]::ReadAllText((Join-Path $PSScriptRoot 'PhaseA.FixedTransport.cs'))
++  $getter='public string AdmissionStatus{get{return worker.AdmissionStatus;}}'
++  if(!$body.Contains($getter)){throw 'STALE_FIXTURE_ANCHOR_MISSING'}
++  try {
++   [IO.File]::WriteAllText($stale,$body.Replace($getter,''))
++   Add-Type -Path @($assemblySources+$stale)
++   . $loader
++   try {Initialize-PhaseACanonicalTypes;throw 'ACCEPTED_STALE_ADMISSION_ASSEMBLY'}
++   catch {if($_.Exception.Message -cne 'PHASEA_TYPESET_INCOMPATIBLE'){throw}}
++   'PASS stale admission type set rejected'
++  } finally {if([IO.File]::Exists($stale)){[IO.File]::Delete($stale)}}
++  return
++ }
+  'partial' { Add-Type -TypeDefinition 'public class EtherPhaseAAtomic {}'; . $loader; try { Initialize-PhaseACanonicalTypes; throw 'ACCEPTED_PARTIAL' } catch { if($_.Exception.Message -notmatch 'PHASEA_TYPESET_PARTIAL'){throw} }; return }
+  'partial-support' { Add-Type -TypeDefinition 'public class PhaseAWorkerRequest {}'; . $loader; try { Initialize-PhaseACanonicalTypes; throw 'ACCEPTED_PARTIAL' } catch { if($_.Exception.Message -notmatch 'PHASEA_TYPESET_PARTIAL'){throw} }; return }
+  'partial-internal' { Add-Type -TypeDefinition 'internal class PhaseARequestWriter {} public class InternalFixtureMarker {}'; . $loader; try { Initialize-PhaseACanonicalTypes; throw 'ACCEPTED_PARTIAL' } catch { if($_.Exception.Message -notmatch 'PHASEA_TYPESET_PARTIAL'){throw} }; return }

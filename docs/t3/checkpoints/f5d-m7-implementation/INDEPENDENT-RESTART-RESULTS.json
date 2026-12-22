@@ -1,0 +1,159 @@
+{
+  "scope": "Actual separate Windows PowerShell verifier processes; raw PIDs, trust pins, fixture paths and stdout retained privately. Fixed child receives only disposable scope, public expectation filename and independently supplied pin. No private key/context/native locator on its authorized interface. Equivalent filesystem authority is outside the offline trust model.",
+  "cases": [
+    {
+      "case": "success",
+      "exitCode": 0,
+      "elapsedMilliseconds": 3375.1659,
+      "restartRecoveryVerified": true,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "UNVERIFIED",
+      "modeledCleanupObserved": true,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "adverse",
+      "exitCode": 0,
+      "elapsedMilliseconds": 3327.3858,
+      "restartRecoveryVerified": true,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": true,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "partial",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2590.3786,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "cleanup-partial",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2628.1981,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "cleanup-exception",
+      "exitCode": 0,
+      "elapsedMilliseconds": 2628.9875,
+      "restartRecoveryVerified": true,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": true,
+      "cleanupExceptionObserved": true
+    },
+    {
+      "case": "historical-reread",
+      "exitCode": 0,
+      "elapsedMilliseconds": 2318.7389000000003,
+      "restartRecoveryVerified": true,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": false,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "missing-inventory",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2209.9968,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "UNVERIFIED",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "stale-generation",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2185.8178000000003,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "UNVERIFIED",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "substitution",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2267.6646,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "tamper",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2598.2401,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "truncated",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2786.0436,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "oversize",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2617.3381,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "missing-record",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2660.0723000000003,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "OFFLINE_TEST_FAIL",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    },
+    {
+      "case": "wrong-pin",
+      "exitCode": 2,
+      "elapsedMilliseconds": 2589.6623,
+      "restartRecoveryVerified": false,
+      "productionSecurity": "UNVERIFIED",
+      "dispatchEligible": false,
+      "offlineAdverse": "UNVERIFIED",
+      "modeledCleanupObserved": null,
+      "cleanupExceptionObserved": null
+    }
+  ]
+}

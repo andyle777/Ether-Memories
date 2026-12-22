@@ -1,0 +1,32 @@
+OWNER DECISION — ETHER MEMORIES Trench 3 SCOPE AMENDMENT
+Recorded date: 2026-12-21 (Australia/Sydney)
+Source: owner's instruction in the current conversation.
+Representation: normalized transcription of the operative instruction; this is
+not a cryptographic signature, external timestamp or runtime authority input.
+
+Select Path B from the M8 handoff briefing.
+
+The intended release is a local-first AI memory persistence, retrieval and
+recovery system. Defer the disabled protected Windows production-execution and
+additional high-assurance evidence profile. Preserve its source code, tests,
+historical failures, frozen artifacts and reusable engineering components.
+Maintain production dispatch DENIED.
+
+Formally amend the applicable acceptance contract. Review all 69 requirements
+individually using the existing P0–P3 classification. Preserve all applicable
+essential memory integrity, confidentiality, durability, crash recovery,
+validation, resource ownership and compatibility requirements. Identify any
+P0/P1 dependencies on the deferred functionality and resolve them or explicitly
+establish their non-applicability to the amended release scope. Remove unsupported
+product and security claims. Do not claim protected native/production qualification.
+Preserve completed M1–M7 closures and existing M8 engineering evidence. Complete
+only independently demonstrated release-essential defects. Reuse valid passing
+verification evidence; rerun tests affected by actual source changes.
+
+Produce a finite acceptance dossier: amended requirements, verified essentials,
+deferred functionality, genuine remaining blockers, limitations and the final
+owner acceptance decision required.
+
+No CP-07, M9, VM, additional Windows provisioning campaign, new mandatory security
+architecture or automatic production activation. Legitimate Trench 3 closure is
+to precede progression toward Trenches 4–7; final acceptance is not granted here.

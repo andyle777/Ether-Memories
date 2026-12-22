@@ -1,0 +1,92 @@
+{
+  "baseline": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+  "inputs": [
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/FINITE-INTEGRATION-SEQUENCE.md",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "D54540880EAC91A52D756A3D4E9D355FCA1B87E1B7C34175E0609CE955943DD3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/UPDATED-DEPENDENCY-REGISTER.json",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "AACD077B5E62AEEA1D0C161253094876864A13943E4D494CDCD4C8B9BB8F6277"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/SHA256-MANIFEST.json",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "47943D363C1C169C250E8C445BAE573D025D46A4B9372B08159A5E7835A36CD7"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3b/RESOURCE-OBSERVATIONS.json",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "167711ED0F59A148F9316907595C0210319A30AC88B12135761B89A621ECEBB0"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2/INSTALLATION-AUTHORITY-CONTRACT-PROPOSAL.md",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "CB6E3F31CED54A913264ABDF0B1E0F717DF108D3E9A91239C9AD6E835E1E64DE"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2/TRUSTED-CONTEXT-INTEGRATION-CONTRACT-PROPOSAL.md",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "B72916203D727C94240A7D0983EE7A5C18201796D59DDAD6B91BE4937E2C2F9C"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/RECEIPT-CONTRACT-OWNER-REVIEW.md",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "53FF8310B687C3596D02B77503759C83C2D8534EB4544C166E493B6EBF182138"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "71B9839D224F85744CFB563B8FF0FABA370439DE1B410F991C11C551C5FB1F44"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "AA9633A4B23653F4978E970E42E89AEA8F2A97D3ACA4EE63EDA946254465B65B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.IndependentControl.cs",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "5E58E1C92B8CD9CD5B2EF6E78FF8C278E5A7873886A29E6273912A4185626D20"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.InstallationAuthorityRecord.cs",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "1199E69D43D28826A6DCB32D08131E7C96E0C904948A3B038711322E1FD2B86C"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.cs",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "307A373EE109083FE6927F34868F31AF86086865CC1276063FE080F494839E94"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1",
+      "revision": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+      "sha256": "B21B6B796D8611A1139D0FBCFCC8D0522CEC23A706DEAE51F52E11B05B017FF0"
+    }
+  ],
+  "FIX006": {
+    "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+    "paths": [
+      {
+        "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
+        "sha256": "42F29526681534DBA5C764BBC22B2C60D7777F840F3E577CBAB0CC808535EA12"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
+        "sha256": "282BFCC73497B58E0208649616239BFD48914BB86DC95AC7CB8A3CDC466C28A0"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+        "sha256": "238263C767C30EFB5B6EC1DA93E8D484BC6ED608AA72428E1F27F05D6FC445C6"
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
+        "sha256": "3483E339483B5E6DAE34BB6DB1DD0E6FF89E0A19D3FFCBDBF40401FB09466160"
+      }
+    ]
+  },
+  "use": "Read-only existing contracts/component identity, not a new architecture/requirements campaign"
+}

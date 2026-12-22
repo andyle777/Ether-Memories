@@ -1,0 +1,137 @@
+{
+  "baseline": "b712ebe556fc6870394fc0790f019f27c818aa91",
+  "algorithm": "SHA-256",
+  "scope": "Exact final changed source/test/document bytes excluding this manifest to avoid self-reference; publication identity and manifest hash recorded in external delivery receipt",
+  "files": [
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/ADOPTED-REQUIREMENT-DEPENDENCIES.json",
+      "bytes": 21384,
+      "sha256": "98563BF9F771A0526E11002B45BED9A28E546E4DDB442D3F139CB4E344E04157"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/CHANGED-FILES.json",
+      "bytes": 3571,
+      "sha256": "A7CE0FC93DD76AD1FCB1B055E102AFCDB28A91A744CC7F091391EA64207B0E82"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/IMPLEMENTATION-PLAN.md",
+      "bytes": 4994,
+      "sha256": "DA01B0D5F3E9D40C1FF4A44405AD4A204B661918C02DC1E1218B43B13281DDC6"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/IMPLEMENTED-BOUNDARIES.md",
+      "bytes": 3585,
+      "sha256": "A6AFE66D5FC7A37A8591F1465D7FDCBDAC8C317E94DB1ED4ECDF99D65D89528F"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/INDEPENDENT-REVIEW.md",
+      "bytes": 35953,
+      "sha256": "A50842D8D586D429F061D59FC13F52F1BE56C0C396B147E3528DBBB8DA997297"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/LOADER-CONFIGURATION-COMPATIBILITY.md",
+      "bytes": 1284,
+      "sha256": "99287178674D8E8E88B03A8DE107B25D775A6E69D8218E1942205D396BEB09FC"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/M3-EXIT-CRITERIA-VERIFICATION.csv",
+      "bytes": 3765,
+      "sha256": "A45FDFFE2C1F04A6EF14D3A795F09A03250238D6163E093D9639AF723CE9CB20"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/M3-IMPLEMENTATION-REPORT.txt",
+      "bytes": 5021,
+      "sha256": "8943F1EAFD64BA0BE44D76C0AB2CED26AC76E531C6601C96CE1A20E0ABFBCEEC"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/M4-INTEGRATION-DEPENDENCIES.md",
+      "bytes": 3564,
+      "sha256": "5B59908F2543D1E628DEA6DC3BD976383AE6068028025DB1C10AA5D432814FD5"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/OFFICIAL-TECHNICAL-REFERENCES.md",
+      "bytes": 1766,
+      "sha256": "DF45CEFB414085672E2A6F83F82316B437FBBC7A04948ED848FC67174E3B7441"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/OWNER-DECISION-RECORD.json",
+      "bytes": 1055,
+      "sha256": "FFD26CDE7D0242B5432997FA4311EE4CB7419144A08717D78172C22E17BDE76A"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/PRESERVATION.json",
+      "bytes": 6173,
+      "sha256": "A3D3F1651884E4F316C9DF93F8419D102637E84DB360020A61715BC055138069"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/README.md",
+      "bytes": 1714,
+      "sha256": "4D05CE22EA2E9DF5B3F27FC0837608A0DC1291AA2B56328B0DCFE7D9488BD128"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/RESOURCE-OBSERVATIONS.json",
+      "bytes": 2446,
+      "sha256": "A676F7C8DDAD232C8AEEE5B6EB0C0BEBC1780D43C7CFEF677C4E008392F5D6EC"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/SOURCE-REFERENCE-HASHES.json",
+      "bytes": 5910,
+      "sha256": "C5ED5A5207097E1204F9FC59020DBBFA51AC28312CB7D076CD20481A0C501FCB"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-m3/VERIFICATION-RESULTS.json",
+      "bytes": 10696,
+      "sha256": "84FD19FDD000E6A8FFCB0C5DF38D269A3507C7210D935A6188A8DF02E343FDCE"
+    },
+    {
+      "path": "docs/t3/checkpoints/lineage/M3-factory-resource-composition-source-tests.patch",
+      "bytes": 68430,
+      "sha256": "206C1E14EC432EC7466FB545C53E9A179A11646B577C3B52ADBD1F58C6ABA2D5"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.FixedWorker.cs",
+      "bytes": 11764,
+      "sha256": "E644C4A66F40777CE6871B3B6618DF4C3018AD280572036CA958758D51CA746C"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs",
+      "bytes": 12205,
+      "sha256": "A89509E82B1471C39CF70C5AA56DF1E0E6981FC0172A5A907D2628EBD21327E2"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.Loader.Tests.ps1",
+      "bytes": 4416,
+      "sha256": "44C3543DD53635384EEC4E0878F71EAFD29FD5AD85399BC0C7F17DAC963C17B0"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "bytes": 5656,
+      "sha256": "5800224A72A9B4E3410259719C067EC6FD05D01CFF665A45BBB4993A6268E5FA"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.OfflineLoader.ps1",
+      "bytes": 5102,
+      "sha256": "120D65C0BA5F36CC1249F69E8FB51986D9D75B1BFD61DF26572475BA4CA9375A"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.Race.Tests.ps1",
+      "bytes": 1743,
+      "sha256": "44A9908573F9C68DC15304BA1BFDDB35CEAED42300BA0865498B31DD35A4CEC6"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs",
+      "bytes": 15865,
+      "sha256": "65E7E23B156B9B7976F302F88949E23EC933E2E04536152CBABCE3D5222CEB39"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.Tests.cs",
+      "bytes": 21775,
+      "sha256": "D80A0692DA3853DB78FE21DC9346D53C07E7EB0E51CCE17DF6D67F5E7EF96D63"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.Tests.ps1",
+      "bytes": 1353,
+      "sha256": "9F7857A7167F2517D9620B40F1DFC5DDF8E874A7CA88AF833FD65AF338C94D11"
+    }
+  ]
+}

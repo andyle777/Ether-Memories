@@ -1,0 +1,222 @@
+{
+  "disposition": "PROTOCOL_V2_CODEC_VERIFIED_OFFLINE",
+  "scope": "Isolated untrusted data codec only; no trusted-context verification or production integration",
+  "startingCommit": "779138d4fb2a61103a78bd0592c2e71301410388",
+  "approvedContract": {
+    "decision": "APPROVED_EXACT_TWO_FILE_CONTRACT_FOR_BOUNDED_OFFLINE_IMPLEMENTATION_ONLY",
+    "ownerSource": "R16B Focused Protocol Approval and Bounded Offline Implementation; current owner instruction",
+    "baselineCommit": "8143b121ac9a68e770313d62d022493e56322952",
+    "reviewCommit": "779138d4fb2a61103a78bd0592c2e71301410388",
+    "branch": "dev/v0.8.0-t3-r16b-protocol-review",
+    "approvedJsonSha256": "79965CAA93777A8A0D4487B28F40F380DE75B90EF35B3B5DCB487B940EB4B2E6",
+    "approvedPublishedCompanionSha256": "2BF3316A7E128D5D606529105ADF16BBDA643A0D00A041F6F04EC3275026C414",
+    "frozenOriginalCompanionSha256": "2E30C3CFEE8525A190CBD1627122A1E8A793AF949598294EF6D86E6AF9B9D329",
+    "scope": [
+      "Immutable untrusted wire data",
+      "v2 serialization/parsing/validation/result decoding",
+      "Bounded framing and explicit EOF",
+      "Offline association and compatibility regressions"
+    ],
+    "notApproved": [
+      "Trusted production issuer or request factory",
+      "Production dispatch/worker/process integration",
+      "Actor/token/Job/fixture acquisition",
+      "FIX006 evidence integration",
+      "Native validation",
+      "Production provisioning",
+      "Acceptance or release"
+    ]
+  },
+  "codecRegressions": {
+    "passedGroups": 34,
+    "failedGroups": 0,
+    "assertions": 2304,
+    "independentRerun": "PASS"
+  },
+  "requestBytes": 172,
+  "resultBytes": 220,
+  "selectors": 15,
+  "outcomes": 5,
+  "reasons": 14,
+  "factBits": 5,
+  "framing": "All request/result truncations and two-part splits; result one-byte chunks; duplicate/trailing/bounds/header/expiry/sticky rejection",
+  "readOverflow": "Actual4097 count preserved only with SIZE_LIMIT and OPERATION_ERROR/UNVERIFIED; present digest uses explicit4097-byte sample; absent digest remains zero",
+  "sensitivityControls": [
+    {
+      "mutation": "reason-ordinal-swap",
+      "disposition": "EXPECTED_RED",
+      "failedGroups": [
+        "FAIL exact nonzero outcome reason flag codes and unsigned little-endian fields: reason code"
+      ]
+    },
+    {
+      "mutation": "missing-run-association",
+      "disposition": "EXPECTED_RED",
+      "failedGroups": [
+        "FAIL request malformed fixed fields and associations: invalid wire data accepted",
+        "FAIL result fixed fields, enum/reserved bits and every association: invalid wire data accepted"
+      ]
+    },
+    {
+      "mutation": "overflow-truncated",
+      "disposition": "EXPECTED_RED",
+      "failedGroups": [
+        "FAIL allowed result contradictions cannot fabricate observations: invalid wire data accepted",
+        "FAIL Read overflow is actual 4097 bytes only with SIZE_LIMIT failure: overflow count truncated/accepted"
+      ]
+    },
+    {
+      "mutation": "unknown-facts-accepted",
+      "disposition": "EXPECTED_RED",
+      "failedGroups": [
+        "FAIL result fixed fields, enum/reserved bits and every association: invalid wire data accepted",
+        "FAIL mechanical facts apply to every outcome: invalid wire data accepted"
+      ]
+    },
+    {
+      "mutation": "feed-failure-not-sticky",
+      "disposition": "EXPECTED_RED",
+      "failedGroups": [
+        "FAIL every request truncation, split, trailing byte and terminal state: invalid wire data accepted",
+        "FAIL every result truncation, split, trailing byte and terminal state: invalid wire data accepted"
+      ]
+    },
+    {
+      "mutation": "empty-digest-count-unchecked",
+      "disposition": "EXPECTED_RED",
+      "failedGroups": [
+        "FAIL allowed result contradictions cannot fabricate observations: invalid wire data accepted",
+        "FAIL explicit empty target and known empty Read digest: invalid wire data accepted",
+        "FAIL known empty digest contradicts positive Read count on adverse outcomes: invalid wire data accepted"
+      ]
+    },
+    {
+      "mutation": "padded-truncation-accepted",
+      "disposition": "EXPECTED_RED",
+      "failedGroups": [
+        "FAIL every request truncation, split, trailing byte and terminal state: invalid wire data accepted",
+        "FAIL every result truncation, split, trailing byte and terminal state: invalid wire data accepted"
+      ]
+    }
+  ],
+  "compatibility": {
+    "v1": "16 unchanged protocol checks plus in-memory CONTROLLED_WAIT/startup exchange;74/71 bytes unchanged",
+    "workerCore": "30 passed /0 failed; unchanged core source",
+    "canonicalCompilation": "PASS unchanged canonical type set",
+    "powerShellParseFiles": 163,
+    "releaseConfigurationAndProductionGuards": "PASS; no launch or fallback"
+  },
+  "typecheck": "PASS",
+  "build": "PASS",
+  "projectRegressions": {
+    "exitCode": 0,
+    "command": "npm test",
+    "testFilesPassed": 61,
+    "testsPassed": 1260,
+    "skipped": 1,
+    "durationSeconds": 526.34,
+    "scope": "New R16B worktree; unchanged TypeScript project suite; source codec verified separately"
+  },
+  "independentReview": {
+    "openCritical": 0,
+    "openImportant": 0,
+    "openMinor": 0,
+    "sha256": "481E58B2394183641E046AA067C780E9292E3E793DD15EBB04C76AA96E5AF3DC"
+  },
+  "preservation": {
+    "baseline": "779138d4fb2a61103a78bd0592c2e71301410388",
+    "allExistingTrackedContentUnchangedExceptThreeAttributeLines": true,
+    "runtimePinsUnchanged": 26,
+    "frozenArchivesUnchanged": 8,
+    "checkpoint4Unchanged": true,
+    "canonicalLoaderCoreControllerAdmissionV1Unchanged": true,
+    "sourcePatchReplay": "PASS",
+    "approvedJsonSha256": "79965caa93777a8a0d4487b28f40f380de75b90ef35b3b5dcb487b940eb4b2e6",
+    "approvedPublishedCompanionSha256": "2bf3316a7e128d5d606529105adf16bbda643a0d00a041f6f04ec3275026c414",
+    "frozenOriginalCompanionSha256": "2e30c3cfee8525a190cbd1627122a1e8a793af949598294ef6d86e6af9b9d329"
+  },
+  "patchReplay": {
+    "status": "PASS",
+    "base": "779138d4fb2a61103a78bd0592c2e71301410388",
+    "patchSha256": "8546f712f03dd8175ead725dc7e1620aecedc13921dbebe2019d5efaf942dcf6",
+    "files": [
+      {
+        "path": "scripts/t3-phase-a/.gitattributes",
+        "sourceSha256": "402234d76accfce3db3487c516a4651dcf5c9b4ce6bf42297ee07bf79b590646",
+        "replaySha256": "06fbdf0f2ef6022d51d83db01e61d00f4d11ed6dc656681345ab7a6544a78c75",
+        "metadataEolOnly": true
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs",
+        "sourceSha256": "27300fc883351ce09b46ab40a3e13ab4bc7cc5ee3609e729da65674182704619",
+        "replaySha256": "27300fc883351ce09b46ab40a3e13ab4bc7cc5ee3609e729da65674182704619",
+        "metadataEolOnly": false
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.cs",
+        "sourceSha256": "b2b83918af465409fa1bf98573480b91e936b0212b12da1031f1b239811d24ff",
+        "replaySha256": "b2b83918af465409fa1bf98573480b91e936b0212b12da1031f1b239811d24ff",
+        "metadataEolOnly": false
+      },
+      {
+        "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.ps1",
+        "sourceSha256": "265d903fe42b37f1ae5adc6be3395eece04c2d09771151f842d96c7fd1770669",
+        "replaySha256": "265d903fe42b37f1ae5adc6be3395eece04c2d09771151f842d96c7fd1770669",
+        "metadataEolOnly": false
+      }
+    ]
+  },
+  "failuresAndRepairs": [
+    {
+      "case": "missing codec",
+      "evidence": "initial-missing-codec-red.log; specified-regressions-red.log",
+      "disposition": "Expected feature absence before implementation; not represented as each individual behavioral assertion executing RED"
+    },
+    {
+      "case": "frame capacity/kind pair",
+      "evidence": "fixed-buffer-pairs-red.log -> fixed-buffer-pairs-green.log",
+      "disposition": "RED accepted invalid constructor pair; guard exact172/kind1 or220/kind2 before allocation"
+    },
+    {
+      "case": "adverse Read empty-digest contradiction",
+      "evidence": "adverse-empty-digest-red.log -> adverse-empty-digest-green.log",
+      "disposition": "RED accepted positive count with known empty digest; common validation now applies to every outcome"
+    },
+    {
+      "case": "overflow positive fixture digest",
+      "evidence": "Independent review; reviewed-codec-green.log",
+      "disposition": "Test repair: explicit4097-byte i%251 sample with independently pinned full-sample digest and returned digest/flag assertions"
+    },
+    {
+      "case": "enum code coverage",
+      "evidence": "reason-ordinal-swap sensitivity control",
+      "disposition": "Pin all exact ordinals and nonzero little-endian fields; swapped-reason mutant fails"
+    },
+    {
+      "case": "declared length preflight ordering",
+      "evidence": "Independent review; length-preflight-green.log",
+      "disposition": "Validate declared prefix before bounded clone, retain snapshot header check; accepted wire behavior unchanged; no allocation-profiling claim"
+    },
+    {
+      "case": "source patch replay line endings",
+      "evidence": "PATCH-REPLAY-INITIAL-FAILURE.json -> PATCH-REPLAY.json",
+      "disposition": "Initial inherited core.autocrlf=true produced CRLF copies; scoped -c core.autocrlf=false yields exact source bytes. No global config or source alteration"
+    }
+  ],
+  "runtime": {
+    "scope": "READ_ONLY_DEVELOPMENT_RUNTIME_NOT_PRODUCTION_HOST_APPROVAL",
+    "osVersion": "10.0.26300.0",
+    "powerShell": "5.1.26100.9818",
+    "node": "v24.19.0",
+    "npm": "11.17.0",
+    "clrVersion": "4.0.30319.42000",
+    "frameworkRelease": 534296
+  },
+  "timingCampaign": "NOT_REPEATED; no operation budgets or reporting thresholds changed",
+  "standardCI": "Existing workflows unchanged; exact post-push head/run verification is in the local handoff receipt",
+  "productionContextIssuer": "NOT_IMPLEMENTED",
+  "productionTypedRequestFactoryOrDispatch": "NOT_IMPLEMENTED",
+  "nativeExecution": "HOLD",
+  "FIX006SourceChanges": false,
+  "patchReplayQualification": "Three new source/test/runner files byte-exact; metadata .gitattributes equivalent after EOL normalization, exact published Git blob. Working/published hashes are distinguished."
+}

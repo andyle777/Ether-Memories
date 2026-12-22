@@ -1,0 +1,72 @@
+{
+  "schema": "ether.t4.final-closure-verification.v1",
+  "recordedUtc": "2026-12-22T02:52:46.813980+00:00",
+  "exitCode": 0,
+  "acceptedCheckpoint": "e5d4fd77b949ce37009f409f9180d79bdaf78182",
+  "closureChanges": "DOCUMENTATION_ONLY",
+  "acceptedCodeChanged": false,
+  "accepted31FileRawIdentitiesPreserved": true,
+  "acceptedGitTreeVerified": "23fe17d76df577756339781989a880837a75f4ff",
+  "T1ThroughT3Preserved": true,
+  "fourFrozenArtifactsRehashed": "PASS",
+  "liveCiReadback": {
+    "runId": 50945986050,
+    "completedJobs": 4,
+    "successfulJobs": 4,
+    "method": "GitHub connector exact-commit workflow query and run-job readback"
+  },
+  "reusedEvidence": {
+    "sha": "e5d4fd77b949ce37009f409f9180d79bdaf78182",
+    "testsPerJob": {
+      "passed": 1311,
+      "failed": 0,
+      "existingSkip": 1
+    },
+    "jobs": 4,
+    "windowsCasesPerJob": 9,
+    "unchangedSourceOnly": true
+  },
+  "newBehavioralTestsRequired": false,
+  "reason": "No runtime/source/test/workflow/package change; documentary closure and scope-recovery preparation only.",
+  "nativeSecurityCampaignRepeated": false,
+  "T5ImplementationStarted": false,
+  "T5FunctionalScopeRecovered": true,
+  "T5MissingInputBlocksT4Closure": false,
+  "secretPatternFindings": 0,
+  "relativeDocumentLinks": "VALIDATED",
+  "documentIdentitiesExcludingSelf": [
+    {
+      "path": "docs/t4/OWNER-FINAL-T4-ACCEPTANCE.txt",
+      "bytes": 784,
+      "sha256": "d0fb57fa142e1548e089222f242c1c04ea327e8c4120ff3a524adc0f90a01a39"
+    },
+    {
+      "path": "docs/t4/T4-FINAL-CLOSURE.md",
+      "bytes": 5677,
+      "sha256": "33e0c45b93ed69136c1efc26095194796076b83bfc4ddb898b923a8b99e63896"
+    },
+    {
+      "path": "docs/t4/T4-FINAL-ACCEPTANCE.json",
+      "bytes": 15047,
+      "sha256": "23f1574a5f50f7f4b381dd3c8e1cead6f819285df8e3225b30e1cbc2f489d2e6"
+    },
+    {
+      "path": "docs/t5/OWNER-RECOVERED-SCOPE.txt",
+      "bytes": 2518,
+      "sha256": "88555e5ab5d6fa435afb3fb09e7291ef82747842fceaf68ed9b256ba593bea16"
+    },
+    {
+      "path": "docs/t5/T5-ACCEPTANCE-SPECIFICATION.md",
+      "bytes": 8806,
+      "sha256": "c4de63b05f232a3111d40176031ad118cd3d675f169100f21ee977ac10c6191e"
+    },
+    {
+      "path": "docs/superpowers/plans/2026-12-22-v080-t5-recovered-scope.md",
+      "bytes": 8845,
+      "sha256": "450c8382cddc48ef54d60fc7c41468aef066b45d8c6d9984c2b755e02a367adb"
+    }
+  ],
+  "synchronizationNote": "Commit and remote SHA are observed after this record is committed; no self-referential commit hash or premature push-success assertion.",
+  "productionAuthority": "DENIED",
+  "activation": "HOLD"
+}

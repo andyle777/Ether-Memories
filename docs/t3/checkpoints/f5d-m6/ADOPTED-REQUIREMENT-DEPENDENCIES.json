@@ -1,0 +1,76 @@
+{
+  "source": "../f5d-m5/ADOPTED-REQUIREMENT-DEPENDENCIES.json; unchanged adopted wording/gates",
+  "requirements": [
+    {
+      "milestone": "M6_SCOPED_OFFLINE",
+      "requirementId": "R11-F01",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "OFFLINE_COMPOSITION_VERIFIED;AUTHENTIC_NATIVE_UNVERIFIED"
+    },
+    {
+      "milestone": "M6_SCOPED_OFFLINE",
+      "requirementId": "R11-F02",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "OFFLINE_COMPOSITION_VERIFIED;AUTHENTIC_NATIVE_UNVERIFIED"
+    },
+    {
+      "milestone": "M7_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-F03",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Authenticate and persist exact pre-cleanup observations before cleanup, reject replay/tampering and independently verify recovery after verifier restart.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NOT_IMPLEMENTED_IN_M6"
+    },
+    {
+      "milestone": "M7_SEPARATE_AUTHORIZATION",
+      "requirementId": "R11-F04",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Retain authenticated durable pre-cleanup security-violation evidence across cleanup exception and verifier restart. Security remains FAIL while cleanup is INCOMPLETE and overall acceptance BLOCKED; later successful cleanup never changes that security fact to PASS.",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "NOT_IMPLEMENTED_IN_M6"
+    },
+    {
+      "milestone": "M6_SCOPED_OFFLINE",
+      "requirementId": "R11-N01",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independent process mode selected and invalid/missing config rejected before launch",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "OFFLINE_COMPOSITION_VERIFIED;AUTHENTIC_NATIVE_UNVERIFIED"
+    },
+    {
+      "milestone": "M6_SCOPED_OFFLINE",
+      "requirementId": "R11-N12",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Consumed identity stays consumed and new run IDs do not create eligibility",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "OFFLINE_COMPOSITION_VERIFIED;AUTHENTIC_NATIVE_UNVERIFIED"
+    },
+    {
+      "milestone": "M6_SCOPED_OFFLINE",
+      "requirementId": "R11-N13",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Mismatch is diagnosed before claim/dispatch and restoration preserves original claims",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "OFFLINE_COMPOSITION_VERIFIED;AUTHENTIC_NATIVE_UNVERIFIED"
+    },
+    {
+      "milestone": "M6_SCOPED_OFFLINE",
+      "requirementId": "R11-N14",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Reconstructed or wrong request/worker/run/permit contexts cannot dispatch",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "OFFLINE_COMPOSITION_VERIFIED;AUTHENTIC_NATIVE_UNVERIFIED"
+    }
+  ],
+  "D05": {
+    "ownerAdjudication": "D05",
+    "exactExistingParagraph": "D05 is adopted exactly as proposed: independent conceptual security, cleanup and acceptance dimensions with existing final.v1 serialization/validation unchanged. Verified security FAIL remains recorded across cleanup failure, exception and restart; incomplete/unverified cleanup blocks overall GREEN; later successful cleanup does not overwrite FAIL. Conceptual ELIGIBLE/BLOCKED are not new production status values. This is an adopted evidence obligation, not proof that every current/native/durability path already meets it.",
+    "source": "../f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+    "sourceSha256": "CC2DF0A895DFDA6B389558ED4366C6723237B4F7B6AB9B951155D858DF47F24E",
+    "disposition": "Separate M7 evidence obligation; no final.v1 change"
+  }
+}

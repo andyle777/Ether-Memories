@@ -1,0 +1,340 @@
+{
+  "baseline": "b55df60211137d49b5fa68c7a994f79517f2fabc",
+  "baselineFiles": 743,
+  "unchangedBaselineGitBlobs": 740,
+  "onlyExistingSourceExtensions": [
+    "scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs",
+    "scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs",
+    "scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs"
+  ],
+  "r9ArchiveSha256": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+  "historicalRuntimePins": [
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.deps.json",
+      "bytes": 439,
+      "sha256": "E59C0531A3596F5B478AEA28F149F9775DE5EBA55C0B0CA7772406BD0211BFB4"
+    },
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.dll",
+      "bytes": 42496,
+      "sha256": "5ACA8C2888518FE12FBF5474D6BFC6F3F25C74D5D727B3DFD1B12283D7189597"
+    },
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.exe",
+      "bytes": 162304,
+      "sha256": "8EF0B09D03A1D1C2EB9F11B29F7A24CE8CBD5396D8E2610BB9603FC829C3C7FB"
+    },
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.runtimeconfig.json",
+      "bytes": 270,
+      "sha256": "256DDA2706E1151BB95987B6B5BE610BF68D64E058285B19E7E958222FC90414"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/amd64/KernelTraceControl.dll",
+      "bytes": 266696,
+      "sha256": "98DE2F1DE4FB1711688C04E2CB0187BF8C47E627771E8F51329671F296BFC688"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/amd64/msdia140.dll",
+      "bytes": 1798584,
+      "sha256": "52B87B5CACBAD5A32362EF467693DD559F380B626AF310D3875B05CB5ED81A98"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/arm64/KernelTraceControl.dll",
+      "bytes": 258504,
+      "sha256": "45B6D97A6C64229976B71A0FE709617190267FD02147A5C7E1E4FB9B17FA2956"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/arm64/msdia140.dll",
+      "bytes": 3494800,
+      "sha256": "4C330AB3B24CF8D1ACA253014FDFBA33DC24198AA0D9B6C3A4EDE06486546C17"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Dia2Lib.dll",
+      "bytes": 59024,
+      "sha256": "6C4CAC68010FE032218EFE5E9FCF46EEF9F77BFAA5F3BD33F03C5FF77D5A8FAC"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.deps.json",
+      "bytes": 6937,
+      "sha256": "FA56CD29540EFF3C06B28F125164A0F135894E9205B57B38EE44ECA29C22AB7F"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.dll",
+      "bytes": 17920,
+      "sha256": "6783BA2AB4AAA9158E724846D7A3DF8BED3B5B9ED3D9B3E6DC1D57E4EFACDD0B"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.exe",
+      "bytes": 162304,
+      "sha256": "4EB560FE19E61271FC948F425AB03CE7A47178FABCABE50055662ED6ED2E122D"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.runtimeconfig.json",
+      "bytes": 270,
+      "sha256": "256DDA2706E1151BB95987B6B5BE610BF68D64E058285B19E7E958222FC90414"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Diagnostics.FastSerialization.dll",
+      "bytes": 76336,
+      "sha256": "83E89BAF0BBECCA8CFA194CFF13365F716849E22EFC374B669206F26998A019F"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Diagnostics.NETCore.Client.dll",
+      "bytes": 146368,
+      "sha256": "BAED2D25CA5BC53A3447C237D5572C92EAC1FD842807B3E72602A711749B1B22"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Diagnostics.Tracing.TraceEvent.dll",
+      "bytes": 3213360,
+      "sha256": "401E948DAC99D0F9756EF96D5A8B8E4736E19E9F82CE8CDD744495951E3A94BB"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+      "bytes": 43632,
+      "sha256": "9CCD830351AA28BC683D4F8D1CEFD9E724161F972D25BFB64EEE5BF55C48C5E3"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.dll",
+      "bytes": 81536,
+      "sha256": "2AA8182B5356A8CC5C35FC3641A87E814857D8D9BE399AC78F260343754D09E0"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Logging.Abstractions.dll",
+      "bytes": 62064,
+      "sha256": "D575C9D1543CA726CE14DBDFFD103E93EA527CD46BB28316DA1F4122DBC55D56"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Logging.dll",
+      "bytes": 44656,
+      "sha256": "183650081B551DFAD967A7CBF79946A229CB79458B8D04A12DB7C44B03BB9AB7"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Options.dll",
+      "bytes": 59008,
+      "sha256": "786112CB2F6646EF1170219A8C0BB813C9F14A6781E67C6266414F55A679565D"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Primitives.dll",
+      "bytes": 40048,
+      "sha256": "8CE9A85927EC7507B11FFE90080E7A811D51304A9E8B1DA20C350159BA403902"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/TraceReloggerLib.dll",
+      "bytes": 23216,
+      "sha256": "6830C0F1D3F3C17719181E73DD5CFA8CCBB3F3C575329D2120576545103467B5"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/x86/KernelTraceControl.dll",
+      "bytes": 185800,
+      "sha256": "7A4B8319F36304A7686576EA130A351818F73FABF90C511E243B957FDFA8CBB0"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/x86/KernelTraceControl.Win61.dll",
+      "bytes": 159952,
+      "sha256": "B7A83F51EAE2824E9259FFE567F0FB42177D7B02674BE760EB88DF270459D8BF"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/x86/msdia140.dll",
+      "bytes": 1503152,
+      "sha256": "6D05DD14282DCB59B9D347F8ED0C81BF2CB46A43A17295F8352F3E213F8844C2"
+    }
+  ],
+  "oldReferenceHeads": [
+    {
+      "branch": "chore/v0.4.0-repo-hygiene",
+      "head": "76745f0b6dda11705031f9adfb8fd169bb8c07fa"
+    },
+    {
+      "branch": "codex/v0.8.0-t2-adaptive-routing",
+      "head": "0b4d1f7e298acf7aa82a93b95f6b3d5db3d00756"
+    },
+    {
+      "branch": "dev/v0.8.0-t3-m5-f01-f02",
+      "head": "b55df60211137d49b5fa68c7a994f79517f2fabc"
+    },
+    {
+      "branch": "dev/v0.8.0-t3-r16b-protocol-review",
+      "head": "131fda90a3f9628ce76d8dad9894f5941d755c75"
+    },
+    {
+      "branch": "dev/v0.8.0-t3-r16c-integration",
+      "head": "012ae3d95b6281c9298b195725d43fa113d557b6"
+    },
+    {
+      "branch": "docs/acknowledge-codex-chatgpt",
+      "head": "93aca480a53fdb2e88f0db7d9f13a7d5b4188694"
+    },
+    {
+      "branch": "docs/contributors-acknowledgements",
+      "head": "fa3ca82c77a5bd4416f8a8dfa4e85b1eb1d7f63a"
+    },
+    {
+      "branch": "docs/reconcile-historical-ci-audit",
+      "head": "482b7adfa20af594c86a0b4238308de3d9ff478e"
+    },
+    {
+      "branch": "docs/update-readme-v0.5.0",
+      "head": "6eb4f76e19a32c8d9bbd85435956e6351e962b6c"
+    },
+    {
+      "branch": "docs/v0.7.0-post-release-reconciliation",
+      "head": "b0bfdf91018709293ca8ccedf39f169ede71ba0a"
+    },
+    {
+      "branch": "ethermemoriest3wip",
+      "head": "42f9b5bdf94e47c4c69c0f87127eb545dff13ed1"
+    },
+    {
+      "branch": "feat/v0.4.0-portable-recall",
+      "head": "2e08683233f8316abdf88769398bf3694e9a2621"
+    },
+    {
+      "branch": "feat/v0.5.0-deterministic-retrieval",
+      "head": "a788dfd23d7c3e01c907bcfb6fb4009fe0be299c"
+    },
+    {
+      "branch": "feat/v0.6.0-af1-durable-commit",
+      "head": "fa217c8a4c0043f80ed3120d5ada106721dd9b08"
+    },
+    {
+      "branch": "feat/v0.6.0-af1-persistence-contracts",
+      "head": "f5e01c4bbc86d16e6848d3215a20beb6ff16150e"
+    },
+    {
+      "branch": "feat/v0.6.0-af1-startup-recovery",
+      "head": "1e0ae50e2d1915b98fbd75397f31da91febfb274"
+    },
+    {
+      "branch": "feat/v0.6.0-af1-tranche6",
+      "head": "7af49cd2d9f5e5668ddcca0a51e56dabd5f86d5d"
+    },
+    {
+      "branch": "feat/v0.6.0-af1-tranche7",
+      "head": "e9ec42da498eef8a36e0779c4b459ef955a1d2a4"
+    },
+    {
+      "branch": "feat/v0.6.0-af1-tranche8",
+      "head": "41fcfbf6354a2a55884125eefe7cf337a9182936"
+    },
+    {
+      "branch": "feat/v0.6.0-af1-tranche9",
+      "head": "4dc77db0c968a7397942b901cfa1e5afcbec3ddd"
+    },
+    {
+      "branch": "feat/v0.6.0-af1-tranche10",
+      "head": "6f053cf37b9c652812bf8c09fb1aa3af0c4280bd"
+    },
+    {
+      "branch": "feat/v0.6.0-af1-wal",
+      "head": "f97fd0c9003dafdcdf7e64ba686015d65442e876"
+    },
+    {
+      "branch": "feat/v0.7.0-t1-repo-ci-cleanup",
+      "head": "438a038f1aafbd636777f0dd7fb2c8eec3597e45"
+    },
+    {
+      "branch": "feat/v0.7.0-t2-explainability-health",
+      "head": "38876a0571582f79e4ddbc2b95be70f12ede95fc"
+    },
+    {
+      "branch": "feat/v0.7.0-t3-dream-plan",
+      "head": "a1da07bf65813e0c57e9368dec4c777be8e57cf3"
+    },
+    {
+      "branch": "feat/v0.7.0-t4-dream-analysis",
+      "head": "bf9808c0222bcf66dea54bafef61e5e846f8957b"
+    },
+    {
+      "branch": "feat/v0.7.0-t5-windows-final-pass",
+      "head": "f4c6a94927cb9226252a55adb4ae7cca123c4a1b"
+    },
+    {
+      "branch": "feat/v080-t1-host-capabilities-phase-a",
+      "head": "78c6bce867593c5cc07de319f8ef45f9d8ae2b92"
+    },
+    {
+      "branch": "fix/ci-failure-audit",
+      "head": "005087d1ad5b4d05153026dd0852c29dac011343"
+    },
+    {
+      "branch": "fix/release-lineage-v031",
+      "head": "153c130d76c9b9b0ffe7e162416558dc488e4d81"
+    },
+    {
+      "branch": "fix/t3-actor-journal-origin-boundary",
+      "head": "23a08d2cb1afc7b11e761dedcfae5f1673f254a7"
+    },
+    {
+      "branch": "fix/t3-fix006-cont4-actor-token-evidence",
+      "head": "d3b837fc75754c388586b4f922fab2af6b679223"
+    },
+    {
+      "branch": "fix/t3-gate-b1-reproducible-build",
+      "head": "44e8f804cc244b572f43ba5a5ba783246385f8e1"
+    },
+    {
+      "branch": "fix/t3-live-witness-origin-gate",
+      "head": "f2fb143ceb1c8085982d201cdb1972ac93dad1bb"
+    },
+    {
+      "branch": "fix/t3-stage3-access-live-boundary",
+      "head": "8fd3ee64c8469a23220d3e09df56082f7235e4c8"
+    },
+    {
+      "branch": "fix/v0.3.1-stability",
+      "head": "3234492d241535a12937a3b9bca5a3835134660c"
+    },
+    {
+      "branch": "fix/v0.3.2-forward-compat",
+      "head": "41388386d996b77f251a0a65869d566cea4dbcad"
+    },
+    {
+      "branch": "fix/v0.6.0-lockfile-release-metadata",
+      "head": "5e195d99776e809e7c30870094423ffa3865c712"
+    },
+    {
+      "branch": "fix/v0.7.0-node22-dependency-audit",
+      "head": "10ed0855bdee126bebbfa78efaaa2a7db6b26858"
+    },
+    {
+      "branch": "fix/v080-toolchain-security-advisories",
+      "head": "2e20ba75e087636a2cfb93886b7609a1d733dd23"
+    },
+    {
+      "branch": "integrate/v080-t1-current-main",
+      "head": "f495cfecccc29102b4a59e213acf3b4b0a5d11d0"
+    },
+    {
+      "branch": "main",
+      "head": "382d5f20e99c07764f69463c9e1ab287bb9cd783"
+    },
+    {
+      "branch": "release/v0.7.0-t6-final-freeze",
+      "head": "64fb0198f70f4e3bace22e5c6f1f19eeba263676"
+    },
+    {
+      "branch": "repair/v080-t0-work-review",
+      "head": "26c2fdddc4a109ce95629f35dff33cf0eb27dca9"
+    },
+    {
+      "branch": "spike/v0.7.0-t5-windows-round11",
+      "head": "e8c45b8fde108e3d50241d8dd30c67118e460968"
+    },
+    {
+      "branch": "sync/v0.8.0-t3-r16a",
+      "head": "8143b121ac9a68e770313d62d022493e56322952"
+    },
+    {
+      "branch": "test/t3-windows-enforcement",
+      "head": "24802be40f8ce48908b1a42490730e51d5526251"
+    },
+    {
+      "branch": "verify/v080-t1-security-integration",
+      "head": "2c0df3a6a7fd49c3af3c032996b36a9bad4471cd"
+    }
+  ],
+  "historicalEvidence": "M1-M5 repairs/RED records, B2 initial failure and correction, FIX006 race RED, legacy500ms RED and LateAck INSUFFICIENT_EVIDENCE retained in unchanged original checkpoints/private archives",
+  "productionProvisioning": false,
+  "runtimeRepinning": false
+}

@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-07 Australia/Sydney",
+  "source": "Current owner M1 attachment",
+  "sourceSha256": "EC7F038C2B2F90E25109BDE68A19829E5F45E9A9A9A07A5A82AB9404F335D70C",
+  "baseline": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+  "roadmap": "Existing M1-M8 adopted as ordered remaining roadmap; exact source/hash in SOURCE-REFERENCE-HASHES.json",
+  "sourceAuthorization": {
+    "M1": "AUTHORIZED_BOUNDED_OFFLINE_SOURCE_AND_REVIEWED_PUBLICATION",
+    "M2_M8": "NOT_AUTHORIZED_SIMULTANEOUSLY_BY_M1",
+    "FIX006_M5_M7": "SEPARATE_EXPLICIT_AUTHORIZATION_REQUIRED"
+  },
+  "requirements": "Existing adopted wording/gates unchanged; no new requirements adoption or historical waiver",
+  "receiptIndividualMaximumBytes": 1048576,
+  "resourceObservationsAcknowledged": {
+    "approxParseAllocatedMB": 20.6,
+    "retained128HeapBytes": 376422464,
+    "processPeakWorkingSetBytes": 747671552
+  },
+  "aggregateResourceApproval": "PENDING_PS;16MiB/concurrency1 proposals are not active configuration",
+  "productionValues": "All actual production profile/host/principal/authority/artifact values remain NOT_PROVISIONED",
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "AUTHENTIC_RECEIPT_PRODUCERS": "NOT_IMPLEMENTED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

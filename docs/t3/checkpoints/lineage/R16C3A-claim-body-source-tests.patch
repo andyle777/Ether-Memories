@@ -1,0 +1,174 @@
+diff --git a/scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.cs b/scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.cs
+new file mode 100644
+index 0000000..b59411f
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.cs
+@@ -0,0 +1,75 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Text;
++using System.Reflection;
++using EtherMemories.PhaseA.R16B;
++
++namespace EtherMemories.PhaseA.R16C3A {
++ public static class ClaimBodyFormatTests {
++  static int passed,failed,assertions;
++  static readonly string I=new string('1',32),E=new string('2',32),T=new string('3',32),RunId=new string('4',32);
++  const string Sid="S-1-5-18";
++  static void Need(bool b,string m){assertions++;if(!b)throw new Exception(m);}
++  static void Reject(Action a){bool rejected=false;try{a();}catch(ArgumentException){rejected=true;}Need(rejected,"invalid format accepted");}
++  static void Test(string n,Action a){try{a();passed++;Console.WriteLine("PASS "+n);}catch(Exception e){failed++;Console.WriteLine("FAIL "+n+": "+e.Message);}}
++  static byte[] Bytes(string s){return new UTF8Encoding(false,true).GetBytes(s);}
++  static string Body(){return "phasea-production-claim-v1|"+I+"|"+E+"|"+T+"|"+RunId+"|"+Sid+"|PRODUCTION|READ_PROTECTED_AUTHORIZED|CLAIMED_UNRESOLVED\n";}
++  static string Legacy(){return "phasea-synthetic-claim-v1|"+I+"|"+E+"|"+T+"|"+RunId+"|"+Sid+"|SYNTHETIC_OFFLINE|CONTROLLED_WAIT|CLAIMED_UNRESOLVED\n";}
++  static byte[] Serialize(Scenario s){return OfflineClaimBodyCodec.Serialize(I,E,T,RunId,Sid,s);}
++  static void Untrusted(OfflineClaimCompatibilityResult r){Need(!r.AuthorizationVerified&&!r.OperationCompleted&&!r.EligibilityRestored&&!r.CanDispatch&&!r.DurabilityVerified&&!r.ReplayPreventionVerified&&!r.CanCreateProductionClaim,"classification became authority");}
++  public static void Run(){passed=failed=assertions=0;
++   Test("all fifteen canonical scenarios serialize parse and round-trip",()=>{
++    foreach(Scenario scenario in Enum.GetValues(typeof(Scenario))){byte[] b=Serialize(scenario);var r=OfflineClaimBodyCodec.Parse(b);
++     Need(r.Installation==I&&r.Experiment==E&&r.Attempt==T&&r.Run==RunId&&r.ManagerSid==Sid&&r.Scenario==scenario,"roundtrip identifiers");
++     string exact="phasea-production-claim-v1|"+I+"|"+E+"|"+T+"|"+RunId+"|"+Sid+"|PRODUCTION|"+scenario+"|CLAIMED_UNRESOLVED\n";
++     Need(b.SequenceEqual(Bytes(exact))&&r.RawBytes.SequenceEqual(b)&&b.Length<=1024,"noncanonical output");
++     Need(!r.AuthorizationVerified&&!r.OperationCompleted&&!r.DurabilityVerified&&!r.ReplayPreventionVerified&&r.EvidenceClass=="OFFLINE_FORMAT_ONLY_UNTRUSTED","valid parsed body promoted");
++     var c=OfflineClaimCompatibility.Classify(OfflineClaimObjectState.ExistingFile,b);Need(c.Disposition=="ATTEMPT_CONSUMED"&&c.RecordKind==OfflineClaimRecordKind.ProductionFormatOnly,"valid existing classification");Untrusted(c);
++    }
++   });
++   Test("disposable fixture read preserves bytes and consumed diagnostic",()=>{
++    string root=Path.Combine(Path.GetTempPath(),"phasea-claim-format-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(root);
++    try{string path=Path.Combine(root,"untrusted-body.fixture");byte[] body=Serialize((Scenario)1);File.WriteAllBytes(path,body);var record=OfflineClaimBodyCodec.Parse(File.ReadAllBytes(path));var c=OfflineClaimCompatibility.Classify(OfflineClaimObjectState.ExistingFile,record.RawBytes);Need(File.ReadAllBytes(path).SequenceEqual(body)&&c.Disposition=="ATTEMPT_CONSUMED","fixture changed or reeligible");Untrusted(c);}finally{Directory.Delete(root,true);}
++   });
++   Test("missing trailing extra fields embedded controls and wrong literals reject",()=>{
++    string s=Body();foreach(string bad in new[]{s.TrimEnd('\n'),s+"\n",s+"x",s.Replace("|PRODUCTION|","||"),s.Replace("|PRODUCTION|","|SYNTHETIC_OFFLINE|"),s.Replace("|PRODUCTION|","|PRODUCTION|extra|"),s.Replace("CLAIMED_UNRESOLVED","COMPLETED"),s.Replace("CLAIMED_UNRESOLVED","RECONCILED"),s.Replace("phasea-production-claim-v1","phasea-production-claim-v2"),s.Replace("|PRODUCTION|","|PROD\nUCTION|"),s.Replace("|PRODUCTION|","|PROD\rUCTION|"),s.Replace("|PRODUCTION|","|PROD\0UCTION|"),s.Replace("|PRODUCTION|","|PROD\tUCTION|")," "+s,s.Replace("\n","\r\n"),Legacy()})Reject(()=>OfflineClaimBodyCodec.Parse(Bytes(bad)));
++   });
++   Test("invalid identifiers SID and enum aliases reject in both directions",()=>{
++    foreach(string id in new[]{new string('0',32),new string('A',32),new string('1',31),new string('1',33),"NOT_PROVISIONED"}){
++     foreach(string original in new[]{I,E,T,RunId})Reject(()=>OfflineClaimBodyCodec.Parse(Bytes(Body().Replace(original,id))));
++     Reject(()=>OfflineClaimBodyCodec.Serialize(id,E,T,RunId,Sid,(Scenario)1));Reject(()=>OfflineClaimBodyCodec.Serialize(I,id,T,RunId,Sid,(Scenario)1));Reject(()=>OfflineClaimBodyCodec.Serialize(I,E,id,RunId,Sid,(Scenario)1));Reject(()=>OfflineClaimBodyCodec.Serialize(I,E,T,id,Sid,(Scenario)1));
++    }
++    foreach(string sid in new[]{null,"","NOT_PROVISIONED","s-1-5-18","S-1-05-18","S-1-5-018","S-1-5-18|x","S-1-5-18\n"}){Reject(()=>OfflineClaimBodyCodec.Serialize(I,E,T,RunId,sid,(Scenario)1));if(sid!=null)Reject(()=>OfflineClaimBodyCodec.Parse(Bytes(Body().Replace(Sid,sid))));}
++    foreach(string name in new[]{"1","01","read_protected_authorized"," READ_PROTECTED_AUTHORIZED","READ_PROTECTED_AUTHORIZED ","READ_PROTECTED_AUTHORIZED,CREATE_COMMITTED_AUTHORIZED","UNSUPPORTED"})Reject(()=>OfflineClaimBodyCodec.Parse(Bytes(Body().Replace("READ_PROTECTED_AUTHORIZED",name))));
++    foreach(int n in new[]{0,16,255})Reject(()=>Serialize((Scenario)n));
++   });
++   Test("byte bound UTF8 BOM NUL and every truncation reject",()=>{
++    Reject(()=>OfflineClaimBodyCodec.Parse(null));Reject(()=>OfflineClaimBodyCodec.Parse(new byte[0]));Reject(()=>OfflineClaimBodyCodec.Parse(new byte[1025]));Reject(()=>OfflineClaimBodyCodec.Parse(new byte[1024]));Reject(()=>OfflineClaimBodyCodec.Parse(new byte[]{0xc0,0xaf}));Reject(()=>OfflineClaimBodyCodec.Parse(new byte[]{0xef,0xbb,0xbf}.Concat(Bytes(Body())).ToArray()));
++    byte[] b=Bytes(Body());for(int n=0;n<b.Length;n++){int length=n;Reject(()=>OfflineClaimBodyCodec.Parse(b.Take(length).ToArray()));}
++    Reject(()=>OfflineClaimBodyCodec.Parse(Bytes(Body().Replace("PRODUCTION","PROD\u03bbUCTION"))));
++   });
++   Test("parsed record and bounded diagnostic snapshots are immutable",()=>{
++    byte[] b=Serialize((Scenario)1);var r=OfflineClaimBodyCodec.Parse(b);var c=OfflineClaimCompatibility.Classify(OfflineClaimObjectState.ExistingFile,b);b[0]=0;Need(r.RawBytes[0]==112&&c.RawBytes[0]==112,"input byte alias");var rb=r.RawBytes;rb[0]=0;var cb=c.RawBytes;cb[0]=0;Need(r.RawBytes[0]==112&&c.RawBytes[0]==112,"output alias");
++    foreach(Type t in new[]{typeof(OfflineClaimBody),typeof(OfflineClaimCompatibilityResult)})Need(t.GetFields(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).All(f=>f.IsInitOnly),"mutable field "+t.Name);
++   });
++   Test("valid legacy remains synthetic never parsed or relabeled as production",()=>{
++    byte[] b=Bytes(Legacy());var c=OfflineClaimCompatibility.Classify(OfflineClaimObjectState.ExistingFile,b);Need(c.RecordKind==OfflineClaimRecordKind.LegacySynthetic&&c.Disposition=="ATTEMPT_CONSUMED"&&c.OriginalEvidenceMarker=="SYNTHETIC_OFFLINE"&&c.RawBytes.SequenceEqual(b),"legacy evidence classification lost");Untrusted(c);Reject(()=>OfflineClaimBodyCodec.Parse(b));
++    var bad=OfflineClaimCompatibility.Classify(OfflineClaimObjectState.ExistingFile,Bytes(Legacy().Replace("SYNTHETIC_OFFLINE","PRODUCTION")));Need(bad.RecordKind==OfflineClaimRecordKind.UnknownOrMalformed&&bad.Disposition=="ATTEMPT_CONSUMED","malformed legacy promoted");
++   });
++   Test("unknown partial corrupt and unreadable existing files stay consumed",()=>{
++    foreach(byte[] b in new byte[][]{null,new byte[0],Bytes("partial-corrupt-record"),Bytes(Body().Substring(0,100)),new byte[]{0xff},Bytes(Body().Replace("phasea-production-claim-v1","unknown-version"))}){
++     var c=OfflineClaimCompatibility.Classify(OfflineClaimObjectState.ExistingFile,b);Need(c.Disposition=="ATTEMPT_CONSUMED"&&c.RecordKind==OfflineClaimRecordKind.UnknownOrMalformed,"bad body restored eligibility");Need(c.BodyLength==(b==null?(int?)null:b.Length),"unknown length fabricated");Untrusted(c);
++    }
++   });
++   Test("non-file inaccessible ambiguous and supplied absence cannot authorize",()=>{
++    foreach(var state in new[]{OfflineClaimObjectState.ExistingOtherObject,OfflineClaimObjectState.UnavailableOrAmbiguous,OfflineClaimObjectState.ReportedAbsent})foreach(byte[] b in new byte[][]{null,new byte[0],Serialize((Scenario)1)}){var c=OfflineClaimCompatibility.Classify(state,b);Need(c.Disposition=="UNVERIFIED"&&c.RecordKind==OfflineClaimRecordKind.UnknownOrMalformed,"untrusted object state became proof");Untrusted(c);}
++    Reject(()=>OfflineClaimCompatibility.Classify((OfflineClaimObjectState)255,null));
++   });
++   Test("oversized diagnostic input is bounded never parsed or changed",()=>{
++    byte[] b=Enumerable.Repeat((byte)65,1025).ToArray();var c=OfflineClaimCompatibility.Classify(OfflineClaimObjectState.ExistingFile,b);Need(c.Disposition=="ATTEMPT_CONSUMED"&&c.BodyLength==1025&&!c.HasCompleteBodyBytes&&c.RawBytes==null&&b.All(x=>x==65),"oversized input copied/promoted/changed");Untrusted(c);
++   });
++   Console.WriteLine("CLAIM_BODY_GROUPS_PASSED="+passed+" FAILED="+failed+" ASSERTIONS="+assertions);if(failed!=0)throw new Exception("CLAIM_BODY_OFFLINE_TEST_FAILURE");
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.ps1 b/scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.ps1
+new file mode 100644
+index 0000000..0c10194
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.ps1
+@@ -0,0 +1,5 @@
++$ErrorActionPreference='Stop'
++if(!(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.ClaimBodyFormat.cs'))){'FAIL CLAIM_BODY_FORMAT_COMPONENT_NOT_IMPLEMENTED';exit 1}
++$paths=@('PhaseA.OperationProtocolV2.cs','PhaseA.ClaimBodyFormat.cs','PhaseA.ClaimBodyFormat.Tests.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++Add-Type -Path $paths -ErrorAction Stop
++[EtherMemories.PhaseA.R16C3A.ClaimBodyFormatTests]::Run()
+diff --git a/scripts/t3-phase-a/PhaseA.ClaimBodyFormat.cs b/scripts/t3-phase-a/PhaseA.ClaimBodyFormat.cs
+new file mode 100644
+index 0000000..105aecc
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ClaimBodyFormat.cs
+@@ -0,0 +1,76 @@
++using System;
++using System.Text;
++using System.Security.Principal;
++using EtherMemories.PhaseA.R16B;
++
++// Isolated untrusted format data only. No paths, claim writes, authority lease,
++// consumed-attempt registry, canonical-loader registration or dispatch entry.
++namespace EtherMemories.PhaseA.R16C3A {
++ internal sealed class OfflineClaimBody {
++  internal readonly string EvidenceClass="OFFLINE_FORMAT_ONLY_UNTRUSTED";
++  internal readonly bool AuthorizationVerified=false,OperationCompleted=false,DurabilityVerified=false,ReplayPreventionVerified=false;
++  internal readonly string Installation,Experiment,Attempt,Run,ManagerSid;
++  internal readonly Scenario Scenario;
++  readonly byte[] raw;
++  internal byte[] RawBytes {get{return (byte[])raw.Clone();}}
++  internal OfflineClaimBody(string[] fields,Scenario scenario,byte[] bytes){Installation=fields[1];Experiment=fields[2];Attempt=fields[3];Run=fields[4];ManagerSid=fields[5];Scenario=scenario;raw=(byte[])bytes.Clone();}
++ }
++ internal static class OfflineClaimBodyCodec {
++  internal const int MaxBytes=1024;
++  static void Id(string value){if(value==null||value.Length!=32)throw new ArgumentException("CLAIM_IDENTIFIER_INVALID");bool any=false;foreach(char c in value){if(!((c>='0'&&c<='9')||(c>='a'&&c<='f')))throw new ArgumentException("CLAIM_IDENTIFIER_INVALID");if(c!='0')any=true;}if(!any)throw new ArgumentException("CLAIM_IDENTIFIER_ZERO");}
++  static void Common(string installation,string experiment,string attempt,string run,string sid){
++   Id(installation);Id(experiment);Id(attempt);Id(run);
++   try{if(String.IsNullOrEmpty(sid)||new SecurityIdentifier(sid).Value!=sid)throw new ArgumentException();}catch(ArgumentException){throw new ArgumentException("CLAIM_MANAGER_SID_INVALID");}
++  }
++  internal static byte[] Serialize(string installation,string experiment,string attempt,string run,string managerSid,Scenario scenario){
++   Common(installation,experiment,attempt,run,managerSid);OperationProtocolV2.OperationOf(scenario);
++   string text="phasea-production-claim-v1|"+installation+"|"+experiment+"|"+attempt+"|"+run+"|"+managerSid+"|PRODUCTION|"+scenario.ToString()+"|CLAIMED_UNRESOLVED\n";
++   byte[] bytes=new UTF8Encoding(false,true).GetBytes(text);if(bytes.Length>MaxBytes)throw new ArgumentException("CLAIM_BODY_SIZE_INVALID");return bytes;
++  }
++  static string[] Fields(byte[] bytes){
++   if(bytes==null||bytes.Length==0||bytes.Length>MaxBytes)throw new ArgumentException("CLAIM_BODY_SIZE_INVALID");
++   if(bytes.Length>=3&&bytes[0]==0xef&&bytes[1]==0xbb&&bytes[2]==0xbf)throw new ArgumentException("CLAIM_BODY_BOM");
++   string text;try{text=new UTF8Encoding(false,true).GetString(bytes);}catch(DecoderFallbackException){throw new ArgumentException("CLAIM_BODY_UTF8_INVALID");}
++   if(text.Length==0||text[text.Length-1]!='\n'||text.IndexOf('\n')!=text.Length-1)throw new ArgumentException("CLAIM_BODY_TERMINATOR_INVALID");
++   for(int i=0;i<text.Length-1;i++)if(text[i]<32)throw new ArgumentException("CLAIM_BODY_CONTROL_CHARACTER");
++   string[] fields=text.Substring(0,text.Length-1).Split('|');if(fields.Length!=9)throw new ArgumentException("CLAIM_BODY_FIELDS_INVALID");
++   foreach(string field in fields)if(field.Length==0)throw new ArgumentException("CLAIM_BODY_FIELD_EMPTY");return fields;
++  }
++  internal static OfflineClaimBody Parse(byte[] input){
++   if(input==null||input.Length>MaxBytes)throw new ArgumentException("CLAIM_BODY_SIZE_INVALID");byte[] bytes=(byte[])input.Clone();string[] f=Fields(bytes);
++   if(f[0]!="phasea-production-claim-v1"||f[6]!="PRODUCTION"||f[8]!="CLAIMED_UNRESOLVED")throw new ArgumentException("CLAIM_BODY_LITERALS_INVALID");
++   Common(f[1],f[2],f[3],f[4],f[5]);Scenario scenario;
++   if(!Enum.TryParse<Scenario>(f[7],false,out scenario)||scenario.ToString()!=f[7])throw new ArgumentException("CLAIM_SCENARIO_INVALID");OperationProtocolV2.OperationOf(scenario);
++   return new OfflineClaimBody(f,scenario,bytes);
++  }
++  internal static bool IsLegacySynthetic(byte[] bytes){
++   try{string[] f=Fields(bytes);if(f[0]!="phasea-synthetic-claim-v1"||f[6]!="SYNTHETIC_OFFLINE"||f[7]!="CONTROLLED_WAIT"||f[8]!="CLAIMED_UNRESOLVED")return false;Common(f[1],f[2],f[3],f[4],f[5]);return true;}catch(ArgumentException){return false;}
++  }
++ }
++ internal enum OfflineClaimObjectState {ExistingFile,ExistingOtherObject,UnavailableOrAmbiguous,ReportedAbsent}
++ internal enum OfflineClaimRecordKind {UnknownOrMalformed,LegacySynthetic,ProductionFormatOnly}
++ internal sealed class OfflineClaimCompatibilityResult {
++  internal readonly string EvidenceClass="OFFLINE_COMPATIBILITY_UNTRUSTED",Disposition,OriginalEvidenceMarker;
++  internal readonly OfflineClaimRecordKind RecordKind;
++  internal readonly int? BodyLength;
++  internal readonly bool HasCompleteBodyBytes,AuthorizationVerified=false,OperationCompleted=false,EligibilityRestored=false,CanDispatch=false,DurabilityVerified=false,ReplayPreventionVerified=false,CanCreateProductionClaim=false;
++  readonly byte[] raw;
++  internal byte[] RawBytes {get{return raw==null?null:(byte[])raw.Clone();}}
++  internal OfflineClaimCompatibilityResult(string disposition,OfflineClaimRecordKind kind,string marker,byte[] bytes){Disposition=disposition;RecordKind=kind;OriginalEvidenceMarker=marker;BodyLength=bytes==null?(int?)null:bytes.Length;HasCompleteBodyBytes=bytes!=null&&bytes.Length<=OfflineClaimBodyCodec.MaxBytes;raw=HasCompleteBodyBytes?(byte[])bytes.Clone():null;}
++ }
++ internal static class OfflineClaimCompatibility {
++  // Supplied object state/bytes are not actual store observations. Even reported
++  // absence cannot establish eligibility. No existing bytes are rewritten.
++  internal static OfflineClaimCompatibilityResult Classify(OfflineClaimObjectState state,byte[] input){
++   if(state<OfflineClaimObjectState.ExistingFile||state>OfflineClaimObjectState.ReportedAbsent)throw new ArgumentException("CLAIM_OBJECT_STATE_INVALID");
++   // Take one bounded snapshot for parsing and diagnostics. Oversized/absent
++   // input remains unknown; do not fabricate a complete empty body or copy it.
++   byte[] bytes=input!=null&&input.Length<=OfflineClaimBodyCodec.MaxBytes?(byte[])input.Clone():null;
++   var kind=OfflineClaimRecordKind.UnknownOrMalformed;string marker="UNVERIFIED_RECORD";
++   if(state==OfflineClaimObjectState.ExistingFile&&bytes!=null){
++    try{OfflineClaimBodyCodec.Parse(bytes);kind=OfflineClaimRecordKind.ProductionFormatOnly;marker="PRODUCTION_FORMAT_ONLY_UNTRUSTED";}catch(ArgumentException){if(OfflineClaimBodyCodec.IsLegacySynthetic(bytes)){kind=OfflineClaimRecordKind.LegacySynthetic;marker="SYNTHETIC_OFFLINE";}}
++   }
++   return new OfflineClaimCompatibilityResult(state==OfflineClaimObjectState.ExistingFile?"ATTEMPT_CONSUMED":"UNVERIFIED",kind,marker,input==null?null:input.Length>OfflineClaimBodyCodec.MaxBytes?input:bytes);
++  }
++ }
++}

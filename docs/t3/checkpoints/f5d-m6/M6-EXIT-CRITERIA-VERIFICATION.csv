@@ -1,0 +1,11 @@
+criterion,scope,disposition,evidence,remainingDependency
+M6-E01,Exact original context and manager/source/request/reservation/worker/resource associations,PASS_OFFLINE,24focused/242 assertions; copy/wrong-owner/stale/duplicate/lower-entry rejects,Genuine approved production context join unavailable
+M6-E02,Typed request and one-shot original result consumer,PASS_OFFLINE,All15 scenarios; fixed220private copy; caller mutation RED06 repair; unknown-write10,No application authorization/security PASS
+M6-E03,Original monotonic deadline immutable to context consumer,PASS_OFFLINE,Actual late rejection; clock-restart RED16 repair; readonly elapsed/identity check,Native deadline validation still HOLD
+M6-E04,"Separate original, subsequent, partial/adverse and late evidence",PASS_OFFLINE,"Original source refs survive later read, unknown write and cleanup",Native original Read UNVERIFIED/INDEPENDENT_OBSERVATION_MISSING
+M6-E05,Concurrent access/closing intent and resource ownership,PASS_OFFLINE,Pause/cancel/overlap; pending IO and lower cleanup guards,Production process/IO/Job ownership not activated
+M6-E06,One cleanup budget across original M3/M2/M1,PASS_OFFLINE,Known completion separated from timely reporting; cleanup7 and uncertain4 faults,Cleanup/recovery/native PS decisions pending
+M6-E07,Existing byte/count/copy/retention limits,PASS_OFFLINE,"3trials retain5,283,206bytes; active/pending0; no new pool/eviction",Not heap/native/installation-wide bound
+M6-E08,Foundation compatibility and preservation,PASS_OFFLINE,61applicable groups reconciled;M1-M5 combined;cross-process;25compile212parse;projectpass,Original RED/frozen archives/pins preserved
+M6-E09,Production-denial and exact dependencies,PASS_OFFLINE,AUTHORITY_NOT_PROVISIONED;both production flags false;register,Production issuer/provenance/native integration remain unavailable
+M6-E10,Independent review and publication,SOURCE_REVIEW_PASS_PUBLICATION_SEPARATE,Independent9file review; final commit/remote/CI in external receipt,Standard CI is not native/T3 acceptance

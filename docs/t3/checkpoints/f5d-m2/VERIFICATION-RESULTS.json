@@ -1,0 +1,216 @@
+{
+  "baseline": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+  "disposition": "M2_FIXED_WORKER_TYPED_TRANSPORT_VERIFIED_OFFLINE",
+  "focused": {
+    "groups": 25,
+    "assertions": 487,
+    "failed": 0,
+    "exactFinalLog": "14-exact-final-focus.log",
+    "rawVectors": 15,
+    "requestBytes": 172,
+    "resultBytes": 220
+  },
+  "partialErrorLate": {
+    "cases": 6,
+    "failed": 0,
+    "coreSourceUnchanged": true,
+    "evidence": "faults-final/FAULT-RESULTS.json",
+    "scope": "CONTROLLED_COPIED_SOURCE_WITH_REAL_DISPOSABLE_IO_NOT_NATIVE_AUTHORIZATION",
+    "unknownWriteCount": "ACTUAL_WRITE_SIDE_EFFECT_RETAINED_COUNT_UNKNOWN_NO_FRAME",
+    "lateResult": "Actual diagnostic observation retained; no publication; ownership remains until exit/reconciliation"
+  },
+  "loader": {
+    "freshProcessCases": 9,
+    "failed": 0,
+    "evidence": "loader-01/LOADER-RESULTS.json",
+    "finalProductCompileAndStrictLoader": "PASS_EXACT_FINAL_SOURCE",
+    "benignWarning": "Intentional partial-class test poison compilation warning only"
+  },
+  "existingRegressions": [
+    {
+      "name": "core",
+      "exitCode": 0,
+      "log": "core.log"
+    },
+    {
+      "name": "v2",
+      "exitCode": 0,
+      "log": "v2.log"
+    },
+    {
+      "name": "v1",
+      "exitCode": 0,
+      "log": "v1.log"
+    },
+    {
+      "name": "adapter",
+      "exitCode": 0,
+      "log": "adapter.log"
+    },
+    {
+      "name": "adapter-faults",
+      "exitCode": 0,
+      "log": "adapter-faults.log"
+    },
+    {
+      "name": "authority-context",
+      "exitCode": 0,
+      "log": "authority-context.log"
+    },
+    {
+      "name": "claim",
+      "exitCode": 0,
+      "log": "claim.log"
+    },
+    {
+      "name": "receipt",
+      "exitCode": 0,
+      "log": "receipt.log"
+    },
+    {
+      "name": "M1-standalone",
+      "exitCode": 0,
+      "log": "M1-standalone.log"
+    },
+    {
+      "name": "M1-in-M2",
+      "exitCode": 0,
+      "log": "M1-in-M2.log"
+    },
+    {
+      "name": "canonical",
+      "exitCode": 0,
+      "log": "canonical.log"
+    },
+    {
+      "name": "release-denial",
+      "exitCode": 0,
+      "log": "release-denial.log"
+    }
+  ],
+  "existingCampaignScope": "Existing12 component groups run after IR01/02 fixes. Final two-line M2 internal entry hardening followed by exact25-group focus, six faults, combined product compile and strict loader; old component files remained unchanged. No unnecessary full rerun.",
+  "parseAndProject": {
+    "powershellFiles": 175,
+    "parseFailures": 0,
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "projectTestExit": 0,
+    "projectFilesPassed": 61,
+    "projectTestsPassed": 1260,
+    "projectTestsSkipped": 1,
+    "durationSeconds": 390.43,
+    "standardCI": "PENDING_POST_PUSH_EXACT_HEAD_AND_FOUR_JOBS_PRIVATE_DELIVERY_RECEIPT"
+  },
+  "failureHistory": [
+    {
+      "evidence": "01-missing-components-red.log",
+      "classification": "EXPECTED_RED",
+      "result": "Fixed worker and distinct typed transport absent before implementation."
+    },
+    {
+      "evidence": "02-integration-before-hooks.log",
+      "classification": "EXPECTED_INTEGRATION_RED",
+      "result": "Optional partial-hook implementation needs defining M1 declarations; repaired through minimal hook extension."
+    },
+    {
+      "evidence": "03-first-focus.log",
+      "classification": "SANDBOX_DENIAL_PRESERVED",
+      "result": "Required READ_CONTROL ancestor inspection denied. Authorized outside-sandbox disposable fixtures passed without permission changes or weakened checks."
+    },
+    {
+      "evidence": "05-case-insensitive-config-red.log",
+      "classification": "DEMONSTRATED_STRICT_CONFIG_DEFECT_REPAIRED",
+      "result": "Case-insensitive Hashtable admitted unsupported key casing; exact ordinal key enumeration now rejects. Original RED preserved;07 GREEN."
+    },
+    {
+      "evidence": "06-review-defects-red.log",
+      "classification": "TWO_DEMONSTRATED_P2_REVIEW_DEFECTS_REPAIRED",
+      "result": "IR01 fabricated competing envelope could occupy original registry; repair private actual-return identity and original execution-thread check. IR02 Bind/Dispose race repaired with atomic disposed/unbound/bound state. RED0pass2fail16assertions; final25/487 PASS."
+    },
+    {
+      "evidence": "13-entry-guard-red.log",
+      "classification": "DEMONSTRATED_ENTRY_GUARD_DEFECT_REPAIRED",
+      "result": "Premature caller entry could preauthorize/poison original worker; original manager phase and exact retained execution thread now required before entry CAS. Final actual run remains possible;25/487 PASS."
+    }
+  ],
+  "patchReplay": {
+    "baseline": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+    "patch": "docs/t3/checkpoints/lineage/M2-fixed-worker-typed-transport-source-tests.patch",
+    "sha256": "443421E6918407521DB315569CCE13BB136754D6A8CFEDCDE67DCBA3A3C552B0",
+    "paths": [
+      "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+      "scripts/t3-phase-a/PhaseA.M2.FixedWorker.cs",
+      "scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs",
+      "scripts/t3-phase-a/PhaseA.M2.OfflineLoader.ps1",
+      "scripts/t3-phase-a/PhaseA.M2.Tests.cs",
+      "scripts/t3-phase-a/PhaseA.M2.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M2.Loader.Tests.ps1",
+      "scripts/t3-phase-a/PhaseA.M2.Faults.Tests.ps1"
+    ],
+    "replayedFiles": 8,
+    "seededBaselineM1File": true,
+    "byteExact": true
+  },
+  "sourceArtifacts": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+      "bytes": 11893,
+      "sha256": "0BF3E1AB931545DF87CCCB2478D42A4157DF785EAC175A95D6F93624212CC33E"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.FixedWorker.cs",
+      "bytes": 11685,
+      "sha256": "40524CC383266A47560376DD7DB2EBC18F0DB178AB800ECBDC8DAF83FFCD1227"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs",
+      "bytes": 10846,
+      "sha256": "FE5710005192B61042B302AA27A705B1AF2565549A1D029153D7D95F95F868B3"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.OfflineLoader.ps1",
+      "bytes": 5472,
+      "sha256": "5F59F1BEF3F7753A27DF54B1603AE323D3BDF069BAABCA538FEC7107907D8C94"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.Tests.cs",
+      "bytes": 27108,
+      "sha256": "329425DE302817970955D726B875A8A1D275B3212B5660F9E611C91870688DF4"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.Tests.ps1",
+      "bytes": 1098,
+      "sha256": "94673BBE06264C913D86D4857EC1455C6667AC62CD053E3E4CE06BC7797C9CA5"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.Loader.Tests.ps1",
+      "bytes": 4348,
+      "sha256": "43C40F5557998ECE55C2659B38351DB8FA416B0DE6DB5A034DC668474D411AF9"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.Faults.Tests.ps1",
+      "bytes": 3950,
+      "sha256": "395AE6266E5B7DC3B12C7B3B6498EC8A45A248D9C6EBA8FD7276D8D1E8BED7EC"
+    }
+  ],
+  "independentReviewScope": "Independent source/static and raw-evidence review; no independent execution of the suite",
+  "productionWorkerApproved": false,
+  "productionAuthorityVerified": false,
+  "finalContextIssued": false,
+  "dispatchAllowed": false,
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "AUTHENTIC_RECEIPT_PRODUCERS": "NOT_IMPLEMENTED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

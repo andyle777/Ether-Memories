@@ -1,0 +1,92 @@
+{
+  "base": "779138d4fb2a61103a78bd0592c2e71301410388",
+  "modified": 1,
+  "added": 13,
+  "deleted": 0,
+  "total": 14,
+  "files": [
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/CHANGED-FILES.json",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/COMPATIBILITY-REGRESSION-RESULTS.md",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/IMPLEMENTATION-PLAN.md",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/INDEPENDENT-REVIEW.md",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/OWNER-PROTOCOL-APPROVAL.json",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/PROTOCOL-IMPLEMENTATION-VERIFICATION.json",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/R16B-IMPLEMENTATION-REPORT.txt",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/REMAINING-INTEGRATION-GAP-REGISTER.md",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/SOURCE-AND-ARTIFACT-SHA256.json",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "docs/t3/checkpoints/lineage/R16B-offline-protocol.patch",
+      "status": "A",
+      "class": "documentation_or_patch"
+    },
+    {
+      "path": "scripts/t3-phase-a/.gitattributes",
+      "status": "M",
+      "class": "metadata"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.cs",
+      "status": "A",
+      "class": "source_or_regression"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.Tests.ps1",
+      "status": "A",
+      "class": "source_or_regression"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OperationProtocolV2.cs",
+      "status": "A",
+      "class": "source_or_regression"
+    }
+  ],
+  "privateExclusions": [
+    "Offline DLL",
+    "Raw logs/failure evidence/mutation copies",
+    "Private evidence ZIP",
+    "Machine-specific evidence/configuration"
+  ],
+  "unchanged": [
+    "Approved two-file contract",
+    "CHECKPOINT_4",
+    "Core/admission/controller/canonical loader/v1",
+    "FIX006",
+    "Historical pins and archives"
+  ]
+}

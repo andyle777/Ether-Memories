@@ -1,0 +1,11 @@
+criterion,scope,disposition,evidence,remainingDependency
+M5-E01,Original coordinator/reservation and E/T key,PASS_OFFLINE,Source26; integration19/165; manager wiring,Native full-context composition M6
+M5-E02,Publication and corresponding original-reader consistency,PASS_OFFLINE,Actual Stage2 finalizer body copy22; original source refs/readback,Authentic native inspection/producer runtime unverified
+M5-E03,Reject copied/reconstructed/mismatched/replayed inputs,PASS_OFFLINE,Coordinator/source/denial/integration,No arbitrary equivalent-code authority protection claim
+M5-E04,Abort/cleanup preserve consumed eligibility and immutable facts,PASS_OFFLINE,Cleanup RED12â†’GREEN16; published abort tests; B2 targeted repair,M7 durable restart/anti-replay separately required
+M5-E05,Concurrent count accounting and bounded individual snapshot,PASS_OFFLINE,Source64threads; prep concurrent/reduced capacity; 1MiB bound,Aggregate native memory/installation policy PENDING_PS
+M5-E06,Partial/adverse including actual third inspection retained,PASS_OFFLINE,Third-only RED23â†’GREEN24; partial/mismatch finalizer tests,Disagreement remains uncorroborated; no native locator
+M5-E07,Original operation remains separate from later verification,PASS_OFFLINE,All15 actual envelopes; M5 actual partial-byte-write fault8,Native original-operation provider not established
+M5-E08,Same original M3/M4 ticket retains charges,PASS_OFFLINE,"3actual measurements;5,283,206bytes retained;active/pending0",Engineering envelope not heap/installation enforcement
+M5-E09,Preserve foundations/protocol/receipts/production denials,PASS_OFFLINE,48applicable groups plus M5 fault;24product compile;208PSparse;project pass,Native/T3/release gates retained
+M5-E10,Independent review and publication,SOURCE_REVIEW_PASS_PUBLICATION_SEPARATE,Independent review linked; remote/CI in private final delivery receipt,No merge/main/reference change

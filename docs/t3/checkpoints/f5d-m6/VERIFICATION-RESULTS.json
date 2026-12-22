@@ -1,0 +1,85 @@
+{
+  "disposition": "M6_CONTEXT_DISPATCH_LIFECYCLE_COMPOSITION_VERIFIED_OFFLINE",
+  "initialApplicableCampaign": {
+    "groups": 61,
+    "passed": 59,
+    "failedPrivateHarnesses": [
+      "M1-in-M6",
+      "M2-in-M6"
+    ]
+  },
+  "finalApplicableReconciledGroups": 61,
+  "scope": "Original campaign plus targeted private helper repairs and repeated final affected M6 suite/faults; earlier runs not rewritten",
+  "focused": {
+    "groups": 24,
+    "assertions": 242,
+    "failures": 0,
+    "scenarios": 15
+  },
+  "faults": {
+    "unknownWrite": 10,
+    "callerMutation": 6,
+    "cleanupExpiry": 7,
+    "uncertainCleanupExpiry": 4
+  },
+  "loader": {
+    "freshProcessCases": 9,
+    "failures": 0
+  },
+  "project": {
+    "files": 61,
+    "passed": 1260,
+    "skipped": 1,
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "testExit": 0
+  },
+  "compilation": {
+    "zeroM6PublicExports": true,
+    "files": 212,
+    "combinedM4M3M2CanonicalAndCoordinatorLoader": true,
+    "dllSha256": "A3794A9249B37DC35AB1DF72D62D92B70F32C4901245CDB915E9CD5AF16008CE",
+    "failures": [],
+    "productFiles": 25
+  },
+  "review": "Independent source/static+raw evidence inspection; no independent test rerun",
+  "repairs": [
+    {
+      "red": "03",
+      "defect": "Lower M3 cleanup changed resources before final context access rejection",
+      "green": "04 and final24"
+    },
+    {
+      "red": "05",
+      "defect": "Lower M4 verification bypassed final-context access",
+      "green": "final24"
+    },
+    {
+      "red": "06",
+      "defect": "Caller frame could change between decode and source comparison",
+      "green": "08 and reviewed caller fault"
+    },
+    {
+      "red": "07",
+      "defect": "Cleanup success reported after shared budget",
+      "green": "09 and reviewed cleanup fault"
+    },
+    {
+      "red": "16",
+      "defect": "Context exposed actual mutable stopwatch, restart extended result eligibility",
+      "green": "18 and final24"
+    },
+    {
+      "red": "17",
+      "defect": "Uncertain M1 cleanup after budget did not retain expiry",
+      "green": "19 and reviewed uncertain fault"
+    }
+  ],
+  "privateHarnessCorrections": [
+    "Expected TIMEOUT_UNRESOLVED custom exception recognized exactly in negative helper; production denial unchanged",
+    "M1/M2 successful void methods invoked using original throw-on-failure contract",
+    "Resource reflection parameter renamed from PowerShell automatic args and returned frame explicitly cast to byte[]"
+  ],
+  "historicalFailures": "Unchanged; no threshold/assertion/protocol weakening",
+  "productionAndNative": "UNVERIFIED/HOLD; offline source evidence not authentic provenance or application security verdict"
+}

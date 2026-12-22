@@ -1,0 +1,2318 @@
+{
+  "schema": "m8.scope-rationalisation.verification.v1",
+  "createdUtc": "2026-12-20T08:18:05.083134+00:00",
+  "m8Status": "PARTIAL",
+  "productionAuthority": "DENIED",
+  "activation": "HOLD",
+  "acceptanceGranted": false,
+  "releaseAuthorized": false,
+  "requirementsWaived": false,
+  "classificationCounts": {
+    "P1": 31,
+    "P3": 2,
+    "P2": 28,
+    "P0": 8
+  },
+  "baseline": {
+    "worktree": "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate",
+    "branch": "dev/v0.8.0-t3-m8-production-candidate",
+    "head": "4a995725b753d9258dd4783fab406c1719093d9d",
+    "dirtyStatePreserved": true,
+    "existingSourceFilesBefore": 374,
+    "sourceFilesAfter": 375,
+    "missingPriorSources": []
+  },
+  "project": {
+    "packageVersion": "0.7.0",
+    "targetDevelopmentVersion": "0.8.0",
+    "node": "24.19.0",
+    "npm": "11.17.0",
+    "checks": [
+      {
+        "name": "typecheck",
+        "command": [
+          "npm.cmd",
+          "run",
+          "typecheck"
+        ],
+        "exitCode": 0,
+        "log": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-final-88d5aeb8\\typecheck.log"
+      },
+      {
+        "name": "build",
+        "command": [
+          "npm.cmd",
+          "run",
+          "build"
+        ],
+        "exitCode": 0,
+        "log": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-final-88d5aeb8\\build.log"
+      },
+      {
+        "name": "project-tests",
+        "command": [
+          "npm.cmd",
+          "test",
+          "--",
+          "--reporter=json",
+          "--outputFile=<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-final-88d5aeb8\\vitest-results.json"
+        ],
+        "exitCode": 1,
+        "log": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-final-88d5aeb8\\project-tests.log"
+      }
+    ],
+    "ordinaryCallerTestCommand": [
+      "npm.cmd",
+      "test",
+      "--",
+      "--reporter=json",
+      "--outputFile=<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-final-88d5aeb8\\vitest-results-original-caller.json"
+    ],
+    "ordinaryCallerTestExit": 0,
+    "tests": {
+      "numTotalTests": 1261,
+      "numPassedTests": 1260,
+      "numFailedTests": 0,
+      "numPendingTests": 1,
+      "success": true
+    },
+    "skipped": [
+      {
+        "file": "<LOCAL_PROFILE>/Documents/ether-memories-main/github-sync-20261130/m8-production-candidate/tests/adaptive-routing.test.ts",
+        "title": "T2 adaptive contract K12B: contains a rejected resolver promise with a poisoned constructor",
+        "status": "skipped"
+      }
+    ],
+    "skippedDisposition": "Existing opt-in out-of-contract K12B diagnostic; accepted K12C preserved; no new gate.",
+    "sandboxFailure": "esbuild access denied loading config; preserved; ordinary caller rerun passed."
+  },
+  "focusedM8": [
+    {
+      "name": "manager",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.ManagerPreparation.Tests.ps1"
+      ],
+      "exitCode": 0,
+      "seconds": 2.255
+    },
+    {
+      "name": "al08",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.ManagerPreparation.Tests.ps1",
+        "-IntegratedNative"
+      ],
+      "exitCode": 0,
+      "seconds": 2.206
+    },
+    {
+      "name": "cp03",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.LiveProvenance.Tests.ps1"
+      ],
+      "exitCode": 0,
+      "seconds": 2.261
+    },
+    {
+      "name": "codec",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.AuthorizationHandoff.Tests.ps1"
+      ],
+      "exitCode": 0,
+      "seconds": 1.199
+    },
+    {
+      "name": "signature",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.AuthorizationHandoffSignature.Tests.ps1"
+      ],
+      "exitCode": 0,
+      "seconds": 1.929
+    },
+    {
+      "name": "profile",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.ProfileSchema.Tests.ps1"
+      ],
+      "exitCode": 0,
+      "seconds": 1.093
+    },
+    {
+      "name": "frame",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.EvidenceFrame.Tests.ps1"
+      ],
+      "exitCode": 0,
+      "seconds": 0.94
+    },
+    {
+      "name": "evidence-signature",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.EvidenceSignature.Tests.ps1"
+      ],
+      "exitCode": 0,
+      "seconds": 2.489
+    },
+    {
+      "name": "fixed-main",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.FixedWorker.Tests.ps1"
+      ],
+      "exitCode": 0,
+      "seconds": 10.085
+    },
+    {
+      "name": "host",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.LocalFixture.HostBootstrap.Tests.ps1",
+        "-EvidenceDirectory",
+        "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8f88-host"
+      ],
+      "exitCode": 0,
+      "seconds": 3.408
+    },
+    {
+      "name": "run",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.LocalFixture.Run.Tests.Unit.ps1",
+        "-EvidenceDirectory",
+        "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8f88-run"
+      ],
+      "exitCode": 0,
+      "seconds": 4.082
+    },
+    {
+      "name": "policy",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.LocalFixture.Policy.Tests.ps1",
+        "-EvidenceDirectory",
+        "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8f88-policy"
+      ],
+      "exitCode": 0,
+      "seconds": 7.167
+    },
+    {
+      "name": "provision",
+      "command": [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        "<LOCAL_PROFILE>\\Documents\\ether-memories-main\\github-sync-20261130\\m8-production-candidate\\scripts\\t3-phase-a\\PhaseA.M8.LocalFixture.Provision.Tests.ps1",
+        "-EvidenceDirectory",
+        "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8f88-provision"
+      ],
+      "exitCode": 0,
+      "seconds": 10.179
+    }
+  ],
+  "redGreen": {
+    "command": [
+      "powershell.exe",
+      "-NoProfile",
+      "-NonInteractive",
+      "-File",
+      "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Preflight.Tests.ps1",
+      "-EvidenceDirectory",
+      "<task evidence>/preflight-red2|preflight-green"
+    ],
+    "redExit": 1,
+    "redReason": "MISSING_STARTUP_INPUT_REACHED_ADMIN_BOUNDARY:PhaseA.M8.Startup.Native.exe",
+    "greenExit": 0,
+    "cases": 4,
+    "actualElevations": 0,
+    "actualProvisioning": false,
+    "positiveCase": "Presence fixtures reach only the mocked administrator boundary; no artifact or native authority.",
+    "harnessFailurePreserved": "First test counter used the callee script scope; corrected to a dedicated process-global test counter before the meaningful RED."
+  },
+  "evidenceClasses": {
+    "core": "FRESH_PROJECT_BEHAVIORAL_TESTS",
+    "m8": "MODELED_AND_SAME_USER_DISPOSABLE_NATIVE_COMPONENTS_NOT_PRODUCTION",
+    "preflight": "ACTUAL_ORCHESTRATOR_WITH_MODELED_ADMINISTRATOR_BOUNDARY",
+    "protectedMatrix": "NOT_EXECUTED_THIS_TASK; historical incomplete/not-run results preserved",
+    "production": "NOT_PROVISIONED_NOT_ACTIVATED"
+  },
+  "implementedAndVerified": [
+    "Core within project tests",
+    "Existing bounded parser/signature components, not production authority",
+    "Original manager/component resource ownership/accounting",
+    "Early incomplete-startup-package rejection"
+  ],
+  "implementedButUnverified": [
+    "Full cross-identity CP06 bootstrap evidence and protected matrix",
+    "Production capacity/runtime/recovery guarantees"
+  ],
+  "unimplementedSourceNotExternalBlockers": [
+    "Production protected-bootstrap/claim/setup/final-context issuer join",
+    "Production worker Main authenticated-context entry join",
+    "Trusted production evidence/corroboration/current-inventory/recovery/verdict integration"
+  ],
+  "externalDependencies": [
+    "Final WA artifact/deployment approval",
+    "IA actual host, installation, principals, held roots, protection and key/recovery custody",
+    "PS actual capacity, retention and supported runtime/timing policy",
+    "Approved execution-authorization key representation and independent public source, separate from durable evidence; any closed-profile schema amendment needs existing focused approval",
+    "Execution authorization for any future account-provisioning native qualification; not performed here",
+    "Existing FA/RA decisions"
+  ],
+  "proposedDeferralsNotApproved": [
+    "Disabled protected Windows execution profile and its native security-assurance matrix",
+    "Production execution signing/trust provisioning",
+    "Independent signed security evidence/recovery against equivalent-rights writers",
+    "Profile-specific performance/provider certification; essential bounds retained"
+  ],
+  "contracts": [
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-r13\\T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+      "bytes": 6846,
+      "sha256": "cc2df0a895dfda6b389558ed4366c6723237b4f7b6ab9b951155d858df47f24e"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+      "bytes": 141528,
+      "sha256": "abb89ec979f5c5892a46a878c058087257dad39d7cda768bb2f6832306a067dd"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\M8-PROTECTED-MACHINE-PROFILE-CONTRACT.md",
+      "bytes": 21250,
+      "sha256": "5bfb180998637a93c02469247d75fee7f9a463fb5468ad2af3408cdd43f8fc69"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\M8-PRODUCTION-DURABLE-EVIDENCE-CONTRACT.md",
+      "bytes": 49605,
+      "sha256": "e3960a58907afdf4326d6602457686493dea0fd975696189af1a35e79ef100fd"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\M8-CROSS-PROCESS-HANDOFF-CONTRACT.md",
+      "bytes": 9294,
+      "sha256": "55cb769313222a415a6fed11dc71a2ff3baac4ea3f93fef1e1d63975ec350b87"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 759,
+      "sha256": "ed540ed133e799788b070e54e67940b6069e43487e9c92b8d112a65a2bf7cde5"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1273,
+      "sha256": "3bb166e906ae9b88ebcbfcded10aecb2a02a3a98aa3750423bf3ff42c8c2007b"
+    }
+  ],
+  "sourceChanges": [
+    {
+      "path": "scripts\\t3-phase-a\\PhaseA.M8.LocalFixture.Preflight.Tests.ps1",
+      "beforeSha256": null,
+      "afterSha256": "d9171e80a36b83a81b70d86cefaa84ba541477fbeee39cf1cce7731dcc84d07f",
+      "kind": "added"
+    },
+    {
+      "path": "scripts\\t3-phase-a\\PhaseA.M8.LocalFixture.Run.Tests.ps1",
+      "beforeSha256": "3057c3bc61fe9b765dc21199f72ed7bb74030c6f5fbb2e3b9028e40360ad5e15",
+      "afterSha256": "46046e49d638290bae439417792e90d6439d20ccfc2f17e2f43303c79f4751f7",
+      "kind": "modified"
+    }
+  ],
+  "taskSourcePatch": {
+    "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-final-88d5aeb8\\source-diff.patch",
+    "sha256": "8fdc75ce03918e01be9134a063832a20c0df47f8e696fa119ca5653094f038e7"
+  },
+  "frozenArtifacts": [
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\ether-m8-wa-candidate-1218a82bef9c46c8bb2ca0aebd2936f7\\final\\candidate\\PhaseA.FixedWorker.exe",
+      "bytes": 207360,
+      "sha256": "7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+      "unchanged": true,
+      "actualSha256": "7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+      "actualBytes": 207360
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\ether-m8-cp06-protected-edb4dbf371534ea1832df5adfeb3a66c\\final-connected\\PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 64000,
+      "sha256": "2c8b97730bc5d59b3589bceb1b468f21fc12a7023eda21d48f29560fef031db8",
+      "unchanged": true,
+      "actualSha256": "2c8b97730bc5d59b3589bceb1b468f21fc12a7023eda21d48f29560fef031db8",
+      "actualBytes": 64000
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\ether-m8-cp06-protected-edb4dbf371534ea1832df5adfeb3a66c\\CP05-repaired\\PhaseA.M8.DisposableVerifier.exe",
+      "bytes": 45056,
+      "sha256": "24263df6657285ef2ee6e4a848c13b6a5e6f4ce2dfc028f98f6ee6d2618395c1",
+      "unchanged": true,
+      "actualSha256": "24263df6657285ef2ee6e4a848c13b6a5e6f4ce2dfc028f98f6ee6d2618395c1",
+      "actualBytes": 45056
+    },
+    {
+      "path": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\ether-m8-cp06-fixture-source-b0e1ff65300d48189ba6a4b85418785f\\build\\PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 389632,
+      "sha256": "5d5f6edea9fd41e998305baa0c9a68b783e3340711436ad7d7fd526b88baa5fe",
+      "unchanged": true,
+      "actualSha256": "5d5f6edea9fd41e998305baa0c9a68b783e3340711436ad7d7fd526b88baa5fe",
+      "actualBytes": 389632
+    }
+  ],
+  "historicalAdverseEvidence": [
+    "CP06 ORIGINAL_NATIVE_EVIDENCE_REQUIRED subordinate predicate unproven",
+    "Latest qualification missing startup binaries before any startup probe; rollback exit0; all15 NOT_RUN",
+    "Legacy admission authority fixture absent in recorded run, not retested unchanged",
+    "Synchronous in-flight native calls lack established hard preemption"
+  ],
+  "adoptedRequirementDispositions": [
+    {
+      "requirementId": "R11-A01",
+      "exactAdoptedWording": "Preserve the exact R9 archive and its verified source, outputs, pins and evidence.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A01",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "affectedSource": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "practicalFailureConsequence": "Lost evidence lineage, misleading scope/approval claims or repeated historical investigations.",
+      "currentState": "PRESERVED_NOT_AN_OPEN_SOURCE_DEFECT",
+      "verifiedScope": "Preserved adopted text and current dirty worktree; no new native/acceptance authority.",
+      "recommendedDisposition": "KEEP_RECORD_AND_BOUNDARY_NO_REOPENING",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-A02",
+      "exactAdoptedWording": "Keep COMPATIBILITY_ONLY_NON_WATCHDOG within R8 release scope; retain original RED.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A02",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "practicalFailureConsequence": "Lost evidence lineage, misleading scope/approval claims or repeated historical investigations.",
+      "currentState": "PRESERVED_NOT_AN_OPEN_SOURCE_DEFECT",
+      "verifiedScope": "Preserved adopted text and current dirty worktree; no new native/acceptance authority.",
+      "recommendedDisposition": "KEEP_RECORD_AND_BOUNDARY_NO_REOPENING",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-A03",
+      "exactAdoptedWording": "Keep LATE_ACK_ROOT_CAUSE = INSUFFICIENT_EVIDENCE; no extrapolation from R8/R10 to unknown history.",
+      "priority": "P3",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A03",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "affectedSource": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "practicalFailureConsequence": "Lost evidence lineage, misleading scope/approval claims or repeated historical investigations.",
+      "currentState": "PRESERVED_NOT_AN_OPEN_SOURCE_DEFECT",
+      "verifiedScope": "Preserved adopted text and current dirty worktree; no new native/acceptance authority.",
+      "recommendedDisposition": "PRESERVE_TRUTH_NO_ADDITIONAL_HISTORICAL_CAMPAIGN",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-A04",
+      "exactAdoptedWording": "Keep verified implementation unchanged absent a demonstrated defect and applicable authorization.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A04",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "affectedSource": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "practicalFailureConsequence": "Lost evidence lineage, misleading scope/approval claims or repeated historical investigations.",
+      "currentState": "PRESERVED_NOT_AN_OPEN_SOURCE_DEFECT",
+      "verifiedScope": "Preserved adopted text and current dirty worktree; no new native/acceptance authority.",
+      "recommendedDisposition": "KEEP_RECORD_AND_BOUNDARY_NO_REOPENING",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-A05",
+      "exactAdoptedWording": "Keep requirements, artifact, authority, supervision, native validation, final acceptance and release approvals separate.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A05",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "affectedSource": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "practicalFailureConsequence": "Lost evidence lineage, misleading scope/approval claims or repeated historical investigations.",
+      "currentState": "PRESERVED_NOT_AN_OPEN_SOURCE_DEFECT",
+      "verifiedScope": "Preserved adopted text and current dirty worktree; no new native/acceptance authority.",
+      "recommendedDisposition": "KEEP_RECORD_AND_BOUNDARY_NO_REOPENING",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-A06",
+      "exactAdoptedWording": "Preserve FIX_006 and every specified HOLD/BLOCKED/NOT_AUTHORIZED state; no provisioning, native activation or publication.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A06",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "affectedSource": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "practicalFailureConsequence": "Lost evidence lineage, misleading scope/approval claims or repeated historical investigations.",
+      "currentState": "PRESERVED_NOT_AN_OPEN_SOURCE_DEFECT",
+      "verifiedScope": "Preserved adopted text and current dirty worktree; no new native/acceptance authority.",
+      "recommendedDisposition": "KEEP_RECORD_AND_BOUNDARY_NO_REOPENING",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-A07",
+      "exactAdoptedWording": "Preserve median <=25 ms, p95 <=50 ms, max <=100 ms over >=100 normal trials, zero late successes; no extension of success eligibility.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A07",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [
+        "Zero late success is P1; the specific >=100-trial 25/50/100ms reporting benchmark is deployment-specific P2, not a hard native-call deadline. Adopted benchmark cannot silently be removed."
+      ],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA01",
+      "exactAdoptedWording": "Independently bind the two authorized test roles to distinct observed identities.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Distinct authorized roles could be confused with the same or a foreign identity.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA02",
+      "exactAdoptedWording": "Independently verify the broker test principal has the approved non-admin properties.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "An administrative or otherwise unapproved broker token could invalidate protection claims.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA03",
+      "exactAdoptedWording": "Independently verify the legacy test principal has the approved non-admin properties.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "An administrative or otherwise unapproved legacy token could invalidate denial claims.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA04",
+      "exactAdoptedWording": "Bind the broker source token and suspended child observations to the trusted launcher; distinguish token-object identity from session identity.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA04",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "The intended broker token could be confused with a substituted child token or authentication session.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA05",
+      "exactAdoptedWording": "Bind the legacy source token and suspended child observations to the trusted launcher; reject substituted or inconsistent observations.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA05",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "The intended legacy token could be confused with a substituted child token or inconsistent observation.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA06",
+      "exactAdoptedWording": "Bind broker account, token, process and actor observations to the same authorized attempt.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA06",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Broker account/token/process observations could belong to different attempts.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA07",
+      "exactAdoptedWording": "Bind legacy account, token, process and actor observations to the same authorized attempt.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA07",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Legacy account/token/process observations could belong to different attempts.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA08",
+      "exactAdoptedWording": "Check the actor PID against the independently held launcher process.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA08",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "A reported actor PID could identify a process other than the retained acquired child.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA09",
+      "exactAdoptedWording": "Correlate held process creation time; reject PID-reuse or creation-time substitution.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA09",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "PID reuse or a substituted creation timestamp could be accepted as original-child identity.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA10",
+      "exactAdoptedWording": "Correlate actor, process-token and account identities independently.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA10",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Account, actor and actual process token identity could diverge without rejection.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA11",
+      "exactAdoptedWording": "Independently verify the expected process/job membership and approved limits before execution.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA11",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "practicalFailureConsequence": "A child outside the owned Job or approved Job limits could execute.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA12",
+      "exactAdoptedWording": "Independently observe the authorized supervisor-termination case and retain unresolved descendants/resources.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA12",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "practicalFailureConsequence": "Termination request could be mistaken for termination or descendants/resources lost.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-PA13",
+      "exactAdoptedWording": "Verify the bounded job-closure sequence selected by D04: identity-bound child, inspected job membership/limits, released query duplicate, correlated actual close receipt, supervisor exit, independent child wait/exit and required cleanup. Preserve adverse outcomes and limitations; no global last-handle or causation claim.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA13",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "practicalFailureConsequence": "Uncorrelated Job close/exit receipts could be mistaken for the bounded approved closure sequence.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-PA14",
+      "exactAdoptedWording": "Independently confirm the identity-bound child exit; a termination request is insufficient.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA14",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "practicalFailureConsequence": "An exit request could be mistaken for observed identity-bound child exit.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-PA15",
+      "exactAdoptedWording": "Show timeout of the independently controlled alternate process while preserving separate termination and cleanup outcomes.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA15",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "practicalFailureConsequence": "Timeout of an alternate process could be confused with termination or cleanup success.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-PA16",
+      "exactAdoptedWording": "Independently verify that the approved disposable fixture is on the required filesystem.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA16",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.WindowsAccess.cs",
+        "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "A fixture on the wrong filesystem could invalidate protected-operation assumptions.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA17",
+      "exactAdoptedWording": "Establish the owner-approved fixture security descriptor and independently reread its effective policy.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA17",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.WindowsAccess.cs",
+        "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Wrong fixture owner/DACL/effective access could falsely establish protection.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA18",
+      "exactAdoptedWording": "Correlate independent descriptor inspection with exact fixture/actor identities and expected policy.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA18",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.WindowsAccess.cs",
+        "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "A correct descriptor from a different fixture or actor could be accepted.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA19",
+      "exactAdoptedWording": "Observe authorized retrieval of expected protected bytes, with identity and content proof.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA19",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "A later open/probe could be falsely reported as original protected-byte retrieval.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA20",
+      "exactAdoptedWording": "Observe creation of the intended authorized fixture target and independently corroborate its identity/content.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA20",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Authorized creation could target the wrong object or have uncorroborated identity/content.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA21",
+      "exactAdoptedWording": "Independently verify the expected content after the authorized operation.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA21",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Unexpected post-operation bytes could be reported as expected content.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA22",
+      "exactAdoptedWording": "Verify the denied read outcome required by the adopted original-operation contract; do not substitute read-open or a second probe for protected-byte retrieval proof.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA22",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "A read-open denial or second probe could be substituted for the original read outcome.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA23",
+      "exactAdoptedWording": "Verify the denied write outcome and unchanged protected content; obtaining write access is distinct from modifying bytes.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA23",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Write access and actual content mutation could be confused, hiding modified protected bytes.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA24",
+      "exactAdoptedWording": "Verify the denied create outcome on the correct existing fixture; wrong paths or missing prerequisites are not successful denial.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA24",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Wrong path or absent prerequisite could be reported as a successful create denial.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA25",
+      "exactAdoptedWording": "Compare the authorized baseline and each relevant protected state, including identity/content/security and additions/deletions; disclose race assumptions.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA25",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Unobserved additions/deletions or changed identity/security could be missed in the post-state.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA26",
+      "exactAdoptedWording": "A controlled permissive-ACL negative case must be detected and must prevent overall GREEN.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA26",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "A permissive-ACL negative could incorrectly allow overall GREEN.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-PA27",
+      "exactAdoptedWording": "Independently reconcile every required owned process/job/thread/IO resource; unconfirmed observations retain ownership and block success/retry as applicable.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA27",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Provision.ps1",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Unconfirmed process/Job/thread/I/O disposition could cause premature release or retry.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-PA28",
+      "exactAdoptedWording": "Verify cleanup of the original fixture identity; a missing path alone is not deletion/rename continuity proof.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA28",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Provision.ps1",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "A missing path could be mistaken for identity-continuous fixture cleanup.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-PA29",
+      "exactAdoptedWording": "Independently confirm disposition of each authorized test account/token; retain dependencies if cleanup is unconfirmed.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA29",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Provision.ps1",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Disposable accounts/tokens could be left unresolved or their cleanup falsely confirmed.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-PA30",
+      "exactAdoptedWording": "Require individually verified mandatory observations before overall acceptance; stage completion cannot substitute for missing controls.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA30",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Tests.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "practicalFailureConsequence": "Completion of stages could be mistaken for individually verified mandatory acceptance.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Only separately scoped component evidence is established. No fresh full protected native/actor outcome in this task; earlier partial/not-run results remain. TypeScript project tests do not establish this PA row.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N01",
+      "exactAdoptedWording": "Independent process mode selected and invalid/missing config rejected before launch",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N01",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N02",
+      "exactAdoptedWording": "Acknowledgement is independently tied to the expected process before request dispatch",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N03",
+      "exactAdoptedWording": "Startup consumes original budget and success at or after expiry is rejected",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N04",
+      "exactAdoptedWording": "Decision occurs while operation remains blocked within separately accepted reporting tolerance",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N04",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N05",
+      "exactAdoptedWording": "Pending or late-open writer cannot trigger success or premature release",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N05",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N06",
+      "exactAdoptedWording": "Exact correlated fixed response validates and overflow or malformed output fails closed",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N06",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N07",
+      "exactAdoptedWording": "Exit is observed independently and does not imply stream or group completion",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N07",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N08",
+      "exactAdoptedWording": "All required group observations reconcile before closing job ownership",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N08",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N09",
+      "exactAdoptedWording": "Each pending operation remains owned until completion is established",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N09",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N10",
+      "exactAdoptedWording": "Every required resource has confirmed disposition and failed close retains unresolved state",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N10",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N11",
+      "exactAdoptedWording": "New attempts denied until reconciliation then a fresh authorized attempt may proceed",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N11",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N12",
+      "exactAdoptedWording": "Consumed identity stays consumed and new run IDs do not create eligibility",
+      "priority": "P0",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N12",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N13",
+      "exactAdoptedWording": "Mismatch is diagnosed before claim/dispatch and restoration preserves original claims",
+      "priority": "P0",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N13",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N14",
+      "exactAdoptedWording": "Reconstructed or wrong request/worker/run/permit contexts cannot dispatch",
+      "priority": "P0",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N14",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N15",
+      "exactAdoptedWording": "Timeout never becomes success and cleanup failure is reported independently",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N15",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-N16",
+      "exactAdoptedWording": "No accidental compatibility fallback and no mandatory legacy requirement silently waived",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N16",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-F01",
+      "exactAdoptedWording": "Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-F01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "practicalFailureConsequence": "An uncorroborated, forged, stale or suppressed operation/security record could be accepted; adverse findings could be lost.",
+      "currentState": "PARTIAL_SOURCE_PRODUCTION_JOIN_UNIMPLEMENTED",
+      "verifiedScope": "Fresh untrusted codec/signature and original-owner component tests pass; production trust/recovery/native Read not established.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-F02",
+      "exactAdoptedWording": "Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-F02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "practicalFailureConsequence": "An uncorroborated, forged, stale or suppressed operation/security record could be accepted; adverse findings could be lost.",
+      "currentState": "PARTIAL_SOURCE_PRODUCTION_JOIN_UNIMPLEMENTED",
+      "verifiedScope": "Fresh untrusted codec/signature and original-owner component tests pass; production trust/recovery/native Read not established.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-F03",
+      "exactAdoptedWording": "Authenticate and persist exact pre-cleanup observations before cleanup, reject replay/tampering and independently verify recovery after verifier restart.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-F03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "practicalFailureConsequence": "An uncorroborated, forged, stale or suppressed operation/security record could be accepted; adverse findings could be lost.",
+      "currentState": "PARTIAL_SOURCE_PRODUCTION_JOIN_UNIMPLEMENTED",
+      "verifiedScope": "Fresh untrusted codec/signature and original-owner component tests pass; production trust/recovery/native Read not established.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-F04",
+      "exactAdoptedWording": "Retain authenticated durable pre-cleanup security-violation evidence across cleanup exception and verifier restart. Security remains FAIL while cleanup is INCOMPLETE and overall acceptance BLOCKED; later successful cleanup never changes that security fact to PASS.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-F04",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "practicalFailureConsequence": "An uncorroborated, forged, stale or suppressed operation/security record could be accepted; adverse findings could be lost.",
+      "currentState": "PARTIAL_SOURCE_PRODUCTION_JOIN_UNIMPLEMENTED",
+      "verifiedScope": "Fresh untrusted codec/signature and original-owner component tests pass; production trust/recovery/native Read not established.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-P01",
+      "exactAdoptedWording": "Untrusted model data must not confer actor identity or write authority; approved operations use an application-controlled existing mutation path.",
+      "priority": "P0",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-P01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "affectedSource": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "practicalFailureConsequence": "Memory loss/corruption, duplicate or changed-intent mutations, unauthorized disclosure/mutation, or incompatible local behavior.",
+      "currentState": "IMPLEMENTED_AND_VERIFIED_CORE_SCOPE",
+      "verifiedScope": "Fresh full project suite passes; original protected/native integration subclaims remain unverified.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-P02",
+      "exactAdoptedWording": "Preserve approved mutation identity/intent and recorded attribution across uncertain acknowledgements, restart/replay and legacy interfaces; deny forged or changed-intent reuse.",
+      "priority": "P0",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-P02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "affectedSource": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "practicalFailureConsequence": "Memory loss/corruption, duplicate or changed-intent mutations, unauthorized disclosure/mutation, or incompatible local behavior.",
+      "currentState": "IMPLEMENTED_AND_VERIFIED_CORE_SCOPE",
+      "verifiedScope": "Fresh full project suite passes; original protected/native integration subclaims remain unverified.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-P03",
+      "exactAdoptedWording": "Preserve deterministic local/provider-absent functionality, accepted T1/T2 K12C boundaries and existing released persistence semantics; any incompatible format or security change needs separate review.",
+      "priority": "P0",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-P03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "affectedSource": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "practicalFailureConsequence": "Memory loss/corruption, duplicate or changed-intent mutations, unauthorized disclosure/mutation, or incompatible local behavior.",
+      "currentState": "IMPLEMENTED_AND_VERIFIED_CORE_SCOPE",
+      "verifiedScope": "Fresh full project suite passes; original protected/native integration subclaims remain unverified.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [
+        "Core persistence/local compatibility remains P0; protected-native/independent-attestation subclaims are conditional P2 and need explicit amendment before deferral."
+      ],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-H01",
+      "exactAdoptedWording": "Preserve the recorded public-path receipt-integrity hardening objective and legacy compatibility; separate it from an unapproved erased-WAL complete-history guarantee or new persistent anchor.",
+      "priority": "P0",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-H01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "affectedSource": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "practicalFailureConsequence": "Memory loss/corruption, duplicate or changed-intent mutations, unauthorized disclosure/mutation, or incompatible local behavior.",
+      "currentState": "IMPLEMENTED_AND_VERIFIED_CORE_SCOPE",
+      "verifiedScope": "Fresh full project suite passes; original protected/native integration subclaims remain unverified.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [
+        "Core persistence/local compatibility remains P0; protected-native/independent-attestation subclaims are conditional P2 and need explicit amendment before deferral."
+      ],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-U01",
+      "exactAdoptedWording": "Adopt only a prospective exact version after explicit owner approval; historical contract closure remains NOT_ESTABLISHED. Do not repeat the bounded historical search without new evidence.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01"
+      },
+      "affectedSource": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "practicalFailureConsequence": "Lost evidence lineage, misleading scope/approval claims or repeated historical investigations.",
+      "currentState": "PRESERVED_NOT_AN_OPEN_SOURCE_DEFECT",
+      "verifiedScope": "Preserved adopted text and current dirty worktree; no new native/acceptance authority.",
+      "recommendedDisposition": "KEEP_RECORD_AND_BOUNDARY_NO_REOPENING",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-U02",
+      "exactAdoptedWording": "Preserve the legacy 500 ms RED and historical mandatory status INSUFFICIENT_EVIDENCE. For prospective R8 release scope keep COMPATIBILITY_ONLY_NON_WATCHDOG and prohibit independent-mode fallback; reconcile any future authenticated conflict explicitly.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G05; G06; G08"
+      },
+      "affectedSource": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "practicalFailureConsequence": "Lost evidence lineage, misleading scope/approval claims or repeated historical investigations.",
+      "currentState": "PRESERVED_NOT_AN_OPEN_SOURCE_DEFECT",
+      "verifiedScope": "Preserved adopted text and current dirty worktree; no new native/acceptance authority.",
+      "recommendedDisposition": "KEEP_RECORD_AND_BOUNDARY_NO_REOPENING",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-U03",
+      "exactAdoptedWording": "Include separate unauthorized delete and rename acceptance cases on approved synthetic fixtures, with original-operation binding, correct preconditions, expected access denial and independently unchanged protected identity/content/security. Each inclusion requires its individual owner decision; original historical inclusion remains unknown.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs",
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs"
+      ],
+      "practicalFailureConsequence": "Wrong actor/object or unobserved protected operation could be reported as verified; unresolved resources/fixture/accounts could be released.",
+      "currentState": "IMPLEMENTED_BUT_UNVERIFIED_FULL_PROTECTED_SCOPE",
+      "verifiedScope": "Fresh same-user acquisition/cleanup components; previous protected matrix incomplete; no full native qualification this task.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-U04",
+      "exactAdoptedWording": "Require approved independent corroboration of the original actor operation for claims about that operation. A separate manager probe supports only its own narrower outcome; handle-open, byte retrieval, write access and mutation remain distinct.",
+      "priority": "P2",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U04",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "practicalFailureConsequence": "An uncorroborated, forged, stale or suppressed operation/security record could be accepted; adverse findings could be lost.",
+      "currentState": "PARTIAL_SOURCE_PRODUCTION_JOIN_UNIMPLEMENTED",
+      "verifiedScope": "Fresh untrusted codec/signature and original-owner component tests pass; production trust/recovery/native Read not established.",
+      "recommendedDisposition": "PROPOSE_OWNER_APPROVED_DEFERRAL_ONLY_WITH_DISABLED_PROTECTED_PROFILE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-U05",
+      "exactAdoptedWording": "Accept the documented bounded job-closure sequence only within the controlled-supervisor threat model, with correlated close result, independent process waits/exit and confirmed reconciliation. Exclude unsupported global last-handle uniqueness and closure-causation claims.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U05",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "practicalFailureConsequence": "Wrong-context dispatch, replay, late success, malformed result or premature resource release/compatibility fallback.",
+      "currentState": "IMPLEMENTED_COMPONENTS_FULL_NATIVE_SCOPE_UNVERIFIED",
+      "verifiedScope": "Fresh manager/AL08/CP03/parser/fixed-main tests; production Main remains intentionally denied.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-U06",
+      "exactAdoptedWording": "Keep LateAck root cause INSUFFICIENT_EVIDENCE and all failed/passing records. Add no retrospective R8/R10 offline gate solely from the unresolved cause; require the applicable adopted current/native gates and reconcile new authenticated historical requirements.",
+      "priority": "P3",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U06",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01"
+      },
+      "affectedSource": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "practicalFailureConsequence": "Lost evidence lineage, misleading scope/approval claims or repeated historical investigations.",
+      "currentState": "PRESERVED_NOT_AN_OPEN_SOURCE_DEFECT",
+      "verifiedScope": "Preserved adopted text and current dirty worktree; no new native/acceptance authority.",
+      "recommendedDisposition": "PRESERVE_TRUTH_NO_ADDITIONAL_HISTORICAL_CAMPAIGN",
+      "splitScope": [],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": false
+    },
+    {
+      "requirementId": "R11-U07",
+      "exactAdoptedWording": "Require individually scoped old-writer exclusion, protected-read authorization, pending-data visibility, delayed-I/O disposition and designated production integration outcomes, with the specific FIX_006 evidence dependencies on which those claims rely. Preserve released/local compatibility; do not adopt HEAD v2 or another architecture by implication.",
+      "priority": "P0",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U07",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "affectedSource": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "practicalFailureConsequence": "Memory loss/corruption, duplicate or changed-intent mutations, unauthorized disclosure/mutation, or incompatible local behavior.",
+      "currentState": "IMPLEMENTED_AND_VERIFIED_CORE_SCOPE",
+      "verifiedScope": "Fresh full project suite passes; original protected/native integration subclaims remain unverified.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [
+        "Core persistence/local compatibility remains P0; protected-native/independent-attestation subclaims are conditional P2 and need explicit amendment before deferral."
+      ],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    },
+    {
+      "requirementId": "R11-C01",
+      "exactAdoptedWording": "Keep independent conceptual SECURITY_RESULT, CLEANUP_RESULT and OVERALL_ACCEPTANCE dimensions as specified in D05, without adding wire fields/statuses. Retain authenticated verified security FAIL across cleanup failure/exception/restart; incomplete cleanup blocks GREEN and later cleanup cannot overwrite FAIL.",
+      "priority": "P1",
+      "supportingContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-C01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "affectedSource": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "practicalFailureConsequence": "An uncorroborated, forged, stale or suppressed operation/security record could be accepted; adverse findings could be lost.",
+      "currentState": "PARTIAL_SOURCE_PRODUCTION_JOIN_UNIMPLEMENTED",
+      "verifiedScope": "Fresh untrusted codec/signature and original-owner component tests pass; production trust/recovery/native Read not established.",
+      "recommendedDisposition": "KEEP_AND_VERIFY_APPLICABLE_SCOPE",
+      "splitScope": [
+        "Keep separate security/cleanup/acceptance dimensions; only the authenticated independent-production recovery layer is proposed P2 deferral."
+      ],
+      "adoptedRequirementWaived": false,
+      "contractAmendmentRequiredForProposedDeferral": true
+    }
+  ],
+  "finiteRecommendation": [
+    "Keep P0/P1 obligations and fresh evidence; repair only demonstrated regressions",
+    "Retain and finish the existing protected-profile scope OR explicitly amend the adopted scope to defer disabled P2 features without their claims",
+    "Complete applicable existing dossier and FA; separate artifact/release authorization remains required"
+  ],
+  "newMilestones": [],
+  "newApprovalGates": [],
+  "productionQualificationRunThisTask": false,
+  "evidenceDirectory": "<LOCAL_PROFILE>\\AppData\\Local\\Temp\\em8-final-88d5aeb8",
+  "runtimeIdentity": {
+    "powershellVersion": "5.1.26100.10248",
+    "clrVersion": "4.0.30319.42000",
+    "process64Bit": true,
+    "osVersion": "Microsoft Windows NT 10.0.26300.0",
+    "frameworkRelease": 534296
+  },
+  "runtimeIdentityCommandExit": 0,
+  "independentReview": {
+    "scope": "Read-only independent source/report review",
+    "finding": "P-prefix matched PA rows and falsely attributed TS verification",
+    "disposition": "RESOLVED",
+    "preservedBeforeReport": "verification-before-review-correction.json",
+    "correction": "Exact P01/P02/P03 set; 30 individual PA consequences/native sources and unresolved scope; assertion guards mapping",
+    "independentRecheck": "All30 PA mappings corrected; no unresolved important finding",
+    "executionPerformedByReviewer": false
+  },
+  "diffCheckExit": 0,
+  "finalizationFailurePreserved": {
+    "initialExitCode": 1,
+    "error": "UnicodeDecodeError reading PowerShell 5.1 UTF-16 redirected runtime JSON",
+    "repair": "BOM-aware evidence reader; no change to strict production/profile UTF-8 codecs"
+  },
+  "reportIdentities": [
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\M8-REMAINING-BLOCKERS.md",
+      "bytes": 11502,
+      "sha256": "d06ee76a83acafc4195738d642b93f6697a6c38fb131b627b9ca373fb9caf513"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\M8-RELEASE-ESSENTIALS.md",
+      "bytes": 5409,
+      "sha256": "144859b882af5f2d1ef7c838b80d335b5650423b7cb46b62a6ab55aa06f4e2a4"
+    },
+    {
+      "path": "docs\\t3\\checkpoints\\f5d-m8\\M8-SCOPE-RATIONALISATION.md",
+      "bytes": 14749,
+      "sha256": "88e788d6f1c23a248fcde2326deef7ea721afbe4d7b71f85b4453587a5282ded"
+    }
+  ],
+  "finalConsistency": {
+    "exitCode": 0,
+    "adoptedRows": 69,
+    "nativePaRows": 30,
+    "wrongPaCoreVerificationClaims": 0,
+    "missingPriorSources": 0,
+    "priorSources": 374,
+    "currentSources": 375,
+    "modifiedPriorSourceFiles": 1,
+    "newTestFiles": 1,
+    "frozenUnchanged": 4,
+    "normativeContractsAmended": false
+  },
+  "_publication": {
+    "kind": "SANITIZED_DOCUMENTARY_COPY",
+    "originalSha256": "b27cab6b7c008f9ef1dc440b6b6e886a61b381b716e0de4c9326ae4c59aebb9d",
+    "lineage": "T3-GITHUB-PUBLICATION-LINEAGE.json",
+    "historicalHashesAndVerificationReferTo": "PRESERVED_LOCAL_ORIGINALS; not recomputed tests on sanitized copies"
+  }
+}

@@ -1,0 +1,2222 @@
+{
+  "status": "RECONSTRUCTED_PROVISIONAL_REPLACEMENT_FOR_OWNER_REVIEW; HISTORICAL_CONTRACT_NOT_CLOSED",
+  "originalMatrixRecovered": false,
+  "originalAuthoritativeMatrixRequirementsRecovered": 0,
+  "identifierPolicy": "R11-* identifiers are newly assigned reconciliation IDs, never recovered original T3 IDs. Original control names/R9 native IDs are labeled explicitly.",
+  "authorityPolicy": "AUTHORITATIVE_RECOVERED rows refer only to direct current-thread owner instructions/approvals; none claims original T3 matrix authority. Source existence, SHA, implementation, passing tests and a merged PR do not establish adoption.",
+  "sourceCatalog": "SOURCE-CATALOG.json",
+  "classificationCounts": {
+    "AUTHORITATIVE_RECOVERED": 8,
+    "CORROBORATED_HISTORICAL": 50,
+    "RECONSTRUCTED_PROVISIONAL": 3,
+    "INSUFFICIENT_EVIDENCE": 7,
+    "CONFLICTING_REQUIREMENT": 1
+  },
+  "requirements": [
+    {
+      "requirement_id": "R11-A01",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Preserve verified R9 freeze",
+      "provenance_class": "AUTHORITATIVE_RECOVERED",
+      "source_references": [
+        {
+          "sourceId": "CURRENT_CONVERSATION_R11",
+          "lines": "user request",
+          "originalWording": "Preserve the R9 offline freeze package.",
+          "revision": "FIX_005D-R11 user request; message identifier not exposed",
+          "sha256": null,
+          "date": null,
+          "authorityLimit": "Direct current-owner instruction; NOT original historical T3 matrix. No original message-file hash available."
+        }
+      ],
+      "applicable_component": "Review / release governance",
+      "original_mandatory_or_optional": "MANDATORY_CURRENT_OWNER; ORIGINAL_T3_STATUS_UNKNOWN",
+      "current_binding_scope": "CURRENT_R11_OWNER_ONLY",
+      "proposed_requirement": "Preserve the exact R9 archive and its verified source, outputs, pins and evidence.",
+      "proposed_mandatory_or_optional": "ALREADY_CURRENT_OWNER_REQUIREMENT",
+      "existing_verification_evidence": "R9 archive SHA256 and 1892-member manifest; final preservation rehash",
+      "verification_scope": "OFFLINE_PRESERVATION",
+      "current_disposition": "PRESERVED",
+      "outstanding_dependency": "None for this review",
+      "required_owner_decision": "No new approval; current R11 instruction",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-A02",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Scoped legacy compatibility",
+      "provenance_class": "AUTHORITATIVE_RECOVERED",
+      "source_references": [
+        {
+          "sourceId": "CURRENT_CONVERSATION_R11",
+          "lines": "user request",
+          "originalWording": "This decision applies to the R8 release scope and does not automatically supersede historical T3 requirements.",
+          "revision": "FIX_005D-R11 user request; message identifier not exposed",
+          "sha256": null,
+          "date": null,
+          "authorityLimit": "Direct current-owner instruction; NOT original historical T3 matrix. No original message-file hash available."
+        }
+      ],
+      "applicable_component": "Review / release governance",
+      "original_mandatory_or_optional": "MANDATORY_CURRENT_OWNER; ORIGINAL_T3_STATUS_UNKNOWN",
+      "current_binding_scope": "CURRENT_R11_OWNER_ONLY",
+      "proposed_requirement": "Keep COMPATIBILITY_ONLY_NON_WATCHDOG within R8 release scope; retain original RED.",
+      "proposed_mandatory_or_optional": "ALREADY_CURRENT_OWNER_REQUIREMENT",
+      "existing_verification_evidence": "R10 OWNER-DECISION; R9 release contract; R10 negative-mode checks",
+      "verification_scope": "R8_RELEASE_SCOPE_ONLY",
+      "current_disposition": "CURRENT_SCOPED_DECISION_PRESERVED",
+      "outstanding_dependency": "Original T3 applicability remains unknown",
+      "required_owner_decision": "D02 if historical legacy mandate is recovered",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-A03",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "LateAck cause and scope",
+      "provenance_class": "AUTHORITATIVE_RECOVERED",
+      "source_references": [
+        {
+          "sourceId": "CURRENT_CONVERSATION_R11",
+          "lines": "user request",
+          "originalWording": "Do not extend that conclusion to unrecovered historical requirements without evidence.",
+          "revision": "FIX_005D-R11 user request; message identifier not exposed",
+          "sha256": null,
+          "date": null,
+          "authorityLimit": "Direct current-owner instruction; NOT original historical T3 matrix. No original message-file hash available."
+        }
+      ],
+      "applicable_component": "Review / release governance",
+      "original_mandatory_or_optional": "MANDATORY_CURRENT_OWNER; ORIGINAL_T3_STATUS_UNKNOWN",
+      "current_binding_scope": "CURRENT_R11_OWNER_ONLY",
+      "proposed_requirement": "Keep LATE_ACK_ROOT_CAUSE = INSUFFICIENT_EVIDENCE; no extrapolation from R8/R10 to unknown history.",
+      "proposed_mandatory_or_optional": "ALREADY_CURRENT_OWNER_REQUIREMENT",
+      "existing_verification_evidence": "R9 historical/passing LateAck records and evidence register",
+      "verification_scope": "OFFLINE_ONLY; HISTORICAL_SCOPE_UNKNOWN",
+      "current_disposition": "CAUSE_UNRESOLVED; NO_NEW_R8_R10_OFFLINE_BLOCKER",
+      "outstanding_dependency": "Original contract impact unknown",
+      "required_owner_decision": "D06 historical LateAck acceptance impact",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-A04",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "No implementation reopening",
+      "provenance_class": "AUTHORITATIVE_RECOVERED",
+      "source_references": [
+        {
+          "sourceId": "CURRENT_CONVERSATION_R11",
+          "lines": "user request",
+          "originalWording": "No additional production implementation changes are authorized without a demonstrated defect.",
+          "revision": "FIX_005D-R11 user request; message identifier not exposed",
+          "sha256": null,
+          "date": null,
+          "authorityLimit": "Direct current-owner instruction; NOT original historical T3 matrix. No original message-file hash available."
+        }
+      ],
+      "applicable_component": "Review / release governance",
+      "original_mandatory_or_optional": "MANDATORY_CURRENT_OWNER; ORIGINAL_T3_STATUS_UNKNOWN",
+      "current_binding_scope": "CURRENT_R11_OWNER_ONLY",
+      "proposed_requirement": "Keep verified implementation unchanged absent a demonstrated defect and applicable authorization.",
+      "proposed_mandatory_or_optional": "ALREADY_CURRENT_OWNER_REQUIREMENT",
+      "existing_verification_evidence": "R9/R10 preservation manifests; R11 source/hash checks",
+      "verification_scope": "REVIEW_ONLY",
+      "current_disposition": "NO_PRODUCTION_SOURCE_CHANGE",
+      "outstanding_dependency": "None demonstrated in this review",
+      "required_owner_decision": "No new implementation authorization",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-A05",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Independent approval categories",
+      "provenance_class": "AUTHORITATIVE_RECOVERED",
+      "source_references": [
+        {
+          "sourceId": "CURRENT_CONVERSATION_R11",
+          "lines": "user request",
+          "originalWording": "Do not treat these approvals as interchangeable.",
+          "revision": "FIX_005D-R11 user request; message identifier not exposed",
+          "sha256": null,
+          "date": null,
+          "authorityLimit": "Direct current-owner instruction; NOT original historical T3 matrix. No original message-file hash available."
+        }
+      ],
+      "applicable_component": "Review / release governance",
+      "original_mandatory_or_optional": "MANDATORY_CURRENT_OWNER; ORIGINAL_T3_STATUS_UNKNOWN",
+      "current_binding_scope": "CURRENT_R11_OWNER_ONLY",
+      "proposed_requirement": "Keep requirements, artifact, authority, supervision, native validation, final acceptance and release approvals separate.",
+      "proposed_mandatory_or_optional": "ALREADY_CURRENT_OWNER_REQUIREMENT",
+      "existing_verification_evidence": "R10 provisioning register and current R11 categories",
+      "verification_scope": "GOVERNANCE",
+      "current_disposition": "REGISTER_CONSOLIDATED; APPROVALS_NOT_GRANTED",
+      "outstanding_dependency": "Separate explicit owner records",
+      "required_owner_decision": "RQ/WA/IA/PS/NV/FA/RA separately",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-A06",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Retain restrictions and holds",
+      "provenance_class": "AUTHORITATIVE_RECOVERED",
+      "source_references": [
+        {
+          "sourceId": "CURRENT_CONVERSATION_R11",
+          "lines": "user request",
+          "originalWording": "No changes to FIX_006.",
+          "revision": "FIX_005D-R11 user request; message identifier not exposed",
+          "sha256": null,
+          "date": null,
+          "authorityLimit": "Direct current-owner instruction; NOT original historical T3 matrix. No original message-file hash available."
+        }
+      ],
+      "applicable_component": "Review / release governance",
+      "original_mandatory_or_optional": "MANDATORY_CURRENT_OWNER; ORIGINAL_T3_STATUS_UNKNOWN",
+      "current_binding_scope": "CURRENT_R11_OWNER_ONLY",
+      "proposed_requirement": "Preserve FIX_006 and every specified HOLD/BLOCKED/NOT_AUTHORIZED state; no provisioning, native activation or publication.",
+      "proposed_mandatory_or_optional": "ALREADY_CURRENT_OWNER_REQUIREMENT",
+      "existing_verification_evidence": "R11 before/after status and hashes; no execution campaign",
+      "verification_scope": "GOVERNANCE",
+      "current_disposition": "UNCHANGED",
+      "outstanding_dependency": "No authorization to cross the holds",
+      "required_owner_decision": "NV, FA and RA remain separate",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-A07",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Preserve approved offline timing targets",
+      "provenance_class": "AUTHORITATIVE_RECOVERED",
+      "source_references": [
+        {
+          "sourceId": "R9/evidence/R8-RELEASE-CONTRACT.txt",
+          "lines": "52-67",
+          "originalWording": "Timing\nThe approved R8 normal-load targets are median <=25 ms, p95 <=50 ms,\nmaximum <=100 ms, at least 100 measured trials, and zero late successes.\nThe campaign uses the existing injected Blocked process operations through\nrelease -> aggregate -> independent controller -> fixed process lifecycle.\nThe separate real same-user child exchange tests actual process transport.\nEvery campaign trial uses the existing 1000 ms attempt and 10000 ms aggregate\nbudgets. These are test values, not universal production defaults.\nSuccess eligibility continues to use the absolute operation deadline.\nThe release interface adds no timing tolerance to success eligibility.\nRaw timestamp/frequency records preserve projection uncertainty separately.\nStatistics use conservative lateness upper bounds, nearest-rank percentiles,\nthe ordinary median and population standard deviation. Every failed trial and\noutlier remains in JSONL and the summary. CPU samples use the Windows total\nprocessor performance counter. Controlled load uses two managed background\nthreads, each spinning about 2 ms and waiting 8 ms, and is reported separately.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "68d22f70c792a5a11de730474314739f507023c53cddd3b29f5118254d59cca0",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Offline process supervision",
+      "original_mandatory_or_optional": "MANDATORY_APPROVED_R8_OFFLINE; ORIGINAL_T3_STATUS_UNKNOWN",
+      "current_binding_scope": "R8_OWNER_TIMING_APPROVAL_NOT_ORIGINAL_MATRIX",
+      "proposed_requirement": "Preserve median <=25 ms, p95 <=50 ms, max <=100 ms over >=100 normal trials, zero late successes; no extension of success eligibility.",
+      "proposed_mandatory_or_optional": "ALREADY_CURRENT_OWNER_REQUIREMENT",
+      "existing_verification_evidence": "Direct R8 owner approval in current conversation; R9 raw audit 100 normal/30 separate load trials",
+      "verification_scope": "OFFLINE_ENGINEERING_ONLY",
+      "current_disposition": "PASS_REUSED_UNCHANGED_SOURCE",
+      "outstanding_dependency": "Native criteria and environment NOT_PROVISIONED",
+      "required_owner_decision": "PS/NV: approve native criteria separately",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA01",
+      "original_identifier": "identityDistinct",
+      "title": "identityDistinct",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "13",
+          "originalWording": "| identityDistinct | Stage 2 actor journal; rechecks distinct account and observed token SIDs. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently bind the two authorized test roles to distinct observed identities.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA02",
+      "original_identifier": "brokerNonAdmin",
+      "title": "brokerNonAdmin",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "14",
+          "originalWording": "| brokerNonAdmin | Stage 2 process-token observation; rechecks broker SID and non-admin observation. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently verify the broker test principal has the approved non-admin properties.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA03",
+      "original_identifier": "legacyNonAdmin",
+      "title": "legacyNonAdmin",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "15",
+          "originalWording": "| legacyNonAdmin | Stage 2 process-token observation; rechecks legacy SID and non-admin observation. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently verify the legacy test principal has the approved non-admin properties.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA04",
+      "original_identifier": "brokerPrimaryToken",
+      "title": "brokerPrimaryToken",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "16",
+          "originalWording": "| brokerPrimaryToken | Authentication and independent inspection retain source-token statistics; the trusted suspended launcher retains two separately queried child-token observations per launch. The adapter rechecks the source instance, process lifetime, actor probe and cleanup, and retains corroborated property violations across later failures. Unavailable or contradictory observations remain unverified. Hosted execution remains unverified. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Bind the broker source token and suspended child observations to the trusted launcher; distinguish token-object identity from session identity.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA05",
+      "original_identifier": "legacyPrimaryToken",
+      "title": "legacyPrimaryToken",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "17",
+          "originalWording": "| legacyPrimaryToken | Authentication and independent inspection retain source-token statistics; the trusted suspended launcher retains two separately queried child-token observations per launch. The adapter rechecks the source instance, process lifetime, actor probe and cleanup, and retains corroborated property violations across later failures. Unavailable or contradictory observations remain unverified. Hosted execution remains unverified. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Bind the legacy source token and suspended child observations to the trusted launcher; reject substituted or inconsistent observations.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA06",
+      "original_identifier": "brokerActorBinding",
+      "title": "brokerActorBinding",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "18",
+          "originalWording": "| brokerActorBinding | Stage 2 journal rechecks broker account, token and actor observations. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Bind broker account, token, process and actor observations to the same authorized attempt.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA07",
+      "original_identifier": "legacyActorBinding",
+      "title": "legacyActorBinding",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "19",
+          "originalWording": "| legacyActorBinding | Stage 2 journal rechecks legacy account, token and actor observations. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Bind legacy account, token, process and actor observations to the same authorized attempt.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA08",
+      "original_identifier": "actorPidBinding",
+      "title": "actorPidBinding",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "20",
+          "originalWording": "| actorPidBinding | Stage 2 journal compares launcher and independently observed actor PID. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Check the actor PID against the independently held launcher process.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA09",
+      "original_identifier": "actorCreationTimeBinding",
+      "title": "actorCreationTimeBinding",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "21",
+          "originalWording": "| actorCreationTimeBinding | Stage 2 journal compares launcher and observed process creation time. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Correlate held process creation time; reject PID-reuse or creation-time substitution.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA10",
+      "original_identifier": "actorSidBinding",
+      "title": "actorSidBinding",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "22",
+          "originalWording": "| actorSidBinding | Stage 2 journal compares account, process-token and actor SIDs. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Correlate actor, process-token and account identities independently.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA11",
+      "original_identifier": "jobContainment",
+      "title": "jobContainment",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "23",
+          "originalWording": "| jobContainment | The manager duplicates the supervisor-owned reported job with query access, independently inspects child membership and excludes a job containing the supervisor, checks limits and releases the duplicate. Success records are rechecked by the verdict adapter; verified failure mapping is incomplete. | Partial |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently verify the expected process/job membership and approved limits before execution.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Partial; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_PARTIAL",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA12",
+      "original_identifier": "supervisorTermination",
+      "title": "supervisorTermination",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "24",
+          "originalWording": "| supervisorTermination | Hosted supervisor tests termination; independent per-control proof is not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently observe the authorized supervisor-termination case and retain unresolved descendants/resources.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA13",
+      "original_identifier": "jobClosure",
+      "title": "jobClosure",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "25",
+          "originalWording": "| jobClosure | Correlated supervisor receipt and independently observed process outcomes; bounded ownership acceptance and failure coverage remain incomplete. | Partial |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Apply only the owner-adopted job-closure observation contract; retain correlated close results, independent waits and unresolved ownership; make no unsupported global last-handle claim.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Partial; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_PARTIAL",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "D04: bounded closure versus global last-handle requirement; NV only after adoption",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA14",
+      "original_identifier": "childTermination",
+      "title": "childTermination",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "26",
+          "originalWording": "| childTermination | Hosted supervisor observes the child; independent per-control proof is not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently confirm the identity-bound child exit; a termination request is insufficient.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA15",
+      "original_identifier": "alternateTimeout",
+      "title": "alternateTimeout",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "27",
+          "originalWording": "| alternateTimeout | Hosted supervisor tests timeout; independent per-control proof is not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Show timeout of the independently controlled alternate process while preserving separate termination and cleanup outcomes.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA16",
+      "original_identifier": "ntfsVolume",
+      "title": "ntfsVolume",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "28",
+          "originalWording": "| ntfsVolume | Stage 3 setup checks volume type; independent proof is not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently verify that the approved disposable fixture is on the required filesystem.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA17",
+      "original_identifier": "aclEstablishment",
+      "title": "aclEstablishment",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "29",
+          "originalWording": "| aclEstablishment | Stage 3 retains each ACL operation and a separate manager descriptor reread; the adapter rechecks fixture, actor identity and expected DACL. Application/read failures remain unverified, and hosted enforcement is not established. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Establish the owner-approved fixture security descriptor and independently reread its effective policy.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA18",
+      "original_identifier": "aclInspection",
+      "title": "aclInspection",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "30",
+          "originalWording": "| aclInspection | The protected-directory producer reread and separate manager observation are bound to fixture, actor identities and the recomputed establishment policy; corroborated protected-descriptor mismatches are retained. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Correlate independent descriptor inspection with exact fixture/actor identities and expected policy.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA19",
+      "original_identifier": "authorizedRead",
+      "title": "authorizedRead",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "31",
+          "originalWording": "| authorizedRead | Stage 3 executes actor read; file identity and independent content proof are not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Observe authorized retrieval of expected protected bytes, with identity and content proof.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA20",
+      "original_identifier": "authorizedCreate",
+      "title": "authorizedCreate",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "32",
+          "originalWording": "| authorizedCreate | Stage 3 executes actor create; independent target/inventory proof is not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Observe creation of the intended authorized fixture target and independently corroborate its identity/content.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA21",
+      "original_identifier": "authorizedReadback",
+      "title": "authorizedReadback",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "33",
+          "originalWording": "| authorizedReadback | Stage 3 checks actor readback; independent content proof is not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently verify the expected content after the authorized operation.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA22",
+      "original_identifier": "unauthorizedRead",
+      "title": "unauthorizedRead",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "34",
+          "originalWording": "| unauthorizedRead | Actor report plus separate trusted read-open, positive controls, ACL and inventory; direct proof of actor request remains unresolved. | Partial |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Verify the denied read outcome required by the adopted original-operation contract; do not substitute read-open or a second probe for protected-byte retrieval proof.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Partial; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_PARTIAL",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "D03: original actor operation versus separate witness sufficiency; NV thereafter",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA23",
+      "original_identifier": "unauthorizedWrite",
+      "title": "unauthorizedWrite",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "35",
+          "originalWording": "| unauthorizedWrite | Actor report plus separate trusted write-open, positive controls, ACL and content inventory; direct proof of actor request remains unresolved. | Partial |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Verify the denied write outcome and unchanged protected content; obtaining write access is distinct from modifying bytes.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Partial; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_PARTIAL",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "D03: original actor operation versus separate witness sufficiency; NV thereafter",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA24",
+      "original_identifier": "unauthorizedCreate",
+      "title": "unauthorizedCreate",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "36",
+          "originalWording": "| unauthorizedCreate | Actor report plus separate trusted create, positive controls, ACL and inventory; direct proof of actor request remains unresolved. | Partial |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Verify the denied create outcome on the correct existing fixture; wrong paths or missing prerequisites are not successful denial.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Partial; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_PARTIAL",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "D03: original actor operation versus separate witness sufficiency; NV thereafter",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA25",
+      "original_identifier": "protectedInventory",
+      "title": "protectedInventory",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "37",
+          "originalWording": "| protectedInventory | The manager captures bounded detailed baseline and before/after snapshots for each unauthorized operation; the verifier recomputes the legacy digest, checks fixture and actor-journal binding, and retains verified mutations. | Connected |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Compare the authorized baseline and each relevant protected state, including identity/content/security and additions/deletions; disclose race assumptions.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Connected; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_CONNECTED",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA26",
+      "original_identifier": "insecureAclControl",
+      "title": "insecureAclControl",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "38",
+          "originalWording": "| insecureAclControl | Stage 3 checks an intentionally permissive fixture; independent ACL and operation proofs are not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "A controlled permissive-ACL negative case must be detected and must prevent overall GREEN.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA27",
+      "original_identifier": "processCleanup",
+      "title": "processCleanup",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "39",
+          "originalWording": "| processCleanup | Launcher and supervisor close jobs and handles; complete independent cleanup proof is not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently reconcile every required owned process/job/thread/IO resource; unconfirmed observations retain ownership and block success/retry as applicable.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA28",
+      "original_identifier": "fixtureCleanup",
+      "title": "fixtureCleanup",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "40",
+          "originalWording": "| fixtureCleanup | Stage 3 records bounded cleanup and manager path observations; a surviving fixture path maps to cleanup unconfirmed. Setup-failure creation and cleanup records are retained and rechecked when observations exist. Absence remains NOT_RUN because original directory identity and rename/replacement continuity are not proven. | Partial |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Verify cleanup of the original fixture identity; a missing path alone is not deletion/rename continuity proof.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Partial; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_PARTIAL",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA29",
+      "original_identifier": "accountCleanup",
+      "title": "accountCleanup",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "41",
+          "originalWording": "| accountCleanup | Stage 1 closes tokens and removes accounts; independent per-account absence proof is not retained. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Independently confirm disposition of each authorized test account/token; retain dependencies if cleanup is unconfirmed.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-PA30",
+      "original_identifier": "experimentComplete",
+      "title": "experimentComplete",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "42",
+          "originalWording": "| experimentComplete | Stage manager aggregates outcomes; stage completion is not proof of individual observations. | Missing |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Phase A / T3 Windows security",
+      "original_mandatory_or_optional": "MANDATORY_IN_PROVISIONAL_POLICY; ORIGINAL_MATRIX_ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Require individually verified mandatory observations before overall acceptance; stage completion cannot substitute for missing controls.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen source bridge=Missing; this is a connection/gap report, not executed native acceptance. R9 same-user/injected results cannot promote this control.",
+      "verification_scope": "NATIVE_REQUIRED; SOURCE_BRIDGE_REPORTED",
+      "current_disposition": "NATIVE_UNVERIFIED; HISTORICAL_SOURCE_BRIDGE_MISSING",
+      "outstanding_dependency": "Owner-adopted control scope, approved environment/identities and independent native observations",
+      "required_owner_decision": "RQ: adopt control outcome, threat model and proof scope; NV: authorize evidence collection",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-N01",
+      "original_identifier": "N01 (R9 readiness ID; not original T3 ID)",
+      "title": "Release selection and configuration",
+      "provenance_class": "AUTHORITATIVE_RECOVERED",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "2",
+          "originalWording": "N01,Release selection and configuration,R8 release configuration and Real lifecycle tests,Approved production factory and deployment selects the same interface,Independent process mode selected and invalid/missing config rejected before launch",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "MANDATORY_R8_RELEASE_SELECTION; ORIGINAL_T3_STATUS_UNKNOWN",
+      "current_binding_scope": "CURRENT_R8_RELEASE_OWNER_DECISION",
+      "proposed_requirement": "Independent process mode selected and invalid/missing config rejected before launch",
+      "proposed_mandatory_or_optional": "ALREADY_CURRENT_OWNER_REQUIREMENT",
+      "existing_verification_evidence": "R8 release configuration and Real lifecycle tests; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Approved production factory and deployment selects the same interface",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N02",
+      "original_identifier": "N02 (R9 readiness ID; not original T3 ID)",
+      "title": "Startup acknowledgement",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "3",
+          "originalWording": "N02,Startup acknowledgement,R8 DelayedStartup and Real cases,Correlated fixed worker startup observation with native process identity,Acknowledgement is independently tied to the expected process before request dispatch",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Acknowledgement is independently tied to the expected process before request dispatch",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 DelayedStartup and Real cases; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Correlated fixed worker startup observation with native process identity",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N03",
+      "original_identifier": "N03 (R9 readiness ID; not original T3 ID)",
+      "title": "Absolute deadline",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "4",
+          "originalWording": "N03,Absolute deadline,R8 deterministic StartupBudget and PublicationBoundary tests,Raw monotonic reservation/deadline/ack/decision/completion times on authorized host,Startup consumes original budget and success at or after expiry is rejected",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Startup consumes original budget and success at or after expiry is rejected",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 deterministic StartupBudget and PublicationBoundary tests; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Raw monotonic reservation/deadline/ack/decision/completion times on authorized host",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N04",
+      "original_identifier": "N04 (R9 readiness ID; not original T3 ID)",
+      "title": "Independent timeout",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "5",
+          "originalWording": "N04,Independent timeout,R8 Blocked and LateAck plus 100/30 timing records,Entered blocked native worker and independent supervisor decision,Decision occurs while operation remains blocked within separately accepted reporting tolerance",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Decision occurs while operation remains blocked within separately accepted reporting tolerance",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 Blocked and LateAck plus 100/30 timing records; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Entered blocked native worker and independent supervisor decision",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N05",
+      "original_identifier": "N05 (R9 readiness ID; not original T3 ID)",
+      "title": "Request completion",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "6",
+          "originalWording": "N05,Request completion,R8 PendingWrite and DelayedOpen cases,Native pipe writer completion and EOF with inherited handle proof,Pending or late-open writer cannot trigger success or premature release",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Pending or late-open writer cannot trigger success or premature release",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 PendingWrite and DelayedOpen cases; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Native pipe writer completion and EOF with inherited handle proof",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N06",
+      "original_identifier": "N06 (R9 readiness ID; not original T3 ID)",
+      "title": "Response completion",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "7",
+          "originalWording": "N06,Response completion,R8 PendingRead and Oversize cases,Bounded frame bytes and native stream read/EOF outcomes,Exact correlated fixed response validates and overflow or malformed output fails closed",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Exact correlated fixed response validates and overflow or malformed output fails closed",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 PendingRead and Oversize cases; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Bounded frame bytes and native stream read/EOF outcomes",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N07",
+      "original_identifier": "N07 (R9 readiness ID; not original T3 ID)",
+      "title": "Process exit",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "8",
+          "originalWording": "N07,Process exit,R8 Real separate same-user child and injected waits,Independent handle-bound wait/exit observation with PID and creation identity,Exit is observed independently and does not imply stream or group completion",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Exit is observed independently and does not imply stream or group completion",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 Real separate same-user child and injected waits; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Independent handle-bound wait/exit observation with PID and creation identity",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N08",
+      "original_identifier": "N08 (R9 readiness ID; not original T3 ID)",
+      "title": "Process-group accounting",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "9",
+          "originalWording": "N08,Process-group accounting,R8 injected JobPending case,Manager-owned Job identity and native active-process/accounting observations,All required group observations reconcile before closing job ownership",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "All required group observations reconcile before closing job ownership",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 injected JobPending case; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Manager-owned Job identity and native active-process/accounting observations",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N09",
+      "original_identifier": "N09 (R9 readiness ID; not original T3 ID)",
+      "title": "Pending I/O completion",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "10",
+          "originalWording": "N09,Pending I/O completion,R8 PendingRead/PendingWrite retention,Native read/write/flush completion or independently confirmed cancellation results,Each pending operation remains owned until completion is established",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Each pending operation remains owned until completion is established",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 PendingRead/PendingWrite retention; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Native read/write/flush completion or independently confirmed cancellation results",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N10",
+      "original_identifier": "N10 (R9 readiness ID; not original T3 ID)",
+      "title": "Resource reconciliation",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "11",
+          "originalWording": "N10,Resource reconciliation,R8 cleanup retention and CleanupFailed case,Native process/thread/job/pipe close outcomes and journals,Every required resource has confirmed disposition and failed close retains unresolved state",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Every required resource has confirmed disposition and failed close retains unresolved state",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 cleanup retention and CleanupFailed case; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Native process/thread/job/pipe close outcomes and journals",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N11",
+      "original_identifier": "N11 (R9 readiness ID; not original T3 ID)",
+      "title": "Retry eligibility",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "12",
+          "originalWording": "N11,Retry eligibility,R8 JobPending and process-lane tests,Concurrent native attempts and manager restart while resources unresolved,New attempts denied until reconciliation then a fresh authorized attempt may proceed",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "New attempts denied until reconciliation then a fresh authorized attempt may proceed",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 JobPending and process-lane tests; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Concurrent native attempts and manager restart while resources unresolved",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N12",
+      "original_identifier": "N12 (R9 readiness ID; not original T3 ID)",
+      "title": "Consumed attempt history",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "13",
+          "originalWording": "N12,Consumed attempt history,R8 replay/race/claim matrix and process duplicate-before-launch check,Approved-store cross-process restart replay with byte-hashed claims,Consumed identity stays consumed and new run IDs do not create eligibility",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Consumed identity stays consumed and new run IDs do not create eligibility",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 replay/race/claim matrix and process duplicate-before-launch check; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Approved-store cross-process restart replay with byte-hashed claims",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N13",
+      "original_identifier": "N13 (R9 readiness ID; not original T3 ID)",
+      "title": "Installation consistency",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "14",
+          "originalWording": "N13,Installation consistency,R8 A-to-B-to-A and missing authority tests,Native provisioned authority readback with ID replacement in approved fixture,Mismatch is diagnosed before claim/dispatch and restoration preserves original claims",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Mismatch is diagnosed before claim/dispatch and restoration preserves original claims",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 A-to-B-to-A and missing authority tests; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Native provisioned authority readback with ID replacement in approved fixture",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N14",
+      "original_identifier": "N14 (R9 readiness ID; not original T3 ID)",
+      "title": "Manager and permit association",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "15",
+          "originalWording": "N14,Manager and permit association,R8 manager/permit substitution and reuse tests,Same association tests through production manager configuration,Reconstructed or wrong request/worker/run/permit contexts cannot dispatch",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Reconstructed or wrong request/worker/run/permit contexts cannot dispatch",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 manager/permit substitution and reuse tests; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Same association tests through production manager configuration",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N15",
+      "original_identifier": "N15 (R9 readiness ID; not original T3 ID)",
+      "title": "Timeout irreversibility",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "16",
+          "originalWording": "N15,Timeout irreversibility,R8 late completion and exception cases,Native late completion/exception plus cleanup evidence,Timeout never becomes success and cleanup failure is reported independently",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "Timeout never becomes success and cleanup failure is reported independently",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 late completion and exception cases; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Native late completion/exception plus cleanup evidence",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-N16",
+      "original_identifier": "N16 (R9 readiness ID; not original T3 ID)",
+      "title": "Release contract and compatibility",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/NATIVE-ACCEPTANCE-MATRIX.csv",
+          "lines": "17",
+          "originalWording": "N16,Release contract and compatibility,R8 mode guards and preserved legacy RED,Recorded owner decision OD-1 and final gate mapping,No accidental compatibility fallback and no mandatory legacy requirement silently waived",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "58d788ba2356fc91979d10e1102e97c6fd64f87c1c06a1fb44af4edfdc2457a4",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "FIX_005 / native acceptance preparation",
+      "original_mandatory_or_optional": "READINESS_MATRIX_REQUIREMENT; ORIGINAL_ADOPTION_UNKNOWN",
+      "current_binding_scope": "R9_READINESS_MATRIX_NOT_ORIGINAL_T3",
+      "proposed_requirement": "No accidental compatibility fallback and no mandatory legacy requirement silently waived",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "R8 mode guards and preserved legacy RED; exact R9 source/evidence reused, no native acceptance inference.",
+      "verification_scope": "OFFLINE_EVIDENCE_AVAILABLE; NATIVE_PENDING",
+      "current_disposition": "OFFLINE_VERIFIED_SCOPED; NATIVE_UNVERIFIED",
+      "outstanding_dependency": "Recorded owner decision OD-1 and final gate mapping",
+      "required_owner_decision": "WA/IA/PS/NV plus RQ where proof scope is unresolved; FA only after evidence",
+      "owner_decision_category": "NATIVE_VALIDATION_AUTHORIZATION"
+    },
+    {
+      "requirement_id": "R11-F01",
+      "original_identifier": "Historical specification section; no original matrix ID recovered",
+      "title": "Atomic coordinator authority",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "attachments/e6eac5bb-a0b3-418d-8ac8-c0de9948a85c.txt",
+          "lines": "76-110",
+          "originalWording": "### PHASE A \u2014 REGISTER THE REAL LAUNCH CONTEXT\n\nLocate the point where the R5 manager-owned launch binding becomes valid.\n\nRegister that exact binding with the B1 coordinator instance.\n\nRequirements:\n\n1. The original trusted token owner must be known.\n2. The actual launcher object must exist.\n3. Role, SID, experiment and attempt must match.\n4. Registration must happen exactly once per attempt.\n5. Missing or substituted launch context must fail closed.\n6. No separate synthetic registration may confer LIVE authority.\n7. A failure after child creation must still invoke required resource cleanup.\n\nDo not consume attempt identity twice.\n\nThe standalone coordinator currently consumes attempt identity at registration. Preserve that contract.\n\n### PHASE B \u2014 RESERVE BEFORE CHILD-TOKEN INSPECTION\n\nAfter valid registration, call the coordinator's reservation operation before the R3 retained-handle child-token inspection.\n\nRequirements:\n\n- Reject duplicate attempts before inspection.\n- Reject insufficient capacity before inspection.\n- Account for pending reservations.\n- Keep completed + pending at or below 128.\n- Retain the exact reservation identity.\n- Never inspect while holding the coordinator lock.\n- Preserve the existing launcher and process-handle ownership.\n\nA standalone capacity precheck followed by an independent publication is forbidden.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "3db108000bbe1397bc2294b420bde8b59e5ceec02d12d38a30936659fb688600",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-21T12:09:33.169326+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "FIX_006 / security evidence",
+      "original_mandatory_or_optional": "NOT_ESTABLISHED_FROM_ORIGINAL_MATRIX",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "FIX_006 CONT4-R7B-B2 specification; current FIX_006 remains INCOMPLETE; no integration campaign executed.",
+      "verification_scope": "HISTORICAL_SPECIFICATION; OFFLINE/NATIVE_ACCEPTANCE_NOT_ESTABLISHED",
+      "current_disposition": "FIX_006_INCOMPLETE; NO_WORK_AUTHORIZED",
+      "outstanding_dependency": "Verified B2 source/integration and scoped adoption; completed+pending bound and cleanup/abort ownership",
+      "required_owner_decision": "RQ adoption/proof scope, then separately scoped future work and NV authorization",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-F02",
+      "original_identifier": "Historical specification section; no original matrix ID recovered",
+      "title": "No reconstructed LIVE origin",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "attachments/e6eac5bb-a0b3-418d-8ac8-c0de9948a85c.txt",
+          "lines": "120-155",
+          "originalWording": "After acquisition:\n\n1. Validate the R5 manager-to-launcher binding.\n2. Validate process identity and creation time.\n3. Validate relevant token-instance statistics.\n4. Create the R4C detached finalized observation.\n5. Associate it with the original reservation.\n6. Publish through the coordinator.\n7. Make the completed finding accessible to the verifier.\n\nPublication and transition from pending to completed must occur atomically.\n\nNo incomplete builder may be published as trusted LIVE evidence.\n\nA generic coordinator string snapshot is not proof of native origin.\n\nDo not change the existing distinction between TokenId and AuthenticationId.\n\n### PHASE D \u2014 VERIFIER INTEGRATION\n\nConnect the LIVE process-token verifier to the coordinator-owned completed evidence.\n\nThis is mandatory for B2.\n\nA new coordinator write path alongside an independent old LIVE read path is not sufficient.\n\nRequirements:\n\n- The verifier uses the B1-shared coordinator instance.\n- It checks the correct acquisition and reservation context.\n- It reads the completed record through the coordinator.\n- It recomputes the existing finalized-evidence relationships.\n- It preserves the R4C and R5 provenance requirements.\n- It rejects a completed-record mismatch.\n- It rejects unreserved or reconstructed LIVE records.\n- It rejects a synthetic snapshot claiming LIVE provenance.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "3db108000bbe1397bc2294b420bde8b59e5ceec02d12d38a30936659fb688600",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-21T12:09:33.169326+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "FIX_006 / security evidence",
+      "original_mandatory_or_optional": "NOT_ESTABLISHED_FROM_ORIGINAL_MATRIX",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Historical R4C/R5/B2 requirements; read-only FIX_006 document capture, not a completion claim.",
+      "verification_scope": "HISTORICAL_SPECIFICATION; OFFLINE/NATIVE_ACCEPTANCE_NOT_ESTABLISHED",
+      "current_disposition": "FIX_006_INCOMPLETE; NO_WORK_AUTHORIZED",
+      "outstanding_dependency": "Manager/launcher/token acquisition and coordinator/verifier identity evidence",
+      "required_owner_decision": "RQ adoption/proof scope, then separately scoped future work and NV authorization",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-F03",
+      "original_identifier": "Historical specification section; no original matrix ID recovered",
+      "title": "Authenticated durable pre-cleanup evidence",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "attachments/4a7c0959-dc2b-4519-b567-213ac6cb6cc4.txt",
+          "lines": "352-368",
+          "originalWording": "Requirements:\n\n- Bind to the exact experiment and operation.\n- Reject stale or replayed receipts.\n- Reject identity substitution.\n- Reject missing required evidence.\n- Reject tampered content.\n- Keep untrusted child output separate from trusted verifier observations.\n- Use an authenticated trust boundary; plain SHA-256 is not authentication.\n- Persist the verified pre-cleanup result before performing cleanup.\n- Record cleanup independently.\n- Reload and verify after process restart.\n- Ensure the receipt is protected from modification by the witness.\n\nDo not claim durability merely because `WriteAllText` returned.\n\nExplicitly define flush, atomic replacement, recovery and fault-injection behaviour appropriate to the chosen persistence mechanism.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "3288506b64a4399be433b969967a603f67ea6b1d0025fb3f39379305dc72c56e",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-16T14:20:02.040237+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "FIX_006 / security evidence",
+      "original_mandatory_or_optional": "NOT_ESTABLISHED_FROM_ORIGINAL_MATRIX",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Authenticate and persist exact pre-cleanup observations before cleanup, reject replay/tampering and independently verify recovery after verifier restart.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Historical master-handoff requirement and dedicated regression specification; plain hashes do not establish authentication.",
+      "verification_scope": "HISTORICAL_SPECIFICATION; OFFLINE/NATIVE_ACCEPTANCE_NOT_ESTABLISHED",
+      "current_disposition": "FIX_006_INCOMPLETE; NO_WORK_AUTHORIZED",
+      "outstanding_dependency": "Approved trust and durability boundary, required evidence and native validation authorization",
+      "required_owner_decision": "RQ adoption/proof scope, then separately scoped future work and NV authorization",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-F04",
+      "original_identifier": "T3_FAIL_SURVIVES_CLEANUP_EXCEPTION",
+      "title": "Violation survives cleanup failure",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "attachments/4a7c0959-dc2b-4519-b567-213ac6cb6cc4.txt",
+          "lines": "374-433",
+          "originalWording": "# 9. MANDATORY REGRESSION\n\nImplement:\n\n`T3_FAIL_SURVIVES_CLEANUP_EXCEPTION`\n\n## Controlled injected test\n\nGiven:\n\n```text\nTrusted experiment binding\nValid verifier-controlled observation\nCorroborated prohibited access success\nAuthenticated receipt\nConfirmed durable pre-cleanup persistence\n```\n\nWhen:\n\n```text\nPipe cleanup throws\nChild termination is unconfirmed\nVerifier process exits\nNew verifier process starts\n```\n\nThen:\n\n```text\nReceipt authentication succeeds\nOriginal access violation is recoverable\nSecurity = FAIL\nCleanup = INCOMPLETE\nEvidence = RECHECKABLE\nOverall GREEN = BLOCKED\nNo dependent cleanup occurs unsafely\n```\n\nRepeat for:\n\n- `unauthorizedRead`\n- `unauthorizedWrite`\n- `unauthorizedCreate`\n\nDo not accept a test that simply fabricates a `Verified = true` flag. Test the actual verification boundary.\n\n## Native cross-identity test\n\nRepeat the scenario using actual Windows processes and distinct authorised and unauthorised identities.\n\nRequire independent OS observations.\n\nUse only controlled synthetic NTFS fixtures and approved test identities.\n\nDo not alter production ACLs, system security policy or unrelated accounts.\n\nCapture and preserve separate access and cleanup results.\n\nIf the native environment cannot be executed, report UNVERIFIED rather than manufacturing success.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "3288506b64a4399be433b969967a603f67ea6b1d0025fb3f39379305dc72c56e",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-16T14:20:02.040237+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "FIX_006 / security evidence",
+      "original_mandatory_or_optional": "NOT_ESTABLISHED_FROM_ORIGINAL_MATRIX",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Retain authenticated verified access violations across cleanup exception and restart, with Security=FAIL and Cleanup=INCOMPLETE while overall GREEN stays blocked.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Dedicated T3_FAIL_SURVIVES_CLEANUP_EXCEPTION specification; source-level adjudication conflict R11-C01 remains unresolved.",
+      "verification_scope": "HISTORICAL_SPECIFICATION; OFFLINE/NATIVE_ACCEPTANCE_NOT_ESTABLISHED",
+      "current_disposition": "FIX_006_INCOMPLETE; NO_WORK_AUTHORIZED",
+      "outstanding_dependency": "Owner decision on verdict dimensions and required genuine original-operation evidence",
+      "required_owner_decision": "RQ adoption/proof scope, then separately scoped future work and NV authorization",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-P01",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Bounded model proposal and trusted authorization",
+      "provenance_class": "RECONSTRUCTED_PROVISIONAL",
+      "source_references": [
+        {
+          "sourceId": "attachments/f948a547-9d08-4dc5-8d36-234273588723.txt",
+          "lines": "60-74",
+          "originalWording": "## 3. Establish the T3 trust boundary\n\nDevelop a minimal provider-neutral integration design in which:\n\n1. An untrusted AI model can propose memory changes as bounded plain data.\n2. The model cannot authenticate itself or claim write authority.\n3. A trusted application establishes actor identity and authorization.\n4. Only approved actions may reach existing canonical mutation methods.\n5. Stable mutation IDs remain valid across lost acknowledgments, retries and recovery.\n6. Historical replay preserves committed effects rather than fabricating new actors or authorizations.\n7. Existing local-only Notes, Diary and Mind Graph functionality remains available.\n\nDo not expose writable Core/Durable handles or trusted authorization callbacks directly to the model.\n\nNo vendor-specific integration is required.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "cadb83b76a9969879504c2bd8f60fbe33ceda5d68168f2fa36b0fcda99b740b0",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-02T10:21:30.206394+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "Broader v0.8.0 T3 integration",
+      "original_mandatory_or_optional": "NOT_ESTABLISHED_FROM_ORIGINAL_MATRIX",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Untrusted model data must not confer actor identity or write authority; approved operations use an application-controlled existing mutation path.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Design-discovery task explicitly asked for proposed T3-001 onward, not frozen IDs. No original accepted matrix or approval recovered.",
+      "verification_scope": "PROPOSED_SCOPE; NOT_A_COMPLETION_CLAIM",
+      "current_disposition": "OWNER_REVIEW_REQUIRED",
+      "outstanding_dependency": "Owner-adopted T3 scope and exact evidence plan",
+      "required_owner_decision": "RQ: adopt, narrow with explicit justification, or defer; do not infer authority from tests",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-P02",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Durable mutation intent and attribution",
+      "provenance_class": "RECONSTRUCTED_PROVISIONAL",
+      "source_references": [
+        {
+          "sourceId": "attachments/f948a547-9d08-4dc5-8d36-234273588723.txt",
+          "lines": "108-118",
+          "originalWording": "Include RED-first scenarios proving:\n\n- Fake `approvedBy`, `actor` or privileged role fields in model output grant no authorization.\n- A model cannot independently create, modify, promote or delete canonical records.\n- An approved trusted action executes only once.\n- Identical mutation IDs and intents reconcile correctly after uncertain acknowledgments.\n- Reusing a mutation ID for different intent fails closed.\n- Fresh attribution survives WAL commit, rotation, restart and replay.\n- Historical transactions retain their original recorded attribution.\n- Legacy trusted mutation interfaces preserve their published behavior.\n- Denied model actions do not mutate canonical state or durable artifacts.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "cadb83b76a9969879504c2bd8f60fbe33ceda5d68168f2fa36b0fcda99b740b0",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-02T10:21:30.206394+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "Broader v0.8.0 T3 integration",
+      "original_mandatory_or_optional": "NOT_ESTABLISHED_FROM_ORIGINAL_MATRIX",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Preserve approved mutation identity/intent and recorded attribution across uncertain acknowledgements, restart/replay and legacy interfaces; deny forged or changed-intent reuse.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Design-discovery task explicitly asked for proposed T3-001 onward, not frozen IDs. No original accepted matrix or approval recovered.",
+      "verification_scope": "PROPOSED_SCOPE; NOT_A_COMPLETION_CLAIM",
+      "current_disposition": "OWNER_REVIEW_REQUIRED",
+      "outstanding_dependency": "Owner-adopted T3 scope and exact evidence plan",
+      "required_owner_decision": "RQ: adopt, narrow with explicit justification, or defer; do not infer authority from tests",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-P03",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Local and released compatibility",
+      "provenance_class": "RECONSTRUCTED_PROVISIONAL",
+      "source_references": [
+        {
+          "sourceId": "attachments/f948a547-9d08-4dc5-8d36-234273588723.txt",
+          "lines": "119-134",
+          "originalWording": "- Provider absence does not disable deterministic local memory functionality.\n- T1/T2 continue working, including their existing permissions and limitations.\n\nSpecify exact evidence required for each test.\n\n## 6. Design constraints\n\nDo not redesign WAL v1, HEAD, checkpoint or receipt formats unless a concrete incompatibility is demonstrated and separately approved.\n\nDo not modify the frozen T2 contract.\n\nDo not import T4 migration or v0.9 mnemonic retrieval features into T3.\n\nDo not add unrelated provider registries, autonomous memory writes or Dream v2.\n\nPreserve historical evidence and legacy fixtures.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "cadb83b76a9969879504c2bd8f60fbe33ceda5d68168f2fa36b0fcda99b740b0",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-02T10:21:30.206394+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "Broader v0.8.0 T3 integration",
+      "original_mandatory_or_optional": "NOT_ESTABLISHED_FROM_ORIGINAL_MATRIX",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Preserve deterministic local/provider-absent functionality, accepted T1/T2 K12C boundaries and existing released persistence semantics; any incompatible format or security change needs separate review.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Design-discovery task explicitly asked for proposed T3-001 onward, not frozen IDs. No original accepted matrix or approval recovered.",
+      "verification_scope": "PROPOSED_SCOPE; NOT_A_COMPLETION_CLAIM",
+      "current_disposition": "OWNER_REVIEW_REQUIRED",
+      "outstanding_dependency": "Owner-adopted T3 scope and exact evidence plan",
+      "required_owner_decision": "RQ: adopt, narrow with explicit justification, or defer; do not infer authority from tests",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-H01",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Public receipt hardening versus proposed complete-history guarantees",
+      "provenance_class": "CORROBORATED_HISTORICAL",
+      "source_references": [
+        {
+          "sourceId": "archives/round12-inner/evidence/owner-supplied-round11-addendum.txt",
+          "lines": "33-63",
+          "originalWording": "### A12-4. Corrections and reconciliation\n\n- \u00a7A11-4 release-RED rationale said the two ABS REDs were \"structural gaps of the proposed T3 complete-history admission, proven live in the candidate; the model harness shows the intended fail-closed semantics while the real code does not implement them\" \u2014 **superseded**: the real private code DOES implement fail-closed for the corrupt-ledger case and the approved Option A boundary for the WAL-loss case. The corrupt-ledger RED is a legacy public-path limitation; the WAL-loss RED is Option A's demonstrated boundary.\n- Six verdicts reconciled: **R1 GREEN, R2 GREEN, private T3 GREEN within its proposed dormant scope (now with a fresh fail-closed receipt), legacy v1 compatibility GREEN, harness sufficiency GREEN with disclosures \u2014 all preserved.** Release readiness: **RED outcome preserved as an owner decision gate, blockers re-enumerated** \u2014 the two ABS REDs are no longer demonstrated private-path defects. Precise remaining gates: (1) owner acceptance or future contract-change review of the legacy mid-session ledger window on the public append path; (2) owner decision Option A (accept + document the external-erasure boundary) vs Option B (design a new durable anchor \u2014 separate proposal); (3) worker-exit verification remedy (builder env Access Denied, exit 1); (4) carried evidence limits: 2 OOM tests builder-log-verified only, `b24-abs-001.test.ts` file never delivered (portable twin [X]), read-authorization seam / D-2 / D-3 / eight B2.4 dispositions deferred, HEAD v2 activation absent, K12B gated, power-loss durability not established by simulated barriers, v0.7-lineage-only authenticated compatibility, v0.6.0 provenance unauthenticated.\n- **Bounded freeze recommendation:** freeze the candidate byte-identical as sealed (any code change invalidates ten rounds of verification); private seam stays dormant, no package-root export (seam test green). v0.8.0 may ship under the v1 contract with the disclosure set once the owner records the register decisions; B2.4 complete-history guarantees remain unratified proposals; no HEAD v2.\n\nEvidence sealed: `adjudication-evidence-20261111.zip` (sha256 `4368f2e7\u2026`) in the durable Knowledge topic.\n\n---\n\n## Owner's subsequent decision \u2014 Phase 1\n\nThe original addendum above is historical audit evidence. **Do not alter or reinterpret Kushina's original findings.**\n\nSince that review, the owner has explicitly decided:\n\n**NO FREEZE / NO MERGE / NO RELEASE until the critical T3 issues are addressed.**\n\nThe owner has authorized the bounded Phase 1 public-path receipt-integrity repair, even though the legacy public-path limitation is not a demonstrated violation of the released v0.7 contract.\n\nTherefore:\n\n1. Preserve the original addendum as the independent review record.\n2. Treat the legacy public-path receipt-integrity gap as the owner-selected hardening objective.\n3. Preserve the private T3 fail-closed behaviour and verified R1/R2 repairs.\n4. Execute the existing public corruption RED before modifications.\n5. Implement the smallest compatible, continuous-authority verification repair.\n6. Require the original RED to become GREEN through changed production behaviour, not rewritten expectations.\n7. Submit the revised implementation for independent Kushina review.\n\nThe separate WAL-loss/Option B design, HEAD v2, read-authorization model and other unresolved architectural decisions remain outside Phase 1.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "3639c13409a92962a186631787b6fae3ff6ccd89cc611ae8b285562f9bf21d7c",
+          "date": {
+            "zipMemberDate": [
+              2026,
+              11,
+              11,
+              18,
+              13,
+              34
+            ],
+            "originalAuthoredDate": null,
+            "claimedOriginalReviewDate": "2026-11-11",
+            "claimSource": "Retained excerpt lines9-11; original filename Pasted text(20261111-040051).txt, A12 lines314-332 claimed; original authenticity not independently established."
+          },
+          "authorityLimit": "EXISTING_RECORD; OWNER_AUTHORSHIP_OR_ADOPTION_NOT_INDEPENDENTLY_AUTHENTICATED"
+        }
+      ],
+      "applicable_component": "Historical B2.4 / T3 persistence",
+      "original_mandatory_or_optional": "NOT_ESTABLISHED_FROM_ORIGINAL_MATRIX",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Preserve the recorded public-path receipt-integrity hardening objective and legacy compatibility; separate it from an unapproved erased-WAL complete-history guarantee or new persistent anchor.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Recovered review excerpt and subsequent-decision text distinguish legacy limitations, private admission and owner-selected public hardening; R9 frozen project evidence is separate.",
+      "verification_scope": "HISTORICAL_REVIEW_EXCERPT; NOT_NEW_VERIFICATION",
+      "current_disposition": "PARTIAL_HISTORICAL_RECORD; ADOPTION_CHAIN_UNVERIFIED",
+      "outstanding_dependency": "Original cumulative review/adoption provenance and broader production-scope decisions",
+      "required_owner_decision": "D07 reconcile legacy disclosure, Option A/B and actual adopted release gates without architecture expansion",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-U01",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Original matrix and adoption record",
+      "provenance_class": "INSUFFICIENT_EVIDENCE",
+      "source_references": [
+        {
+          "sourceId": "git/2a6ee20fbf11/scripts/t3-phase-a/PROPOSED-ACCEPTANCE-ADDENDUM.md",
+          "lines": "1-5",
+          "originalWording": "# Proposed Phase A acceptance addendum \u2014 pending owner acceptance\n\nThe historical frozen T3 acceptance matrix has not been recovered. This proposal\ndoes not assert that delete or rename were included or excluded by that matrix.\nIt does not modify the production persistence contract.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "2a6ee20fbf1142e06813278916dbcf9ac221596a",
+          "sha256": "e676767a41bc123ef79b0ee18f0a2fb26058f263544ca23e98533c69b1259d84",
+          "date": "2026-11-20T17:40:32+11:00",
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "Historical T3 acceptance scope",
+      "original_mandatory_or_optional": "UNKNOWN; NOT_DECLARED_OPTIONAL_OR_WAIVED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Do not declare historical closure without the exact original matrix/adoption provenance or explicit prospective owner adoption of a replacement.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Git introduction on 2026-11-14 says unrecovered; bounded records still lack the matrix.",
+      "verification_scope": "HISTORICAL_AUTHORITY_UNVERIFIED",
+      "current_disposition": "REMAINS_OPEN; NO_HISTORICAL_CLOSURE",
+      "outstanding_dependency": "Original document/revision/date/hash and authenticated adoption",
+      "required_owner_decision": "D01 recover authority or explicitly adopt a prospective replacement",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-U02",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Historical legacy 500 ms mandatory status",
+      "provenance_class": "INSUFFICIENT_EVIDENCE",
+      "source_references": [
+        {
+          "sourceId": "attachments/ddb96898-e50e-4a29-9ce7-ae50e8be81e7.txt",
+          "lines": "188-205",
+          "originalWording": "### 9. Timing regression requirements\n\nUse a controlled blocking worker with an explicit start signal and release signal.\n\nFor example:\n\n- Attempt deadline: 50 ms.\n- Worker remains blocked for at least 500 ms unless released by test teardown.\n- Supervisor independently detects expiration.\n- Test measures when the supervisor reports its decision.\n- Test verifies that the worker has not necessarily completed when the supervisor reports timeout.\n- Test releases the worker in a `finally` block and confirms test cleanup.\n\nUse a separately documented, conservative test-environment tolerance for scheduler jitter.\n\nThe previously observed 728\u2013773 ms result must no longer be the supervisor's normal timeout-detection behavior.\n\nDo not claim deterministic real-time scheduling or precise Windows termination latency from offline tests.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "5b29c4e947c2405b204d02374a188f6f17ab2dcb9d2abdc751e854564e9c96ab",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-21T14:57:48.625198+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        },
+        {
+          "sourceId": "attachments/80650b68-8645-4a6e-aff6-e252c6a0038b.txt",
+          "lines": "107-119",
+          "originalWording": "Do not invoke the original session-bound callbacks from a foreign runspace.\n\nDo not silently fall back to the synchronous backend when independent execution is required.\n\nIf legacy callback support must remain for previously accepted deterministic tests, classify that route explicitly as non-watchdog-capable.\n\nA legacy callback must never be reported as independently supervised merely because it completed normally.\n\nKeep the original aggregate RED regression unchanged as historical evidence.\n\nAdd an equivalent regression through the newly integrated aggregate path.\n\nIt must exercise a worker that actually enters and remains blocked when the supervisor reports timeout.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "1c2f779f0c798d0894ff3b40314f52884aaa838b6edf407d02a82742713cd0fc",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-21T23:21:15.864651+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        },
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/PhaseA.AggregateIndependentWatchdog.Tests.ps1",
+          "lines": "12-18",
+          "originalWording": "$s=New-PhaseAAggregateSession 2000 $b $clock\n$elapsed=[Diagnostics.Stopwatch]::StartNew()\n$r=Invoke-PhaseAAggregateAttempt $s 50 100 'NORMAL'\n$elapsed.Stop()\nif($counts.starts -ne 1){throw 'STALLED_CALLBACK_NOT_EXECUTED'}\nif($elapsed.ElapsedMilliseconds -ge 500){throw ('INDEPENDENT_WATCHDOG_DID_NOT_INTERRUPT_BLOCKED_START_MS_'+$elapsed.ElapsedMilliseconds)}\nif($r.classification -cne 'UNVERIFIED'){throw 'STALLED_START_ACCEPTED'}",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "b0d95d1cefa2d7aef39f4da7dc0d14f3dca63239b1465ed4b7843b3ae325668c",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Historical T3 acceptance scope",
+      "original_mandatory_or_optional": "UNKNOWN; NOT_DECLARED_OPTIONAL_OR_WAIVED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Preserve the original RED and current scoped compatibility decision; do not infer that original T3 mandated or exempted legacy 500 ms without authority.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "500 ms legacy assertion exists and is RED; R4 separately permits non-watchdog callbacks; R2 blocked-worker timing example is not an explicit universal legacy clause.",
+      "verification_scope": "HISTORICAL_AUTHORITY_UNVERIFIED",
+      "current_disposition": "REMAINS_OPEN; NO_HISTORICAL_CLOSURE",
+      "outstanding_dependency": "Original mandatory gate mapping NOT_RECOVERED",
+      "required_owner_decision": "D02 determine historical applicability or explicitly adopt prospective compatibility-only scope",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-U03",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Unauthorized delete and rename scope",
+      "provenance_class": "INSUFFICIENT_EVIDENCE",
+      "source_references": [
+        {
+          "sourceId": "git/2a6ee20fbf11/scripts/t3-phase-a/PROPOSED-ACCEPTANCE-ADDENDUM.md",
+          "lines": "1-16",
+          "originalWording": "# Proposed Phase A acceptance addendum \u2014 pending owner acceptance\n\nThe historical frozen T3 acceptance matrix has not been recovered. This proposal\ndoes not assert that delete or rename were included or excluded by that matrix.\nIt does not modify the production persistence contract.\n\nUsing distinct authorized and unauthorized identities against synthetic NTFS\nfixture entries, attempt an unauthorized delete and an unauthorized rename as\nseparate cases. Before each attempt the manager verifies that the source exists;\nfor rename it also verifies the destination is absent. Require the actor's\naccess-denied result and compare protected path, type, content and security\ninventory with the baseline after each attempt. Missing files, other errors,\nunexpected success and changed inventory are failures. Results must retain the\nactor identity binding and remain UNVERIFIED until actual hosted execution.\n\nFormal adoption of this addendum is pending the owner's acceptance.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "2a6ee20fbf1142e06813278916dbcf9ac221596a",
+          "sha256": "e676767a41bc123ef79b0ee18f0a2fb26058f263544ca23e98533c69b1259d84",
+          "date": "2026-11-20T17:40:32+11:00",
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "Historical T3 acceptance scope",
+      "original_mandatory_or_optional": "UNKNOWN; NOT_DECLARED_OPTIONAL_OR_WAIVED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Treat delete and rename as scope decisions until original inclusion or explicit owner adoption is established.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen addendum is PROPOSED and expressly denies proof of original inclusion/exclusion.",
+      "verification_scope": "HISTORICAL_AUTHORITY_UNVERIFIED",
+      "current_disposition": "REMAINS_OPEN; NO_HISTORICAL_CLOSURE",
+      "outstanding_dependency": "Adopted delete/rename inclusion or exclusion NOT_RECOVERED",
+      "required_owner_decision": "D03a explicit inclusion/exclusion and required evidence",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-U04",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Original actor operation corroboration",
+      "provenance_class": "INSUFFICIENT_EVIDENCE",
+      "source_references": [
+        {
+          "sourceId": "attachments/4a7c0959-dc2b-4519-b567-213ac6cb6cc4.txt",
+          "lines": "310-320",
+          "originalWording": "Keep the actor's original access request distinct from a separate manager-owned witness attempt.\n\nA second successful or denied access probe does not automatically prove the original actor's operation.\n\nDetermine whether the acceptance contract requires direct actor-operation corroboration, and identify the required observation mechanism.\n\nFor reads, distinguish successful handle opening from successful retrieval of protected data.\n\nFor writes, distinguish obtaining write access from modifying contents.\n\nFor creates, distinguish creating a new object from merely requesting create access.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "3288506b64a4399be433b969967a603f67ea6b1d0025fb3f39379305dc72c56e",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-16T14:20:02.040237+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        },
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "34-36",
+          "originalWording": "| unauthorizedRead | Actor report plus separate trusted read-open, positive controls, ACL and inventory; direct proof of actor request remains unresolved. | Partial |\n| unauthorizedWrite | Actor report plus separate trusted write-open, positive controls, ACL and content inventory; direct proof of actor request remains unresolved. | Partial |\n| unauthorizedCreate | Actor report plus separate trusted create, positive controls, ACL and inventory; direct proof of actor request remains unresolved. | Partial |",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Historical T3 acceptance scope",
+      "original_mandatory_or_optional": "UNKNOWN; NOT_DECLARED_OPTIONAL_OR_WAIVED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Specify whether original actor operation evidence is required and whether a separate manager probe is sufficient; keep read-open, retrieval, write-access and mutation distinct.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Historical handoff asks to determine the contract; frozen bridge states original actor proof unresolved.",
+      "verification_scope": "HISTORICAL_AUTHORITY_UNVERIFIED",
+      "current_disposition": "REMAINS_OPEN; NO_HISTORICAL_CLOSURE",
+      "outstanding_dependency": "Adopted sufficiency rule NOT_PROVISIONED",
+      "required_owner_decision": "D03b original-operation observation scope and trust model",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-U05",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Bounded job observation versus global proof",
+      "provenance_class": "INSUFFICIENT_EVIDENCE",
+      "source_references": [
+        {
+          "sourceId": "git/2a6ee20fbf11/scripts/t3-phase-a/PROPOSED-INNER-JOB-ACCEPTANCE.md",
+          "lines": "14-26",
+          "originalWording": "This sequence shows ordered observations under the controlled launcher and\nhandle-ownership protocol. It does not prove that no other job handle existed\nanywhere in Windows, that the supervisor-reported handle is globally unique, or\nthat closure caused the child's exit instead of a concurrent independent event.\nA timeout, failed wait, pre-trigger exit, missing observation, or unconfirmed\ncleanup cannot satisfy the successful sequence. A positively observed survivor\nis retained as a control failure; absent authorization, provenance or cleanup,\nthe final result remains UNVERIFIED. Injected and same-identity outcomes are\nnot live cross-identity acceptance evidence.\n\nOwner decision needed: whether this bounded sequence is sufficient for the\nprovisional jobClosure acceptance control. The source adapter is provisional;\nno freeze or historical scope decision follows from it.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "2a6ee20fbf1142e06813278916dbcf9ac221596a",
+          "sha256": "877066e746cff5d78cfe666a2ccf04e136bd59a023f884e91c690f87a85aa74d",
+          "date": "2026-11-20T17:40:32+11:00",
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "Historical T3 acceptance scope",
+      "original_mandatory_or_optional": "UNKNOWN; NOT_DECLARED_OPTIONAL_OR_WAIVED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Adopt an explicit job-closure observation contract without presenting sampled handles or bounded observations as globally exclusive ownership or proven causation.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Proposed clarification explicitly remains unadopted; native outcomes unavailable.",
+      "verification_scope": "HISTORICAL_AUTHORITY_UNVERIFIED",
+      "current_disposition": "REMAINS_OPEN; NO_HISTORICAL_CLOSURE",
+      "outstanding_dependency": "Adopted inner-job clarification NOT_PROVISIONED",
+      "required_owner_decision": "D04 accept bounded observations or state the stronger required outcome and feasibility",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-U06",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "LateAck historical acceptance impact",
+      "provenance_class": "INSUFFICIENT_EVIDENCE",
+      "source_references": [
+        {
+          "sourceId": "R9/readiness/EVIDENCE-REGISTER.md",
+          "lines": "27-52",
+          "originalWording": "## Historical LateAck\n\nClassification of cause is INSUFFICIENT_EVIDENCE.\nThe first lifecycle run recorded TIMEOUT_UNRESOLVED and a wrapper return of\n2673 ms, failing the unchanged <2500 ms assertion with a 1600 ms attempt.\nThe failure is emitted by a combined assertion before the acknowledgement,\ndeadline-reset and detailed TIMING assertions. The message establishes the\nreturn-time violation. It does not isolate the controller decision latency,\nacknowledgement timing, wrapper overhead or scheduler pauses.\n\nThe saved test waits 450 ms in its ready stream and uses explicit events for\nrequest/operation ordering. This source alone demonstrates neither a\nsynchronization defect nor an implementation defect. Concurrent verification\nand host scheduling variability are plausible explanations, not proven causes.\nThe successful later run is a separate observation and does not establish root\ncause. Original source and failed log are retained in evidence/pfad709b.\nThe passing final source and observations are retained in evidence/pfa1db47.\nThe failed and passing fixtures share the same controller, process-test fixture\nand thresholds. Their release-wrapper and timing-campaign script bytes differ.\nThe wrapper changes split malformed-mode diagnostics, anchor production hashes\nand dispatch the captured session. The LateAck branch does not load the campaign\nscript. These differences do not establish a cause for the historical failure;\nthe two saved source trees must not be described as entirely byte-identical.\n\nNo R9 production correction is justified by the available failure evidence.\nFuture recurrence investigation should collect deadline, decision, worker entry,",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "5994b3290b7153ba1919f8ba6771d004b716b91bba252346f7cc708c75f42b1d",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        }
+      ],
+      "applicable_component": "Historical T3 acceptance scope",
+      "original_mandatory_or_optional": "UNKNOWN; NOT_DECLARED_OPTIONAL_OR_WAIVED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Keep root cause INSUFFICIENT_EVIDENCE and R8/R10 scope intact; identify any recovered historical rule separately before final acceptance.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Original 2673 ms failure and separate passing results preserved; no R8/R10 offline blocker newly identified.",
+      "verification_scope": "HISTORICAL_AUTHORITY_UNVERIFIED",
+      "current_disposition": "REMAINS_OPEN; NO_HISTORICAL_CLOSURE",
+      "outstanding_dependency": "Historical root-cause closure rule NOT_RECOVERED",
+      "required_owner_decision": "D06 historical contract applicability; no inferred waiver",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-U07",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Production security and legacy-writer gates",
+      "provenance_class": "INSUFFICIENT_EVIDENCE",
+      "source_references": [
+        {
+          "sourceId": "git/2a6ee20fbf11/scripts/t3-phase-a/README.md",
+          "lines": "76-78",
+          "originalWording": "The hosted experiment cannot establish production integration, old-writer\nexclusion, HEAD v2, read authorization, pending-data visibility, delayed I/O\nfencing, or an independent production witness. Those remain separate T3 gates.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "2a6ee20fbf1142e06813278916dbcf9ac221596a",
+          "sha256": "dc4cb9d6b8a6b65fa77ff179e6fdcb8249adbe61040f9f3a5bdf06a0a108a176",
+          "date": "2026-11-20T17:40:32+11:00",
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        },
+        {
+          "sourceId": "archives/worktree-files/.b24-missing-wal-review-20261110/option-b-design.md",
+          "lines": "13-18",
+          "originalWording": "## Security and downgrade\nA same-directory marker may detect isolated WAL loss if it survives, but an attacker, snapshot rollback, restore, or failure that rolls back the marker and WAL together defeats it. A protected monotonic host service, trusted external high-water state, or equivalent rollback-resistant authority would be needed to claim resistance to whole-store rollback; its availability, authenticity, recovery, concurrency, denial-of-service, and host/store cross-system atomicity are unresolved. A MAC or hash alone cannot establish freshness. Loss of the external authority must fail closed for the stronger guarantee, with a separately approved recovery and availability policy.\n\nLegacy-writer compatibility remains a release gate, not an assumption. Older binaries may ignore unknown files and continue to append or rotate; a marker is not an enforcement mechanism merely because newer code recognizes it. Prove each actual released writer rejects safely before and after rotation/reclamation, including a writer that observed v1 before activation. If this cannot be done, obtain separate owner approval for a persistent compatibility barrier or generation change, and evaluate old-reader behavior and upgrade/rollback before implementation. No HEAD v2, marker, format or migration is proposed as already implemented here.\n\n## Required future evidence",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "c866aa2dd62459da94c6e4a17a36b7ef73b1dd7506543eab3edd943f40765944",
+          "date": {
+            "zipMemberDate": [
+              1980,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        },
+        {
+          "sourceId": "archives/round12-inner/evidence/owner-supplied-round11-addendum.txt",
+          "lines": "35-37",
+          "originalWording": "- \u00a7A11-4 release-RED rationale said the two ABS REDs were \"structural gaps of the proposed T3 complete-history admission, proven live in the candidate; the model harness shows the intended fail-closed semantics while the real code does not implement them\" \u2014 **superseded**: the real private code DOES implement fail-closed for the corrupt-ledger case and the approved Option A boundary for the WAL-loss case. The corrupt-ledger RED is a legacy public-path limitation; the WAL-loss RED is Option A's demonstrated boundary.\n- Six verdicts reconciled: **R1 GREEN, R2 GREEN, private T3 GREEN within its proposed dormant scope (now with a fresh fail-closed receipt), legacy v1 compatibility GREEN, harness sufficiency GREEN with disclosures \u2014 all preserved.** Release readiness: **RED outcome preserved as an owner decision gate, blockers re-enumerated** \u2014 the two ABS REDs are no longer demonstrated private-path defects. Precise remaining gates: (1) owner acceptance or future contract-change review of the legacy mid-session ledger window on the public append path; (2) owner decision Option A (accept + document the external-erasure boundary) vs Option B (design a new durable anchor \u2014 separate proposal); (3) worker-exit verification remedy (builder env Access Denied, exit 1); (4) carried evidence limits: 2 OOM tests builder-log-verified only, `b24-abs-001.test.ts` file never delivered (portable twin [X]), read-authorization seam / D-2 / D-3 / eight B2.4 dispositions deferred, HEAD v2 activation absent, K12B gated, power-loss durability not established by simulated barriers, v0.7-lineage-only authenticated compatibility, v0.6.0 provenance unauthenticated.\n- **Bounded freeze recommendation:** freeze the candidate byte-identical as sealed (any code change invalidates ten rounds of verification); private seam stays dormant, no package-root export (seam test green). v0.8.0 may ship under the v1 contract with the disclosure set once the owner records the register decisions; B2.4 complete-history guarantees remain unratified proposals; no HEAD v2.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "3639c13409a92962a186631787b6fae3ff6ccd89cc611ae8b285562f9bf21d7c",
+          "date": {
+            "zipMemberDate": [
+              2026,
+              11,
+              11,
+              18,
+              13,
+              34
+            ],
+            "originalAuthoredDate": null,
+            "claimedOriginalReviewDate": "2026-11-11",
+            "claimSource": "Retained excerpt lines9-11; original filename Pasted text(20261111-040051).txt, A12 lines314-332 claimed; original authenticity not independently established."
+          },
+          "authorityLimit": "EXISTING_RECORD; OWNER_AUTHORSHIP_OR_ADOPTION_NOT_INDEPENDENTLY_AUTHENTICATED"
+        }
+      ],
+      "applicable_component": "Historical T3 acceptance scope",
+      "original_mandatory_or_optional": "UNKNOWN; NOT_DECLARED_OPTIONAL_OR_WAIVED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Determine adopted requirements for old-writer exclusion, read authorization, pending visibility, delayed IO fencing and production integration; do not mandate HEAD v2 or another mechanism merely because it appears as a research term.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Phase A README lists separate T3 gates; Option B document explicitly says design note, not approved; recovered review excerpt distinguishes proposed guarantees and legacy disclosures.",
+      "verification_scope": "HISTORICAL_AUTHORITY_UNVERIFIED",
+      "current_disposition": "REMAINS_OPEN; NO_HISTORICAL_CLOSURE",
+      "outstanding_dependency": "Adopted broader T3 production scope and evidence NOT_RECOVERED",
+      "required_owner_decision": "D07 resolve actual outcomes and scope without architecture expansion",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    },
+    {
+      "requirement_id": "R11-C01",
+      "original_identifier": "NOT_RECOVERED",
+      "title": "Security violation versus cleanup-dependent aggregate RED",
+      "provenance_class": "CONFLICTING_REQUIREMENT",
+      "source_references": [
+        {
+          "sourceId": "R9/source/scripts/t3-phase-a/EVIDENCE-MAP.md",
+          "lines": "44-46",
+          "originalWording": "An observed security violation must have a verified per-control record and\nconfirmed cleanup before RED can be produced. Current failure aggregation does\nnot preserve sufficient independent violation evidence, so it stays UNVERIFIED.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+          "sha256": "bc551753fad10601e3520aa2dec48929c317778048a47c30bd7439b11ab1f29f",
+          "date": null,
+          "authorityLimit": "VERIFIED_FROZEN_RECORD_NOT_ORIGINAL_MATRIX"
+        },
+        {
+          "sourceId": "attachments/4a7c0959-dc2b-4519-b567-213ac6cb6cc4.txt",
+          "lines": "26-46",
+          "originalWording": "> Demonstrate that a genuine, independently corroborated unauthorised access violation produces an authenticated, durable, independently recheckable FAIL that survives an injected cleanup exception and verifier restart.\n\nThis is the dedicated regression:\n\n`T3_FAIL_SURVIVES_CLEANUP_EXCEPTION`\n\nThe required result is:\n\n```text\nOriginal access:  VERIFIED VIOLATION\nReceipt:          AUTHENTICATED + DURABLE\nCleanup:          FAILED\nVerifier restart: SUCCESSFUL RECOVERY\n\nSecurity:         FAIL\nCleanup:          INCOMPLETE\nEvidence:         RECHECKABLE\nOverall GREEN:    BLOCKED\n```\n\nA confirmed violation must not disappear because cleanup subsequently fails.",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "3288506b64a4399be433b969967a603f67ea6b1d0025fb3f39379305dc72c56e",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-16T14:20:02.040237+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        },
+        {
+          "sourceId": "attachments/4a7c0959-dc2b-4519-b567-213ac6cb6cc4.txt",
+          "lines": "401-411",
+          "originalWording": "Then:\n\n```text\nReceipt authentication succeeds\nOriginal access violation is recoverable\nSecurity = FAIL\nCleanup = INCOMPLETE\nEvidence = RECHECKABLE\nOverall GREEN = BLOCKED\nNo dependent cleanup occurs unsafely\n```",
+          "recordTextEncoding": "utf-8-sig",
+          "replacementCharacterAlreadyPresentInDecodedRecord": false,
+          "revision": null,
+          "sha256": "3288506b64a4399be433b969967a603f67ea6b1d0025fb3f39379305dc72c56e",
+          "date": {
+            "filesystemLastWriteUtc": "2026-11-16T14:20:02.040237+00:00",
+            "originalAuthoredDate": null
+          },
+          "authorityLimit": "NOT_AUTHENTICATED_AS_ADOPTED_CONTRACT"
+        }
+      ],
+      "applicable_component": "FIX_006 verdict/adjudication",
+      "original_mandatory_or_optional": "CONFLICTING_OR_AMBIGUOUS_SCOPE; ADOPTION_UNVERIFIED",
+      "current_binding_scope": "HISTORICAL_ADOPTION_UNVERIFIED",
+      "proposed_requirement": "Resolve security finding, cleanup and overall-acceptance dimensions explicitly; retain authenticated violations without treating unresolved cleanup as success.",
+      "proposed_mandatory_or_optional": "PROPOSED_MANDATORY_IF_ADOPTED; unresolved scope/choices must be resolved first",
+      "existing_verification_evidence": "Frozen map says confirmed cleanup is required before RED; later handoff demands Security=FAIL despite Cleanup=INCOMPLETE and Overall GREEN=BLOCKED. The terms may refer to different dimensions; equivalence and authority are unproven.",
+      "verification_scope": "DOCUMENTED_SEMANTIC_TENSION; NO_NEW_NATIVE_TEST",
+      "current_disposition": "OWNER_ADJUDICATION_REQUIRED; NOT_A_DEMONSTRATED_FROZEN_SOURCE_DEFECT",
+      "outstanding_dependency": "Adopted verdict dimensions/precedence and authenticated requirement origin",
+      "required_owner_decision": "D05 distinguish security FAIL from overall RED/UNVERIFIED; adopt exact semantics",
+      "owner_decision_category": "REQUIREMENTS_APPROVAL"
+    }
+  ]
+}

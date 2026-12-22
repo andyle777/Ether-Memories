@@ -1,0 +1,139 @@
+Ether Memories FIX_005D-R10 -- Owner compatibility and acceptance-contract review
+
+LEGACY_SUPPORT_CONTRACT:
+COMPATIBILITY_ONLY_NON_WATCHDOG for the synchronous callback API, where its
+existing contract permits. Owner decision OD-1 is CLOSED_FOR_R8_RELEASE_SCOPE.
+The fixed-process release interface is the independently supervised release path.
+The frozen runtime label SYNCHRONOUS_INJECTED_NON_WATCHDOG remains unchanged;
+the new support classification is not a new execution mode or source edit.
+See OWNER-DECISION.md and frozen evidence/R8-RELEASE-CONTRACT.txt:5-7,45-50.
+
+LEGACY_WATCHDOG_DISPOSITION:
+RED, preserved. The original test still asserts elapsed <500 ms at
+source/scripts/t3-phase-a/PhaseA.AggregateIndependentWatchdog.Tests.ps1:17.
+Its 50 ms attempt budget, 2000 ms aggregate budget and 600 ms synchronous Start
+fixture remain unchanged. R9 retains the process-stage 1291 ms raw failure,
+R7's reported 757 ms and R8's 1716 ms raw failure. No rerun replaces any value.
+The compatibility route supplies no independent watchdog guarantee; the RED
+case is neither fixed nor represented as a passing process-mode test.
+
+FROZEN_ACCEPTANCE_CONFLICTS:
+No explicit clause requiring legacy 500 ms compliance for the fixed-process
+release path was found in the reviewed frozen contracts. The positive release
+contract explicitly excludes the synchronous route. The 500 ms test assertion
+is identified above and remains intact; a test assertion alone does not resolve
+whether it is a mandatory independent-release gate in an unrecovered matrix.
+The historical T3 acceptance matrix remains NOT_PROVISIONED/unrecovered as
+expressly stated in PROPOSED-ACCEPTANCE-ADDENDUM.md:3-5. The inner-job proposal
+also expressly remains unadopted. Thus the R8 release-support ambiguity is
+resolved under the owner's decision; complete historical T3 contract closure
+is UNVERIFIED. If a conflicting mandatory clause is recovered, retain it as a
+blocker rather than use this decision as an implicit waiver.
+Scans cover 49 outer text documents and 53 nested baseline/admission documents,
+with a manual review of release source, regression assertions and stored logs.
+Scans are discovery evidence; the conclusion rests on the cited clauses.
+
+RELEASE_FALLBACK_VERIFICATION:
+PASS for the frozen release interface and aggregate independent-mode guard.
+PhaseA.ReleaseSupervision.ps1:14-16 rejects omitted/incompatible mode;
+:42-46 requires a process-backed sealed worker and RequireIndependentSupervision;
+:53-60 rejects a legacy/rebound session and dispatches the captured bound adapter.
+PhaseA.AggregateSupervisor.ps1:7-9 rejects a missing/non-process mode when
+independent supervision is required. Its ordinary no-mode compatibility API
+remains callable deliberately, outside the independently supervised contract.
+A narrowly scoped R10 check ran eight invalid/missing release configurations,
+legacy-session substitution and the unchanged frozen ReleaseMode test.
+Exit 0; legacy callback calls=0; no process worker/native operations provisioned.
+The old test's R01 BLOCKED diagnostic is preserved: production caller/owner and
+binding remain unavailable. No live production deployment is claimed verified.
+
+LATE_ACK_DISPOSITION:
+LATE_ACK_ROOT_CAUSE = INSUFFICIENT_EVIDENCE.
+Original TIMEOUT_UNRESOLVED wrapper return 2673 ms failed the unchanged <2500 ms
+assertion at a 1600 ms attempt budget. Failure occurred before detailed ACK and
+decision timestamps were emitted. Later passing lifecycle and timing observations
+are separately preserved. A passing rerun does not prove cause. Controller,
+fixture and thresholds match, while release-wrapper/campaign script bytes
+differ between the saved historical/final trees. No demonstrated current defect.
+
+LATE_ACK_ACCEPTANCE_IMPACT:
+No additional root-cause-closure condition was identified in the reviewed R8/R9
+offline contract. The unresolved cause does not by itself revoke
+SOURCE_VERIFIED_OFFLINE or OFFLINE_FREEZE_READY. The original failed run remains failed; the
+passing final 11-case run is separate evidence. The approved normal timing
+sample remains 100 measured trials, median 6.8911/p95 17.3527/max 22.2275 ms,
+with zero failed trials or accepted late successes; the 30-trial load sample is
+separate. Nothing extends success eligibility or changes a threshold.
+This is not unconditional final acceptance: native N02-N04/N15 evidence remains
+missing, and historical T3 scope remains unrecovered. Any recovered explicit
+requirement to resolve every historical cause must be assessed before that
+acceptance. Native execution and FIX_005 remain held/blocked for listed reasons.
+
+PROVISIONING_REQUIREMENTS:
+OWNER-DECISION-REGISTER.md records P01-P10: required artifacts/configuration,
+existence, identity verification, missing approval, acceptance dependency and
+documentation conflict/limitation. Approved native worker/version/hash/signing/
+deployment, host, independent installation authority, production budgets/request
+source, factory/process/Job binding, session owner, account/permissions and native
+authorization are NOT_PROVISIONED. Offline artifacts and their verified hashes
+do not fill these fields. No production configuration values were created.
+
+REQUIRED_OWNER_APPROVALS:
+R9 OD-2 through OD-6 remain outstanding as mapped in the register. In particular:
+approve exact worker/deployment provenance; authority source/provisioner; native
+factory/process/Job and configuration/session ownership; account/environment;
+native execution scope and native timing/final gates. Recover/reconcile or
+explicitly establish historical/provisional acceptance scope. Only the scoped
+compatibility decision was supplied by the current owner request.
+
+NATIVE_ACCEPTANCE_DEPENDENCIES:
+The exact R9 16-row matrix is preserved and referenced, not rewritten. N16's
+R8-release legacy-classification decision is now recorded; production fallback
+validation and final acceptance-scope reconciliation remain. N01-N15 still need
+the native evidence in the matrix. Startup ACK, absolute deadline, independent
+timeout reporting, request/response completion, process exit, group accounting,
+pending I/O, reconciliation, retry and consumed-attempt preservation stay distinct.
+Current production source deliberately returns AUTHORITY_NOT_PROVISIONED before
+startup. Configuration/approvals alone cannot supply the missing authority/factory
+binding; any necessary future connection requires separate scoped authorization
+and review. No native case was executed in R10.
+
+R9_ARCHIVE_PRESERVED:
+Archive SHA256 8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902.
+All 1892 members verified, plus all 1891 manifest-listed live R9 files checked
+against the same hashes. The 442-source-file identity, 130 reproduced dist outputs,
+131 current artifacts including the offline fixture, 26 historical runtime pins,
+admission reference, raw timing, failures and matrix remain intact. Source archive
+SHA256 B953A8C7143CF06F85100EB8A796B5976BB05AEF20840A3EF964619CBB4641C0;
+source manifest SHA256 097008F0B0B4C561DA885601C50861638A617807FCCB9E5BA15B9F78EE6012EA.
+R10 evidence records the final rehash separately; the frozen archive is unchanged.
+
+SOURCE_CHANGES_REQUIRED:
+NO demonstrated implementation defect and NO production source changes.
+Only R10 review documents, evidence and a narrowly scoped verification helper
+were added under f5d-r10. The verified R9 implementation evidence is reused;
+no complete lifecycle/full-project/timing campaign was repeated. No thresholds,
+historical pins, frozen inputs or FIX_006 files were edited.
+
+REMAINING_FIX_005_BLOCKERS:
+Approved native worker/deployment; independent production authority; production
+factory, process/Job/session/configuration ownership; approved host/account and
+native authorization; required native evidence and final mandatory gate mapping.
+Historical T3 acceptance/provisional evidence scope remains unresolved for final
+T3 acceptance. The original legacy RED remains a known compatibility limitation;
+there is no identified conflicting R8 fixed-process release clause. LateAck cause
+remains unresolved evidence, without a newly identified offline acceptance gate.
+
+NEXT_AUTHORIZED_ACTION:
+Owner review and supply of the missing concrete artifacts, identities, owners,
+contract records and approvals in P01-P10. Read-only verification of supplied
+material may continue. Any production binding work or native validation requires
+a separate scoped authorization before execution. No native activation, account
+creation, permission changes, FIX_006 work, commit, push, merge, repin or release.
+
+ADMISSION: SOURCE_GREEN_OFFLINE -- FROZEN.
+PROCESS_SUPERVISION: SOURCE_VERIFIED_OFFLINE.
+INTEGRATED_CANDIDATE: OFFLINE_FREEZE_READY.
+FIX_005: BLOCKED. FIX_006: INCOMPLETE.
+NATIVE_EXECUTION: HOLD. LIVE: UNVERIFIED.
+T3_ACCEPTANCE: HOLD. RELEASE: NOT_AUTHORIZED.

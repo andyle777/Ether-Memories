@@ -1,0 +1,62 @@
+{
+  "category": "PS",
+  "approval": "PENDING",
+  "gate": "G04",
+  "timingProposal": {
+    "aggregateBudgetMs": 10000,
+    "attemptBudgetMs": 1000,
+    "cleanupBudgetMs": 150,
+    "classification": "OWNER_PROPOSED_PENDING_PS_APPROVAL_AND_NATIVE_VALIDATION"
+  },
+  "unchangedReportingTargets": {
+    "normalTrialsMinimum": 100,
+    "medianLatenessMsMaximum": 25,
+    "p95LatenessMsMaximum": 50,
+    "maximumLatenessMsMaximum": 100,
+    "successAcceptedAtOrAfterOperationDeadline": 0,
+    "scope": "Scheduling tolerance only for timeout reporting, never success extension; no R8 repeat here"
+  },
+  "offlineLimits": {
+    "logicalBytes": 16777216,
+    "active": 32,
+    "seen": 128,
+    "pendingPlusCompleted": 128,
+    "artifactBytes": 1048576,
+    "recordsPerAttempt": 2,
+    "inventoryBytes": 16384,
+    "pinBytes": 4096,
+    "sharedParser": 1,
+    "automaticEviction": false
+  },
+  "sourceOwnership": "Existing independent controller and original owned native resource path only; no legacy fallback",
+  "measuredEvidence": [
+    "retained original M7 resource/timing trials",
+    "new ephemeral PSS10 trials plus independent public parameter inspection",
+    "three managed copied-source factory argument cases; zero native processes/tokens/Jobs",
+    "affected M7 offline recovery/partial/adverse and capacity regressions"
+  ],
+  "productionAggregateMemoryStorageNativeProviderCosts": "PENDING_PS_NOT_CERTIFIED",
+  "remainingDecisions": [
+    "actual runtime/principals/native process-Job-endpoint ownership",
+    "concurrency/retained graph/native provider/headroom/storage/quota/archival",
+    "independent recovery-provider effective rights/freshness/atomic selector/restart",
+    "safe termination vs evidence capture/cancellation and pending ownership",
+    "actual named signing key custody/export/access/rotation/revocation/decommissioning",
+    "representative bootstrap/signing/IO/recovery/cleanup sufficiency with unchanged budgets",
+    "explicit native validation authorization after WA/IA/PS prerequisites"
+  ],
+  "noBudgetChange": true,
+  "nativeExecution": "HOLD",
+  "proposedRecoveryRecordBounds": {
+    "classification": "CANDIDATE_PENDING_FOCUSED_CONTRACT_APPROVAL_AND_PS",
+    "verificationFinalBytes": 1048576,
+    "verifiedFailBytes": 1048576,
+    "requiredMarkerBytes": 4096,
+    "postFinalHoldBytes": 4096,
+    "maximumPerClaimFileContentBytes": 4288512,
+    "additionalCosts": "NTFS, directory, parser, base64, immutable copies, native provider, concurrent retention and cache overhead are additional",
+    "existingSharedLogicalCapacityBytes": 16777216,
+    "capacityIncreaseApproved": false,
+    "oversizeDisposition": "HOLD without truncation, eviction or loss of original adverse observations; specific PS decision required"
+  }
+}

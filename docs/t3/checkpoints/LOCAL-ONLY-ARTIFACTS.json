@@ -1,0 +1,65 @@
+{
+  "archives": [
+    {
+      "milestone": "R9",
+      "archiveName": "FIX_005D-R9-offline-freeze.zip",
+      "sha256": "8054946c37d6ecdd8209aed22e01f913d96f6278f7c1ceb6bda6c9d954497902",
+      "publishedArchive": false,
+      "retention": "LOCAL_ONLY_PRIVATE_EVIDENCE_ARCHIVE"
+    },
+    {
+      "milestone": "R10",
+      "archiveName": "FIX_005D-R10-review.zip",
+      "sha256": "76d5e9fba6a0639799b150048fa0e94f1f14ff1b9e7fcb3261ab5964e879a899",
+      "publishedArchive": false,
+      "retention": "LOCAL_ONLY_PRIVATE_EVIDENCE_ARCHIVE"
+    },
+    {
+      "milestone": "R11",
+      "archiveName": "FIX_005D-R11-requirements-review.zip",
+      "sha256": "d03d3854649c960f94ec131fe17fe633ce77741340c370fa0688df5f8a3d359f",
+      "publishedArchive": false,
+      "retention": "LOCAL_ONLY_PRIVATE_EVIDENCE_ARCHIVE"
+    },
+    {
+      "milestone": "R12",
+      "archiveName": "FIX_005D-R12-owner-review.zip",
+      "sha256": "264fa4930747695f907d991206d794ea400b9531046f5165448c583b2a79f772",
+      "publishedArchive": false,
+      "retention": "LOCAL_ONLY_PRIVATE_EVIDENCE_ARCHIVE"
+    },
+    {
+      "milestone": "R13",
+      "archiveName": "Ether-Memories-R13-adoption.zip",
+      "sha256": "e81ae250546e157feff94eea50f031e2e02bbb7805a7ea8fdf6191cc95a4be6d",
+      "publishedArchive": false,
+      "retention": "LOCAL_ONLY_PRIVATE_EVIDENCE_ARCHIVE"
+    },
+    {
+      "milestone": "R14",
+      "archiveName": "FIX_005D-R14-deployment-readiness.zip",
+      "sha256": "59bbd251575b019af01c17b0308dcd954510799ceda53083cff9464b9c6b8098",
+      "publishedArchive": false,
+      "retention": "LOCAL_ONLY_PRIVATE_EVIDENCE_ARCHIVE"
+    },
+    {
+      "milestone": "R15",
+      "archiveName": "FIX_005D-R15-deployment-candidate-proposals.zip",
+      "sha256": "69dfce301425738993e892fa4e293ce794d5ed75be36c6348dcf1062b6b46d2c",
+      "publishedArchive": false,
+      "retention": "LOCAL_ONLY_PRIVATE_EVIDENCE_ARCHIVE"
+    },
+    {
+      "milestone": "R16A",
+      "archiveName": "FIX_005D-R16A-worker-core-offline.zip",
+      "sha256": "db0f55c9a9ed669e63f18c34335bcc08e73a53510f65b63f553a5b4436192352",
+      "publishedArchive": false,
+      "retention": "LOCAL_ONLY_PRIVATE_EVIDENCE_ARCHIVE"
+    }
+  ],
+  "historicalRuntimePins": 26,
+  "historicalRuntimePinManifest": "f5d-r9/historical-runtime-manifest.json",
+  "rawTimingFailureAndAuthorityFixtures": "LOCAL_ONLY; sanitized summaries/provenance identities published",
+  "standaloneBuildOutputs": "LOCAL_ONLY; no executable/DLL/archive uploaded",
+  "credentialsOrActualDeploymentConfigurationPublished": false
+}

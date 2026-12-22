@@ -1,0 +1,25 @@
+{
+  "decision": "APPROVED_EXACT_TWO_FILE_CONTRACT_FOR_BOUNDED_OFFLINE_IMPLEMENTATION_ONLY",
+  "ownerSource": "R16B Focused Protocol Approval and Bounded Offline Implementation; current owner instruction",
+  "baselineCommit": "8143b121ac9a68e770313d62d022493e56322952",
+  "reviewCommit": "779138d4fb2a61103a78bd0592c2e71301410388",
+  "branch": "dev/v0.8.0-t3-r16b-protocol-review",
+  "approvedJsonSha256": "79965CAA93777A8A0D4487B28F40F380DE75B90EF35B3B5DCB487B940EB4B2E6",
+  "approvedPublishedCompanionSha256": "2BF3316A7E128D5D606529105ADF16BBDA643A0D00A041F6F04EC3275026C414",
+  "frozenOriginalCompanionSha256": "2E30C3CFEE8525A190CBD1627122A1E8A793AF949598294EF6D86E6AF9B9D329",
+  "scope": [
+    "Immutable untrusted wire data",
+    "v2 serialization/parsing/validation/result decoding",
+    "Bounded framing and explicit EOF",
+    "Offline association and compatibility regressions"
+  ],
+  "notApproved": [
+    "Trusted production issuer or request factory",
+    "Production dispatch/worker/process integration",
+    "Actor/token/Job/fixture acquisition",
+    "FIX006 evidence integration",
+    "Native validation",
+    "Production provisioning",
+    "Acceptance or release"
+  ]
+}

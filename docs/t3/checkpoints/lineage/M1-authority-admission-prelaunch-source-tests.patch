@@ -1,0 +1,430 @@
+diff --git a/scripts/t3-phase-a/PhaseA.M1.CrossProcess.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M1.CrossProcess.Tests.ps1
+new file mode 100644
+index 0000000..0d5ea63
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M1.CrossProcess.Tests.ps1
+@@ -0,0 +1,46 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++$evidence=[IO.Path]::GetFullPath($EvidenceDirectory)
++New-Item -ItemType Directory -Path $evidence -ErrorAction Stop | Out-Null
++& (Join-Path $PSScriptRoot 'PhaseA.M1.Tests.ps1') -LoadOnly
++$fixtureId=[EtherMemories.PhaseA.M1.M1Tests]::NewProcessFixture()
++$experiment='b'*32;$attempt='c'*32
++$runner=Join-Path $PSScriptRoot 'PhaseA.M1.Tests.ps1'
++$gate=Join-Path $evidence 'race-start.barrier'
++$children=@()
++for($i=0;$i -lt 8;$i++){
++ $stdout=Join-Path $evidence "race-$i.stdout.txt";$stderr=Join-Path $evidence "race-$i.stderr.txt";$ready=Join-Path $evidence "race-$i.ready"
++ $arguments=@('-NoProfile','-File',('"'+$runner+'"'),'-Child','-FixtureId',$fixtureId,'-Experiment',$experiment,'-Attempt',$attempt,'-GatePath',('"'+$gate+'"'),'-ReadyPath',('"'+$ready+'"'))
++ $process=Start-Process -FilePath powershell.exe -ArgumentList $arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
++ $null=$process.Handle
++ $children+=@{process=$process;stdout=$stdout;stderr=$stderr;ready=$ready}
++}
++$watch=[Diagnostics.Stopwatch]::StartNew()
++while(@($children | Where-Object {!(Test-Path -LiteralPath $_.ready)}).Count -gt 0){if($watch.ElapsedMilliseconds -gt 60000){throw 'CROSS_PROCESS_COMPILATION_BARRIER_TIMEOUT'};Start-Sleep -Milliseconds 50}
++[IO.File]::WriteAllText($gate,'START')
++$statuses=@()
++foreach($child in $children){if(!$child.process.WaitForExit(30000)){throw 'CROSS_PROCESS_CHILD_TIMEOUT'};$child.process.WaitForExit();if($null -eq $child.process.ExitCode -or $child.process.ExitCode -ne 0){throw "CROSS_PROCESS_CHILD_FAILED: exit=$($child.process.ExitCode) $($child.stderr)"};$output=Get-Content -LiteralPath $child.stdout -Raw;$status=[regex]::Match($output,'M1_CHILD_STATUS=([^\r\n]+)').Groups[1].Value;$statuses+=$status;$child.process.Dispose()}
++if(@($statuses | Where-Object {$_ -eq 'CONSUMED_OFFLINE_PRELAUNCH_ONLY'}).Count -ne 1){throw 'RACE_DID_NOT_CONSUME_EXACTLY_ONCE'}
++if(@($statuses | Where-Object {$_ -eq 'ATTEMPT_CONSUMED'}).Count -ne 7){throw ('RACE_LOSER_STATUS_UNEXPECTED: '+($statuses -join ','))}
++$root=Join-Path ([IO.Path]::Combine([IO.Path]::GetTempPath(),'EtherM1-Offline',$fixtureId)) 'Admission'
++$claim=Join-Path $root 'claim-314d9c53a6a2e913839ad854377630890941138b6805e7fd1ec452fb58e4d500.v1'
++if(@(Get-ChildItem -LiteralPath $root -Filter 'claim-*.v1').Count -ne 1 -or !(Test-Path -LiteralPath $claim)){throw 'RACE_NAMESPACE_OR_COUNT_CHANGED'}
++$original=[IO.File]::ReadAllBytes($claim)
++$metadata=Join-Path $root 'installation.id'
++function Invoke-RestartProbe([string]$name,[string]$expected){
++ $stdout=Join-Path $evidence ($name+'.stdout.txt');$stderr=Join-Path $evidence ($name+'.stderr.txt')
++ $process=Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile','-File',('"'+$runner+'"'),'-Child','-FixtureId',$fixtureId,'-Experiment',$experiment,'-Attempt',$attempt) -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
++ $null=$process.Handle
++ if(!$process.WaitForExit(30000)){throw 'RESTART_CHILD_TIMEOUT'};$process.WaitForExit();if($null -eq $process.ExitCode -or $process.ExitCode -ne 0){throw "RESTART_CHILD_FAILED: exit=$($process.ExitCode) $stderr"};$process.Dispose()
++ if((Get-Content -LiteralPath $stdout -Raw) -notmatch ('M1_CHILD_STATUS='+[regex]::Escape($expected))){throw "RESTART_STATUS_UNEXPECTED: $name"}
++}
++Invoke-RestartProbe 'restart-replay' 'ATTEMPT_CONSUMED'
++[IO.File]::WriteAllBytes($metadata,[Text.Encoding]::ASCII.GetBytes(('e'*32)+"`n"))
++Invoke-RestartProbe 'substituted-B' 'INSTALLATION_IDENTITY_MISMATCH'
++if(@(Get-ChildItem -LiteralPath $root -Filter 'claim-*.v1').Count -ne 1){throw 'SUBSTITUTION_CREATED_CLAIM'}
++[IO.File]::WriteAllBytes($metadata,[Text.Encoding]::ASCII.GetBytes(('a'*32)+"`n"))
++Invoke-RestartProbe 'restored-A' 'ATTEMPT_CONSUMED'
++if([Convert]::ToBase64String($original) -ne [Convert]::ToBase64String([IO.File]::ReadAllBytes($claim))){throw 'CONSUMED_BYTES_CHANGED'}
++$result=@{classification='OFFLINE_REAL_NTFS_CROSS_PROCESS_ONLY';fixtureId=$fixtureId;children=8;successfulConsumptions=1;raceStatuses=$statuses;restartReplay='ATTEMPT_CONSUMED';substitution='INSTALLATION_IDENTITY_MISMATCH_BEFORE_ANOTHER_CLAIM';restoration='ATTEMPT_CONSUMED';claimBytesUnchanged=$true;claims=1;workerOperationLaunches=0;productionAuthorization=$false}
++$result | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $evidence 'CROSS-PROCESS-RESULTS.json') -Encoding UTF8
++'PASS 8-process create-once race; restart/replay; A/B/A; exact unchanged consumed bytes; zero operation launches'
+diff --git a/scripts/t3-phase-a/PhaseA.M1.Filesystem.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M1.Filesystem.Tests.ps1
+new file mode 100644
+index 0000000..aece425
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M1.Filesystem.Tests.ps1
+@@ -0,0 +1,27 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++& (Join-Path $PSScriptRoot 'PhaseA.M1.Tests.ps1') -LoadOnly
++$results=@()
++foreach($fault in @('authority-hardlink','store-junction','authority-ancestor-junction','store-replaced')){
++ $id=[EtherMemories.PhaseA.M1.M1Tests]::NewProcessFixture()
++ $root=[IO.Path]::GetFullPath([IO.Path]::Combine([IO.Path]::GetTempPath(),'EtherM1-Offline',$id))
++ $store=Join-Path $root 'Admission';$authority=Join-Path $root 'Authority'
++ if($fault -eq 'authority-hardlink'){
++  New-Item -ItemType HardLink -Path (Join-Path $authority 'authority-alias.json') -Target (Join-Path $authority 'installation-authority.json') | Out-Null
++ }else{
++  $source=if($fault -eq 'authority-ancestor-junction'){$authority}else{$store}
++  $destination=$source+'.original'
++  # Validate both resolved absolute move targets stay in this fresh fixture.
++  foreach($candidate in @($source,$destination)){if(![IO.Path]::GetFullPath($candidate).StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'TEST_MOVE_OUTSIDE_FIXTURE'}}
++  Move-Item -LiteralPath $source -Destination $destination
++  if($fault -eq 'store-replaced'){New-Item -ItemType Directory -Path $source | Out-Null;[IO.File]::WriteAllBytes((Join-Path $source 'installation.id'),[Text.Encoding]::ASCII.GetBytes(('a'*32)+"`n"))}else{New-Item -ItemType Junction -Path $source -Target $destination | Out-Null}
++ }
++ $status=[EtherMemories.PhaseA.M1.M1Tests]::ProbeFixture($id)
++ $expected=if($fault -eq 'store-replaced'){'AUTHORITY_INVALID'}else{'AUTHORITY_OBJECT_INVALID'}
++ if($status -ne $expected){throw "FILESYSTEM_INVALID_OBJECT_ACCEPTED: $fault $status"}
++ if([IO.Directory]::GetFiles($store,'claim-*.v1').Count -ne 0){throw 'FILESYSTEM_REJECTION_CREATED_CLAIM'}
++ $results+=@{fault=$fault;fixtureId=$id;status=$status;claims=0;permissionsChanged=$false}
++}
++New-Item -ItemType Directory -Path $EvidenceDirectory | Out-Null
++$results | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'FILESYSTEM-RESULTS.json') -Encoding UTF8
++'PASS actual authority hardlink, store junction, authority ancestor junction and replaced root rejected; zero claims; no ACL changes'
+diff --git a/scripts/t3-phase-a/PhaseA.M1.Tests.cs b/scripts/t3-phase-a/PhaseA.M1.Tests.cs
+new file mode 100644
+index 0000000..98ff65e
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M1.Tests.cs
+@@ -0,0 +1,104 @@
++using System;
++using System.IO;
++using System.Text;
++using System.Linq;
++using System.Reflection;
++using System.Security.Principal;
++using EtherMemories.PhaseA.R16B;
++using EtherMemories.PhaseA.R16C3A;
++namespace EtherMemories.PhaseA.M1 {
++ public static class M1Tests {
++  static int passed,failed,assertions;static readonly System.Collections.Generic.List<string> fixtures=new System.Collections.Generic.List<string>();
++  static string Id(char c){return new string(c,32);}
++  static void Need(bool value,string reason){assertions++;if(!value)throw new Exception(reason);}
++  static void Test(string name,Action body){try{body();passed++;Console.WriteLine("PASS "+name);}catch(Exception e){failed++;Console.WriteLine("FAIL "+name+": "+e);}}
++  static void Reject(Action body){bool rejected=false;try{body();}catch{rejected=true;}Need(rejected,"expected rejection");}
++  static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
++  static string Record(M1OfflineScope s,string installation){var stamp=M1Native.Inspect(s.StorePath,true);return "{\"schema\":\"phasea.installation-authority.v1\",\"deploymentScope\":\"SINGLE_HOST_LOCAL_WINDOWS\",\"hostBindingId\":\""+Id('d')+"\",\"expectedInstallationId\":\""+installation+"\",\"storeBinding\":{\"canonicalRoot\":\""+s.StorePath.Replace("\\","\\\\")+"\",\"volumeSerial\":\""+stamp.Volume+"\",\"fileIndex\":\""+stamp.Index+"\"},\"provisionerSid\":\"S-1-5-18\"}";}
++  static M1OfflineScope Fixture(string installation=null){installation=installation??Id('a');var s=M1OfflineScope.Create();fixtures.Add(s.Id);byte[] authority=Utf8.GetBytes(Record(s,installation));File.WriteAllBytes(s.ProfilePath,authority);File.WriteAllBytes(s.AuthorityPath,authority);File.WriteAllBytes(s.MetadataPath,Encoding.ASCII.GetBytes(installation+"\n"));return s;}
++  public static string NewProcessFixture(){return Fixture().Id;}
++  public static string ProbeFixture(string id){PhaseAIndependentControl c;var p=Prepare(M1OfflineScope.Reopen(id),Request(),out c);string result=p.Status;Close(c,p);return result;}
++  static M1Request Request(string e=null,string t=null,int budget=10000){return new M1Request(e??Id('b'),t??Id('c'),Scenario.READ_PROTECTED_AUTHORIZED,budget);}
++  static M1Preparation Prepare(M1OfflineScope scope,M1Request q,out PhaseAIndependentControl control){control=new PhaseAIndependentControl(30000);var prep=new M1Preparation(scope,q);string decision=control.PrepareM1Offline(q,prep);Need(decision=="WORKER_COMPLETE_CLEANUP_UNVERIFIED","controller preparation did not complete: "+decision);return prep;}
++  static void Close(PhaseAIndependentControl c,M1Preparation p){Need(c.ReconcileM1(p,5000),"actual preparation ownership unreconciled");}
++  static int Claims(M1OfflineScope s){return Directory.GetFiles(s.StorePath,"claim-*.v1").Length;}
++  public static void Child(string fixtureId,string experiment,string attempt){PhaseAIndependentControl c;var s=M1OfflineScope.Reopen(fixtureId);var p=Prepare(s,Request(experiment,attempt),out c);Console.WriteLine("M1_CHILD_STATUS="+p.Status);Close(c,p);}
++  public static void Run(){
++   Test("positive actual independent authority consumption and original binding",()=>{
++    var s=Fixture();var q=Request();PhaseAIndependentControl c;var p=Prepare(s,q,out c);
++    Need(p.Status=="CONSUMED_OFFLINE_PRELAUNCH_ONLY"&&p.Binding!=null,"first unused attempt denied: "+p.Status);
++    var b=p.Binding;Need(b.Installation==Id('a')&&!b.CanDispatch&&!b.CanCreateChild&&!b.ProductionAuthorityVerified,"offline binding promoted");
++    Need(c.ValidateM1Binding(b,q,p,b.RunId)=="M1_BINDING_CURRENT","original binding not current");
++    Need(c.RequireM1Setup(b,q,p,b.RunId)=="AUTHENTIC_DEPENDENCY_UNAVAILABLE","missing genuine producers allowed setup");
++    Need(Claims(s)==1,"claim count");var body=OfflineClaimBodyCodec.Parse(File.ReadAllBytes(b.ClaimPath));Need(body.Installation==Id('a')&&body.Experiment==q.Experiment&&body.Attempt==q.Attempt&&body.Run==b.RunId,"exact body association");
++    Need(Path.GetFileName(b.ClaimPath)=="claim-314d9c53a6a2e913839ad854377630890941138b6805e7fd1ec452fb58e4d500.v1","historical I/E/T namespace/key changed");
++    Need(c.ReservationTimestamp>0&&c.DeadlineTimestamp>c.ReservationTimestamp,"existing clock not used");Close(c,p);Need(c.ValidateM1Binding(b,q,p,b.RunId)!="M1_BINDING_CURRENT","released lease usable");Need(Claims(s)==1,"cleanup erased claim");
++   });
++   Test("A B A rejects before another claim and original bytes survive restart",()=>{
++    var s=Fixture();var q=Request();PhaseAIndependentControl a;var first=Prepare(s,q,out a);Need(first.Binding!=null,"first consumption missing");var path=first.Binding.ClaimPath;var original=File.ReadAllBytes(path);Close(a,first);
++    File.WriteAllBytes(s.MetadataPath,Encoding.ASCII.GetBytes(Id('e')+"\n"));PhaseAIndependentControl b;var changed=Prepare(M1OfflineScope.Reopen(s.Id),Request(),out b);Need(changed.Status=="INSTALLATION_IDENTITY_MISMATCH"&&changed.Binding==null&&Claims(s)==1,"well formed substitution did not deny before claim");Close(b,changed);
++    File.WriteAllBytes(s.MetadataPath,Encoding.ASCII.GetBytes(Id('a')+"\n"));PhaseAIndependentControl restored;var last=Prepare(M1OfflineScope.Reopen(s.Id),Request(),out restored);Need(last.Status=="ATTEMPT_CONSUMED"&&last.Binding==null,"new run/controller restored eligibility");Close(restored,last);Need(original.SequenceEqual(File.ReadAllBytes(path)),"consumed bytes changed");
++    var separate=Fixture(Id('f'));PhaseAIndependentControl fresh;var unused=Prepare(separate,Request(),out fresh);Need(unused.Binding!=null&&unused.Binding.Installation==Id('f'),"separately provisioned different installation first unused attempt denied");Close(fresh,unused);
++   });
++   Test("original manager request worker run copied-binding and nonce substitution",()=>{
++    var s=Fixture();var q=Request();PhaseAIndependentControl c;var p=Prepare(s,q,out c);var b=p.Binding;Need(b!=null,"no binding");
++    var other=new PhaseAIndependentControl(30000);Need(other.ValidateM1Binding(b,q,p,b.RunId)=="MANAGER_CONTEXT_INVALID","different manager accepted");Need(c.ValidateM1Binding(b,Request(),p,b.RunId)=="MANAGER_CONTEXT_INVALID","reconstructed request accepted");Need(c.ValidateM1Binding(b,q,new M1Preparation(s,q),b.RunId)=="MANAGER_CONTEXT_INVALID","different worker accepted");Need(c.ValidateM1Binding(b,q,p,Id('f'))=="MANAGER_CONTEXT_INVALID","different run accepted");
++    var copy=(M1PrelaunchBinding)typeof(object).GetMethod("MemberwiseClone",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(b,null);Need(c.ValidateM1Binding(copy,q,p,b.RunId)=="MANAGER_CONTEXT_INVALID","copied binding accepted");byte[] nonce=b.Nonce;nonce[0]^=255;Need(!nonce.SequenceEqual(b.Nonce),"nonce aliases input");Reject(()=>p.Execute());Close(c,p);
++   });
++   Test("authority is loaded before mutable metadata and no auto provision occurs",()=>{
++    var s=Fixture();File.Delete(s.AuthorityPath);File.WriteAllText(s.MetadataPath,"also invalid");PhaseAIndependentControl c;var p=Prepare(s,Request(),out c);Need(p.Status=="AUTHORITY_NOT_PROVISIONED"&&p.Binding==null&&Claims(s)==0,"missing authority fallback or wrong sequence");Close(c,p);Need(!File.Exists(s.AuthorityPath),"authority recreated");Need(M1AuthorityLoader.ProductionStatus=="AUTHORITY_NOT_PROVISIONED","production activated");Reject(()=>M1OfflineScope.Reopen("C:\\ProgramData\\EtherMemories"));
++   });
++   Test("wrong manager reconciliation cannot close original owned authority",()=>{
++    var s=Fixture();var q=Request();PhaseAIndependentControl owner;var p=Prepare(s,q,out owner);Need(p.Binding!=null,"no original binding");var stranger=new PhaseAIndependentControl(30000);
++    Need(!stranger.ReconcileM1(p,1),"wrong manager reconciled another preparation");Need(stranger.PrepareM1Offline(q,p)=="OWNERSHIP_UNCONFIRMED","already-bound worker accepted");Need(!stranger.ReconcileM1(p,1),"failed rebinding acquired cleanup ownership");Need(owner.ValidateM1Binding(p.Binding,q,p,p.Binding.RunId)=="M1_BINDING_CURRENT","wrong cleanup invalidated original lease");Close(owner,p);
++   });
++   Test("in-flight authority ownership survives timeout until actual preparation exit",()=>{
++    var s=Fixture();var q=Request(budget:1000);var owner=new PhaseAIndependentControl(30000);var p=new M1Preparation(s,q);
++    object publicationGate=typeof(M1Preparation).GetField("leaseGate",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(p);
++    var registry=typeof(M1AuthorityLease).GetField("issued",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);var count=registry.GetType().GetProperty("Count");int before=(int)count.GetValue(registry,null);
++    string decision=null;var done=new System.Threading.ManualResetEvent(false);var thread=new System.Threading.Thread(()=>{decision=owner.PrepareM1Offline(q,p);done.Set();});thread.IsBackground=true;
++    System.Threading.Monitor.Enter(publicationGate);
++    try{thread.Start();var watch=System.Diagnostics.Stopwatch.StartNew();while((int)count.GetValue(registry,null)<=before&&watch.ElapsedMilliseconds<800)System.Threading.Thread.Sleep(1);Need((int)count.GetValue(registry,null)>before,"preparation did not acquire actual files before stall");Need(done.WaitOne(2000)&&decision=="TIMEOUT_UNRESOLVED","original independent deadline escaped");Need(p.Binding==null&&!owner.ReconcileM1(p,1),"active ownership released on timeout");Reject(()=>File.WriteAllText(s.AuthorityPath,"replacement"));}
++    finally{System.Threading.Monitor.Exit(publicationGate);}
++    Need(thread.Join(5000),"controller caller retained");Close(owner,p);Need(p.Binding==null&&Claims(s)==0,"late success or claim after expired original deadline");
++   });
++   Test("authority metadata and actual root inconsistencies deny without consuming",()=>{
++    foreach(string fault in new[]{"authority","profile","root","metadata","zero","authority-large","different-authority"}){
++     var s=Fixture();switch(fault){case "authority":File.WriteAllText(s.AuthorityPath,"{}");break;case "profile":File.WriteAllText(s.ProfilePath,"{}");break;case "root":File.WriteAllText(s.AuthorityPath,Record(s,Id('a')).Replace(M1Native.Inspect(s.StorePath,true).Index,"ffffffffffffffff"));break;case "metadata":File.WriteAllText(s.MetadataPath,Id('a'));break;case "zero":File.WriteAllText(s.MetadataPath,Id('0')+"\n");break;case "different-authority":File.WriteAllText(s.AuthorityPath,Record(s,Id('e')));break;default:File.WriteAllBytes(s.AuthorityPath,new byte[32769]);break;}
++     PhaseAIndependentControl c;var p=Prepare(s,Request(),out c);Need(p.Binding==null&&Claims(s)==0,"invalid "+fault+" accepted");Close(c,p);
++    }
++   });
++   Test("retained file and ancestor handles prevent write and replacement",()=>{
++    var s=Fixture();var q=Request();PhaseAIndependentControl c;var p=Prepare(s,q,out c);Need(p.Binding!=null,"no held lease");
++    Reject(()=>File.WriteAllText(s.AuthorityPath,"replacement"));Reject(()=>File.WriteAllText(s.MetadataPath,Id('e')+"\n"));Reject(()=>Directory.Move(s.StorePath,s.StorePath+"-replaced"));Reject(()=>File.Move(s.AuthorityPath,s.AuthorityPath+".replaced"));Need(c.ValidateM1Binding(p.Binding,q,p,p.Binding.RunId)=="M1_BINDING_CURRENT","blocked replacement damaged valid lease");Close(c,p);
++   });
++   Test("legacy unknown partial and new existing claims remain consumed unchanged",()=>{
++    foreach(byte[] original in new[]{new byte[0],Encoding.ASCII.GetBytes("partial"),new byte[1025],Encoding.ASCII.GetBytes("phasea-synthetic-claim-v1|"+Id('a')+"|"+Id('b')+"|"+Id('c')+"|"+Id('d')+"|S-1-5-18|SYNTHETIC_OFFLINE|CONTROLLED_WAIT|CLAIMED_UNRESOLVED\n"),OfflineClaimBodyCodec.Serialize(Id('a'),Id('b'),Id('c'),Id('d'),"S-1-5-18",Scenario.READ_PROTECTED_AUTHORIZED)}){
++     var s=Fixture();var path=Path.Combine(s.StorePath,M1ClaimIdentity.Name(Id('a'),Id('b'),Id('c')));File.WriteAllBytes(path,original);PhaseAIndependentControl c;var p=Prepare(s,Request(),out c);Need(p.Status=="ATTEMPT_CONSUMED"&&p.Binding==null,"existing body restored eligibility");Close(c,p);Need(original.SequenceEqual(File.ReadAllBytes(path)),"existing body rewritten");
++    }
++   });
++   Test("partial IO failure retains actual bytes and future consumption is denied",()=>{
++    foreach(string stage in new[]{"write","flush","readback","mismatch"}){
++     var s=Fixture();string path=Path.Combine(s.StorePath,M1ClaimIdentity.Name(Id('a'),Id('b'),Id('c')));byte[] body=OfflineClaimBodyCodec.Serialize(Id('a'),Id('b'),Id('c'),Id('d'),"S-1-5-18",Scenario.READ_PROTECTED_AUTHORIZED);
++     using(var actual=new FileStream(path,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None))using(var fault=new FaultStream(actual,stage))Reject(()=>M1ClaimIo.Complete(fault,body,()=>actual.Flush(true)));
++     byte[] failedBytes=File.ReadAllBytes(path);Need(failedBytes.Length==(stage=="write"?7:body.Length),"partial observations not preserved");PhaseAIndependentControl c;var p=Prepare(s,Request(),out c);Need(p.Status=="ATTEMPT_CONSUMED"&&p.Binding==null,"failure refund");Close(c,p);Need(failedBytes.SequenceEqual(File.ReadAllBytes(path)),"failure record changed");
++    }
++   });
++   Test("locked uncertain claims and expired aggregate deny eligibility",()=>{
++    var s=Fixture();string path=Path.Combine(s.StorePath,M1ClaimIdentity.Name(Id('a'),Id('b'),Id('c')));using(var hold=new FileStream(path,FileMode.CreateNew,FileAccess.ReadWrite,FileShare.None)){PhaseAIndependentControl c;var p=Prepare(s,Request(),out c);Need(p.Binding==null,"locked claim accepted");Close(c,p);}Need(File.Exists(path),"uncertain claim erased");
++    var q=Request();var expired=new PhaseAIndependentControl(1);System.Threading.Thread.Sleep(20);var prep=new M1Preparation(Fixture(),q);Need(expired.PrepareM1Offline(q,prep)=="AGGREGATE_EXPIRED"&&prep.Binding==null,"aggregate deadline restarted");Need(!expired.WorkerStarted,"expired preparation entered");
++   });
++   Test("prepare-only boundary exposes no final context operation or child authority",()=>{
++    var s=Fixture();var q=Request();PhaseAIndependentControl c;var p=Prepare(s,q,out c);Need(c.RequireM1Setup(p.Binding,q,p,p.Binding.RunId)=="AUTHENTIC_DEPENDENCY_UNAVAILABLE","setup allowed without producers");Need(!p.Binding.CanCreateChild&&!p.Binding.CanDispatch,"native or operation eligibility");Close(c,p);
++   });
++   Test("ordinary input cannot select authority installation or fabricate scope",()=>{
++    foreach(int budget in new[]{0,60001})Reject(()=>Request(budget:budget));Reject(()=>Request(Id('0')));Reject(()=>Request(Id('A')));Reject(()=>new M1Request(Id('b'),Id('c'),(Scenario)0,1000));Reject(()=>M1OfflineScope.Reopen(Id('0')));
++    var scope=Fixture();var copy=(M1OfflineScope)typeof(object).GetMethod("MemberwiseClone",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(scope,null);Reject(()=>new M1Preparation(copy,Request()));
++   });
++   Console.WriteLine("M1_FIXTURE_IDS="+String.Join(",",fixtures));Console.WriteLine("M1_GROUPS_PASSED="+passed+" FAILED="+failed+" ASSERTIONS="+assertions);if(failed!=0)throw new Exception("M1_TEST_FAILURE");
++  }
++  sealed class FaultStream:Stream {
++   readonly Stream inner;readonly string stage;internal FaultStream(Stream stream,string fault){inner=stream;stage=fault;}public override bool CanRead{get{return true;}}public override bool CanWrite{get{return true;}}public override bool CanSeek{get{return true;}}public override long Length{get{return inner.Length;}}public override long Position{get{return inner.Position;}set{inner.Position=value;}}public override void Flush(){if(stage=="flush")throw new IOException("injected flush");inner.Flush();}public override int Read(byte[] b,int at,int n){if(stage=="readback")throw new IOException("injected readback");int got=inner.Read(b,at,n);if(stage=="mismatch"&&got>0)b[at]^=1;return got;}public override void Write(byte[] b,int at,int n){if(stage=="write"){inner.Write(b,at,7);inner.Flush();throw new IOException("injected partial write");}inner.Write(b,at,n);}public override long Seek(long n,SeekOrigin origin){return inner.Seek(n,origin);}public override void SetLength(long n){throw new NotSupportedException();}
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M1.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M1.Tests.ps1
+new file mode 100644
+index 0000000..d319158
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M1.Tests.ps1
+@@ -0,0 +1,12 @@
++param([string]$FixtureId,[string]$Experiment,[string]$Attempt,[switch]$Child,[string]$GatePath,[string]$ReadyPath,[switch]$LoadOnly)
++$ErrorActionPreference='Stop'
++$required=@('PhaseA.M1Authority.cs','PhaseA.M1Prelaunch.cs')
++$missing=$required | Where-Object {!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $_))}
++if($missing){foreach($n in $missing){"FAIL M1_COMPONENT_NOT_IMPLEMENTED: $n"};exit 1}
++$files=@('PhaseA.IndependentControl.cs','PhaseA.SyntheticOwnership.cs','PhaseA.TransportProtocol.cs','PhaseA.OperationProtocolV2.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.ClaimBodyFormat.cs','PhaseA.M1Authority.cs','PhaseA.M1Prelaunch.cs','PhaseA.M1.Tests.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++Add-Type -Path $files
++if($LoadOnly){return}
++if($Child){
++ if($GatePath){[IO.File]::WriteAllText($ReadyPath,'READY');$watch=[Diagnostics.Stopwatch]::StartNew();while(!(Test-Path -LiteralPath $GatePath)){if($watch.ElapsedMilliseconds -gt 60000){throw 'TEST_BARRIER_TIMEOUT'};Start-Sleep -Milliseconds 20}}
++ [EtherMemories.PhaseA.M1.M1Tests]::Child($FixtureId,$Experiment,$Attempt)
++}else{[EtherMemories.PhaseA.M1.M1Tests]::Run()}
+diff --git a/scripts/t3-phase-a/PhaseA.M1Authority.cs b/scripts/t3-phase-a/PhaseA.M1Authority.cs
+new file mode 100644
+index 0000000..6094781
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M1Authority.cs
+@@ -0,0 +1,106 @@
++using System;
++using System.IO;
++using System.Text;
++using System.Collections.Generic;
++using System.Runtime.InteropServices;
++using System.Security.Cryptography;
++using Microsoft.Win32.SafeHandles;
++using EtherMemories.PhaseA.R16C2;
++
++// Actual IO in fixed disposable offline installations only. No production
++// bootstrap/profile, protection certification, final context or dispatch route.
++namespace EtherMemories.PhaseA.M1 {
++ internal sealed class M1Failure:Exception {internal M1Failure(string reason):base(reason){} }
++ internal sealed class M1Stamp {
++  internal readonly string Volume,Index,Security;internal readonly uint Attributes,Links;
++  internal M1Stamp(uint volume,uint high,uint low,uint attributes,uint links,string security){Volume=volume.ToString("x8");Index=((ulong)high<<32|low).ToString("x16");Attributes=attributes;Links=links;Security=security;}
++  internal bool Same(M1Stamp other){return other!=null&&Volume==other.Volume&&Index==other.Index&&Attributes==other.Attributes&&Links==other.Links&&Security==other.Security;}
++ }
++ internal sealed class M1Opened:IDisposable {
++  internal readonly SafeFileHandle Handle;internal readonly string Path;internal readonly bool Directory;internal readonly M1Stamp Original;
++  internal M1Opened(SafeFileHandle h,string path,bool directory){Handle=h;Path=path;Directory=directory;try{Original=M1Native.Stamp(h,directory);M1Native.RequirePath(h,path);}catch{h.Dispose();throw;}}
++  internal void Revalidate(){if(Handle.IsClosed||Handle.IsInvalid||!Original.Same(M1Native.Stamp(Handle,Directory)))throw new M1Failure("AUTHORITY_CHANGED");M1Native.RequirePath(Handle,Path);}
++  public void Dispose(){Handle.Dispose();}
++ }
++ internal static class M1Native {
++  [StructLayout(LayoutKind.Sequential)]struct Info{internal uint Attributes,CreationLow,CreationHigh,AccessLow,AccessHigh,WriteLow,WriteHigh,Volume,SizeHigh,SizeLow,Links,IndexHigh,IndexLow;}
++  [StructLayout(LayoutKind.Sequential)]struct UnicodeString{internal ushort Length,MaximumLength;internal IntPtr Buffer;}
++  [StructLayout(LayoutKind.Sequential)]struct ObjectAttributes{internal uint Length;internal IntPtr Root,Name;internal uint Attributes;internal IntPtr Security,Quality;}
++  [StructLayout(LayoutKind.Sequential)]struct IoStatus{internal IntPtr Status,Information;}
++  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]static extern SafeFileHandle CreateFileW(string path,uint access,uint share,IntPtr security,uint disposition,uint flags,IntPtr template);
++  [DllImport("kernel32.dll",SetLastError=true)]static extern bool GetFileInformationByHandle(SafeFileHandle handle,out Info info);
++  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]static extern uint GetFinalPathNameByHandleW(SafeFileHandle handle,StringBuilder text,uint count,uint flags);
++  [DllImport("advapi32.dll")]static extern uint GetSecurityInfo(SafeFileHandle handle,int kind,uint sections,out IntPtr owner,out IntPtr group,out IntPtr dacl,out IntPtr sacl,out IntPtr descriptor);
++  [DllImport("advapi32.dll")]static extern uint GetSecurityDescriptorLength(IntPtr descriptor);
++  [DllImport("kernel32.dll")]static extern IntPtr LocalFree(IntPtr memory);
++  [DllImport("ntdll.dll")]static extern int NtCreateFile(out IntPtr handle,uint access,ref ObjectAttributes attributes,out IoStatus status,IntPtr allocation,uint flags,uint share,uint disposition,uint options,IntPtr ea,uint eaLength);
++  [DllImport("ntdll.dll")]static extern uint RtlNtStatusToDosError(int status);
++  internal static M1Stamp Stamp(SafeFileHandle handle,bool directory){
++   Info info;if(!GetFileInformationByHandle(handle,out info)||(info.Attributes&0x400)!=0||(((info.Attributes&0x10)!=0)!=directory)||(!directory&&info.Links!=1))throw new M1Failure("AUTHORITY_OBJECT_INVALID");
++   IntPtr owner,group,dacl,sacl,sd;uint error=GetSecurityInfo(handle,1,7,out owner,out group,out dacl,out sacl,out sd);
++   if(error!=0||sd==IntPtr.Zero){if(sd!=IntPtr.Zero)LocalFree(sd);throw new M1Failure("AUTHORITY_PROTECTION_UNVERIFIED");}
++   try{uint length=GetSecurityDescriptorLength(sd);if(length<20||length>65536)throw new M1Failure("AUTHORITY_PROTECTION_UNVERIFIED");byte[] bytes=new byte[length];Marshal.Copy(sd,bytes,0,(int)length);return new M1Stamp(info.Volume,info.IndexHigh,info.IndexLow,info.Attributes,info.Links,Convert.ToBase64String(bytes));}finally{LocalFree(sd);}
++  }
++  internal static void RequirePath(SafeFileHandle handle,string path){var text=new StringBuilder(4096);uint n=GetFinalPathNameByHandleW(handle,text,4096,0);if(n==0||n>=4096)throw new M1Failure("AUTHORITY_PATH_UNVERIFIED");string actual=text.ToString();if(actual.StartsWith("\\\\?\\",StringComparison.Ordinal))actual=actual.Substring(4);if(!String.Equals(actual,path,StringComparison.OrdinalIgnoreCase))throw new M1Failure("AUTHORITY_PATH_ALIAS");}
++  internal static M1Opened Open(string path,bool directory){
++   var handle=CreateFileW(path,directory?0x00020080U:0x80020080U,directory?3U:1U,IntPtr.Zero,3,0x00200000U|(directory?0x02000000U:0U),IntPtr.Zero);
++   if(handle==null||handle.IsInvalid){int error=Marshal.GetLastWin32Error();if(handle!=null)handle.Dispose();throw new M1Failure(error==2||error==3?"AUTHORITY_NOT_PROVISIONED":"AUTHORITY_OPEN_UNVERIFIED");}
++   return new M1Opened(handle,path,directory);
++  }
++  internal static M1Stamp Inspect(string path,bool directory){using(var file=Open(path,directory))return file.Original;}
++  internal static List<M1Opened> Chain(string path){
++   var result=new List<M1Opened>();try{var names=new Stack<string>();var cursor=new DirectoryInfo(path);while(cursor!=null){if(names.Count>=64)throw new M1Failure("AUTHORITY_CHAIN_BOUND");names.Push(cursor.FullName);cursor=cursor.Parent;}while(names.Count>0)result.Add(Open(names.Pop(),true));return result;}catch{Close(result);throw;}
++  }
++  internal static void Close(List<M1Opened> files){for(int i=files.Count-1;i>=0;i--)files[i].Dispose();files.Clear();}
++  internal static SafeFileHandle CreateRelative(SafeFileHandle root,string name,bool directory){
++   // Exactly one manager-selected child component. No path/ADS traversal.
++   if(String.IsNullOrEmpty(name)||name.IndexOfAny(new[]{'\\','/',':','\0'})>=0||name=="."||name==".."||name.Length>100)throw new M1Failure("CLAIM_NAME_INVALID");
++   IntPtr chars=IntPtr.Zero,unicode=IntPtr.Zero;bool retained=false;
++   try{root.DangerousAddRef(ref retained);chars=Marshal.StringToHGlobalUni(name);var str=new UnicodeString{Length=(ushort)(name.Length*2),MaximumLength=(ushort)(name.Length*2+2),Buffer=chars};unicode=Marshal.AllocHGlobal(Marshal.SizeOf(typeof(UnicodeString)));Marshal.StructureToPtr(str,unicode,false);
++    var attrs=new ObjectAttributes{Length=(uint)Marshal.SizeOf(typeof(ObjectAttributes)),Root=root.DangerousGetHandle(),Name=unicode,Attributes=0x40};IoStatus io;IntPtr raw;int status=NtCreateFile(out raw,directory?0x00120089U:0x0012019fU,ref attrs,out io,IntPtr.Zero,0x80,directory?3U:0U,2,directory?0x00200021U:0x00200060U,IntPtr.Zero,0);
++    var handle=new SafeFileHandle(raw,true);if(status<0||handle.IsInvalid){handle.Dispose();uint error=RtlNtStatusToDosError(status);throw new M1Failure(error==80||error==183?"ATTEMPT_CONSUMED":"CLAIM_CREATE_UNVERIFIED");}return handle;
++   }finally{if(unicode!=IntPtr.Zero)Marshal.FreeHGlobal(unicode);if(chars!=IntPtr.Zero)Marshal.FreeHGlobal(chars);if(retained)root.DangerousRelease();}
++  }
++ }
++ internal sealed class M1OfflineScope {
++  static readonly object gate=new object();static readonly HashSet<M1OfflineScope> issued=new HashSet<M1OfflineScope>();
++  internal readonly string Id,DirectoryPath,StorePath,AuthorityPath,ProfilePath,MetadataPath;
++  static string BasePath{get{return Path.Combine(Path.GetTempPath(),"EtherM1-Offline").TrimEnd('\\');}}
++  private M1OfflineScope(string id){Id=id;DirectoryPath=Path.Combine(BasePath,id);StorePath=Path.Combine(DirectoryPath,"Admission");AuthorityPath=Path.Combine(DirectoryPath,"Authority","installation-authority.json");ProfilePath=Path.Combine(DirectoryPath,"profile.json");MetadataPath=Path.Combine(StorePath,"installation.id");lock(gate)issued.Add(this);}
++  internal bool Registered{get{lock(gate)return issued.Contains(this);}}
++  internal static M1OfflineScope Create(){
++   // Only fresh offline directories. Identity/authority provisioned once by test
++   // manager/test utility, never by loader/startup or ordinary admission.
++   string temp=Path.GetFullPath(Path.GetTempPath()).TrimEnd('\\');var chain=M1Native.Chain(temp);
++   try{Directory.CreateDirectory(BasePath);using(var parent=M1Native.Open(BasePath,true)){string id=Guid.NewGuid().ToString("N");using(var root=M1Native.CreateRelative(parent.Handle,id,true)){using(var admission=M1Native.CreateRelative(root,"Admission",true)){}using(var authority=M1Native.CreateRelative(root,"Authority",true)){}return new M1OfflineScope(id);}}}finally{M1Native.Close(chain);}
++  }
++  internal static M1OfflineScope Reopen(string id){Guid value;if(id==null||id.Length!=32||!Guid.TryParseExact(id,"N",out value)||value==Guid.Empty||value.ToString("N")!=id)throw new M1Failure("OFFLINE_FIXTURE_ID_INVALID");return new M1OfflineScope(id);}
++ }
++ internal sealed class M1AuthorityLease:IDisposable {
++  static readonly object registryGate=new object();static readonly HashSet<M1AuthorityLease> issued=new HashSet<M1AuthorityLease>();readonly object gate=new object();
++  readonly List<M1Opened> held;readonly FileStream profile,authority,metadata;readonly byte[] profileBytes,authorityBytes,metadataBytes;
++  readonly M1Opened root;bool disposed;
++  internal readonly string Installation,HostBindingId,RootPath,AuthoritySha256;
++  internal readonly bool ProductionAuthorityVerified=false,ProtectionVerified=false;
++  private M1AuthorityLease(List<M1Opened> owned,M1Opened store,FileStream profileStream,FileStream authorityStream,FileStream metadataStream,byte[] p,byte[] a,byte[] m,OfflineValidatedAuthorityData data){held=owned;root=store;profile=profileStream;authority=authorityStream;metadata=metadataStream;profileBytes=p;authorityBytes=a;metadataBytes=m;Installation=data.ExpectedInstallationId;HostBindingId=data.HostBindingId;RootPath=data.CanonicalRoot;using(var sha=SHA256.Create())AuthoritySha256=BitConverter.ToString(sha.ComputeHash(a)).Replace("-","").ToLowerInvariant();lock(registryGate)issued.Add(this);}
++  static byte[] Read(FileStream file,int max){file.Position=0;byte[] bytes=new byte[max+1];int count=0,n;while(count<bytes.Length&&(n=file.Read(bytes,count,bytes.Length-count))>0)count+=n;if(count==0||count>max)throw new M1Failure("AUTHORITY_RECORD_SIZE_INVALID");Array.Resize(ref bytes,count);return bytes;}
++  static bool Equal(byte[] a,byte[] b){if(a.Length!=b.Length)return false;for(int i=0;i<a.Length;i++)if(a[i]!=b[i])return false;return true;}
++  internal static M1AuthorityLease Load(M1OfflineScope scope,Action time){
++   if(scope==null||!scope.Registered)throw new M1Failure("AUTHORITY_NOT_PROVISIONED");var files=new List<M1Opened>();FileStream p=null,a=null,m=null;bool transferred=false;
++   try{time();string rootPath=AuthorityRecordValidator.NormalizeRoot(scope.StorePath);var drive=new DriveInfo(Path.GetPathRoot(rootPath));if(drive.DriveType!=DriveType.Fixed||drive.DriveFormat!="NTFS")throw new M1Failure("AUTHORITY_VOLUME_INVALID");files.AddRange(M1Native.Chain(scope.DirectoryPath));
++    var profileFile=M1Native.Open(scope.ProfilePath,false);files.Add(profileFile);p=new FileStream(profileFile.Handle,FileAccess.Read);var authDir=M1Native.Open(Path.GetDirectoryName(scope.AuthorityPath),true);files.Add(authDir);var authorityFile=M1Native.Open(scope.AuthorityPath,false);files.Add(authorityFile);a=new FileStream(authorityFile.Handle,FileAccess.Read);
++    byte[] pb=Read(p,32768),ab=Read(a,32768);var expected=AuthorityRecordParser.Parse(pb);var actual=AuthorityRecordParser.Parse(ab);time();
++    var store=M1Native.Open(rootPath,true);files.Add(store);var association=new OfflineDeploymentAssociation(expected.HostBindingId,expected.ExpectedInstallationId,rootPath,store.Original.Volume,store.Original.Index,expected.ProvisionerSid);AuthorityRecordValidator.Validate(expected,association);var validated=AuthorityRecordValidator.Validate(actual,association);
++    var metadataFile=M1Native.Open(scope.MetadataPath,false);files.Add(metadataFile);m=new FileStream(metadataFile.Handle,FileAccess.Read);byte[] mb=Read(m,33);if(mb.Length!=33||mb[32]!=10)throw new M1Failure("STORE_INSTALLATION_INVALID");string observed=Encoding.ASCII.GetString(mb,0,32);foreach(char c in observed)if(!((c>='0'&&c<='9')||(c>='a'&&c<='f')))throw new M1Failure("STORE_INSTALLATION_INVALID");if(observed==new string('0',32))throw new M1Failure("STORE_INSTALLATION_INVALID");if(observed!=validated.ExpectedInstallationId)throw new M1Failure("INSTALLATION_IDENTITY_MISMATCH");
++    time();foreach(var file in files)file.Revalidate();var lease=new M1AuthorityLease(files,store,p,a,m,pb,ab,mb,validated);transferred=true;return lease;
++   }finally{if(!transferred){if(m!=null)m.Dispose();if(a!=null)a.Dispose();if(p!=null)p.Dispose();M1Native.Close(files);}}
++  }
++  internal void Revalidate(Action time){lock(gate){lock(registryGate)if(disposed||!issued.Contains(this))throw new M1Failure("AUTHORITY_CHANGED");time();foreach(var file in held){time();file.Revalidate();}if(!Equal(profileBytes,Read(profile,32768))||!Equal(authorityBytes,Read(authority,32768))||!Equal(metadataBytes,Read(metadata,33)))throw new M1Failure("AUTHORITY_CHANGED");time();}}
++  internal FileStream CreateClaim(string name,Action time){lock(gate){Revalidate(time);var handle=M1Native.CreateRelative(root.Handle,name,false);try{M1Native.Stamp(handle,false);var stream=new FileStream(handle,FileAccess.ReadWrite);handle=null;return stream;}finally{if(handle!=null)handle.Dispose();}}}
++  public void Dispose(){lock(gate){if(disposed)return;lock(registryGate)issued.Remove(this);disposed=true;metadata.Dispose();authority.Dispose();profile.Dispose();M1Native.Close(held);}}
++ }
++ internal static class M1AuthorityLoader {
++  internal static string ProductionStatus{get{return "AUTHORITY_NOT_PROVISIONED";}}
++  internal static M1AuthorityLease Load(M1OfflineScope scope,Action requireOriginalDeadline){return M1AuthorityLease.Load(scope,requireOriginalDeadline);}
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M1Prelaunch.cs b/scripts/t3-phase-a/PhaseA.M1Prelaunch.cs
+new file mode 100644
+index 0000000..e41f96b
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M1Prelaunch.cs
+@@ -0,0 +1,99 @@
++using System;
++using System.IO;
++using System.Text;
++using System.Threading;
++using System.Diagnostics;
++using System.Collections.Generic;
++using System.Security.Cryptography;
++using System.Security.Principal;
++using EtherMemories.PhaseA.R16B;
++using EtherMemories.PhaseA.R16C3A;
++using EtherMemories.PhaseA.M1;
++
++namespace EtherMemories.PhaseA.M1 {
++ internal sealed class M1Request {
++  internal readonly string Experiment,Attempt;internal readonly Scenario Scenario;internal readonly int BudgetMs;
++  internal M1Request(string experiment,string attempt,Scenario scenario,int milliseconds){OperationProtocolV2.ValidateIdentity(scenario,new string('1',32),experiment,attempt,new string('1',32),(uint)milliseconds);Experiment=experiment;Attempt=attempt;Scenario=scenario;BudgetMs=milliseconds;}
++ }
++ internal static class M1ClaimIdentity {
++  internal static string Name(string installation,string experiment,string attempt){OperationProtocolV2.ValidateIdentity(Scenario.READ_PROTECTED_AUTHORIZED,installation,experiment,attempt,new string('1',32),1);using(var sha=SHA256.Create())return "claim-"+BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes("phasea-admission-v1|"+installation+"|"+experiment+"|"+attempt))).Replace("-","").ToLowerInvariant()+".v1";}
++ }
++ internal static class M1ClaimIo {
++  // Shared real IO algorithm; faulting stream wrappers exist only in tests.
++  // No retry, overwrite, delete, rollback or success on uncertain completion.
++  internal static void Complete(Stream file,byte[] bytes,Action durableFlush){
++   file.Write(bytes,0,bytes.Length);file.Flush();durableFlush();file.Position=0;
++   byte[] read=new byte[bytes.Length+1];int count=0,n;while(count<read.Length&&(n=file.Read(read,count,read.Length-count))>0)count+=n;
++   if(count!=bytes.Length)throw new M1Failure("CLAIM_VERIFY_FAILED");for(int i=0;i<count;i++)if(read[i]!=bytes[i])throw new M1Failure("CLAIM_VERIFY_FAILED");
++  }
++ }
++ internal sealed class M1PrelaunchBinding {
++  internal readonly string EvidenceClass="OFFLINE_FILESYSTEM_PRELAUNCH_NOT_PRODUCTION",Installation,RunId,ClaimPath;
++  internal readonly bool CanDispatch=false,CanCreateChild=false,ProductionAuthorityVerified=false;
++  internal readonly M1Request Request;internal readonly M1Preparation Preparation;internal readonly M1AuthorityLease Lease;
++  readonly byte[] nonce;
++  internal byte[] Nonce{get{return (byte[])nonce.Clone();}}
++  private M1PrelaunchBinding(M1Request request,M1Preparation worker,M1AuthorityLease lease,string run,string path,byte[] reservationNonce){Request=request;Preparation=worker;Lease=lease;Installation=lease.Installation;RunId=run;ClaimPath=path;nonce=(byte[])reservationNonce.Clone();}
++  internal static M1PrelaunchBinding Create(M1Request q,M1Preparation worker,M1AuthorityLease lease,string run,string path,byte[] nonce){return new M1PrelaunchBinding(q,worker,lease,run,path,nonce);}
++ }
++ internal sealed class M1Preparation:IPhaseAControlledWorker,IPhaseARetainedTransportWorker,IPhaseAControllerDecisionReceiver,IPhaseAControllerEntryReceiver,IPhaseAProcessDeadlineReceiver {
++  internal readonly M1Request Request;readonly M1OfflineScope scope;readonly object leaseGate=new object();
++  PhaseAIndependentControl manager;PhaseAIndependentControl.M1Reservation reservation;M1AuthorityLease lease;
++  volatile M1PrelaunchBinding binding;volatile string status="NOT_STARTED";volatile bool terminal;int bound,authorizedThread;
++  Stopwatch clock;long deadline;
++  internal M1PrelaunchBinding Binding{get{return binding;}}internal string Status{get{return status;}}
++  internal M1Preparation(M1OfflineScope fixture,M1Request request){if(fixture==null||!fixture.Registered||request==null)throw new ArgumentException("OFFLINE_PREPARATION_INVALID");scope=fixture;Request=request;}
++  internal bool Bind(PhaseAIndependentControl owner,PhaseAIndependentControl.M1Reservation original){if(owner==null||original==null||Interlocked.CompareExchange(ref bound,1,0)!=0)return false;manager=owner;reservation=original;return true;}
++  void IPhaseAProcessDeadlineReceiver.SetProcessDeadline(Stopwatch original,long end){clock=original;deadline=end;}
++  void IPhaseAControllerEntryReceiver.OnControllerEntry(){if(Interlocked.CompareExchange(ref authorizedThread,Thread.CurrentThread.ManagedThreadId,0)!=0)throw new M1Failure("MANAGER_CONTEXT_INVALID");}
++  void IPhaseAControllerDecisionReceiver.OnControllerDecision(string value){if(value=="TIMEOUT_UNRESOLVED"||value=="AGGREGATE_EXPIRED"||value=="CLOCK_UNVERIFIED"){terminal=true;status="TIMEOUT_UNRESOLVED";}}
++  internal void RequireCurrent(){if(terminal||clock==null||clock.ElapsedTicks>=deadline)throw new M1Failure("TIMEOUT_UNRESOLVED");}
++  public void Execute(){
++   if(Interlocked.CompareExchange(ref authorizedThread,-1,Thread.CurrentThread.ManagedThreadId)!=Thread.CurrentThread.ManagedThreadId||reservation==null||!reservation.TryUse(manager,Request,this))throw new M1Failure("MANAGER_CONTEXT_INVALID");
++   try{
++    RequireCurrent();var acquired=M1AuthorityLoader.Load(scope,RequireCurrent);lock(leaseGate)lease=acquired;RequireCurrent();
++    string name=M1ClaimIdentity.Name(acquired.Installation,Request.Experiment,Request.Attempt);string path=Path.Combine(acquired.RootPath,name);string sid=WindowsIdentity.GetCurrent().User.Value;
++    byte[] body=OfflineClaimBodyCodec.Serialize(acquired.Installation,Request.Experiment,Request.Attempt,reservation.RunId,sid,Request.Scenario);
++    using(var claim=acquired.CreateClaim(name,RequireCurrent)){M1ClaimIo.Complete(claim,body,()=>claim.Flush(true));}
++    acquired.Revalidate(RequireCurrent);RequireCurrent();var result=manager.RegisterM1Binding(reservation,this,acquired,path);if(result==null)throw new M1Failure("MANAGER_CONTEXT_INVALID");binding=result;RequireCurrent();status="CONSUMED_OFFLINE_PRELAUNCH_ONLY";
++   }catch(M1Failure e){status=e.Message;}catch(ArgumentException){status="AUTHORITY_INVALID";}catch{status="STORE_OR_CLAIM_UNVERIFIED";}
++  }
++  internal bool Revalidate(M1PrelaunchBinding value){try{RequireCurrent();lock(leaseGate){if(value==null||!Object.ReferenceEquals(value,binding)||!Object.ReferenceEquals(value.Lease,lease)||lease==null)return false;lease.Revalidate(RequireCurrent);}RequireCurrent();return true;}catch{return false;}}
++  internal bool CloseOwned(){lock(leaseGate){try{if(lease!=null){lease.Dispose();lease=null;}terminal=true;return true;}catch{return false;}}}
++ }
++}
++
++// Same controller/gate/aggregate clock/RunWorker/retained-thread ownership.
++// Additive internal offline preparation entry; canonical production loader and
++// guarded native/fixed-operation entries remain unchanged and unavailable.
++public sealed partial class PhaseAIndependentControl {
++ static readonly object m1Issuer=new object();readonly object m1Session=new object();
++ readonly HashSet<M1Reservation> m1Reservations=new HashSet<M1Reservation>();
++ readonly Dictionary<M1PrelaunchBinding,M1Reservation> m1Bindings=new Dictionary<M1PrelaunchBinding,M1Reservation>();
++ internal sealed class M1Reservation {
++  internal readonly PhaseAIndependentControl Manager;internal readonly M1Request Request;internal readonly M1Preparation Preparation;internal readonly object Session;internal readonly string RunId;
++  readonly byte[] nonce;int used;
++  internal byte[] Nonce{get{return (byte[])nonce.Clone();}}
++  internal M1Reservation(object issuer,PhaseAIndependentControl manager,object session,M1Request q,M1Preparation prep){if(!Object.ReferenceEquals(issuer,m1Issuer))throw new M1Failure("MANAGER_CONTEXT_INVALID");Manager=manager;Session=session;Request=q;Preparation=prep;RunId=Guid.NewGuid().ToString("N");nonce=new byte[32];using(var rng=RandomNumberGenerator.Create())rng.GetBytes(nonce);}
++  internal bool TryUse(PhaseAIndependentControl manager,M1Request q,M1Preparation prep){lock(manager.gate){return Object.ReferenceEquals(manager,Manager)&&Object.ReferenceEquals(Session,manager.m1Session)&&manager.m1Reservations.Contains(this)&&Object.ReferenceEquals(Request,q)&&Object.ReferenceEquals(Preparation,prep)&&Interlocked.CompareExchange(ref used,1,0)==0;}}
++ }
++ internal string PrepareM1Offline(M1Request q,M1Preparation preparation){
++  if(q==null||preparation==null||!Object.ReferenceEquals(q,preparation.Request))return "MANAGER_CONTEXT_INVALID";long started;
++  lock(gate){string key=q.Experiment+":"+q.Attempt;if(attempts.Contains(key))return "ATTEMPT_REPLAY";if(state!="READY")return "RESOURCE_UNRESOLVED";attempts.Add(key);reservationTimestamp=Stopwatch.GetTimestamp();started=aggregate.ElapsedTicks;
++   var original=new M1Reservation(m1Issuer,this,m1Session,q,preparation);m1Reservations.Add(original);if(!preparation.Bind(this,original)){m1Reservations.Remove(original);state="OWNERSHIP_UNCONFIRMED";return state;}state="RESERVED";}
++  return RunWorker(preparation,q.BudgetMs,true,true,started);
++ }
++ internal M1PrelaunchBinding RegisterM1Binding(M1Reservation original,M1Preparation worker,M1AuthorityLease lease,string path){
++  worker.RequireCurrent();lock(gate){if(original==null||!m1Reservations.Contains(original)||!Object.ReferenceEquals(original.Manager,this)||!Object.ReferenceEquals(original.Session,m1Session)||!Object.ReferenceEquals(original.Preparation,worker)||state!="RUNNING")return null;worker.RequireCurrent();var binding=M1PrelaunchBinding.Create(original.Request,worker,lease,original.RunId,path,original.Nonce);m1Bindings.Add(binding,original);return binding;}
++ }
++ bool OriginalM1(M1PrelaunchBinding binding,M1Request q,M1Preparation worker,string run){M1Reservation original;return binding!=null&&q!=null&&worker!=null&&m1Bindings.TryGetValue(binding,out original)&&m1Reservations.Contains(original)&&Object.ReferenceEquals(original.Manager,this)&&Object.ReferenceEquals(original.Session,m1Session)&&Object.ReferenceEquals(original.Request,q)&&Object.ReferenceEquals(original.Preparation,worker)&&Object.ReferenceEquals(binding.Request,q)&&Object.ReferenceEquals(binding.Preparation,worker)&&run==original.RunId&&binding.RunId==run;}
++ internal string ValidateM1Binding(M1PrelaunchBinding binding,M1Request q,M1Preparation worker,string run){lock(gate)if(!OriginalM1(binding,q,worker,run))return "MANAGER_CONTEXT_INVALID";if(!worker.Revalidate(binding))return "AUTHORITY_OR_DEADLINE_CHANGED";lock(gate){if(!OriginalM1(binding,q,worker,run))return "MANAGER_CONTEXT_INVALID";try{worker.RequireCurrent();return "M1_BINDING_CURRENT";}catch{return "AUTHORITY_OR_DEADLINE_CHANGED";}}}
++ internal string RequireM1Setup(M1PrelaunchBinding binding,M1Request q,M1Preparation worker,string run){string check=ValidateM1Binding(binding,q,worker,run);return check=="M1_BINDING_CURRENT"?"AUTHENTIC_DEPENDENCY_UNAVAILABLE":check;}
++ internal bool ReconcileM1(M1Preparation worker,int milliseconds){
++  if(worker==null||milliseconds<1||milliseconds>5000)return false;
++  lock(gate){bool owns=false;foreach(var r in m1Reservations)if(Object.ReferenceEquals(r.Manager,this)&&Object.ReferenceEquals(r.Session,m1Session)&&Object.ReferenceEquals(r.Preparation,worker))owns=true;if(!owns||!Object.ReferenceEquals(retainedWorker,worker))return false;}
++  if(!WaitForFixedProcessWorker(worker,milliseconds))return false;
++  lock(gate){var removed=new List<M1PrelaunchBinding>();foreach(var item in m1Bindings)if(Object.ReferenceEquals(item.Value.Preparation,worker))removed.Add(item.Key);foreach(var b in removed)m1Bindings.Remove(b);var reservations=new List<M1Reservation>();foreach(var r in m1Reservations)if(Object.ReferenceEquals(r.Preparation,worker))reservations.Add(r);foreach(var r in reservations)m1Reservations.Remove(r);}
++  if(!worker.CloseOwned())return false;ReleaseFixedProcessWorker(worker);return true;
++ }
++}

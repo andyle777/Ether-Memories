@@ -1,0 +1,227 @@
+{
+  "baseline": "61d32b18ff1aa07c85de2656095bb121a428cb34",
+  "reviewedSource": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs",
+      "baselineGitBlob": "31daacd092a1d78e32f1d96c6e136d145974de24",
+      "checkoutSha256": "EE7F9216ADF4F235222BEF99963B460AF430ED63699CDC421A0428B550A14535",
+      "checkoutBytes": 9109
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.ReceiptFormats.cs",
+      "baselineGitBlob": "14b7067550c17d64cbfd1abf2cfe990f3aaf95c5",
+      "checkoutSha256": "6F3F12EE6F707AA3F101DA76E201FAE779D29BC2A3573B124A3CF7474BF390B3",
+      "checkoutBytes": 13611
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
+      "baselineGitBlob": "c81320ae1fd5bd514b32a1002a75d8f62a139610",
+      "checkoutSha256": "F236805CB2A78D131CF4D241A9BB90C9563ABA6BA5E5CC62C51D4BE1934EBF55",
+      "checkoutBytes": 8007
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
+      "baselineGitBlob": "4be02eac597519de49c4232245da78c3e132e873",
+      "checkoutSha256": "567EDD43BED69C86FD9A186B705D119E272820DF82B093156828D04CA2524A27",
+      "checkoutBytes": 49874
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+      "baselineGitBlob": "1f15dc8f889da44a28e8e465af1d5ed5e745fe27",
+      "checkoutSha256": "9947B229B1D7F8C9FD14F5C56619102F44140642F699BCF541E4809DFA95E43B",
+      "checkoutBytes": 70376
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M5.OriginalEvidence.cs",
+      "baselineGitBlob": "755def44148fc5e49141a2d45e2fd587f76655f0",
+      "checkoutSha256": "FB4E14E557059C04DA5F862B3FE0CB46DE9A34AF407EEFDCD03B612A0DDD9E17",
+      "checkoutBytes": 8001
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs",
+      "baselineGitBlob": "1eff755e941164e8e200d5eddbcee1e6eb071abe",
+      "checkoutSha256": "A5C1CBC8A147D72627C77CF59322534BF9F6C1E8AA144FA2E39279727DFFA229",
+      "checkoutBytes": 13810
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "baselineGitBlob": "8d4602bf9b56caee3f5d2205198f6df49d064787",
+      "checkoutSha256": "F203EA08DF86AF1DEA9E00D510A3D4526ECFC0F3F48904E03ADEE827655746AA",
+      "checkoutBytes": 6878
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Oidc.ps1",
+      "baselineGitBlob": "9602103e9d2719e830f9e14a8ab1f10c4f0f3d28",
+      "checkoutSha256": "F75F412F249A74BEA1A69E21DBBDA2A9E33A448ECA4000F5FACBE6C7E75F7655",
+      "checkoutBytes": 8388
+    },
+    {
+      "path": "scripts/t3-phase-a/Invoke-PhaseA.ps1",
+      "baselineGitBlob": "d7adef8dd75751523ec09f87fd2852f2163e2d33",
+      "checkoutSha256": "7731E12AA3AC1DE88EBDCAFA4FCAB58C4762B16B5846A594016F3D7C3BF3CC3D",
+      "checkoutBytes": 10014
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M2.FixedWorker.cs",
+      "baselineGitBlob": "97465e00956b6e72c7c3348f8a1c21d90040590c",
+      "checkoutSha256": "7686CAA87BC552008CD80AA93DC293143356478CA84A5A846EC7550BEA391253",
+      "checkoutBytes": 11863
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+      "baselineGitBlob": "30c990ff74547b9aea51cfbfeb8be5a63cd2a671",
+      "checkoutSha256": "7301F334072992C8FF428990AE41AA690DEF65717AAB27FDACE83CAD5FB7A269",
+      "checkoutBytes": 18585
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+      "baselineGitBlob": "a847f7cf8a7943de1f20405945f75f607df20c24",
+      "checkoutSha256": "3E8C60C5DA4C27C6C15072EEF7314526B45CCB8741F9C89B3D102A21F6B25DA8",
+      "checkoutBytes": 6650
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M4.CoreOrigin.cs",
+      "baselineGitBlob": "a6f7ad7fa682102836891eb6d54e3dbad9e668bb",
+      "checkoutSha256": "A6F36A93B01ED8C3C3BB30D18C1B912D2236C11FCF14F3181B073CDED83A7644",
+      "checkoutBytes": 10331
+    }
+  ],
+  "workingTreeHashScope": "Raw checked-out bytes may use CRLF; baseline Git blobs identify immutable repository source. New documents use LF.",
+  "r9ArchiveSha256": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+  "historicalRuntimePinsVerified": 26,
+  "historicalRuntimePins": [
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.deps.json",
+      "bytes": 439,
+      "sha256": "E59C0531A3596F5B478AEA28F149F9775DE5EBA55C0B0CA7772406BD0211BFB4"
+    },
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.dll",
+      "bytes": 42496,
+      "sha256": "5ACA8C2888518FE12FBF5474D6BFC6F3F25C74D5D727B3DFD1B12283D7189597"
+    },
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.exe",
+      "bytes": 162304,
+      "sha256": "8EF0B09D03A1D1C2EB9F11B29F7A24CE8CBD5396D8E2610BB9603FC829C3C7FB"
+    },
+    {
+      "path": "gate-b-controller/bin/Debug/net10.0/GateBController.runtimeconfig.json",
+      "bytes": 270,
+      "sha256": "256DDA2706E1151BB95987B6B5BE610BF68D64E058285B19E7E958222FC90414"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/amd64/KernelTraceControl.dll",
+      "bytes": 266696,
+      "sha256": "98DE2F1DE4FB1711688C04E2CB0187BF8C47E627771E8F51329671F296BFC688"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/amd64/msdia140.dll",
+      "bytes": 1798584,
+      "sha256": "52B87B5CACBAD5A32362EF467693DD559F380B626AF310D3875B05CB5ED81A98"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/arm64/KernelTraceControl.dll",
+      "bytes": 258504,
+      "sha256": "45B6D97A6C64229976B71A0FE709617190267FD02147A5C7E1E4FB9B17FA2956"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/arm64/msdia140.dll",
+      "bytes": 3494800,
+      "sha256": "4C330AB3B24CF8D1ACA253014FDFBA33DC24198AA0D9B6C3A4EDE06486546C17"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Dia2Lib.dll",
+      "bytes": 59024,
+      "sha256": "6C4CAC68010FE032218EFE5E9FCF46EEF9F77BFAA5F3BD33F03C5FF77D5A8FAC"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.deps.json",
+      "bytes": 6937,
+      "sha256": "FA56CD29540EFF3C06B28F125164A0F135894E9205B57B38EE44ECA29C22AB7F"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.dll",
+      "bytes": 17920,
+      "sha256": "6783BA2AB4AAA9158E724846D7A3DF8BED3B5B9ED3D9B3E6DC1D57E4EFACDD0B"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.exe",
+      "bytes": 162304,
+      "sha256": "4EB560FE19E61271FC948F425AB03CE7A47178FABCABE50055662ED6ED2E122D"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/EtLDecoder.runtimeconfig.json",
+      "bytes": 270,
+      "sha256": "256DDA2706E1151BB95987B6B5BE610BF68D64E058285B19E7E958222FC90414"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Diagnostics.FastSerialization.dll",
+      "bytes": 76336,
+      "sha256": "83E89BAF0BBECCA8CFA194CFF13365F716849E22EFC374B669206F26998A019F"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Diagnostics.NETCore.Client.dll",
+      "bytes": 146368,
+      "sha256": "BAED2D25CA5BC53A3447C237D5572C92EAC1FD842807B3E72602A711749B1B22"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Diagnostics.Tracing.TraceEvent.dll",
+      "bytes": 3213360,
+      "sha256": "401E948DAC99D0F9756EF96D5A8B8E4736E19E9F82CE8CDD744495951E3A94BB"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+      "bytes": 43632,
+      "sha256": "9CCD830351AA28BC683D4F8D1CEFD9E724161F972D25BFB64EEE5BF55C48C5E3"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.DependencyInjection.dll",
+      "bytes": 81536,
+      "sha256": "2AA8182B5356A8CC5C35FC3641A87E814857D8D9BE399AC78F260343754D09E0"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Logging.Abstractions.dll",
+      "bytes": 62064,
+      "sha256": "D575C9D1543CA726CE14DBDFFD103E93EA527CD46BB28316DA1F4122DBC55D56"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Logging.dll",
+      "bytes": 44656,
+      "sha256": "183650081B551DFAD967A7CBF79946A229CB79458B8D04A12DB7C44B03BB9AB7"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Options.dll",
+      "bytes": 59008,
+      "sha256": "786112CB2F6646EF1170219A8C0BB813C9F14A6781E67C6266414F55A679565D"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/Microsoft.Extensions.Primitives.dll",
+      "bytes": 40048,
+      "sha256": "8CE9A85927EC7507B11FFE90080E7A811D51304A9E8B1DA20C350159BA403902"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/TraceReloggerLib.dll",
+      "bytes": 23216,
+      "sha256": "6830C0F1D3F3C17719181E73DD5CFA8CCBB3F3C575329D2120576545103467B5"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/x86/KernelTraceControl.dll",
+      "bytes": 185800,
+      "sha256": "7A4B8319F36304A7686576EA130A351818F73FABF90C511E243B957FDFA8CBB0"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/x86/KernelTraceControl.Win61.dll",
+      "bytes": 159952,
+      "sha256": "B7A83F51EAE2824E9259FFE567F0FB42177D7B02674BE760EB88DF270459D8BF"
+    },
+    {
+      "path": "etl-decoder/bin/Debug/net10.0/x86/msdia140.dll",
+      "bytes": 1503152,
+      "sha256": "6D05DD14282DCB59B9D347F8ED0C81BF2CB46A43A17295F8352F3E213F8844C2"
+    }
+  ],
+  "productionSourceChanges": [],
+  "sourceTestPatch": null,
+  "whyNoPatch": "Owner requires focused approval of the new contract before implementation; documentation-only checkpoint."
+}

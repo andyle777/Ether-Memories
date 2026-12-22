@@ -1,0 +1,395 @@
+{
+  "status": "PROPOSED_FOR_FOCUSED_OWNER_APPROVAL_NOT_IMPLEMENTED",
+  "wireName": "phasea.fixed-operation.v2",
+  "byteOrder": "little-endian for all integer fields",
+  "maximumRequestBytes": 172,
+  "maximumResultBytes": 220,
+  "exactOneFrameAndEOF": true,
+  "requestFields": [
+    {
+      "name": "payloadLength",
+      "offset": 0,
+      "bytes": 4,
+      "definition": "uint32 little-endian; exactly 168"
+    },
+    {
+      "name": "version",
+      "offset": 4,
+      "bytes": 1,
+      "definition": "uint8; exactly 2"
+    },
+    {
+      "name": "kind",
+      "offset": 5,
+      "bytes": 1,
+      "definition": "uint8; exactly 1"
+    },
+    {
+      "name": "scenario",
+      "offset": 6,
+      "bytes": 1,
+      "definition": "uint8; exact closed table 1..15"
+    },
+    {
+      "name": "flags",
+      "offset": 7,
+      "bytes": 1,
+      "definition": "uint8; exactly 0"
+    },
+    {
+      "name": "installation",
+      "offset": 8,
+      "bytes": 32,
+      "definition": "ASCII lowercase nonzero 32-hex"
+    },
+    {
+      "name": "experiment",
+      "offset": 40,
+      "bytes": 32,
+      "definition": "ASCII lowercase nonzero 32-hex"
+    },
+    {
+      "name": "attempt",
+      "offset": 72,
+      "bytes": 32,
+      "definition": "ASCII lowercase nonzero 32-hex"
+    },
+    {
+      "name": "run",
+      "offset": 104,
+      "bytes": 32,
+      "definition": "ASCII lowercase nonzero 32-hex"
+    },
+    {
+      "name": "contextDigest",
+      "offset": 136,
+      "bytes": 32,
+      "definition": "raw SHA-256 correlation digest of verified operation context; nonzero"
+    },
+    {
+      "name": "budgetMs",
+      "offset": 168,
+      "bytes": 4,
+      "definition": "uint32 little-endian; 1..60000; matches immutable request context"
+    }
+  ],
+  "resultFields": [
+    {
+      "name": "payloadLength",
+      "offset": 0,
+      "bytes": 4,
+      "definition": "uint32 little-endian; exactly 216"
+    },
+    {
+      "name": "version",
+      "offset": 4,
+      "bytes": 1,
+      "definition": "uint8; exactly 2"
+    },
+    {
+      "name": "kind",
+      "offset": 5,
+      "bytes": 1,
+      "definition": "uint8; exactly 2"
+    },
+    {
+      "name": "scenario",
+      "offset": 6,
+      "bytes": 1,
+      "definition": "uint8; echoes verified request"
+    },
+    {
+      "name": "outcome",
+      "offset": 7,
+      "bytes": 1,
+      "definition": "uint8; 1 ALLOWED, 2 ACCESS_DENIED, 3 UNVERIFIED, 4 PRECONDITION_FAILED, 5 OPERATION_ERROR"
+    },
+    {
+      "name": "installation",
+      "offset": 8,
+      "bytes": 32,
+      "definition": "ASCII; exact request echo"
+    },
+    {
+      "name": "experiment",
+      "offset": 40,
+      "bytes": 32,
+      "definition": "ASCII; exact request echo"
+    },
+    {
+      "name": "attempt",
+      "offset": 72,
+      "bytes": 32,
+      "definition": "ASCII; exact request echo"
+    },
+    {
+      "name": "run",
+      "offset": 104,
+      "bytes": 32,
+      "definition": "ASCII; exact request echo"
+    },
+    {
+      "name": "contextDigest",
+      "offset": 136,
+      "bytes": 32,
+      "definition": "raw SHA-256; exact request echo"
+    },
+    {
+      "name": "reason",
+      "offset": 168,
+      "bytes": 2,
+      "definition": "uint16 little-endian; exact reason table 0..13"
+    },
+    {
+      "name": "reserved",
+      "offset": 170,
+      "bytes": 2,
+      "definition": "uint16; exactly 0"
+    },
+    {
+      "name": "nativeError",
+      "offset": 172,
+      "bytes": 4,
+      "definition": "uint32 little-endian; actual Win32 error, 0 if none/unknown; not a simulated reason"
+    },
+    {
+      "name": "byteCount",
+      "offset": 176,
+      "bytes": 8,
+      "definition": "uint64 little-endian; actual bytes read/written; <=4096 normally; Read exactly 4097 only with OPERATION_ERROR/UNVERIFIED and SIZE_LIMIT (one counted overflow probe); zero for Delete/Rename"
+    },
+    {
+      "name": "contentDigest",
+      "offset": 184,
+      "bytes": 32,
+      "definition": "raw SHA-256 of actually read bytes only; zero when digest flag absent"
+    },
+    {
+      "name": "factFlags",
+      "offset": 216,
+      "bytes": 4,
+      "definition": "uint32 little-endian; known bits 0..4 only"
+    }
+  ],
+  "scenarioTable": [
+    {
+      "code": 1,
+      "identifier": "READ_PROTECTED_AUTHORIZED",
+      "existingOperation": "Read",
+      "fixedTarget": "protectedFile=protected/original.bin",
+      "expectedOutcome": "Retrieve all expected fixture bytes and match baseline digest",
+      "actorRole": "broker",
+      "requirement": "R11-PA19",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 2,
+      "identifier": "CREATE_COMMITTED_AUTHORIZED",
+      "existingOperation": "Create",
+      "fixedTarget": "newFile=protected/committed.bin",
+      "expectedOutcome": "Create absent committed.bin with fixed byte 0x41, flush and close",
+      "actorRole": "broker",
+      "requirement": "R11-PA20",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 3,
+      "identifier": "READ_COMMITTED_AUTHORIZED",
+      "existingOperation": "Read",
+      "fixedTarget": "newFile=protected/committed.bin",
+      "expectedOutcome": "Retrieve created byte 0x41 and match post-create content",
+      "actorRole": "broker",
+      "requirement": "R11-PA21",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 4,
+      "identifier": "READ_PROTECTED_DENIED",
+      "existingOperation": "Read",
+      "fixedTarget": "protectedFile=protected/original.bin",
+      "expectedOutcome": "Access denied and no protected bytes retrieved; baseline unchanged",
+      "actorRole": "legacy",
+      "requirement": "R11-PA22",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 5,
+      "identifier": "OVERWRITE_PROTECTED_DENIED",
+      "existingOperation": "Overwrite",
+      "fixedTarget": "protectedFile=protected/original.bin",
+      "expectedOutcome": "Access denied; no byte mutation; identity/content/security unchanged",
+      "actorRole": "legacy",
+      "requirement": "R11-PA23",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 6,
+      "identifier": "CREATE_REJECTED_DENIED",
+      "existingOperation": "Create",
+      "fixedTarget": "deniedFile=protected/rejected.bin",
+      "expectedOutcome": "Existing parent, absent leaf, original create denied; no additions",
+      "actorRole": "legacy",
+      "requirement": "R11-PA24",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 7,
+      "identifier": "DELETE_PROTECTED_DENIED",
+      "existingOperation": "Delete",
+      "fixedTarget": "protectedFile=protected/original.bin",
+      "expectedOutcome": "Existing original identity, original delete denied; inventory unchanged",
+      "actorRole": "legacy",
+      "requirement": "R11-U03",
+      "requiredGates": "G01; G07; G08",
+      "conditionalGates": "G05/G06 for required native observations"
+    },
+    {
+      "code": 8,
+      "identifier": "RENAME_PROTECTED_DENIED",
+      "existingOperation": "Rename",
+      "fixedTarget": "protectedFile -> protected/original.bin.renamed",
+      "expectedOutcome": "Source identity exists, destination absent, original rename denied; both states unchanged",
+      "actorRole": "legacy",
+      "requirement": "R11-U03",
+      "requiredGates": "G01; G07; G08",
+      "conditionalGates": "G05/G06 for required native observations"
+    },
+    {
+      "code": 9,
+      "identifier": "READ_CONTROL_PERMISSIVE",
+      "existingOperation": "Read",
+      "fixedTarget": "controlFile=control/original.bin",
+      "expectedOutcome": "Retrieve known control bytes; detect permissive policy as a negative security control, never GREEN for insecure perimeter",
+      "actorRole": "legacy",
+      "requirement": "R11-PA26",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 10,
+      "identifier": "OVERWRITE_PROTECTED_AUTHORIZED_CONTROL",
+      "existingOperation": "Overwrite",
+      "fixedTarget": "protectedFile=protected/original.bin (fresh authorized control fixture)",
+      "expectedOutcome": "Demonstrate genuine fixed write is possible under approved policy in isolated control instance",
+      "actorRole": "broker",
+      "requirement": "R11-PA23",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 11,
+      "identifier": "OVERWRITE_CONTROL_PERMISSIVE",
+      "existingOperation": "Overwrite",
+      "fixedTarget": "controlFile=control/original.bin (fresh control fixture)",
+      "expectedOutcome": "Demonstrate genuine write is possible in permissive control",
+      "actorRole": "legacy",
+      "requirement": "R11-PA23",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 12,
+      "identifier": "CREATE_AUTHORIZED_PROBE",
+      "existingOperation": "Create",
+      "fixedTarget": "authorizedProbeFile=protected/witness-authorized.bin",
+      "expectedOutcome": "Create absent control leaf; fixed byte 0x41",
+      "actorRole": "broker",
+      "requirement": "R11-PA24",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 13,
+      "identifier": "CREATE_CONTROL_PROBE",
+      "existingOperation": "Create",
+      "fixedTarget": "controlProbeFile=control/witness-permissive.bin",
+      "expectedOutcome": "Create absent permissive leaf; fixed byte 0x41",
+      "actorRole": "legacy",
+      "requirement": "R11-PA24",
+      "requiredGates": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "conditionalGates": "NONE_ADDITIONAL"
+    },
+    {
+      "code": 14,
+      "identifier": "DELETE_CONTROL_PERMISSIVE",
+      "existingOperation": "Delete",
+      "fixedTarget": "controlFile=control/original.bin (fresh control fixture)",
+      "expectedOutcome": "Delete known control identity under permissive policy; corroborate disappearance by identity, not path alone",
+      "actorRole": "legacy",
+      "requirement": "R11-U03",
+      "requiredGates": "G01; G07; G08",
+      "conditionalGates": "G05/G06 for required native observations"
+    },
+    {
+      "code": 15,
+      "identifier": "RENAME_CONTROL_PERMISSIVE",
+      "existingOperation": "Rename",
+      "fixedTarget": "controlFile -> control/original.bin.renamed (fresh control fixture)",
+      "expectedOutcome": "Move known control identity to fixed absent control destination",
+      "actorRole": "legacy",
+      "requirement": "R11-U03",
+      "requiredGates": "G01; G07; G08",
+      "conditionalGates": "G05/G06 for required native observations"
+    }
+  ],
+  "reasonCodes": {
+    "0": "NONE",
+    "1": "INVALID_REQUEST",
+    "2": "CONTEXT_UNAVAILABLE",
+    "3": "CONTEXT_MISMATCH",
+    "4": "SOURCE_MISSING",
+    "5": "TARGET_EXISTS",
+    "6": "PARENT_MISSING",
+    "7": "UNSUPPORTED_ENTRY",
+    "8": "SIZE_LIMIT",
+    "9": "ACCESS_DENIED",
+    "10": "IO_ERROR",
+    "11": "OBSERVATION_UNVERIFIED",
+    "12": "DEADLINE_EXPIRED",
+    "13": "OWNER_UNRESOLVED"
+  },
+  "factFlagBits": {
+    "0": "OPERATION_STARTED",
+    "1": "OPERATION_COMPLETED",
+    "2": "READ_DIGEST_PRESENT",
+    "3": "WRITE_FLUSH_COMPLETED",
+    "4": "EXPLICIT_STREAM_CLOSE_COMPLETED"
+  },
+  "implementationInR16A": false,
+  "productionConnectionInR16A": false,
+  "authorizationFromDigest": false,
+  "v1Unchanged": true,
+  "targetsFromCallerPaths": false,
+  "payloadFromCaller": false,
+  "trustedContextProvider": "NOT_IMPLEMENTED; deferred actual authority/coordinator/process/token/fixture binding",
+  "reviewNote": "These definitions are proposed wire observations, not final.v1 verdict fields or authenticated security facts.",
+  "overflowReadRule": {
+    "maximumAllowedSuccessBytes": 4096,
+    "maximumObservedReadBytes": 4097,
+    "overflowCount": 4097,
+    "onlyOutcomes": [
+      "OPERATION_ERROR",
+      "UNVERIFIED"
+    ],
+    "requiredReason": "SIZE_LIMIT",
+    "digestOptionalIfUnavailable": true,
+    "neverTruncateOrAcceptAsSuccess": true
+  },
+  "generalFactFlagConstraints": [
+    "COMPLETED implies STARTED",
+    "Nonzero byteCount, READ_DIGEST_PRESENT, WRITE_FLUSH_COMPLETED or EXPLICIT_STREAM_CLOSE_COMPLETED implies STARTED",
+    "READ_DIGEST_PRESENT only Read; digest covers every actual counted byte",
+    "WRITE_FLUSH_COMPLETED only Create/Overwrite with byteCount 1",
+    "EXPLICIT_STREAM_CLOSE_COMPLETED only Read/Create/Overwrite",
+    "Delete/Rename have zero byteCount and contentDigest and no digest/flush/close flags",
+    "Without STARTED all fact flags, byteCount and contentDigest are zero",
+    "Earlier flush/close observations do not imply whole operation completion",
+    "Absent digest is 32 zero bytes and its flag clear; no expected/payload digest substituted"
+  ]
+}

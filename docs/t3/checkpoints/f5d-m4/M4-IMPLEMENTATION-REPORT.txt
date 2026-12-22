@@ -1,0 +1,84 @@
+M4 -- Fixture attachment and original-operation evidence association
+Date: 2026-12-08 Australia/Sydney
+BASELINE: b5108ba2621ffc29aa676545584b0999f6957f42
+BRANCH: dev/v0.8.0-t3-r16c-integration
+ACKNOWLEDGED: M3_FACTORY_RESOURCE_COMPOSITION_VERIFIED_OFFLINE
+DISPOSITION: M4_FIXTURE_ASSOCIATION_VERIFIED_OFFLINE
+
+SOURCE: two new C# product files plus strict offline loader; five test files/
+runners; three minimal existing extensions: optional core origin/cleanup hooks,
+M3 attachment/lifetime hooks and same-ticket observation charging. Eleven source/
+test paths total. Original M1/M2 source and all protocols/receipt formats remain
+unchanged.669/672 baseline blobs unchanged; no production authority/producer.
+
+ACTUAL COMPONENT: factory-created disposable directory/seed identity/read facts;
+same original M1/M2/M3 manager/request/reservation/invocation and exact supplied
+receipt object; bounded actual NTFS observations with held directory lifetime.
+Complete untrusted receipt consistency is separate from production authenticity.
+Copied/stale/missing/partial/substituted records deny operation eligibility;
+observed root replacement cannot use copied timestamps to authorize cleanup.
+Factory/preflight/revalidation, original worker envelope and later one-shot
+verification remain distinct; actual partial/adverse observations are retained.
+Unknown-write-count remains no-frame after later successful verification, and
+known payload hashes never become original Read digests.
+
+VERIFICATION:31 groups/333 assertions/0failures including all15 scenarios/five
+operations;9 strict loader cases;5 copied-source actual-IO partial/verification/
+failed-dispose/unknown-write/pending cases. Actual same-fixture junction rejected,
+target bytes preserved and original directory restored before cleanup; actual
+hardlink and substituted seed/root identities reject.20 applicable component
+groups pass, including M1-M3 standalone/combined compatibility, original M2
+partial/error/late tests, protocols/authority/claim/receipt/denial.22-product
+standalone compilation/strict M4-M3-M2-canonical load with zero public M4 types;
+184 PowerShell files parse. Typecheck/build/full project61 files/1260tests pass,
+one skipped (376.15s). Remote identity and four standard CI jobs remain PENDING
+until post-push readback, recorded in final private delivery receipt; standard
+CI is not native/security acceptance.
+
+RED REPAIRS: later directory failure erased acquired root facts; rejected receipt
+left required factory evidence uncharged; snapshot-capacity failure lacked a
+failed observation record. Each reproduced and repaired; all logs retained.
+Test-helper accessibility/private-observer enum/logging-scope repairs are
+classified separately. Independent source/evidence review found no remaining
+blocking source defect. Review is static/source plus executor evidence readback,
+not independent suite execution. Exact patch replay/inventory/manifest accompany.
+
+RESOURCES: same M3 candidate scope/ticket/parser/count/copy/no-eviction semantics.
+Four1MiB snapshot envelope reservations add4194304 charged bytes to28460 canonical
+original/copy bytes:4222764 retained in each of three observed trials, unchanged
+after actual cleanup.10 held fixture-directory handles during validation/operation,
+zero tracked after cleanup. Allocation deltas3585112/1627192/1643576; managed heap
+deltas331368/25984/26040; process peak working set87117824. These are engineering
+observations, not approved heap/native-handle/install-wide maxima; factory/
+original parsed data preexist attachment and GC/host activity remains distinct.
+All memory/concurrency/retention/recovery/timing approval remains PENDING_PS.
+
+ASSURANCE: directory leases/pre-op file facts do not make existing path-based
+operations fully handle-bound or hostile-race-free. Actual read handles close
+before fixed operations. IDs have lifetime/platform limits. SafeHandle managed
+disposal return is not independent native CloseHandle error proof; close-failure
+test throws before Dispose and later actually disposes the retained handle.
+Actual disposable filesystem/worker facts, untrusted receipts and M3 symbolic
+process/token/Job/endpoint states remain separate. No native authorization,
+authentic production fixture/original-operation provenance or final verdict.
+
+PRESERVATION: original M1-M3 corrections, consumed attempts/evidence, exact v1
+74/71 and v2 172/220, R9 archive and26 historical runtime pins preserved.2814 prior
+M1/M2/M3 regular fixture-file bytes rechecked unchanged. Legacy500ms RED, LateAck
+INSUFFICIENT_EVIDENCE and separate FIX006 original RED/d3b837fc reference preserved.
+No complete timing campaign repeated, budget/threshold changes or runtime repin.
+
+NEXT: one consolidated M5-AUTHORIZATION-PROPOSAL.md identifies existing coordinator
+injection/pre-resume reservation/retained-handle preparation and exact remaining
+F01 publication/reader and F02 genuine acquisition/original-operation sources.
+It preserves current E/T coordinator-key meaning/full original tuple, limits,
+failure/abort/adverse rules and separate relied-upon F03/F04/D05 dependencies.
+No M5 implementation, FIX006 port/merge or production/native activation began.
+
+WA=PENDING; IA=PENDING; PS=PENDING.
+PRODUCTION_AUTHORITY=NOT_PROVISIONED.
+AUTHENTIC_RECEIPT_PRODUCERS=NOT_IMPLEMENTED.
+PRODUCTION_CONTEXT_ISSUER=NOT_IMPLEMENTED.
+PRODUCTION_INTEGRATION=HOLD.
+FIX005=BLOCKED; FIX006=INCOMPLETE; NATIVE_EXECUTION=HOLD; LIVE=UNVERIFIED;
+T3_ACCEPTANCE=HOLD; RELEASE=NOT_AUTHORIZED.

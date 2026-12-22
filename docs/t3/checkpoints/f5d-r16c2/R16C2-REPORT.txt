@@ -1,0 +1,81 @@
+R16C.2 -- focused authority/context contract proposal
+Owner review date: 2026-12-04 Australia/Sydney
+
+DISPOSITION: AUTHORITY_CONTEXT_CONTRACT_READY_FOR_OWNER_REVIEW
+SCOPE: Documentation/research only; first R16C.1 proposed component.
+BASELINE: 7c56f38dcd422146371fcbaa91a5abd84feda010
+BRANCH: dev/v0.8.0-t3-r16c-integration
+BASELINE_STANDARD_CI: 46453590937; four jobs rechecked successful.
+PRODUCTION_SOURCE_CHANGES: NONE
+TEST_OR_PROTOCOL_CHANGES: NONE
+
+INSTALLATION_AUTHORITY_CONTRACT:
+INSTALLATION-AUTHORITY-CONTRACT-PROPOSAL.md. Proposed closed protected machine
+record, administrator-controlled bootstrap and read-only loader/lease, exact
+root/identity/protection/readback rules, immutable consumed attempts and explicit
+claim-body compatibility dependency. No actual values or production file created.
+
+TRUSTED_CONTEXT_CONTRACT:
+TRUSTED-CONTEXT-INTEGRATION-CONTRACT-PROPOSAL.md. Original manager/request/worker/
+reservation associations; budget before blocking setup; claim before suspended
+setup-only permit; actual acquisition evidence before immutable final context and
+operation dispatch. V2 digest remains correlation, not authority. No production
+context issuer is implemented.
+
+REUSE_AND_MINIMUM_SOURCE_SCOPE:
+EXISTING-COMPONENT-REUSE-INVENTORY.json identifies 22 exact revision/file hashes.
+MINIMAL-SOURCE-CHANGE-PROPOSAL.md separates authority/context seams from later
+factory/worker/fixture/result components and separate FIX006 producer/reader work.
+
+ADOPTED_REQUIREMENTS:
+ADOPTED-REQUIREMENT-DEPENDENCIES.json copies exact adopted N01/N12/N13/N14/F01/F02
+wording, gate and provenance values. No new adoption or historical reconstruction.
+
+OFFICIAL_REFERENCES:
+All seven owner-specified Microsoft Learn articles consulted. Guidance and project
+inferences are distinguished in OFFICIAL-TECHNICAL-REFERENCES.md; no new requirements.
+
+FIX006_REFERENCE:
+d3b837fc75754c388586b4f922fab2af6b679223 unchanged and separate. Coordinator state API
+is not LIVE provenance; publication intentionally unavailable and LIVE token reader
+unverified. Original SIMULATED_CAPACITY_OVERSUBSCRIBED_129 RED retained, not rerun,
+repaired, merged or represented as a demonstrated FIX005 runtime defect.
+
+REVIEW_AND_VERIFICATION:
+INDEPENDENT-REVIEW.md records two resolved documentation findings (ordering and
+claim integrity), independent hash/source/text checks and no remaining publication
+blocker. COMPATIBILITY-VERIFICATION.md records unchanged source/evidence boundaries.
+Bounded content/hash/link/guard validation and Git checks are repeated on the final
+files. Reviewed documentation will be synchronized on the existing branch; final remote
+head and standard CI outcome are recorded after push in the delivery receipt, not
+assumed from proposal readiness. No implementation/timing campaign repeated.
+
+REQUIRED_OWNER_DECISIONS:
+OWNER-DECISION-REGISTER.md. Accept/revise exact authority/bootstrap/lease and staged
+context interfaces, then explicitly authorize bounded offline source/tests retaining
+production denial. Resolve production claim audit-body compatibility and trusted
+fixture/acquisition receipt serialization/authentication/readers before any successful
+production-context path. Missing dependencies may remain denied in a separately
+approved offline tranche. Actual host/installation/principals/ACL/store inventory,
+WA worker, IA provisioning, PS config/factory/budgets, FIX006 evidence producers,
+NV, native evidence, FA and RA remain distinct outstanding dependencies/approvals.
+
+R9_FREEZE: PRESERVED; SHA256
+8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902
+ARTIFACT_HASHES: SHA256-MANIFEST.json hashes each other final checkpoint file.
+NEXT_AUTHORIZED_ACTION: Owner review of this exact proposal; no production integration.
+
+ADMISSION: SOURCE_GREEN_OFFLINE -- FROZEN
+PROCESS_SUPERVISION: SOURCE_VERIFIED_OFFLINE
+INTEGRATED_CANDIDATE: OFFLINE_FREEZE_READY
+WA: PENDING
+IA: PENDING
+PS: PENDING
+TRUSTED_CONTEXT_ISSUER: NOT_IMPLEMENTED
+PRODUCTION_INTEGRATION: HOLD
+FIX_005: BLOCKED
+FIX_006: INCOMPLETE
+NATIVE_EXECUTION: HOLD
+LIVE: UNVERIFIED
+T3_ACCEPTANCE: HOLD
+RELEASE: NOT_AUTHORIZED

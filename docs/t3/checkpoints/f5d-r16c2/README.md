@@ -1,0 +1,9 @@
+# R16C.2 authority and context contract review
+
+Review date: 2026-12-04 (owner timezone Australia/Sydney). Documentation proposal only, based on published `7c56f38dcd422146371fcbaa91a5abd84feda010` on `dev/v0.8.0-t3-r16c-integration`. R16C.1 source and evidence are preserved. Baseline standard CI: [46453590937](https://github.com/andyle777/Ether-Memories/actions/runs/46453590937), four jobs independently rechecked successful. This checkpoint defines interfaces for owner review; it grants no source implementation or deployment approval.
+
+Read the [installation authority proposal](INSTALLATION-AUTHORITY-CONTRACT-PROPOSAL.md), then the [trusted context proposal](TRUSTED-CONTEXT-INTEGRATION-CONTRACT-PROPOSAL.md). The [reuse inventory](EXISTING-COMPONENT-REUSE-INVENTORY.json) identifies exact current components and limitations. The [minimal change proposal](MINIMAL-SOURCE-CHANGE-PROPOSAL.md) separates future FIX005 work from FIX006 producers. [Requirement mapping](ADOPTED-REQUIREMENT-DEPENDENCIES.json) copies only the six requested adopted requirements from R13. [Technical references](OFFICIAL-TECHNICAL-REFERENCES.md) are Microsoft guidance, not additional adopted requirements. [Owner decisions](OWNER-DECISION-REGISTER.md) list the approvals and unavailable values.
+
+The first R16C.1 proposed component is the scope. Later production worker/fixture attachment, process/Job factory, result integration and durable security evidence remain separate components. No new controller, perimeter, protocol, account, production configuration or executable is introduced. The existing five-key release configuration and its production denial remain unchanged.
+
+WA=PENDING; IA=PENDING; PS=PENDING; TRUSTED_CONTEXT_ISSUER=NOT_IMPLEMENTED; PRODUCTION_INTEGRATION=HOLD; FIX_005=BLOCKED; FIX_006=INCOMPLETE; NATIVE_EXECUTION=HOLD; LIVE=UNVERIFIED; T3_ACCEPTANCE=HOLD; RELEASE=NOT_AUTHORIZED.

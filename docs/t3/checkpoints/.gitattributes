@@ -1,0 +1,5 @@
+# Keep published checkpoint identities equal to the reviewed byte manifests.
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+**/* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+# Unified-diff artifacts retain mandatory context prefixes and original bytes.
+lineage/*.patch -text -diff

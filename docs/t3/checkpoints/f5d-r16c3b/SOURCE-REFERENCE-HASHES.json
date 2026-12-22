@@ -1,0 +1,50 @@
+{
+  "inputs": [
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c3a/RECEIPT-CONTRACT-OWNER-REVIEW.md",
+      "revision": "0028af5632cfe48a2f0446ccb8c30b614281b11d",
+      "sha256": "53FF8310B687C3596D02B77503759C83C2D8534EB4544C166E493B6EBF182138"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c1/PROPOSED-NEXT-INTEGRATION-SCOPE.json",
+      "revision": "0028af5632cfe48a2f0446ccb8c30b614281b11d",
+      "sha256": "525F3F44FD63CEE4969D728439431A099B150DF73658354905629B31E872B8D3"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+      "revision": "0028af5632cfe48a2f0446ccb8c30b614281b11d",
+      "sha256": "71B9839D224F85744CFB563B8FF0FABA370439DE1B410F991C11C551C5FB1F44"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+      "revision": "0028af5632cfe48a2f0446ccb8c30b614281b11d",
+      "sha256": "AA9633A4B23653F4978E970E42E89AEA8F2A97D3ACA4EE63EDA946254465B65B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1",
+      "revision": "0028af5632cfe48a2f0446ccb8c30b614281b11d",
+      "sha256": "B21B6B796D8611A1139D0FBCFCC8D0522CEC23A706DEAE51F52E11B05B017FF0"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.EvidenceCoordinator.cs",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "42F29526681534DBA5C764BBC22B2C60D7777F840F3E577CBAB0CC808535EA12"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Stage2.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "282BFCC73497B58E0208649616239BFD48914BB86DC95AC7CB8A3CDC466C28A0"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Evidence.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "238263C767C30EFB5B6EC1DA93E8D484BC6ED608AA72428E1F27F05D6FC445C6"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.Cont4R7RaceModel.Tests.ps1",
+      "revision": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "sha256": "3483E339483B5E6DAE34BB6DB1DD0E6FF89E0A19D3FFCBDBF40401FB09466160"
+    }
+  ],
+  "scope": "Read-only identity and dependency provenance; no FIX006 implementation or native proof"
+}

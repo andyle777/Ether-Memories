@@ -1,0 +1,24 @@
+R16A worker core regression results
+FINAL_CORE: PASS 30/0 -- evidence/core-reviewed-green.log.
+SCENARIOS: 15 exact R15 identifiers; every actual same-user ordinary operation ALLOWED.
+EXPECTED_DENIALS: NOT verified; actual ALLOWED explicitly logged, never relabeled denial.
+ADDITIONAL_CASES: exact target/content, immutable closed mapping, null/unknown/path-like/8192-char
+input rejection with bounded result, source/create/rename/readback preconditions, actual sharing
+error, managed-vs-Win32 HRESULT classification, size cap, directory rejection, retained unknown
+entries/parent/root, post-cleanup rejection, public no-path/payload API.
+RENAME_REGRESSION: RED reproduced, GREEN after bounded correction.
+UNCHANGED_FIXTURE_CLEANUP: PASS (also run by compatibility suite).
+UNCHANGED_EARLY_CLEANUP: PASS.
+CLEANUP_COMPATIBILITY: PASS exact legacy 10 and extended 11 lists; outside/duplicate/order
+rejection; fixed rename survivor retained and cannot be hidden in a legacy-list record.
+V1_PROTOCOL: PASS 16 existing protocol checks using unchanged regression source.
+CONTROLLED_WAIT: PASS in-memory startup marker and correlated synthetic response; no launch.
+POWERSHELL_PARSE: PASS 162 source files, including three added test scripts.
+CORE_LIBRARY_BUILD: PASS /warn:4 /warnaserror+ /optimize+ /target:library.
+CORE_SOURCE_SHA256: 46A2BA77A8F0F8E2318EA5F1D6FA900C5C9A23F1FCFE0A28F4EA8331B855003D
+OFFLINE_LIBRARY_SHA256: FBEC968029A47F32D538256338FEBC1ED01DB819EFE19776DDB2F3815E762044
+CORE_LIBRARY_BYTES: 16896
+V2_VALIDATION: static proposed-layout/selector consistency only, no implemented v2 codec.
+FAILED_RUNS: all preserved in evidence/FAILED-TEST-DISPOSITIONS.json; no unresolved failure.
+FULL_SUITE_OR_TIMING_CAMPAIGN: NOT_RUN_NOT_REQUIRED_FOR_THIS_SCOPED_CSHARP_PS_CHANGE.
+NATIVE/CROSS_IDENTITY/PRODUCTION_AUTH/CONTAINMENT/ORIGINAL_ATTRIBUTION: UNVERIFIED.

@@ -1,0 +1,167 @@
+{
+  "baseline": "0ea039f96a0208d97ccef98cf6871b48b7c52a97",
+  "files": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+      "bytes": 14338,
+      "sha256": "3CB6F4AEE82EA2A2FD77A132D0A6CEB0992D24DE35846175090039E2702E696D",
+      "gitBlob": "7590ec9d500c354f9abadedd32e91b557cd897d4"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+      "bytes": 12153,
+      "sha256": "6F3CE3F8F5C3BA04B4FA68699ECC20FE89EC42762B409484BB95046F790410CA",
+      "gitBlob": "12659e5f192a847dee485328c04ead28328b271c"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs",
+      "bytes": 7912,
+      "sha256": "A77FB0AA318547DE63FC1ABD516847016321A7A6569B715225E7466EBE9B0E18",
+      "gitBlob": "73855e8c1adbe0202e1b995c2a6eb002199daf7c"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs",
+      "bytes": 18359,
+      "sha256": "0D297B415F92541E629EDC98A6F1F5F911C62E9CE3664F5F8C8805FD598FEFF6",
+      "gitBlob": "befdece843d253182eabf93499e808f76c0ad8d9"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M5.OriginalEvidence.cs",
+      "bytes": 8001,
+      "sha256": "352C29C12B51BCAC91F80026179C8DB57AD10ACAD5C6C3BB545D42A4C694CF1D",
+      "gitBlob": "8129cf82aa7353b41efa72b420847a595c0159fe"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs",
+      "bytes": 13847,
+      "sha256": "09D709588FC5D38CAE2358C3660A4451E9F3862DB41C2D3EBDC16576489BD853",
+      "gitBlob": "69fdcd6282090d86ea29820df1cf2930e0c45480"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.Tests.cs",
+      "bytes": 14772,
+      "sha256": "B02B8A8A15C7554FBC507F835A08FD03B1A756B7732CFD58A9B410A620AADB10",
+      "gitBlob": "3c0f6e21cef70fbf35431a08e292741d3c00e331"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.Tests.ps1",
+      "bytes": 1692,
+      "sha256": "096A32E830E09E8ECE7B43DBD614784845208CCF3248FD9A22AD7A283CE4F929",
+      "gitBlob": "84ead4f563ed3654e7c17ad2979dada215dc7de7"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+      "bytes": 52865,
+      "sha256": "091D0C7D226249FEA0178C9145883649B2866C7578CFAF6FB7D5CB54AE56EA05",
+      "gitBlob": "178c73aa947b0a30cf79c98aa983555ab8a4e1a9"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Faults.Tests.cs",
+      "bytes": 9877,
+      "sha256": "BD18688D9195EDFFAF63E493D580F0E46C257942BB665FE2D4C532E47CD6F4AC",
+      "gitBlob": "1ec2520ca41fc0b853d9775e80d27a2681382e45"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Faults.Tests.ps1",
+      "bytes": 403,
+      "sha256": "DF39F9BDEF29617FC98840488838F09689E10625AAE3BB696AD81CBB336CF807",
+      "gitBlob": "f34e62c057fcf66d6b482526c5b81e3dfe984d81"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Lifecycle.Tests.ps1",
+      "bytes": 414,
+      "sha256": "62EECDC8270380B437F8FE46AC736832B9FE17ECAEB882974CCC6595EBAA4A35",
+      "gitBlob": "b9a876f99f713b3a3b51a293ded6316613096d41"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Loader.Tests.ps1",
+      "bytes": 2943,
+      "sha256": "D870C0096C6387D656A04AF542BD5EEE47F347DBE03EAEE000A7FFC1DA4C9FDB",
+      "gitBlob": "05364cc7e65992b5eb60694640cfc5f9b6e4af86"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.OfflineLoader.ps1",
+      "bytes": 3605,
+      "sha256": "45ECA08359295E26A89CAA2012BE4A64C308F4BC80E5E924401807247BDADEFC",
+      "gitBlob": "d940dcbcb2316fadeb22e818b5ac68c445d7bf4b"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+      "bytes": 23323,
+      "sha256": "89D3035C03E4163B609227875024757249C7BAC8030BED5E96625F365F4E3299",
+      "gitBlob": "43597fe7f2bcc3cc13188da55fe688af1e6da1a4"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Publication.Tests.cs",
+      "bytes": 5871,
+      "sha256": "D610ADBC79058D151B792992A6515FCD41704154B4FB843A366C8BF8160F251A",
+      "gitBlob": "6dbc9629c80ffca6439f8b00c74b2b7d5f0365a6"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.RecoveryFaults.Tests.ps1",
+      "bytes": 3464,
+      "sha256": "00C231769E1FFDCA1E86128963602608B3339A456295B477E8790165874A71F0",
+      "gitBlob": "8390e3997d45a7b96418a44c7cbec75dd35a7876"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Resources.Tests.cs",
+      "bytes": 5148,
+      "sha256": "0CD639B4000E61C60D2291C057C17C55C679FE4770C806176C77B56C5CB625C4",
+      "gitBlob": "e864f8759fd4889e1229b2852b108538c4cc7201"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Resources.Tests.ps1",
+      "bytes": 1566,
+      "sha256": "D015670071F6579B0AB83A6A499AE9DB5E1BD2892D4E9D84CE58CE1DC716EB08",
+      "gitBlob": "e60890e53b54857df28170d20af4409c605c844a"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Restart.Tests.cs",
+      "bytes": 4078,
+      "sha256": "77C2EF13C80E355BCB97E369C500CC439F975A8FE2916F4482D0B2A79B2D2EE4",
+      "gitBlob": "d8b8493a1b8b67e9f465385d12761a4090da5f3c"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Restart.Tests.ps1",
+      "bytes": 3708,
+      "sha256": "5837419050F4EE0E6AD7A38EB32B9E4286243270E5470405D8D4D5A166C52CC5",
+      "gitBlob": "cda624e7d4b3df803016f955f8e0b9db15a87892"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.RestartVerifier.ps1",
+      "bytes": 5033,
+      "sha256": "A466F30226F9E2E634ED29B6263DF39263C4D4B2FA5AD420813645421FBDF2FC",
+      "gitBlob": "c099661941418212e06e7113f11fa1baaceec9df"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Review.Tests.cs",
+      "bytes": 4977,
+      "sha256": "76A94FA847F3C878BD6D838F0948B7B43E807A481DFC52817EEFCF6895034002",
+      "gitBlob": "0dd025b9c356cfc4876ad136e7d1ffbb502c49d4"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Review.Tests.ps1",
+      "bytes": 410,
+      "sha256": "3C2E05727CC6D37DE44B1B9F227753B9C4360225684023169E5B08AACC4C4294",
+      "gitBlob": "8c8688889ed672a8d8eecdfd7fc61290478fa120"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Stage2.Tests.cs",
+      "bytes": 1266,
+      "sha256": "D802012ABABBDE83A41D2A94A0EA50E34958DC8D5FB3FC7EBF7745458399A7EC",
+      "gitBlob": "d7e0487d4050b44a7191be2d26382263c018350d"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.Stage2.Tests.ps1",
+      "bytes": 6779,
+      "sha256": "E81A5C9DB01F1969D86FA66FE114F494E285055FBEB28087EE7C78920EC0254C",
+      "gitBlob": "3e9a564ee487986c5b55720cea681c6c6e4f77ce"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.M7.UnknownWrite.Tests.ps1",
+      "bytes": 4758,
+      "sha256": "423A818829A6CC0489BFE6ECECA0321AE6951AD4A422140351067EE43C1BC4D3",
+      "gitBlob": "05de47ae2e1181b54ba900b9632cc6e485690955"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "scope": "OFFLINE_IMPLEMENTED_COMPONENTS_AND_REVIEW_DOCUMENT_BYTES_ONLY; production trust contracts not implemented",
+  "m7IndependentClosure": {
+    "bytes": 6848,
+    "sha256": "242B6BB48786E06894B1B4877EF50617A9C9F5BB5A2D1CC82A90611504032134"
+  },
+  "m7Delta": {
+    "final": {
+      "groups": 1,
+      "assertions": 10,
+      "redThenGreen": true
+    },
+    "cache": {
+      "groups": 1,
+      "assertions": 8,
+      "redThenGreen": true
+    },
+    "disappearance": {
+      "groups": 1,
+      "assertions": 5,
+      "redThenGreen": true
+    }
+  },
+  "affectedExistingM7": {
+    "format": {
+      "groups": 29,
+      "assertions": 150
+    },
+    "review": {
+      "groups": 8,
+      "assertions": 61
+    },
+    "faults": {
+      "groups": 12,
+      "assertions": 72
+    },
+    "restart": {
+      "actualIndependentVerifierProcesses": 14
+    },
+    "readerClose": "PASS_ADVERSE_FLOOR_PRESERVED",
+    "exitCodes": [
+      {
+        "name": "format",
+        "exitCode": 0
+      },
+      {
+        "name": "review",
+        "exitCode": 0
+      },
+      {
+        "name": "faults",
+        "exitCode": 0
+      },
+      {
+        "name": "restart",
+        "exitCode": 0
+      },
+      {
+        "name": "reader-close",
+        "exitCode": 0
+      }
+    ]
+  },
+  "atomic": "RED/GREEN copied private future token-plus-pipes CreateCore arguments; current public token path no-pipe; zero native creation",
+  "atomicFinalConfirmationLog": {
+    "bytes": 600,
+    "sha256": "78F2F7F6F8FF71EE24B38642D2CAD898A597AB3C6A740512414BA7706FD68837"
+  },
+  "existingAtomicClose": "PASS_EXIT_0",
+  "existingCanonicalLoader": "PASS_11_CASES_EXIT_0",
+  "finalCompileParse": {
+    "compilerSha256": "ECA02E6B15CDE93009A59A3D129D5A77FB5008F2E1CF62CF573B6737C747ECC3",
+    "powerShellFilesParsed": 228,
+    "strictOriginalAssembly": true,
+    "sourceFiles": 27,
+    "parseErrors": [],
+    "supportAssemblySha256": "3E94A09F0242B3EA0EB42E4FC991EFA0CD22BE895B11A89BB68BF13118266475",
+    "scope": "FINAL_COMPILE_PARSE_ONLY_NOT_NATIVE_OR_WORKER_ARTIFACT",
+    "supportAssemblyBytes": 284672,
+    "projectRegressions": "Previous complete project checks preserved; no TS/package/lock changes since that run"
+  },
+  "project": {
+    "typecheckExitCode": 0,
+    "buildExitCode": 0,
+    "testExitCode": 0,
+    "filesPassed": 61,
+    "testsPassed": 1260,
+    "testsSkipped": 1,
+    "originalRunRecordSha256": "E5C1647627A6A2AA0058DABFD969DD630F7D5034AB004E0282A994F76D7E470B",
+    "limitation": "Complete existing project campaign preserved; unchanged TS/package/lock since run; final compile/parse refresh covers Atomic/new scripts"
+  },
+  "retainedInitialFailures": [
+    "M7 final inferred from snapshot.final",
+    "M7 cache headroom reservation exceeded",
+    "M7 missing required namespace files",
+    "Final assertion test helper wrapped TargetInvocationException; repaired exact assertion",
+    "Factory test initial line-ending anchor error, then actual inheritance RED, then GREEN",
+    "Final compile orchestration loaded two same-name assemblies into one process; strict guard correctly denied; fresh-process verification passed"
+  ],
+  "productionSemanticTests": "NOT_IMPLEMENTED_PENDING_FOCUSED_APPROVAL",
+  "nativeCampaign": "NOT_RUN_HOLD",
+  "timingThresholdChanges": false,
+  "timingCampaignRepeated": false,
+  "machineSpecificRawEvidence": "PRIVATE_NOT_IN_REPOSITORY"
+}

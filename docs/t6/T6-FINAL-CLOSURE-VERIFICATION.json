@@ -1,0 +1,19 @@
+{
+  "schema": "ether.t6.final-owner-acceptance.v1",
+  "decisionDate": "2026-12-23",
+  "status": "OWNER_ACCEPTED_GREEN_CLOSED",
+  "acceptedCommit": "621644103a285a3515364b67929be0ce87db9a46",
+  "tree": "531275b20261f19094f39c66803871aa44616791",
+  "acceptedCiRun": 51072258760,
+  "jobs": 4,
+  "perJob": {
+    "passed": 1320,
+    "failed": 0,
+    "skipped": 1
+  },
+  "historicalAdverseEvidencePreserved": true,
+  "t7Authorized": true,
+  "protectedExecution": "DEFERRED_DISABLED_UNQUALIFIED",
+  "protectedExecutionAuthority": "DENIED",
+  "protectedExecutionActivation": "HOLD"
+}

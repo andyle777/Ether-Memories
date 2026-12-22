@@ -1,0 +1,30 @@
+$ErrorActionPreference='Stop'
+. "$PSScriptRoot/PhaseA.AggregateSupervisor.ps1"
+function Invoke-ControlCase([string]$stage,[bool]$throwAfter) {
+ $entered=New-Object Threading.ManualResetEventSlim($false);$release=New-Object Threading.ManualResetEventSlim($false)
+ $calls=@{close=0};$sw=[Diagnostics.Stopwatch]::StartNew();$clock={return [long]$sw.Elapsed.Ticks}.GetNewClosure()
+ $start={param($a,$m) if($stage -ceq 'START'){$entered.Set();if(-not $release.Wait(3000)){throw 'TEST_RELEASE_TIMEOUT'};if($throwAfter){throw 'LATE_INJECTED_ERROR'}};$a.pid=[int]123;$a.createdAt='2026-01-01T00:00:00Z';$a.contained=$true;$a.identity=$true}.GetNewClosure()
+ $wait={param($a,$ms) if($stage -ceq 'WAIT'){$entered.Set();if(-not $release.Wait(3000)){throw 'TEST_RELEASE_TIMEOUT'};if($throwAfter){throw 'LATE_INJECTED_ERROR'}};return $true}.GetNewClosure()
+ $close={param($a) $calls.close++;return $true}.GetNewClosure()
+ $backend=@{Start=$start;Wait=$wait;Terminate={param($a)};Close=$close;ObserveResources={param($a) return @{jobActive=[int]0;processes='RECONCILED';notifications='COMPLETE';handles='ACCOUNTED';io='COMPLETE'}}}
+ $session=New-PhaseAAggregateSession 5000 $backend $clock;$elapsed=[Diagnostics.Stopwatch]::StartNew();$retained=$null
+ try {
+  $result=Invoke-PhaseAAggregateAttempt $session 200 100 'NORMAL';$elapsed.Stop();$retained=$session.retained
+  if(-not $entered.IsSet){throw 'CALLBACK_DID_NOT_START'}
+  if($release.IsSet -or $retained.async.IsCompleted){throw 'CALLBACK_NOT_BLOCKED_AT_TIMEOUT'}
+  if($elapsed.ElapsedMilliseconds -ge 1500 -or $result.classification -cne 'UNVERIFIED' -or $result.operationReason -cne 'ATTEMPT_TIMEOUT' -or $result.cleanup -cne 'RESOURCE_RETAINED'){throw ('TIMEOUT_NOT_RETAINED_'+$result.reason)}
+  $again=Invoke-PhaseAAggregateAttempt $session 200 100 'NORMAL';if($again.reason -cne 'RESOURCE_UNRESOLVED'){throw 'RETRY_ACCEPTED'}
+  $release.Set();if(-not $retained.async.AsyncWaitHandle.WaitOne(3000)){throw 'WORKER_DID_NOT_FINISH'}
+  $null=$retained.pipeline.EndInvoke($retained.async)
+  if($result.operationReason -cne 'ATTEMPT_TIMEOUT' -or -not $session.halted -or $calls.close -ne 0){throw 'LATE_COMPLETION_PROMOTED_OR_CLEANED'}
+  "PASS $stage throwAfter=$throwAfter elapsedMs=$($elapsed.ElapsedMilliseconds) workerBlockedAtTimeout=True"
+ } finally {
+  $release.Set()
+  if($null -ne $retained -and $retained.async.AsyncWaitHandle.WaitOne(3500)){$retained.pipeline.Dispose();$retained.signal.Dispose()}
+  $entered.Dispose();$release.Dispose()
+ }
+}
+Invoke-ControlCase 'START' $false
+Invoke-ControlCase 'WAIT' $false
+Invoke-ControlCase 'START' $true
+Invoke-ControlCase 'WAIT' $true

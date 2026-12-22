@@ -1,0 +1,136 @@
+FIX_005D-R12 -- Prospective acceptance contract and owner adjudication
+
+DISPOSITION:
+PROSPECTIVE_CONTRACT_READY_FOR_OWNER_REVIEW.
+This disposition describes the complete proposed contract and ballot, not owner
+adoption, historical closure, implementation completion or native certification.
+
+CONTRACT_IDENTITY:
+T3-PROSPECTIVE-ACCEPTANCE-v1.0. Draft Markdown plus the 69-row CSV state the
+recommended prospective outcomes. The seven adoption artifacts and exact SHA-256
+identities are recorded in ADOPTION-ARTIFACTS.json and SHA256SUMS.txt.
+PROSPECTIVE_CONTRACT: PENDING_OWNER_ADOPTION.
+HISTORICAL_CONTRACT: NOT_ESTABLISHED.
+
+PROVENANCE_CONTINUITY:
+All 69 R11 identifiers, order, original CSV fields and provenance classifications
+are retained. REQUIREMENT-PROVENANCE.json is byte-identical to R11 (SHA256
+DC5B975D819FF8AF4457B7361D31E71A31A229CC702600EF36106B79A412EFE1).
+Eight authoritative rows retain only existing current-owner scope;50 remain
+CORROBORATED_HISTORICAL,3 RECONSTRUCTED_PROVISIONAL,1 CONFLICTING_REQUIREMENT and
+7 INSUFFICIENT_EVIDENCE. Zero rows claim recovered original-T3-matrix authority.
+The other 61 rows are prospective mandatory outcomes/adjudication rules if adopted,
+not newly approved requirements. The original R11 records remain unchanged.
+
+OWNER_ADJUDICATION:
+Exact existing parent questions and identifiers D01,D02,D03a,D03b,D04,D05,D06,D07
+are preserved. The ballot has16 entries, adding D03a.DELETE/D03a.RENAME and six
+D07 children for old-writer exclusion, read authorization, pending visibility,
+delayed IO, production integration and FIX_006 dependencies. Every entry provides
+evidence, alternatives, recommendation, FIX_005/FIX_006 impacts, compatibility,
+additional verification and deferral consequences. All choices NOT_SELECTED;
+all approval references NOT_PROVIDED. Parent choices do not silently choose children.
+Any choice differing from the draft requires a consistent regenerated artifact
+set and approval of those new exact hashes before adoption.
+
+D05_RESULT_CONTRACT:
+Inspected the actual frozen PhaseA.Verdict.ps1 and matching unchanged FIX_006 file:
+SHA256 0E4CBACDAB5607C0BFF6030703E749545F4C3191A981EE7E59EECBC589BC5025.
+Existing final.v1 has exactly 15 fields; status GREEN/RED/UNVERIFIED, cleanup
+COMPLETE/UNCONFIRMED/NOT_RUN, provenance VERIFIED/UNVERIFIED; case state is
+PASS/FAIL/NOT_RUN and the current policy has exactly 30 cases.
+Proposed SECURITY_RESULT, CLEANUP_RESULT and OVERALL_ACCEPTANCE are independent
+review dimensions, not new production fields/statuses. ELIGIBLE/RED/BLOCKED maps
+conservatively to the existing validated result scope. Incomplete/unverified
+cleanup blocks overall GREEN while authenticated security FAIL remains retained;
+successful later cleanup cannot overwrite FAIL. Original report bytes remain
+intact. Broader annex requirements are not silently inserted into the 30-case
+policy or inferred satisfied by its GREEN. No schema/source change is proposed.
+Authenticated durable pre-cleanup violation and restart retention remain evidence
+requirements, not newly proven current guarantees. The annotation supplies no
+authentication/durability and replaces no existing durable artifact.
+
+MANDATORY_REQUIREMENTS_AND_EXCLUSIONS:
+Every69-row recommended outcome appears in the draft summary and CSV, with owner
+decision links and evidence gates. Eight proposed exclusions are listed in full:
+legacy independent-watchdog guarantees; inferred retrospective LateAck cause gate;
+unsupported global handle/causation claims; automatic architecture adoption;
+retroactive universal local-API authorization retrofit outside designated scope;
+native/real-time certification from offline timing; blanket unrelated FIX_006
+research prerequisites; and operational/release authorization from requirements
+adoption. Each has a stated limit and does not waive unknown historical authority.
+Delete and rename are individually recommended for inclusion, not assumed adopted.
+Outcome requirements do not automatically adopt HEAD v2, a new persistent anchor,
+WAL/receipt changes or new witness infrastructure.
+
+FIX_005_GATES:
+FIX-005-REMAINING-GATES.md separates requirements adoption, worker identity,
+installation authority, supervision ownership/configuration/binding, native
+authorization/environment, N01-N16 native observations, relied-upon evidence
+dependencies, final acceptance and release. Missing production values/identities
+are NOT_PROVISIONED. Current production denial AUTHORITY_NOT_PROVISIONED is not
+positive dispatch acceptance; paperwork alone cannot supply missing native binding.
+
+FIX_006_DEPENDENCIES:
+FIX-006-DEPENDENCY-MAP.md maps F01-F04 and related original-operation/job/scope
+requirements to relied-upon claims, available evidence limits and owner decisions.
+It requires only specifically adopted dependencies for the claimed security
+outcomes, does not import all research backlog and does not declare FIX_006 complete.
+No FIX_006 file, schema, test or configuration was changed.
+
+LEGACY_WATCHDOG:
+COMPATIBILITY_ONLY_NON_WATCHDOG remains the R8 support classification; frozen
+runtime label SYNCHRONOUS_INJECTED_NON_WATCHDOG is unchanged. Release execution
+requires FIXED_PROCESS_TRANSPORT with no fallback. Original 500 ms RED assertion,
+historical raw/reported measurements and separate process-mode evidence remain.
+Historical mandatory status remains INSUFFICIENT_EVIDENCE. Any authenticated future
+conflict requires explicit reconciliation; no retrospective waiver is inferred.
+
+LATE_ACK:
+LATE_ACK_ROOT_CAUSE = INSUFFICIENT_EVIDENCE. Original 2673 ms failure and subsequent
+passing records are preserved. No additional offline blocker has been demonstrated
+in R8/R10; no root-cause claim or universal historical acceptance conclusion.
+Approved offline timing thresholds and operation-success eligibility are unchanged.
+
+PRESERVATION_AND_VERIFICATION:
+R9 archive SHA256 remains
+8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902.
+R9,R10,R11 archives and their manifest-listed live files were rehashed. All 442
+source files,130 reproduced dist outputs,26 historical runtime artifacts, admission,
+raw timing, failures and independent-review evidence remain preserved. R11's135
+source records and provenance are reused without repeating historical recovery.
+R12 checks data/identifier continuity, exact questions, ballot completeness, schema
+facts, source/reference hashes, archive contents and worktree preservation only.
+No production, native, implementation or timing campaign was run.
+
+ADOPTION_AND_NEXT_ACTION:
+Owner review and explicit choices for the exact version/artifact set. Adoption
+requires resolved decisions and exact consistent hashes; no approval is inferred
+from preparation, recommendations or a ready-for-review disposition. Requirements
+(RQ), worker artifact(WA), installation authority(IA), supervision configuration(PS),
+native validation(NV), final acceptance(FA) and release(RA) approvals remain distinct.
+Missing operational approvals/values remain NOT_PROVISIONED or NOT_AUTHORIZED.
+
+REVIEW:
+A separate read-only contract check found no material gap preventing owner review.
+It checked all 69 IDs/classes, the complete draft summary, eight preserved parent
+questions, all 16 ballot entries and D05 compatibility with the 15-field/30-case
+schema. This was document/schema review, not native validation or owner adoption.
+
+PRODUCTION_SOURCE_CHANGES: ZERO.
+FIX_006_CHANGES: ZERO.
+HISTORICAL_SEARCH_REPEATED: NO.
+PRODUCTION_PROVISIONING: NONE.
+NATIVE_EXECUTION: HOLD.
+COMMIT/PUSH/MERGE/REPIN/RELEASE: NONE.
+
+ADMISSION: SOURCE_GREEN_OFFLINE -- FROZEN.
+PROCESS_SUPERVISION: SOURCE_VERIFIED_OFFLINE.
+INTEGRATED_CANDIDATE: OFFLINE_FREEZE_READY.
+HISTORICAL_CONTRACT: NOT_ESTABLISHED.
+PROSPECTIVE_CONTRACT: PENDING_OWNER_ADOPTION.
+FIX_005: BLOCKED.
+FIX_006: INCOMPLETE.
+LIVE: UNVERIFIED.
+T3_ACCEPTANCE: HOLD.
+RELEASE: NOT_AUTHORIZED.

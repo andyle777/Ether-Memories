@@ -1,0 +1,21 @@
+OWNER DECISION — FINAL G08 ACCEPTANCE
+Recorded date: 2026-12-21 (Australia/Sydney)
+Source: owner's current conversation instruction.
+Representation: normalized transcription; its hash identifies this record,
+not an external signature, independently attested timestamp or runtime authority.
+
+Accept Trench 3 under the formally amended Path B local-first acceptance scope.
+Record final G08 acceptance and close Trench 3, subject to the verified dossier
+and its recorded limitations. Preserve all completed engineering, historical
+evidence, M1–M7 closures, frozen artifacts and deferred functionality.
+
+The protected Windows production-execution profile remains deferred, disabled
+and unqualified. Production authority remains DENIED. Production activation
+remains HOLD. Do not represent deferred requirements as passed.
+
+Freeze the accepted Trench 3 foundations. Do not reopen them without a
+demonstrated regression. Complete the existing closure records and prepare the
+handoff to Trench 4 under the established roadmap.
+
+No CP-07. No M9. No additional Windows qualification campaigns. No scope
+expansion. No release publication under this authorization.

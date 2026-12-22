@@ -1,0 +1,169 @@
+{
+  "source": "Existing component2 and adopted R13 map, exact source identities in SOURCE-REFERENCE-HASHES.json",
+  "requirements": [
+    {
+      "requirementId": "R11-PA19",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Observe authorized retrieval of expected protected bytes, with identity and content proof.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-PA20",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Observe creation of the intended authorized fixture target and independently corroborate its identity/content.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-PA21",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independently verify the expected content after the authorized operation.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-PA22",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Verify the denied read outcome required by the adopted original-operation contract; do not substitute read-open or a second probe for protected-byte retrieval proof.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-PA23",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Verify the denied write outcome and unchanged protected content; obtaining write access is distinct from modifying bytes.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-PA24",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Verify the denied create outcome on the correct existing fixture; wrong paths or missing prerequisites are not successful denial.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-PA25",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Compare the authorized baseline and each relevant protected state, including identity/content/security and additions/deletions; disclose race assumptions.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-PA26",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "A controlled permissive-ACL negative case must be detected and must prevent overall GREEN.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G07; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-U03",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Include separate unauthorized delete and rename acceptance cases on approved synthetic fixtures, with original-operation binding, correct preconditions, expected access denial and independently unchanged protected identity/content/security. Each inclusion requires its individual owner decision; original historical inclusion remains unknown.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-N01",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Independent process mode selected and invalid/missing config rejected before launch",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-N06",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Exact correlated fixed response validates and overflow or malformed output fails closed",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-N14",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "Reconstructed or wrong request/worker/run/permit contexts cannot dispatch",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-N16",
+      "classification": "DIRECT_COMPONENT",
+      "exactAdoptedWording": "No accidental compatibility fallback and no mandatory legacy requirement silently waived",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G02; G03; G04; G05; G06; G08",
+      "disposition": "SCOPED_OFFLINE_COMPOSITION_ONLY_NOT_FULL_ACCEPTANCE",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-U04",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Require approved independent corroboration of the original actor operation for claims about that operation. A separate manager probe supports only its own narrower outcome; handle-open, byte retrieval, write access and mutation remain distinct.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "REMAINS_SEPARATE_REQUIRED_FIX006_DEPENDENCY",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-F01",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "REMAINS_SEPARATE_REQUIRED_FIX006_DEPENDENCY",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-F02",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "REMAINS_SEPARATE_REQUIRED_FIX006_DEPENDENCY",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-F03",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Authenticate and persist exact pre-cleanup observations before cleanup, reject replay/tampering and independently verify recovery after verifier restart.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "REMAINS_SEPARATE_REQUIRED_FIX006_DEPENDENCY",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    },
+    {
+      "requirementId": "R11-F04",
+      "classification": "CLAIM_SPECIFIC_DEPENDENCY",
+      "exactAdoptedWording": "Retain authenticated durable pre-cleanup security-violation evidence across cleanup exception and verifier restart. Security remains FAIL while cleanup is INCOMPLETE and overall acceptance BLOCKED; later successful cleanup never changes that security fact to PASS.",
+      "adoptedContract": "T3-PROSPECTIVE-ACCEPTANCE-v1.0",
+      "requiredGateIds": "G01; G07; G08",
+      "disposition": "REMAINS_SEPARATE_REQUIRED_FIX006_DEPENDENCY",
+      "limit": "No production authorization, native protection, authentic evidence or final verdict established by M2"
+    }
+  ],
+  "D05": "Existing adverse-dominant verdict semantics preserved; M2 observations are not final authorization/security verdicts",
+  "M3": "Existing component3 in same proposed scope and finite roadmap; no expansion/re-adoption"
+}

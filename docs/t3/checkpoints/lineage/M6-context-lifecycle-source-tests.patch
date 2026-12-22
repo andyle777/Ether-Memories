@@ -1,0 +1,423 @@
+diff --git a/scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs b/scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs
+index 1022fd0..fb3d0af 100644
+--- a/scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs
++++ b/scripts/t3-phase-a/PhaseA.M2.TypedTransport.cs
+@@ -9,6 +9,9 @@ using EtherMemories.PhaseA.R16B;
+ // Disposable managed composition on the same original controller. No process,
+ // Job, token, child handles, native factory or final production-context issuer.
+ public sealed partial class PhaseAIndependentControl {
++ partial void BeforeM2FinalContextAccess(M2OfflineInvocation invocation,string operation,ref bool allow);
++ partial void BeforeM1FinalContextCleanup(M1Preparation preparation,ref bool allow);
++ void RequireM2FinalContextAccess(M2OfflineInvocation invocation,string operation){bool allow=true;BeforeM2FinalContextAccess(invocation,operation,ref allow);if(!allow)throw new InvalidOperationException("M6_ORIGINAL_CONTEXT_ENTRY_REQUIRED");}
+  partial void BeforeM2CoreForComposition(M2OfflineInvocation invocation);
+  partial void BeforeM2RunForComposition(M2OfflineInvocation invocation,ref bool allow);
+  partial void AfterM2CoreForComposition(M2OfflineInvocation invocation,M2BoundObservation observation);
+@@ -32,6 +35,7 @@ public sealed partial class PhaseAIndependentControl {
+  readonly HashSet<M1Preparation> m2M1Closing=new HashSet<M1Preparation>();
+  partial void OnM1ReservedForComposition(M1Reservation reservation,long originalStart){m2OriginalStarts.Add(reservation,originalStart);}
+  partial void BeforeM1ReconcileForComposition(M1Preparation preparation,ref bool allow){
++  BeforeM1FinalContextCleanup(preparation,ref allow);if(!allow)return;
+   foreach(var item in m2Owned.Values)if(Object.ReferenceEquals(item.Invocation.Preparation,preparation)&&item.Phase!="RELEASED"){allow=false;return;}
+   m2M1Closing.Add(preparation); // Atomic closing intent prevents a concurrent new handoff.
+  }
+@@ -50,13 +54,13 @@ public sealed partial class PhaseAIndependentControl {
+   }
+  }
+  internal void FeedM2Offline(M2OfflineInvocation invocation,byte[] input,int offset,int count){
+-  lock(gate){var owned=OwnM2(invocation);if(owned.Phase!="RECEIVING")throw new InvalidOperationException("M2_REQUEST_TERMINAL");try{invocation.Preparation.RequireCurrent();owned.Decoder.Feed(input,offset,count);}catch{owned.Phase="INPUT_REJECTED";owned.Decoder.Expire();throw;}}
++  lock(gate){var owned=OwnM2(invocation);RequireM2FinalContextAccess(invocation,"REQUEST");if(owned.Phase!="RECEIVING")throw new InvalidOperationException("M2_REQUEST_TERMINAL");try{invocation.Preparation.RequireCurrent();owned.Decoder.Feed(input,offset,count);}catch{owned.Phase="INPUT_REJECTED";owned.Decoder.Expire();throw;}}
+  }
+  M2ControllerSnapshot SaveM2Controller(){return new M2ControllerSnapshot{State=state,WorkerStarted=workerStarted,StartConfirmed=threadStartConfirmed,Released=retainedReleased,DecisionCompleted=decisionCompleted,Thread=retainedThread,Worker=retainedWorker,Completion=retainedCompletion,Reservation=reservationTimestamp,Creation=creationTimestamp,Dispatch=dispatchTimestamp,Decision=decisionTimestamp,Deadline=deadlineTimestamp,Uncertainty=deadlineUncertaintyTicks};}
+  void RestoreM2Controller(M2ControllerSnapshot original){state=original.State;workerStarted=original.WorkerStarted;threadStartConfirmed=original.StartConfirmed;retainedReleased=original.Released;decisionCompleted=original.DecisionCompleted;retainedThread=original.Thread;retainedWorker=original.Worker;retainedCompletion=original.Completion;reservationTimestamp=original.Reservation;creationTimestamp=original.Creation;dispatchTimestamp=original.Dispatch;decisionTimestamp=original.Decision;deadlineTimestamp=original.Deadline;deadlineUncertaintyTicks=original.Uncertainty;}
+  internal string RunM2Offline(M2OfflineInvocation invocation){
+   M2Owned owned;
+-  lock(gate){owned=OwnM2(invocation);if(owned.Phase!="RECEIVING")throw new InvalidOperationException("M2_REQUEST_TERMINAL");
++  lock(gate){owned=OwnM2(invocation);RequireM2FinalContextAccess(invocation,"DISPATCH");if(owned.Phase!="RECEIVING")throw new InvalidOperationException("M2_REQUEST_TERMINAL");
+    bool allow=true;BeforeM2RunForComposition(invocation,ref allow);if(!allow)throw new InvalidOperationException("M2_RESOURCE_PREPARATION_UNAVAILABLE");
+    try{invocation.Preparation.RequireCurrent();owned.Decoder.CompleteInput();}catch{owned.Phase="INPUT_REJECTED";throw;}
+    if(!Object.ReferenceEquals(retainedWorker,invocation.Preparation)||retainedThread==null||retainedThread.IsAlive)throw new InvalidOperationException("M2_M1_OWNERSHIP_CHANGED");
+@@ -72,14 +76,14 @@ public sealed partial class PhaseAIndependentControl {
+  internal M2BoundObservation ReadM2Observation(M2OfflineInvocation invocation){lock(gate)return OwnM2(invocation).Observation;}
+  internal byte[] TakeM2ResultFrame(M2OfflineInvocation invocation,M2BoundObservation observation){
+   byte[] frame;
+-  lock(gate){var owned=OwnM2(invocation);if(!Object.ReferenceEquals(owned.Observation,observation))throw new InvalidOperationException("M2_SOURCE_ASSOCIATION_INVALID");if(observation==null||observation.Mapped==null||observation.Mapped.Frame==null||!owned.RunReturned||owned.Decision!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"||owned.Phase!="RETAINED"||owned.OutputTerminal||owned.Published)return null;
++  lock(gate){var owned=OwnM2(invocation);RequireM2FinalContextAccess(invocation,"RESULT");if(!Object.ReferenceEquals(owned.Observation,observation))throw new InvalidOperationException("M2_SOURCE_ASSOCIATION_INVALID");if(observation==null||observation.Mapped==null||observation.Mapped.Frame==null||!owned.RunReturned||owned.Decision!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"||owned.Phase!="RETAINED"||owned.OutputTerminal||owned.Published)return null;
+    bool allow=true;BeforeM2PublicationForComposition(invocation,ref allow);if(!allow)return null;
+    try{invocation.Preparation.RequireCurrent();invocation.Configuration.Worker.Worker.RequireCurrent();}catch{return null;}frame=observation.Mapped.Frame;
+   }
+   VerifyM2OfflineResult(invocation,observation,frame);return frame;
+  }
+  internal WireResult VerifyM2OfflineResult(M2OfflineInvocation invocation,M2BoundObservation observation,byte[] input){
+-  lock(gate){var owned=OwnM2(invocation);if(observation==null||!Object.ReferenceEquals(owned.Observation,observation)||!Object.ReferenceEquals(observation.Invocation,invocation))throw new InvalidOperationException("M2_SOURCE_ASSOCIATION_INVALID");
++  lock(gate){var owned=OwnM2(invocation);RequireM2FinalContextAccess(invocation,"RESULT");if(observation==null||!Object.ReferenceEquals(owned.Observation,observation)||!Object.ReferenceEquals(observation.Invocation,invocation))throw new InvalidOperationException("M2_SOURCE_ASSOCIATION_INVALID");
+    if(owned.Phase!="RETAINED"||!owned.RunReturned||owned.Decision!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"||owned.OutputTerminal||owned.Published||observation.Mapped==null||observation.Mapped.Frame==null)throw new InvalidOperationException("M2_RESULT_UNAVAILABLE");
+    try{bool allow=true;BeforeM2PublicationForComposition(invocation,ref allow);if(!allow)throw new InvalidOperationException("M2_RESOURCE_OBSERVATION_UNRESOLVED");invocation.Preparation.RequireCurrent();invocation.Configuration.Worker.Worker.RequireCurrent();var decoder=new ResultDecoder(invocation.Expected);decoder.Feed(input,0,input==null?0:input.Length);WireResult result=decoder.CompleteInput();byte[] actual=observation.Mapped.Frame;
+     if(actual.Length!=input.Length)throw new ArgumentException("M2_RESULT_SOURCE_MISMATCH");for(int i=0;i<actual.Length;i++)if(actual[i]!=input[i])throw new ArgumentException("M2_RESULT_SOURCE_MISMATCH");
+@@ -89,7 +93,7 @@ public sealed partial class PhaseAIndependentControl {
+  }
+  internal bool ReconcileM2Offline(M2OfflineInvocation invocation,int milliseconds){
+   if(milliseconds<1||milliseconds>5000)return false;M2Owned owned;bool ran;
+-  lock(gate){try{owned=OwnM2(invocation);}catch{return false;}if(owned.Phase=="RELEASED"||owned.Phase=="CLOSING"||owned.Phase=="RUNNING")return false;bool allow=true;BeforeM2CleanupForComposition(invocation,ref allow);if(!allow)return false;ran=owned.Snapshot!=null;if(ran&&!owned.RunReturned)return false;owned.Phase="CLOSING";}
++  lock(gate){try{owned=OwnM2(invocation);RequireM2FinalContextAccess(invocation,"CLEANUP");}catch{return false;}if(owned.Phase=="RELEASED"||owned.Phase=="CLOSING"||owned.Phase=="RUNNING")return false;bool allow=true;BeforeM2CleanupForComposition(invocation,ref allow);if(!allow)return false;ran=owned.Snapshot!=null;if(ran&&!owned.RunReturned)return false;owned.Phase="CLOSING";}
+   if(ran&&!WaitForFixedProcessWorker(invocation.Configuration.Worker.Worker,milliseconds)){lock(gate)owned.Phase="RETAINED";return false;}
+   var cleanup=invocation.Configuration.Worker.Worker.ReconcileFixture();if(cleanup.Status!="COMPLETE_OFFLINE"){lock(gate)owned.Phase=ran?"RETAINED":"INPUT_REJECTED";return false;}
+   lock(gate){if(ran){if(retainedWorker!=null&&!Object.ReferenceEquals(retainedWorker,invocation.Configuration.Worker.Worker)){owned.Phase="RETAINED";return false;}ReleaseFixedProcessWorker(invocation.Configuration.Worker.Worker);RestoreM2Controller(owned.Snapshot);}owned.Phase="RELEASED";owned.OutputTerminal=true;}
+diff --git a/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs b/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
+index 1cf87bc..f7bc485 100644
+--- a/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
++++ b/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
+@@ -90,6 +90,7 @@ namespace EtherMemories.PhaseA.M3 {
+  internal static class M3OfflineCompositionMarker {internal const string Version="phasea-m3-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type CompositionType{get{return typeof(M3Composition);}}internal static Type M2InvocationType{get{return typeof(M2OfflineInvocation);}}}
+ }
+ public sealed partial class PhaseAIndependentControl {
++ partial void BeforeM3FinalContextCleanup(M3Composition resources,ref bool allow);
+  partial void AfterM3CleanupForEvidence(M3Composition resources);
+  partial void BeforeM3ResumeForEvidence(M3Composition resources);
+  internal void BeforeM3ResumeEvidence(M3Composition resources){BeforeM3ResumeForEvidence(resources);}
+@@ -118,7 +119,7 @@ public sealed partial class PhaseAIndependentControl {
+  partial void BeforeM2CleanupForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.ResourcesReconciled)allow=false;BeforeM3FixtureCleanupForAttachment(composition,ref allow);}}
+  partial void AfterM2CleanupForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Complete();AfterM3CleanupForEvidence(composition);}
+  internal bool ReconcileM3Offline(M3Composition composition,int milliseconds){
+-  if(milliseconds<1||milliseconds>5000)return false;bool ran;lock(gate){try{OwnM3(composition);if(composition.Finalized)return true;var owned=OwnM2(composition.Invocation);if(!composition.AttachmentComplete||owned.Phase=="RUNNING"||owned.Phase=="CLOSING"||owned.Phase=="RELEASED"||!m3Closing.Add(composition))return false;composition.BeginReconcile();ran=owned.Snapshot!=null;}catch{return false;}}
++  if(milliseconds<1||milliseconds>5000)return false;bool ran;lock(gate){try{OwnM3(composition);bool allow=true;BeforeM3FinalContextCleanup(composition,ref allow);if(!allow)return false;if(composition.Finalized)return true;var owned=OwnM2(composition.Invocation);if(!composition.AttachmentComplete||owned.Phase=="RUNNING"||owned.Phase=="CLOSING"||owned.Phase=="RELEASED"||!m3Closing.Add(composition))return false;composition.BeginReconcile();ran=owned.Snapshot!=null;}catch{return false;}}
+   try{
+    var watch=Stopwatch.StartNew();if(ran&&!WaitForFixedProcessWorker(composition.Invocation.Configuration.Worker.Worker,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}
+    if(!composition.ReconcileModel(watch,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}bool allow=true;ReconcileM3Attachment(composition,ref allow);if(!allow){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}int left=PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds);if(left<1){composition.NoteCleanupExpiry();return false;}if(!ReconcileM2Offline(composition.Invocation,left)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}if(watch.ElapsedMilliseconds>=milliseconds){composition.NoteCleanupExpiry();return false;}return composition.Finalized;
+diff --git a/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs b/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs
+index c103b7c..806d76f 100644
+--- a/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs
++++ b/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs
+@@ -43,13 +43,14 @@ namespace EtherMemories.PhaseA.M4 {
+  internal static class M4OfflineCompositionMarker {internal const string Version="phasea-m4-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type AttachmentType{get{return typeof(M4Attachment);}}internal static Type M3CompositionType{get{return typeof(M3Composition);}}}
+ }
+ public sealed partial class PhaseAIndependentControl {
++ partial void BeforeM4FinalContextVerification(M4Attachment attachment,ref bool allow);
+  partial void AfterM4OriginalForEvidence(M4Attachment attachment,M2BoundObservation original);
+  partial void BeforeM4RunForEvidence(M4Attachment attachment,ref bool allow);
+  readonly Dictionary<M3Composition,M4Attachment> m4Attachments=new Dictionary<M3Composition,M4Attachment>();
+  M4Attachment OwnM4(M4Attachment attachment){M4Attachment original;if(attachment==null||!Object.ReferenceEquals(attachment.Manager,this)||!m4Attachments.TryGetValue(attachment.Resources,out original)||!Object.ReferenceEquals(attachment,original))throw new InvalidOperationException("M4_ORIGINAL_OWNER_INVALID");return original;}
+  internal M4Attachment AttachM4Offline(M3Composition resources,OfflineReceipt supplied){M4Attachment result;lock(gate){OwnM3(resources);var owned=OwnM2(resources.Invocation);if(owned.Phase!="RECEIVING"||!resources.CanStart||m3Closing.Contains(resources)||m4Attachments.ContainsKey(resources))throw new InvalidOperationException("M4_ATTACH_NOT_ELIGIBLE");result=new M4Attachment(this,resources,supplied);m4Attachments.Add(resources,result);}result.ValidateSupplied();return result;}
+  internal M4AssociationView ReadM4Offline(M4Attachment attachment){lock(gate)OwnM4(attachment);return attachment.View();}
+- internal M4Snapshot VerifyM4Offline(M4Attachment attachment){lock(gate){OwnM4(attachment);var owned=OwnM2(attachment.Invocation);if(owned.Phase!="RETAINED"||!owned.RunReturned||m3Closing.Contains(attachment.Resources)||!attachment.BeginVerification())throw new InvalidOperationException("M4_VERIFICATION_NOT_ELIGIBLE");}return attachment.Verify();}
++ internal M4Snapshot VerifyM4Offline(M4Attachment attachment){lock(gate){OwnM4(attachment);bool allow=true;BeforeM4FinalContextVerification(attachment,ref allow);if(!allow)throw new InvalidOperationException("M6_ORIGINAL_CONTEXT_ENTRY_REQUIRED");var owned=OwnM2(attachment.Invocation);if(owned.Phase!="RETAINED"||!owned.RunReturned||m3Closing.Contains(attachment.Resources)||!attachment.BeginVerification())throw new InvalidOperationException("M4_VERIFICATION_NOT_ELIGIBLE");}return attachment.Verify();}
+  partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)){if(!attachment.CanStart)allow=false;BeforeM4RunForEvidence(attachment,ref allow);}}
+  partial void BeforeM3PrepareForAttachment(M3Composition resources){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;attachment.Prepare();}
+  partial void AfterM3PrepareForAttachment(M3Composition resources){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;attachment.Revalidate();}
+diff --git a/scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs b/scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs
+new file mode 100644
+index 0000000..1eff755
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs
+@@ -0,0 +1,125 @@
++using System;
++using System.Collections.Generic;
++using System.Diagnostics;
++using System.Threading;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M2;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.M4;
++using EtherMemories.PhaseA.M5;
++using EtherMemories.PhaseA.M6;
++using EtherMemories.PhaseA.R16B;
++
++namespace EtherMemories.PhaseA.M6 {
++ // Original-object composition for disposable offline execution only. This is
++ // not the missing production context issuer and cannot activate native entry.
++ internal sealed class M6OfflineContext {
++  internal readonly PhaseAIndependentControl Manager;
++  internal readonly M5OriginalBinding Source;
++  internal readonly M2OfflineInvocation Invocation;
++  internal readonly M3Composition Resources;
++  internal readonly M4Attachment Attachment;
++  internal readonly object Session,Epoch;
++  readonly Stopwatch originalClock;
++  internal long ElapsedTicks{get{return originalClock.ElapsedTicks;}}
++  internal bool UsesOriginalClock(Stopwatch clock){return Object.ReferenceEquals(originalClock,clock);}
++  internal readonly long OriginalStart,EffectiveDeadline;
++  internal readonly bool ProductionDispatchEligible=false,AuthenticProvenanceVerified=false;
++  internal readonly string EvidenceClass="OFFLINE_ORIGINAL_CONTEXT_COMPOSITION_NOT_PRODUCTION";
++  internal M6OfflineContext(PhaseAIndependentControl owner,M5OriginalBinding source,Stopwatch clock,long start,long deadline){Manager=owner;Source=source;Invocation=source.Invocation;Resources=source.Attachment.Resources;Attachment=source.Attachment;Session=source.Session;Epoch=source.Epoch;originalClock=clock;OriginalStart=start;EffectiveDeadline=deadline;}
++ }
++ internal sealed class M6ConsumedResult {
++  internal readonly M6OfflineContext Context;
++  internal readonly M2BoundObservation Original;
++  internal readonly WireResult Wire;
++  internal readonly long AcceptedElapsedTicks;
++  internal readonly string EvidenceClass="OFFLINE_TYPED_RESULT_NOT_AUTHORIZATION",SecurityVerdict="UNVERIFIED";
++  internal M6ConsumedResult(M6OfflineContext context,M2BoundObservation original,WireResult wire,long accepted){Context=context;Original=original;Wire=wire;AcceptedElapsedTicks=accepted;}
++ }
++ internal sealed class M6LifecycleView {
++  internal readonly string Phase,OperationDecision,ResultDisposition;
++  internal readonly bool Closing,Reconciled,Busy,CleanupBudgetExpired,ProductionDispatchEligible=false;
++  internal readonly M5EvidenceView Source;
++  internal readonly M3ResourceSnapshot Resources;
++  internal readonly M6ConsumedResult AcceptedResult;
++  internal M6LifecycleView(string phase,string decision,string result,bool closing,bool reconciled,bool busy,bool cleanupExpired,M5EvidenceView source,M3ResourceSnapshot resources,M6ConsumedResult accepted){Phase=phase;OperationDecision=decision;ResultDisposition=result;Closing=closing;Reconciled=reconciled;Busy=busy;CleanupBudgetExpired=cleanupExpired;Source=source;Resources=resources;AcceptedResult=accepted;}
++ }
++ internal static class M6OfflineCompositionMarker {
++  internal const string Version="phasea-m6-offline-v1";
++  internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}
++  internal static Type ContextType{get{return typeof(M6OfflineContext);}}
++ }
++}
++
++public sealed partial class PhaseAIndependentControl {
++ sealed class M6Owned {
++  internal readonly M6OfflineContext Context;
++  internal string Phase="PREPARED_OFFLINE",Decision="NOT_RUN",ResultDisposition="NOT_CONSUMED",Access;
++  internal int AccessThread;
++  internal bool Closing,Reconciled,Dispatched,ResultAttempted,M1CleanupComplete,CleanupBudgetExpired;
++  internal M6ConsumedResult Accepted;
++  internal M6Owned(M6OfflineContext context){Context=context;}
++ }
++ readonly Dictionary<M6OfflineContext,M6Owned> m6Contexts=new Dictionary<M6OfflineContext,M6Owned>();
++ readonly Dictionary<M2OfflineInvocation,M6Owned> m6ByInvocation=new Dictionary<M2OfflineInvocation,M6Owned>();
++ M6Owned OwnM6(M6OfflineContext context){M6Owned owned;if(context==null||!Object.ReferenceEquals(context.Manager,this)||!m6Contexts.TryGetValue(context,out owned)||!Object.ReferenceEquals(owned.Context,context)||!Object.ReferenceEquals(context.Session,m1Session)||!Object.ReferenceEquals(context.Epoch,m5Epoch)||!context.UsesOriginalClock(aggregate))throw new InvalidOperationException("M6_ORIGINAL_CONTEXT_INVALID");return owned;}
++ void CurrentM6(M6OfflineContext context){
++  OwnM5(context.Source);OwnM4(context.Attachment);OwnM3(context.Resources);var original=OwnM2(context.Invocation);
++  if(!Object.ReferenceEquals(context.Source.Invocation,context.Invocation)||!Object.ReferenceEquals(context.Source.Attachment,context.Attachment)||!Object.ReferenceEquals(context.Resources.Invocation,context.Invocation)||!Object.ReferenceEquals(original.Original,context.Source.AdmissionReservation)||original.OriginalStart!=context.OriginalStart||context.Source.Aborted)throw new InvalidOperationException("M6_SOURCE_ASSOCIATION_UNAVAILABLE");
++  context.Invocation.Preparation.RequireCurrent();if(aggregate.ElapsedTicks>=context.EffectiveDeadline)throw new InvalidOperationException("M6_DEADLINE_EXPIRED");
++ }
++ M6Owned EnterM6(M6OfflineContext context,string access){lock(gate){var owned=OwnM6(context);if(owned.Access!=null||owned.Closing||owned.Reconciled)throw new InvalidOperationException("M6_CONTEXT_BUSY_OR_TERMINAL");CurrentM6(context);owned.Access=access;owned.AccessThread=Thread.CurrentThread.ManagedThreadId;return owned;}}
++ void ExitM6(M6Owned owned){lock(gate){owned.Access=null;owned.AccessThread=0;}}
++ internal M6OfflineContext OpenM6Offline(M5OriginalBinding source){
++  if(source==null)throw new ArgumentException("M6_ORIGINAL_SOURCE_REQUIRED");
++  if(ValidateM1Binding(source.Invocation.Binding,source.Request,source.Invocation.Preparation,source.Invocation.Binding.RunId)!="M1_BINDING_CURRENT")throw new InvalidOperationException("M6_AUTHORITY_OR_DEADLINE_UNAVAILABLE");
++  lock(gate){OwnM5(source);OwnM4(source.Attachment);OwnM3(source.Attachment.Resources);var original=OwnM2(source.Invocation);
++   if(source.Aborted||original.Phase!="RECEIVING"||!source.Attachment.CanStart||!source.Attachment.Resources.CanStart||m3Closing.Contains(source.Attachment.Resources)||m6ByInvocation.ContainsKey(source.Invocation)||!source.Coordinator.IsPending(source.Reservation))throw new InvalidOperationException("M6_CONTEXT_NOT_ELIGIBLE");
++   source.Invocation.Preparation.RequireCurrent();long end=BoundedAttemptDeadline(original.OriginalStart,MillisecondsToTicks(source.Request.BudgetMs,Stopwatch.Frequency),budgetTicks);
++   var context=new M6OfflineContext(this,source,aggregate,original.OriginalStart,end);var owned=new M6Owned(context);m6Contexts.Add(context,owned);m6ByInvocation.Add(context.Invocation,owned);return context;
++  }
++ }
++ partial void BeforeM2FinalContextAccess(M2OfflineInvocation invocation,string operation,ref bool allow){M6Owned owned;if(m6ByInvocation.TryGetValue(invocation,out owned)&&(!(owned.Access==operation)||owned.AccessThread!=Thread.CurrentThread.ManagedThreadId||owned.Reconciled||(owned.Closing&&operation!="CLEANUP")))allow=false;}
++ partial void BeforeM1FinalContextCleanup(M1Preparation preparation,ref bool allow){foreach(var item in m6Contexts.Values)if(Object.ReferenceEquals(item.Context.Invocation.Preparation,preparation)&&!(item.Access=="CLEANUP"&&item.AccessThread==Thread.CurrentThread.ManagedThreadId))allow=false;}
++ partial void BeforeM3FinalContextCleanup(M3Composition resources,ref bool allow){M6Owned owned;if(m6ByInvocation.TryGetValue(resources.Invocation,out owned)&&!(owned.Access=="CLEANUP"&&owned.AccessThread==Thread.CurrentThread.ManagedThreadId))allow=false;}
++ partial void BeforeM4FinalContextVerification(M4Attachment attachment,ref bool allow){M6Owned owned;if(m6ByInvocation.TryGetValue(attachment.Invocation,out owned)&&!(owned.Access=="VERIFICATION"&&owned.AccessThread==Thread.CurrentThread.ManagedThreadId))allow=false;}
++ internal void FeedM6Offline(M6OfflineContext context,byte[] input,int offset,int count){var owned=EnterM6(context,"REQUEST");try{lock(gate)if(owned.Dispatched)throw new InvalidOperationException("M6_REQUEST_TERMINAL");FeedM2Offline(context.Invocation,input,offset,count);}catch{lock(gate)owned.Phase="INPUT_REJECTED_RETAINED";throw;}finally{ExitM6(owned);}}
++ internal string DispatchM6Offline(M6OfflineContext context){var owned=EnterM6(context,"DISPATCH");try{
++  lock(gate){if(owned.Dispatched)throw new InvalidOperationException("M6_DISPATCH_REPLAY");owned.Dispatched=true;owned.Phase="RUNNING_OFFLINE";}
++  if(ValidateM1Binding(context.Invocation.Binding,context.Source.Request,context.Invocation.Preparation,context.Invocation.Binding.RunId)!="M1_BINDING_CURRENT")throw new InvalidOperationException("M6_AUTHORITY_OR_DEADLINE_UNAVAILABLE");
++  string result=RunM2Offline(context.Invocation);lock(gate){owned.Decision=result;owned.Phase="OPERATION_TERMINAL_OBSERVATIONS_RETAINED";}return result;
++ }catch{lock(gate){if(owned.Decision=="NOT_RUN")owned.Decision="DISPATCH_REJECTED_RETAINED";owned.Phase="DISPATCH_REJECTED_RETAINED";}throw;}finally{ExitM6(owned);}}
++ internal M6ConsumedResult ConsumeM6Offline(M6OfflineContext context,M2BoundObservation original,byte[] frame){var owned=EnterM6(context,"RESULT");try{
++  lock(gate){if(owned.ResultAttempted||!owned.Dispatched)throw new InvalidOperationException("M6_RESULT_TERMINAL_OR_NOT_DISPATCHED");owned.ResultAttempted=true;
++   var source=ReadM5Offline(context.Source,context.Source.Fixture,context.Source.Acquisition);
++   if(original==null||!Object.ReferenceEquals(source.OriginalOperation,original)||!Object.ReferenceEquals(ReadM2Observation(context.Invocation),original)||source.AcquisitionCanonical==null)throw new InvalidOperationException("M6_ORIGINAL_RESULT_SOURCE_REQUIRED");}
++  // Verify once through existing typed consumer; TakeM2ResultFrame would already
++  // publish and must not be followed by a second verification here.
++  if(frame==null||frame.Length!=OperationProtocolV2.ResultBytes)throw new ArgumentException("M6_RESULT_FRAME_LENGTH_INVALID");
++  // Fixed220-byte private copy: the caller cannot mutate input between decode
++  // and original-byte comparison. It fits the existing retained source/result
++  // envelope; no new receipt copy pool or codec layout is introduced.
++  byte[] ownedFrame=(byte[])frame.Clone();
++  var wire=VerifyM2OfflineResult(context.Invocation,original,ownedFrame);
++  lock(gate){var m2=OwnM2(context.Invocation);var accepted=new M6ConsumedResult(context,original,wire,m2.AcceptedAt);owned.Accepted=accepted;owned.ResultDisposition="TYPED_OFFLINE_RESULT_ACCEPTED_NOT_SECURITY_VERDICT";return accepted;}
++ }catch{lock(gate)if(owned.Accepted==null)owned.ResultDisposition="RESULT_REJECTED_OR_UNAVAILABLE_RETAINED";throw;}finally{ExitM6(owned);}}
++ internal M4Snapshot VerifyM6Offline(M6OfflineContext context){var owned=EnterM6(context,"VERIFICATION");try{return VerifyM4Offline(context.Attachment);}finally{ExitM6(owned);}}
++ internal void CancelM6Offline(M6OfflineContext context){lock(gate){var owned=OwnM6(context);if(owned.Reconciled)throw new InvalidOperationException("M6_ALREADY_RECONCILED");owned.Closing=true;owned.Phase="CANCEL_REQUESTED_OWNERSHIP_RETAINED";}CancelM3Offline(context.Resources);AbortM5Offline(context.Source);}
++ internal bool ReconcileM6Offline(M6OfflineContext context,int milliseconds){
++  if(milliseconds<1||milliseconds>5000)return false;M6Owned owned;
++  lock(gate){try{owned=OwnM6(context);if(owned.Reconciled)return true;if(owned.Access!=null)return false;owned.Closing=true;owned.Access="CLEANUP";owned.AccessThread=Thread.CurrentThread.ManagedThreadId;owned.Phase="CLEANUP_PENDING_OWNERSHIP_RETAINED";}catch{return false;}}
++  try{var watch=Stopwatch.StartNew();if(!ReconcileM3Offline(context.Resources,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)lock(gate)owned.CleanupBudgetExpired=true;return false;}int remaining=PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds);if(remaining<1){lock(gate)owned.CleanupBudgetExpired=true;return false;}
++   if(!owned.M1CleanupComplete){if(!ReconcileM1(context.Invocation.Preparation,remaining)){if(watch.ElapsedMilliseconds>=milliseconds)lock(gate){owned.CleanupBudgetExpired=true;owned.Phase="CLEANUP_BUDGET_EXPIRED_OWNERSHIP_UNRESOLVED";}return false;}lock(gate)owned.M1CleanupComplete=true;}
++   // Preserve actual completed cleanup separately from timely reporting. A
++   // later explicit reconciliation can use those confirmed completion facts.
++   if(watch.ElapsedMilliseconds>=milliseconds){lock(gate){owned.CleanupBudgetExpired=true;owned.Phase="CLEANUP_BUDGET_EXPIRED_EVIDENCE_RETAINED";}return false;}
++   lock(gate){owned.Reconciled=true;owned.Phase=owned.CleanupBudgetExpired?"OFFLINE_RECONCILED_AFTER_CLEANUP_BUDGET_EVIDENCE_RETAINED":"OFFLINE_RESOURCES_RECONCILED_EVIDENCE_RETAINED";}return true;
++  }finally{ExitM6(owned);}
++ }
++ internal M6LifecycleView ReadM6Offline(M6OfflineContext context){string phase,decision,result;bool closing,reconciled,busy,expired;M6ConsumedResult accepted;M5EvidenceView source;
++  lock(gate){var owned=OwnM6(context);phase=owned.Phase;decision=owned.Decision;result=owned.ResultDisposition;closing=owned.Closing;reconciled=owned.Reconciled;busy=owned.Access!=null;expired=owned.CleanupBudgetExpired;accepted=owned.Accepted;source=ReadM5Offline(context.Source,context.Source.Fixture,context.Source.Acquisition);}
++  // Resource snapshots are observed separately, outside the controller gate.
++  return new M6LifecycleView(phase,decision,result,closing,reconciled,busy,expired,source,ReadM3Offline(context.Resources),accepted);
++ }
++ internal string RequireM6ProductionDispatch(M6OfflineContext context){lock(gate){OwnM6(context);return "AUTHORITY_NOT_PROVISIONED";}}
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M6.Faults.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M6.Faults.Tests.ps1
+new file mode 100644
+index 0000000..d2f7c55
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M6.Faults.Tests.ps1
+@@ -0,0 +1,20 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory,[ValidateSet('unknown-write','cleanup-expiry','cleanup-uncertain-expiry','caller-mutation')][string]$Mode)
++$ErrorActionPreference='Stop'
++$root=[IO.Path]::GetFullPath($EvidenceDirectory);[IO.Directory]::CreateDirectory($root)|Out-Null
++$base=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M4.Tests.ps1')
++$names=@([regex]::Matches($base,"'([^']+\.cs)'")|ForEach-Object {$_.Groups[1].Value})+@('PhaseA.EvidenceCoordinator.cs','PhaseA.M5.OriginalEvidence.cs','PhaseA.M5.Integration.Tests.cs','PhaseA.M6.ContextLifecycle.cs','PhaseA.M6.Tests.cs')
++$files=@();$originals=@()
++foreach($name in $names){$source=Join-Path $PSScriptRoot $name;$body=[IO.File]::ReadAllText($source);$originals+=@{name=$name;sha256=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash}
++ if($name -ceq 'PhaseA.FixedOperationCore.cs' -and $Mode -ceq 'unknown-write'){$anchor='stream=new FileStream(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None);';$replacement='stream=new EtherMemories.PhaseA.M4.M4Tests.UnknownWriteStream(path,create);'}
++ elseif($name -ceq 'PhaseA.M6.ContextLifecycle.cs' -and $Mode -ceq 'cleanup-expiry'){$anchor='ReconcileM1(context.Invocation.Preparation,remaining)';$replacement='EtherMemories.PhaseA.M6.M6Tests.DelayAfterM1Cleanup(ReconcileM1(context.Invocation.Preparation,remaining))'}
++ elseif($name -ceq 'PhaseA.M6.ContextLifecycle.cs' -and $Mode -ceq 'cleanup-uncertain-expiry'){$anchor='ReconcileM1(context.Invocation.Preparation,remaining)';$replacement='EtherMemories.PhaseA.M6.M6Tests.DelayUncertainM1Cleanup(ReconcileM1(context.Invocation.Preparation,remaining))'}
++ elseif($name -ceq 'PhaseA.M2.TypedTransport.cs' -and $Mode -ceq 'caller-mutation'){$anchor='WireResult result=decoder.CompleteInput();byte[] actual=observation.Mapped.Frame;';$replacement='WireResult result=decoder.CompleteInput();EtherMemories.PhaseA.M6.M6Tests.RestoreCallerFrame();byte[] actual=observation.Mapped.Frame;'}
++ else{$anchor=$null}
++ if($null -ne $anchor){if(([regex]::Matches($body,[regex]::Escape($anchor))).Count -ne 1){throw ('M6_FAULT_ANCHOR_INVALID_'+$name)};$body=$body.Replace($anchor,$replacement)}
++ $copy=Join-Path $root $name;[IO.File]::WriteAllText($copy,$body,[Text.UTF8Encoding]::new($false));$files+=$copy
++}
++Add-Type -Path $files
++[EtherMemories.PhaseA.M6.M6Tests]::SetEvidenceDirectory((Join-Path $root 'records'))
++[EtherMemories.PhaseA.M6.M6Tests]::RunFault($Mode)
++foreach($item in $originals){if((Get-FileHash -LiteralPath (Join-Path $PSScriptRoot $item.name) -Algorithm SHA256).Hash -cne $item.sha256){throw 'PRODUCT_SOURCE_CHANGED'}}
++@{classification='COPIED_SOURCE_ACTUAL_DISPOSABLE_NOT_NATIVE';case=$Mode;passed=$true;originalsUnchanged=$true;sourceIdentities=$originals}|ConvertTo-Json -Depth 5|Set-Content -LiteralPath (Join-Path $root 'FAULT-RESULT.json') -Encoding UTF8
+diff --git a/scripts/t3-phase-a/PhaseA.M6.Loader.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M6.Loader.Tests.ps1
+new file mode 100644
+index 0000000..ce7b149
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M6.Loader.Tests.ps1
+@@ -0,0 +1,41 @@
++param([string]$Mode='all',[string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++if($Mode -eq 'all'){
++ if(!$EvidenceDirectory){throw 'LOADER_EVIDENCE_DIRECTORY_REQUIRED'}
++ New-Item -ItemType Directory -Path $EvidenceDirectory -Force | Out-Null
++ $results=@()
++ foreach($name in @('fresh','repeat','coexist','legacy-first','partial-feature','partial-core','duplicate-feature','duplicate-base','incompatible-marker')){
++  $log=Join-Path $EvidenceDirectory ($name+'.log');$previous=$ErrorActionPreference;$ErrorActionPreference='Continue'
++  & powershell.exe -NoProfile -NonInteractive -File $PSCommandPath -Mode $name -EvidenceDirectory ([IO.Path]::GetFullPath($EvidenceDirectory)) *> $log
++  $code=$LASTEXITCODE;$ErrorActionPreference=$previous;$results+=@{case=$name;exitCode=$code;log=$log};Get-Content -LiteralPath $log | Select-Object -Last 2
++ }
++ $results | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 (Join-Path $EvidenceDirectory 'LOADER-RESULTS.json')
++ if(@($results | Where-Object {$_.exitCode -ne 0}).Count -ne 0){throw 'M6_LOADER_TEST_FAILURE'}
++ 'PASS all9 strict M6/canonical typeset cases; no configuration or production entry widened';return
++}
++$loader=Join-Path $PSScriptRoot 'PhaseA.M6.OfflineLoader.ps1'
++if(!(Test-Path -LiteralPath $loader)){throw 'M6_OFFLINE_LOADER_NOT_IMPLEMENTED'}
++. $loader
++function Expect-Rejection([string]$reason){try{Initialize-PhaseAM6OfflineTypes | Out-Null;throw 'INVALID_TYPESET_ACCEPTED'}catch{if($_.Exception.Message -cne $reason){throw}};"PASS $Mode rejected"}
++switch($Mode){
++ 'legacy-first'{. (Join-Path $PSScriptRoot 'PhaseA.CanonicalLoader.ps1');Initialize-PhaseACanonicalTypes;Expect-Rejection 'PHASEA_M6_TYPESET_PARTIAL';return}
++ 'partial-feature'{Add-Type -TypeDefinition 'namespace EtherMemories.PhaseA.M6 { internal sealed class M6OfflineContext {} } public class M6PartialFixture {}';Expect-Rejection 'PHASEA_M6_TYPESET_PARTIAL';return}
++ 'partial-core'{Add-Type -Path (Join-Path $PSScriptRoot 'PhaseA.FixedOperationCore.cs');Expect-Rejection 'PHASEA_M6_TYPESET_PARTIAL';return}
++ 'incompatible-marker'{
++  $files=@('PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.ClaimBodyFormat.cs','PhaseA.ReceiptCanonicalJson.cs','PhaseA.ReceiptFormats.cs','PhaseA.OperationProtocolV2.cs','PhaseA.FixedOperationCore.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.M1Authority.cs','PhaseA.M1Prelaunch.cs','PhaseA.M2.FixedWorker.cs','PhaseA.M2.TypedTransport.cs','PhaseA.M3.OfflineAccounting.cs','PhaseA.M3.ResourceComposition.cs','PhaseA.M4.CoreOrigin.cs','PhaseA.M4.FixtureAttachment.cs','PhaseA.EvidenceCoordinator.cs','PhaseA.M5.OriginalEvidence.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++  $sourcePath=Join-Path $PSScriptRoot 'PhaseA.M6.ContextLifecycle.cs';$source=[IO.File]::ReadAllText($sourcePath);$anchor='ControllerType{get{return typeof(PhaseAIndependentControl);}}'
++  if(([regex]::Matches($source,[regex]::Escape($anchor))).Count -ne 1){throw 'MARKER_ANCHOR_INVALID'}
++  $copy=Join-Path $EvidenceDirectory 'M6WrongMarker.cs';[IO.File]::WriteAllText($copy,$source.Replace($anchor,'ControllerType{get{return typeof(object);}}'),[Text.UTF8Encoding]::new($false))
++  Add-Type -Path @($files+$copy);Expect-Rejection 'PHASEA_M6_TYPESET_INCOMPATIBLE';return
++ }
++}
++$assembly=Initialize-PhaseAM6OfflineTypes
++if($Mode -in @('duplicate-feature','duplicate-base')){
++ $name=if($Mode -eq 'duplicate-feature'){'EtherMemories.PhaseA.M6.M6OfflineContext'}else{'PhaseAIndependentControl'}
++ $builder=[AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]::new('M6Poison'+[Guid]::NewGuid().ToString('N')),[Reflection.Emit.AssemblyBuilderAccess]::Run)
++ $module=$builder.DefineDynamicModule('fixture');$type=$module.DefineType($name,[Reflection.TypeAttributes]::NotPublic);$null=$type.CreateType();Expect-Rejection 'PHASEA_M6_TYPESET_INCOMPATIBLE';return
++}
++if($Mode -eq 'repeat'){if((Initialize-PhaseAM6OfflineTypes) -ne $assembly){throw 'TYPE_IDENTITY_CHANGED'}}
++if($Mode -eq 'coexist'){. (Join-Path $PSScriptRoot 'PhaseA.CanonicalLoader.ps1');Initialize-PhaseACanonicalTypes;if([PhaseACanonicalBinding]::ControllerType.Assembly -ne $assembly){throw 'CANONICAL_TYPE_IDENTITY_CHANGED'}}
++if(@($assembly.GetExportedTypes() | Where-Object {$_.FullName.StartsWith('EtherMemories.PhaseA.M6.')} ).Count -ne 0){throw 'M6_PUBLIC_PRODUCT_EXPORT'}
++"PASS $Mode strict same-assembly M6 typed loader; no operation/production activation"
+diff --git a/scripts/t3-phase-a/PhaseA.M6.OfflineLoader.ps1 b/scripts/t3-phase-a/PhaseA.M6.OfflineLoader.ps1
+new file mode 100644
+index 0000000..5d28a38
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M6.OfflineLoader.ps1
+@@ -0,0 +1,30 @@
++function Initialize-PhaseAM6OfflineTypes {
++ $names=@('EtherPhaseAAtomic','PhaseAIndependentControl','PhaseACanonicalBinding','EtherMemories.PhaseA.R16A.FixedOperationCore','EtherMemories.PhaseA.R16B.WireRequest','EtherMemories.PhaseA.R16B.WireResult','EtherMemories.PhaseA.R16B.RequestDecoder','EtherMemories.PhaseA.R16B.ResultDecoder','EtherMemories.PhaseA.R16C1.OfflineCoreResultAdapter','EtherMemories.PhaseA.R16C2.AuthorityRecordParser','EtherMemories.PhaseA.R16C3A.OfflineClaimBodyCodec','EtherMemories.PhaseA.R16C3B.OfflineReceiptFormats','EtherMemories.PhaseA.M1.M1Request','EtherMemories.PhaseA.M1.M1Preparation','EtherMemories.PhaseA.M1.M1PrelaunchBinding','EtherMemories.PhaseA.M1.M1AuthorityLease','EtherMemories.PhaseA.M2.M2WorkerDescriptor','EtherMemories.PhaseA.M2.M2OfflineConfiguration','EtherMemories.PhaseA.M2.M2OfflineData','EtherMemories.PhaseA.M2.M2OfflineInvocation','EtherMemories.PhaseA.M2.M2BoundObservation','EtherMemories.PhaseA.M2.M2FixedWorker','EtherMemories.PhaseA.M2.M2OfflineCompositionMarker','EtherMemories.PhaseA.M3.M3Composition','EtherMemories.PhaseA.M3.M3OfflineAccounting','EtherMemories.PhaseA.M3.M3ReceiptTicket','EtherMemories.PhaseA.M3.M3CopyLease','EtherMemories.PhaseA.M3.M3ParseLease','EtherMemories.PhaseA.M3.M3OfflineBackend','EtherMemories.PhaseA.M3.M3OfflineCompositionMarker','EtherMemories.PhaseA.M4.M4Attachment','EtherMemories.PhaseA.M4.M4AssociationView','EtherMemories.PhaseA.M4.M4Origin','EtherMemories.PhaseA.M4.M4Snapshot','EtherMemories.PhaseA.M4.M4DirectoryObservation','EtherMemories.PhaseA.M4.M4FileObservation','EtherMemories.PhaseA.M4.M4Filesystem','EtherMemories.PhaseA.M4.M4OfflineCompositionMarker','PhaseAEvidenceCoordinator','EtherMemories.PhaseA.M5.M5OriginalBinding','EtherMemories.PhaseA.M5.M5EvidenceView','EtherMemories.PhaseA.M6.M6OfflineContext','EtherMemories.PhaseA.M6.M6ConsumedResult','EtherMemories.PhaseA.M6.M6LifecycleView','EtherMemories.PhaseA.M6.M6OfflineCompositionMarker')
++ $found=@{}
++ foreach($name in $names){$matches=@([AppDomain]::CurrentDomain.GetAssemblies()|ForEach-Object {$_.GetType($name,$false,$false)}|Where-Object {$null -ne $_});if($matches.Count -gt 1){throw 'PHASEA_M6_TYPESET_INCOMPATIBLE'};if($matches.Count -eq 1){$found[$name]=$matches[0]}}
++ if($found.Count -ne 0 -and $found.Count -ne $names.Count){throw 'PHASEA_M6_TYPESET_PARTIAL'}
++ if($found.Count -eq 0){
++  $files=@('PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.ClaimBodyFormat.cs','PhaseA.ReceiptCanonicalJson.cs','PhaseA.ReceiptFormats.cs','PhaseA.OperationProtocolV2.cs','PhaseA.FixedOperationCore.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.M1Authority.cs','PhaseA.M1Prelaunch.cs','PhaseA.M2.FixedWorker.cs','PhaseA.M2.TypedTransport.cs','PhaseA.M3.OfflineAccounting.cs','PhaseA.M3.ResourceComposition.cs','PhaseA.M4.CoreOrigin.cs','PhaseA.M4.FixtureAttachment.cs','PhaseA.EvidenceCoordinator.cs','PhaseA.M5.OriginalEvidence.cs','PhaseA.M6.ContextLifecycle.cs')|ForEach-Object {Join-Path $PSScriptRoot $_}
++  Add-Type -Path $files -ErrorAction Stop
++  foreach($name in $names){$matches=@([AppDomain]::CurrentDomain.GetAssemblies()|ForEach-Object {$_.GetType($name,$false,$false)}|Where-Object {$null -ne $_});if($matches.Count -ne 1){throw 'PHASEA_M6_TYPESET_INCOMPATIBLE'};$found[$name]=$matches[0]}
++ }
++ $assembly=$found['PhaseAIndependentControl'].Assembly
++ foreach($name in $names){if($found[$name].Assembly -ne $assembly -or ($name.StartsWith('EtherMemories.PhaseA.M6.') -and $found[$name].IsPublic)){throw 'PHASEA_M6_TYPESET_INCOMPATIBLE'}}
++ . (Join-Path $PSScriptRoot 'PhaseA.M4.OfflineLoader.ps1')
++ if((Initialize-PhaseAM4OfflineTypes) -ne $assembly){throw 'PHASEA_M6_TYPESET_INCOMPATIBLE'}
++ . (Join-Path $PSScriptRoot 'PhaseA.EvidenceCoordinatorLoader.ps1');Initialize-PhaseAEvidenceCoordinatorType
++ try{
++  $flags=[Reflection.BindingFlags]'Static,NonPublic';$marker=$found['EtherMemories.PhaseA.M6.M6OfflineCompositionMarker']
++  if($marker.GetField('Version',$flags).GetRawConstantValue() -cne 'phasea-m6-offline-v1' -or $marker.GetProperty('ControllerType',$flags).GetValue($null,$null) -ne $found['PhaseAIndependentControl'] -or $marker.GetProperty('ContextType',$flags).GetValue($null,$null) -ne $found['EtherMemories.PhaseA.M6.M6OfflineContext']){throw 'marker'}
++  $instance=[Reflection.BindingFlags]'Instance,NonPublic';$controller=$found['PhaseAIndependentControl']
++  $contracts=@(
++   @{name='OpenM6Offline';result='EtherMemories.PhaseA.M6.M6OfflineContext';args=@('EtherMemories.PhaseA.M5.M5OriginalBinding')},
++   @{name='FeedM6Offline';result='System.Void';args=@('EtherMemories.PhaseA.M6.M6OfflineContext','System.Byte[]','System.Int32','System.Int32')},
++   @{name='DispatchM6Offline';result='System.String';args=@('EtherMemories.PhaseA.M6.M6OfflineContext')},
++   @{name='ConsumeM6Offline';result='EtherMemories.PhaseA.M6.M6ConsumedResult';args=@('EtherMemories.PhaseA.M6.M6OfflineContext','EtherMemories.PhaseA.M2.M2BoundObservation','System.Byte[]')},
++   @{name='ReconcileM6Offline';result='System.Boolean';args=@('EtherMemories.PhaseA.M6.M6OfflineContext','System.Int32')},
++   @{name='ReadM6Offline';result='EtherMemories.PhaseA.M6.M6LifecycleView';args=@('EtherMemories.PhaseA.M6.M6OfflineContext')})
++  foreach($contract in $contracts){$method=$controller.GetMethod($contract.name,$instance);if($null -eq $method -or $method.ReturnType.FullName -cne $contract.result){throw 'method'};$parameters=$method.GetParameters();if($parameters.Count -ne $contract.args.Count){throw 'parameters'};for($i=0;$i -lt $parameters.Count;$i++){if($parameters[$i].ParameterType.FullName -cne $contract.args[$i]){throw 'parameter'}}}
++ }catch{throw 'PHASEA_M6_TYPESET_INCOMPATIBLE'}
++ return $assembly
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M6.Tests.cs b/scripts/t3-phase-a/PhaseA.M6.Tests.cs
+new file mode 100644
+index 0000000..737763f
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M6.Tests.cs
+@@ -0,0 +1,55 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Reflection;
++using System.Threading;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M2;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.M4;
++using EtherMemories.PhaseA.M5;
++using EtherMemories.PhaseA.R16B;
++namespace EtherMemories.PhaseA.M6 {
++ public static class M6Tests {
++  static int passed,failed,assertions;static string only,evidence;
++  static byte[] callerFrame,restoredFrame;
++  public static void RestoreCallerFrame(){Buffer.BlockCopy(restoredFrame,0,callerFrame,0,restoredFrame.Length);}
++  public static bool DelayAfterM1Cleanup(bool value){if(value)Thread.Sleep(200);return value;}
++  public static bool DelayUncertainM1Cleanup(bool value){if(value)Thread.Sleep(200);return false;}
++  static long Elapsed(M6OfflineContext context){var property=typeof(M6OfflineContext).GetProperty("ElapsedTicks",BindingFlags.Instance|BindingFlags.NonPublic);if(property!=null)return (long)property.GetValue(context,null);return ((System.Diagnostics.Stopwatch)typeof(M6OfflineContext).GetField("OriginalClock",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(context)).ElapsedTicks;}
++  public static void SetCase(string value){only=value;}public static void SetEvidenceDirectory(string path){evidence=Path.GetFullPath(path);Directory.CreateDirectory(evidence);}
++  static void Need(bool ok,string reason){assertions++;if(!ok)throw new Exception(reason);}
++  static T Field<T>(object value,string name){return (T)value.GetType().GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(value);}
++  static object Clone(object value){return typeof(object).GetMethod("MemberwiseClone",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(value,null);}
++  static void Reject(Action action){bool rejected=false;try{action();}catch(ArgumentException){rejected=true;}catch(InvalidOperationException){rejected=true;}catch(M1Failure error){if(error.Message!="TIMEOUT_UNRESOLVED")throw;rejected=true;}Need(rejected,"wrong original accepted");}
++  static void Test(string name,Action action){if(only!=null&&only!=name)return;try{action();passed++;Console.WriteLine("PASS "+name);}catch(Exception e){failed++;Console.WriteLine("FAIL "+name+" "+e);}}
++  sealed class Context {
++   internal readonly PhaseAIndependentControl Manager;internal readonly M2OfflineInvocation Invocation;internal readonly M3Composition Resources;internal readonly M4Attachment Attachment;internal readonly M3OfflineAccounting Accounting;internal readonly M1Preparation Preparation;internal readonly byte[] Claim;internal readonly M5OriginalBinding Source;internal M6OfflineContext Final;
++   internal Context(Scenario scenario=Scenario.READ_PROTECTED_AUTHORIZED,int budget=10000,M3OfflineFault fault=M3OfflineFault.None){var type=typeof(M5IntegrationTests).GetNestedType("Context",BindingFlags.NonPublic);var helper=Activator.CreateInstance(type,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{scenario,budget,fault},null);Manager=Field<PhaseAIndependentControl>(helper,"Manager");Invocation=Field<M2OfflineInvocation>(helper,"Invocation");Resources=Field<M3Composition>(helper,"Resources");Attachment=Field<M4Attachment>(helper,"Attachment");Accounting=Field<M3OfflineAccounting>(helper,"Accounting");Preparation=Field<M1Preparation>(helper,"Preparation");Claim=Field<byte[]>(helper,"Claim");Source=Manager.AttachM5Offline(Attachment);}
++   internal void Open(){Final=Manager.OpenM6Offline(Source);}internal string Run(){var frame=Invocation.RequestFrame;Manager.FeedM6Offline(Final,frame,0,frame.Length);return Manager.DispatchM6Offline(Final);}
++   internal void Close(){Need(Manager.ReconcileM6Offline(Final,5000),"combined cleanup unresolved");Need(Claim.SequenceEqual(File.ReadAllBytes(Invocation.Binding.ClaimPath)),"claim changed");Need(Accounting.Snapshot().Active==0,"active resources stranded");}
++  }
++  static void Record(Context c,string name){if(evidence==null)return;var folder=Path.Combine(evidence,name);Directory.CreateDirectory(folder);var v=c.Manager.ReadM6Offline(c.Final);File.WriteAllText(Path.Combine(folder,"lifecycle.txt"),"EVIDENCE=OFFLINE_CONTEXT_NOT_NATIVE\nPHASE="+v.Phase+"\nDECISION="+v.OperationDecision+"\nRESULT="+v.ResultDisposition+"\nRECONCILED="+v.Reconciled+"\n"+c.Manager.ReadM4Offline(c.Attachment)+"\n"+v.Resources);File.WriteAllBytes(Path.Combine(folder,"fixture.json"),c.Source.Fixture.CanonicalBytes);File.WriteAllBytes(Path.Combine(folder,"acquisition.json"),c.Source.Acquisition.CanonicalBytes);File.WriteAllBytes(Path.Combine(folder,"claim.v1"),c.Claim);}
++  public static void RunFault(string mode){var c=new Context(mode=="unknown-write"?Scenario.OVERWRITE_PROTECTED_DENIED:Scenario.READ_PROTECTED_AUTHORIZED);c.Open();c.Run();var actual=c.Manager.ReadM2Observation(c.Invocation);string decision=c.Manager.ReadM6Offline(c.Final).OperationDecision;
++   if(mode=="caller-mutation"){callerFrame=actual.Mapped.Frame;restoredFrame=(byte[])callerFrame.Clone();callerFrame[184]^=1;bool denied=false;try{c.Manager.ConsumeM6Offline(c.Final,actual,callerFrame);}catch(ArgumentException){denied=true;}Need(denied,"M6_RED_MUTABLE_CALLER_FRAME_ACCEPTED");Need(c.Manager.ReadM6Offline(c.Final).AcceptedResult==null,"torn caller data accepted");}
++   else if(mode=="cleanup-expiry"){Need(!c.Manager.ReconcileM6Offline(c.Final,150),"M6_RED_CLEANUP_BUDGET_EXCEEDED");Need(!c.Manager.ReadM6Offline(c.Final).Reconciled&&c.Manager.ReadM6Offline(c.Final).CleanupBudgetExpired,"expired cleanup represented complete or erased");}
++   else if(mode=="cleanup-uncertain-expiry"){Need(!c.Manager.ReconcileM6Offline(c.Final,150),"uncertain cleanup accepted");var view=c.Manager.ReadM6Offline(c.Final);Need(!view.Reconciled&&view.Closing&&view.CleanupBudgetExpired,"M6_RED_UNCERTAIN_CLEANUP_EXPIRY_DROPPED");Need(view.OperationDecision==decision&&Object.ReferenceEquals(view.Source.OriginalOperation,actual),"uncertain cleanup lost operation");Need(c.Claim.SequenceEqual(File.ReadAllBytes(c.Invocation.Binding.ClaimPath)),"uncertain cleanup refunded claim");Record(c,mode);Console.WriteLine("PASS M6 fault uncertain cleanup remains unresolved with expiry retained ASSERTIONS="+assertions);return;}
++   else if(mode=="unknown-write"){Need(actual!=null&&actual.Stages.WriteInvoked&&!actual.Stages.WriteReturned,"partial actual write missing");Need(actual.Mapped==null||actual.Mapped.Frame==null,"unknown write count fabricated frame");Need(!actual.Stages.ReadDigestReturned&&actual.Stages.ReadDigest=="","write payload became Read digest");var later=c.Manager.VerifyM6Offline(c.Final);Need(later.Complete,"later read missing");Reject(()=>c.Manager.ConsumeM6Offline(c.Final,actual,new byte[OperationProtocolV2.ResultBytes]));Need(Object.ReferenceEquals(c.Manager.ReadM6Offline(c.Final).Source.OriginalOperation,actual),"later replaced original");}
++   else throw new ArgumentException("fault mode");
++   c.Close();Need(c.Manager.ReadM6Offline(c.Final).OperationDecision==decision&&Object.ReferenceEquals(c.Manager.ReadM6Offline(c.Final).Source.OriginalOperation,actual),"cleanup changed original decision/facts");if(mode=="cleanup-expiry")Need(c.Manager.ReadM6Offline(c.Final).CleanupBudgetExpired,"later reconciliation erased expiry");Record(c,mode);Console.WriteLine("PASS M6 fault "+mode+" ASSERTIONS="+assertions+" CLASS=COPIED_SOURCE_ACTUAL_DISPOSABLE_NOT_NATIVE");
++  }
++  public static int Run(){
++   Test("direct-lower-cleanup-rejected-without-mutation",()=>{var c=new Context();c.Open();Need(!c.Manager.ReconcileM3Offline(c.Resources,5000),"direct cleanup accepted");Need(c.Resources.CanStart,"M6_RED_LOWER_CLEANUP_MUTATED_RESOURCES");c.Run();c.Close();});
++   Test("direct-lower-verification-rejected",()=>{var c=new Context();c.Open();c.Run();Reject(()=>c.Manager.VerifyM4Offline(c.Attachment));Need(c.Manager.ReadM6Offline(c.Final).Source.SubsequentVerification==null,"direct verification mutated state");c.Manager.VerifyM6Offline(c.Final);c.Close();});
++   foreach(Scenario item in Enum.GetValues(typeof(Scenario))){Scenario scenario=item;Test("all15-context-result-"+scenario,()=>{var c=new Context(scenario);c.Open();long deadline=c.Final.EffectiveDeadline,start=c.Final.OriginalStart;Need(!c.Final.ProductionDispatchEligible&&!c.Final.AuthenticProvenanceVerified,"promoted offline context");Need(c.Manager.RequireM6ProductionDispatch(c.Final)=="AUTHORITY_NOT_PROVISIONED","production enabled");c.Run();var actual=c.Manager.ReadM2Observation(c.Invocation);Need(actual!=null&&actual.Mapped!=null&&actual.Mapped.Frame!=null,"original mapped frame missing");var result=c.Manager.ConsumeM6Offline(c.Final,actual,actual.Mapped.Frame);Need(Object.ReferenceEquals(result.Original,actual)&&result.AcceptedElapsedTicks<deadline&&result.SecurityVerdict=="UNVERIFIED","wrong accepted source/deadline/verdict");Reject(()=>c.Manager.ConsumeM6Offline(c.Final,actual,actual.Mapped.Frame));var later=c.Manager.VerifyM6Offline(c.Final);Need(later.Complete,"later verification missing");c.Close();var closed=c.Manager.ReadM6Offline(c.Final);Need(closed.Reconciled&&Object.ReferenceEquals(closed.Source.OriginalOperation,actual)&&Object.ReferenceEquals(closed.AcceptedResult,result)&&Object.ReferenceEquals(closed.Source.SubsequentVerification,later),"history lost after cleanup");Need(c.Final.OriginalStart==start&&c.Final.EffectiveDeadline==deadline,"deadline restarted");Record(c,scenario.ToString());Reject(()=>c.Manager.DispatchM6Offline(c.Final));});}
++   Test("copied-context-and-lower-entry-denial",()=>{var c=new Context();c.Open();var frame=c.Invocation.RequestFrame;Reject(()=>c.Manager.FeedM6Offline((M6OfflineContext)Clone(c.Final),frame,0,1));Reject(()=>new PhaseAIndependentControl(10000).ReadM6Offline(c.Final));Reject(()=>c.Manager.OpenM6Offline((M5OriginalBinding)Clone(c.Source)));Reject(()=>c.Manager.OpenM6Offline(c.Source));Reject(()=>c.Manager.FeedM2Offline(c.Invocation,frame,0,frame.Length));Reject(()=>c.Manager.RunM2Offline(c.Invocation));Need(!c.Manager.ReconcileM1(c.Preparation,5000),"direct M1 cleanup accepted");c.Run();var actual=c.Manager.ReadM2Observation(c.Invocation);Reject(()=>c.Manager.TakeM2ResultFrame(c.Invocation,actual));Reject(()=>c.Manager.ConsumeM6Offline(c.Final,(M2BoundObservation)Clone(actual),actual.Mapped.Frame));Need(c.Manager.ReadM6Offline(c.Final).AcceptedResult==null,"copied result accepted");c.Close();});
++   Test("bad-request-no-dispatch",()=>{var c=new Context();c.Open();var frame=c.Invocation.RequestFrame;frame[0]^=1;Reject(()=>c.Manager.FeedM6Offline(c.Final,frame,0,frame.Length));Reject(()=>c.Manager.DispatchM6Offline(c.Final));Need(c.Invocation.Configuration.Worker.Worker.OperationCalls==0,"invalid request executed");c.Close();});
++   Test("oversized-result-preserves-original",()=>{var c=new Context();c.Open();c.Run();var actual=c.Manager.ReadM2Observation(c.Invocation);Reject(()=>c.Manager.ConsumeM6Offline(c.Final,actual,new byte[OperationProtocolV2.ResultBytes+1]));Need(c.Manager.ReadM6Offline(c.Final).AcceptedResult==null&&Object.ReferenceEquals(c.Manager.ReadM6Offline(c.Final).Source.OriginalOperation,actual),"oversized input accepted or facts lost");c.Close();});
++   Test("pending-result-retains-original-and-cleanup-ownership",()=>{var c=new Context(Scenario.OVERWRITE_PROTECTED_DENIED,10000,M3OfflineFault.PendingResult);c.Open();c.Run();var actual=c.Manager.ReadM2Observation(c.Invocation);Reject(()=>c.Manager.ConsumeM6Offline(c.Final,actual,actual.Mapped.Frame));var decision=c.Manager.ReadM6Offline(c.Final).OperationDecision;Need(!c.Manager.ReconcileM6Offline(c.Final,150),"pending IO reconciled");Need(!c.Manager.ReadM6Offline(c.Final).Reconciled&&Object.ReferenceEquals(c.Manager.ReadM6Offline(c.Final).Source.OriginalOperation,actual),"pending original lost");Reject(()=>c.Manager.DispatchM6Offline(c.Final));c.Manager.SignalM3Offline(c.Resources,M3OfflineSignal.ResultCompleted);c.Close();Need(c.Manager.ReadM6Offline(c.Final).OperationDecision==decision,"cleanup overwrote operation");Record(c,"pending-result");});
++   Test("real-original-deadline-denies-late-result",()=>{var c=new Context();c.Open();c.Run();var actual=c.Manager.ReadM2Observation(c.Invocation);long end=c.Final.EffectiveDeadline;long left=end-Elapsed(c.Final);if(left>0)Thread.Sleep((int)(left*1000/System.Diagnostics.Stopwatch.Frequency)+3);Reject(()=>c.Manager.ConsumeM6Offline(c.Final,actual,actual.Mapped.Frame));var late=c.Manager.ReadM6Offline(c.Final);Need(late.AcceptedResult==null&&Object.ReferenceEquals(late.Source.OriginalOperation,actual)&&c.Final.EffectiveDeadline==end,"late result eligible or original lost");c.Close();Record(c,"late-result");});
++   Test("context-cannot-restart-original-clock",()=>{var c=new Context();c.Open();c.Run();var actual=c.Manager.ReadM2Observation(c.Invocation);long left=c.Final.EffectiveDeadline-Elapsed(c.Final);if(left>0)Thread.Sleep((int)(left*1000/System.Diagnostics.Stopwatch.Frequency)+3);var exposed=typeof(M6OfflineContext).GetField("OriginalClock",BindingFlags.Instance|BindingFlags.NonPublic);if(exposed!=null&&!exposed.IsPrivate)((System.Diagnostics.Stopwatch)exposed.GetValue(c.Final)).Restart();bool denied=false;try{c.Manager.ConsumeM6Offline(c.Final,actual,actual.Mapped.Frame);}catch(M1Failure e){if(e.Message!="TIMEOUT_UNRESOLVED")throw;denied=true;}catch(InvalidOperationException){denied=true;}Need(denied&&c.Manager.ReadM6Offline(c.Final).AcceptedResult==null,"M6_RED_CONTEXT_CLOCK_RESTART_EXTENDED_ELIGIBILITY");Need(!typeof(M6OfflineContext).GetFields(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic).Any(f=>f.FieldType==typeof(System.Diagnostics.Stopwatch)&&!f.IsPrivate),"mutable clock exposed");c.Close();Record(c,"clock-boundary");});
++   Test("concurrent-run-cancel-and-cleanup-ownership",()=>{var c=new Context(Scenario.READ_PROTECTED_AUTHORIZED,10000,M3OfflineFault.PausePreparation);c.Open();string decision=null;Exception failure=null;var thread=new Thread(()=>{try{decision=c.Run();}catch(Exception e){failure=e;}});thread.Start();Need(c.Resources.PreparationEntered.WaitOne(5000),"preparation not reached");Reject(()=>c.Manager.FeedM6Offline(c.Final,c.Invocation.RequestFrame,0,1));Reject(()=>c.Manager.DispatchM6Offline(c.Final));Need(!c.Manager.ReconcileM6Offline(c.Final,150),"running cleanup released ownership");c.Manager.CancelM6Offline(c.Final);c.Manager.SignalM3Offline(c.Resources,M3OfflineSignal.ReleasePreparation);Need(thread.Join(5000)&&failure==null&&decision!=null,"dispatch did not settle after cancel");Need(c.Invocation.Configuration.Worker.Worker.OperationCalls==0,"canceled preparation executed core");c.Close();Need(c.Manager.ReadM6Offline(c.Final).Source.OriginalOperation==null,"canceled operation fabricated");Record(c,"concurrent-cancel");});
++   if(passed+failed==0)throw new Exception("unknown case");Console.WriteLine("M6_GROUPS="+passed+" ASSERTIONS="+assertions+" FAILURES="+failed);return failed;
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M6.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M6.Tests.ps1
+new file mode 100644
+index 0000000..18b0c58
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M6.Tests.ps1
+@@ -0,0 +1,11 @@
++param([switch]$LoadOnly,[string]$EvidenceDirectory,[string]$Case)
++$ErrorActionPreference='Stop'
++$base=Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M4.Tests.ps1')
++$names=@([regex]::Matches($base,"'([^']+\.cs)'")|ForEach-Object {$_.Groups[1].Value})+@('PhaseA.EvidenceCoordinator.cs','PhaseA.M5.OriginalEvidence.cs','PhaseA.M5.Integration.Tests.cs')
++if(Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PhaseA.M6.ContextLifecycle.cs')){$names+='PhaseA.M6.ContextLifecycle.cs'}
++$names+='PhaseA.M6.Tests.cs'
++Add-Type -Path @($names|ForEach-Object {Join-Path $PSScriptRoot $_}) -ErrorAction Stop
++if($LoadOnly){return}
++if($EvidenceDirectory){[EtherMemories.PhaseA.M6.M6Tests]::SetEvidenceDirectory($EvidenceDirectory)}
++if($Case){[EtherMemories.PhaseA.M6.M6Tests]::SetCase($Case)}
++if([EtherMemories.PhaseA.M6.M6Tests]::Run() -ne 0){throw 'M6_TEST_FAILURE'}

@@ -1,0 +1,93 @@
+{
+  "category": "WA",
+  "approval": "PENDING",
+  "gate": "G02",
+  "scope": "SINGLE_HOST_LOCAL_WINDOWS",
+  "intendedImageName": "PhaseA.FixedWorker.exe",
+  "productionWorkerArtifact": "NOT_PROVISIONED",
+  "productionWorkerMain": "CANDIDATE_ENTRY_PRESENT_PRODUCTION_HANDOFF_NOT_IMPLEMENTED",
+  "productionBinarySha256": "NOT_PROVISIONED",
+  "reproducibleProductionBuild": "NOT_PROVISIONED",
+  "dependencyAndDeploymentManifest": "NOT_PROVISIONED",
+  "productionSigningPolicy": "OWNER_MODE_SELECTED_FINAL_WA_APPROVAL_PENDING",
+  "selectedWorkerTrust": {
+    "mode": "OWNER_APPROVED_HASH_AND_PROTECTED_DEPLOYMENT",
+    "signerIdentity": null
+  },
+  "ownerDecisionEffect": "MODE_SELECTION_AND_CANDIDATE_DESIGNATION_FOR_INDEPENDENT_ARTIFACT_REVIEW_ONLY",
+  "designatedCandidate": {
+    "fileName": "PhaseA.FixedWorker.exe",
+    "bytes": 207360,
+    "flatFileSha256": "7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+    "fileVersion": "0.8.0.0",
+    "mvid": "645d182f-b01b-4406-9846-8fb8f590b834",
+    "peKind": "ILOnly",
+    "peMachine": "I386",
+    "clrImageRuntime": "v4.0.30319",
+    "authenticodeStatus": "NotSigned",
+    "embeddedCertificateTableBytes": 0,
+    "compiler": "Roslyn 5.9.0-1.26505.111 (a8dd0577c5c13f43a2f57fe33b4ff11b90f6371e)",
+    "compilerFlatFileSha256": "6af1a88cd6c79d9483dfc278984f9ed508359ba8a04c01ccffab26996e9a6833",
+    "compilerRuntime": "10.0.13"
+  },
+  "candidateVerification": {
+    "classification": "CANDIDATE_BYTES_AND_BUILD_INPUTS_ONLY",
+    "originalBuildManifestSha256": "53997991a3867caeefeb2bc219b533b364c50e019d719c805af6f689e338425e",
+    "independentSourceDirectoryBuildManifestSha256": "779b609f636779aa29a1f9fc52a06224af792c6878b650a406f7cf60084cf48a",
+    "verificationRebuildManifestSha256": "ce3f89a1b7bd7889667b6073a9e03216f7a5bbd6ab347237070039c419cd76df",
+    "verificationReadbackSha256": "77e11ab8aecbd505d3d422f1a72d95afac7056e704df5eaf929fa4741e2a2fdf",
+    "verificationRebuildExitCode": 0,
+    "retainedBuildInputsRehashedPerManifest": 39,
+    "sourceInputsPerManifest": 26,
+    "retainedAndRebuiltCandidateBytesMatch": true,
+    "managedReferences": [
+      "mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",
+      "System.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"
+    ],
+    "frameworkReferenceInputFlatFileSha256": {
+      "mscorlib.dll": "83462fc783328ba88eec03e45c9298f66d3eae419f6c6c520304af3f168351dd",
+      "System.dll": "5e61f29bfbd4737eb43ad0c2d89b578b378aa8104a23dcd6698f2cb3ee8d7d7a",
+      "System.Core.dll": "d1bafee1a4dd7e7bd9adf6859e7b1b654d1b4e0d031a38795e33ba040508c09d"
+    },
+    "declaredWindowsInteropModules": [
+      "advapi32.dll",
+      "kernel32.dll",
+      "ntdll.dll"
+    ]
+  },
+  "reviewDependencies": {
+    "independentArtifactReview": "PENDING",
+    "protectedDeployment": "PENDING_WA_IA_PS",
+    "originalCrossProcessHandoff": "PENDING_FOCUSED_OWNER_APPROVAL_AND_IMPLEMENTATION",
+    "changedExecutable": "NEW_RECORDED_FLAT_FILE_SHA256_AND_INDEPENDENT_ARTIFACT_REVIEW_REQUIRED",
+    "decisionBrief": "WA-PROTECTED-DEPLOYMENT-REVIEW.md",
+    "crossProcessHandoffContract": "M8-CROSS-PROCESS-HANDOFF-CONTRACT.md"
+  },
+  "existingReusableSource": [
+    "PhaseA.FixedOperationCore.cs",
+    "PhaseA.CoreObservationAdapter.cs",
+    "PhaseA.OperationProtocolV2.cs",
+    "PhaseA.M2.FixedWorker.cs",
+    "PhaseA.Atomic.cs"
+  ],
+  "scenarioCount": 15,
+  "operationCount": 5,
+  "existingLifecycleFixture": {
+    "sha256": "400F52074E6F61B3DD07F775B0542A097319028F809D46730B6E29C4D90D6351",
+    "bytes": 70656,
+    "operation": "CONTROLLED_WAIT_ONLY",
+    "eligibleAsProtectedOperationWorker": false
+  },
+  "supportAssembly": "Compile verification only, not a deployable worker or WA grant",
+  "requiredWorkerPacket": [
+    "non-test fixed main and original bootstrap/fixture/acquisition association",
+    "exact source/build command/compiler/runtime/PE/version identities",
+    "reproduced bytes and all dependency/deployment identities",
+    "owner-selected signing/trust policy and identity",
+    "closed original factory/endpoint linkage and applicable compatibility results"
+  ],
+  "productionAuthority": "DENIED",
+  "m8Status": "PARTIAL",
+  "activation": "HOLD"
+}

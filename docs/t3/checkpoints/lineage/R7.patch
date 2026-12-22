@@ -1,0 +1,168 @@
+--- a/scripts/t3-phase-a/PhaseA.AggregateSupervisor.ps1
++++ b/scripts/t3-phase-a/PhaseA.AggregateSupervisor.ps1
+@@ -2,8 +2,12 @@
+ . "$PSScriptRoot/PhaseA.ReadDeadline.ps1"
+ . "$PSScriptRoot/PhaseA.Native.ps1"
+ . "$PSScriptRoot/PhaseA.Atomic.ps1"
+-function New-PhaseAAggregateSession([int]$BudgetMs,[hashtable]$Backend,[scriptblock]$Clock) {
++function New-PhaseAAggregateSession([int]$BudgetMs,[hashtable]$Backend,[scriptblock]$Clock,[switch]$RequireIndependentSupervision) {
+  if($BudgetMs -lt 1 -or $BudgetMs -gt 60000 -or $null -eq $Backend -or $null -eq $Clock){throw 'AGGREGATE_INVALID'}
++ if($RequireIndependentSupervision -and
++    (!$Backend.ContainsKey('ExecutionMode') -or $Backend.ExecutionMode -cne 'FIXED_PROCESS_TRANSPORT')){
++  throw 'PROCESS_EXECUTION_MODE_REQUIRED'
++ }
+  $d=New-PhaseAWitnessDeadline $Clock
+  $adapter=$null
+  if($Backend.ContainsKey('ExecutionMode')){
+--- a/scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1
++++ b/scripts/t3-phase-a/PhaseA.CanonicalLoader.ps1
+@@ -20,5 +20,9 @@
+   if($null -eq $status -or $status.PropertyType -ne [string] -or $null -eq $status.GetGetMethod() -or $status.GetGetMethod().IsStatic){throw 'invalid'}
+   $process=$found['PhaseAFixedTransportAdapter'].GetProperty('IsProcessBacked')
+   if($null -eq $process -or $process.PropertyType -ne [bool] -or $null -eq $process.GetGetMethod() -or $process.GetGetMethod().IsStatic){throw 'invalid'}
++  foreach($property in @('DeadlineTimestamp','DeadlineUncertaintyTicks','WorkerCompletionTimestamp','ReconciliationTimestamp')){
++   $observation=$found['PhaseAFixedTransportAdapter'].GetProperty($property)
++   if($null -eq $observation -or $observation.PropertyType -ne [long] -or $null -eq $observation.GetGetMethod() -or $observation.GetGetMethod().IsStatic){throw 'invalid'}
++  }
+  } catch { throw 'PHASEA_TYPESET_INCOMPATIBLE' }
+ }
+--- a/scripts/t3-phase-a/PhaseA.FixedTransport.cs
++++ b/scripts/t3-phase-a/PhaseA.FixedTransport.cs
+@@ -431,6 +431,7 @@
+  readonly object cleanupGate=new object();
+  int processStarted;
+  volatile string cleanup="NOT_ATTEMPTED";
++ long reconciliationTimestamp;
+  bool mayReconcile;
+  public PhaseAFixedTransportAdapter(int budget,PhaseAWorkerRequest request,PhaseAFixedTransportWorker worker){if(request==null || worker==null)throw new ArgumentException("INVALID_FIXED_ADAPTER");this.request=request;this.worker=worker;control=new PhaseAIndependentControl(budget);}
+  public int AttemptBudgetMs{get{return request.BudgetMs;}}
+@@ -447,6 +448,10 @@
+  public long OperationEnteredAt{get{return IsProcessBacked?worker.ProcessLifecycle.OperationEnteredAt:0;}}
+  public string ProcessOutcome{get{return !IsProcessBacked?"NOT_APPLICABLE":State=="TIMEOUT_UNRESOLVED"?"PROCESS_TIMED_OUT":worker.ProcessLifecycle.Outcome;}}
+  public string CleanupStatus{get{return cleanup;}}
++ public long ReconciliationTimestamp{get{return Interlocked.Read(ref reconciliationTimestamp);}}
++ public long DeadlineTimestamp{get{return control.DeadlineTimestamp;}}
++ public long DeadlineUncertaintyTicks{get{return control.DeadlineUncertaintyTicks;}}
++ public long WorkerCompletionTimestamp{get{return worker.WorkerExitTimestamp;}}
+  public bool ProcessAttemptStarted{get{return Volatile.Read(ref processStarted)!=0;}}
+  public long ReservationTimestamp{get{return control.ReservationTimestamp;}}
+  public long DispatchTimestamp{get{return control.DispatchTimestamp;}}
+@@ -482,14 +487,19 @@
+  }
+  void Reconcile(int cleanupMs){
+   var watch=System.Diagnostics.Stopwatch.StartNew();
++  string outcome="RESOURCE_RETAINED";
+   try{
+    if(!control.WaitForFixedProcessWorker(worker,cleanupMs) || !worker.ProcessLifecycle.Reconcile(watch,cleanupMs)){
+-    cleanup="RESOURCE_RETAINED";
+     return;
+    }
+    control.ReleaseFixedProcessWorker(worker);
++   Interlocked.Exchange(ref reconciliationTimestamp,System.Diagnostics.Stopwatch.GetTimestamp());
+    Interlocked.CompareExchange(ref processLane,null,this);
+-   cleanup="CONFIRMED";
+-  }catch{cleanup="FAILED";}
+- }
+-}
++   outcome="CONFIRMED";
++  }catch{outcome="FAILED";}
++  finally{
++   if(outcome!="CONFIRMED")Interlocked.Exchange(ref reconciliationTimestamp,System.Diagnostics.Stopwatch.GetTimestamp());
++   cleanup=outcome;
++  }
++ }
++}
+--- a/scripts/t3-phase-a/PhaseA.IndependentControl.cs
++++ b/scripts/t3-phase-a/PhaseA.IndependentControl.cs
+@@ -70,7 +70,8 @@
+     private bool threadStartConfirmed;
+     private bool retainedReleased;
+     private bool decisionCompleted;
+-    private long reservationTimestamp, creationTimestamp, dispatchTimestamp, decisionTimestamp;
++    private long reservationTimestamp, creationTimestamp, dispatchTimestamp, decisionTimestamp, deadlineTimestamp;
++    private long deadlineUncertaintyTicks;
+     private Thread retainedThread;
+     private IPhaseAControlledWorker retainedWorker;
+     private ManualResetEvent retainedCompletion;
+@@ -103,6 +104,8 @@
+     public long CreationTimestamp { get { lock(gate) return creationTimestamp; } }
+     public long DispatchTimestamp { get { lock(gate) return dispatchTimestamp; } }
+     public long DecisionTimestamp { get { lock(gate) return decisionTimestamp; } }
++    public long DeadlineTimestamp { get { lock(gate) return deadlineTimestamp; } }
++    public long DeadlineUncertaintyTicks { get { lock(gate) return deadlineUncertaintyTicks; } }
+     public string State { get { lock (gate) return state; } }
+     public bool WorkerStarted { get { lock (gate) return workerStarted; } }
+ 
+@@ -156,6 +159,13 @@
+             if (now < attemptStarted) { state = "CLOCK_UNVERIFIED"; completion.Dispose(); return state; }
+             long attemptTicks = MillisecondsToTicks(attemptMilliseconds, Stopwatch.Frequency);
+             deadline = BoundedAttemptDeadline(attemptStarted, attemptTicks, budgetTicks);
++            // Project the existing Stopwatch deadline onto the timestamp domain.
++            // This observation does not change the deadline used for decisions.
++            long sampleBefore = Stopwatch.GetTimestamp();
++            long elapsedSample = aggregate.ElapsedTicks;
++            long sampleAfter = Stopwatch.GetTimestamp();
++            deadlineTimestamp = sampleBefore + (deadline - elapsedSample);
++            deadlineUncertaintyTicks = sampleAfter - sampleBefore;
+             if (now >= deadline) { state = now >= budgetTicks ? "AGGREGATE_EXPIRED" : "TIMEOUT_UNRESOLVED"; decisionTimestamp=Stopwatch.GetTimestamp(); OnWorkerDecision(worker,state); completion.Dispose(); return state; }
+             var processWorker = worker as IPhaseAProcessDeadlineReceiver;
+             if (processWorker != null) processWorker.SetProcessDeadline(aggregate, deadline);
+--- a/scripts/t3-phase-a/PhaseA.ProcessTransport.Tests.ps1
++++ b/scripts/t3-phase-a/PhaseA.ProcessTransport.Tests.ps1
+@@ -83,7 +83,7 @@
+ $clock={ [long]([Diagnostics.Stopwatch]::GetTimestamp() * (10000000.0 / [Diagnostics.Stopwatch]::Frequency)) }
+ $request=New-Request $budget
+ $fixture=[PhaseAProcessFixture]::new($request,$Mode,$Image)
+-$session=New-PhaseAAggregateSession 10000 @{ExecutionMode='FIXED_PROCESS_TRANSPORT';Request=$request;Worker=$fixture.Worker} $clock
++$session=New-PhaseAAggregateSession 10000 @{ExecutionMode='FIXED_PROCESS_TRANSPORT';Request=$request;Worker=$fixture.Worker} $clock -RequireIndependentSupervision
+ $timer=[Diagnostics.Stopwatch]::StartNew()
+ $result=Invoke-PhaseAAggregateAttempt $session $budget 150 NORMAL
+ $timer.Stop()
+@@ -161,4 +161,21 @@
+  $wrapper=Invoke-PhaseAStateOnlyAttempt $never ('a'*32) $budget $session.backend $clock
+  Need ($wrapper.reason -ceq 'PROCESS_SESSION_REQUIRED' -and !(Test-Path -LiteralPath $never)) 'STATE_ONLY_LOST_PROCESS_SESSION'
+ }
+-"PASS $Mode pid=$($fixture.ProcessPid) entry=$($result.entryTimestamp) ack=$($result.startupAcknowledgedAt) operation=$($result.operationEnteredAt) decision=$($result.decisionTimestamp) elapsedMs=$($timer.ElapsedMilliseconds) reason=$($result.reason) cleanup=$($adapter.CleanupStatus)"
++$timing=[ordered]@{
++ case=$Mode; frequency=[Diagnostics.Stopwatch]::Frequency
++ aggregateBudgetMs=10000; attemptBudgetMs=$budget; cleanupBudgetMs=150
++ reservation=$result.reservationTimestamp; startup=$result.entryTimestamp
++ acknowledgement=$result.startupAcknowledgedAt; operationEntry=$result.operationEnteredAt
++ deadline=$adapter.DeadlineTimestamp; decision=$result.decisionTimestamp
++ deadlineUncertaintyTicks=$adapter.DeadlineUncertaintyTicks
++ workerCompletion=$adapter.WorkerCompletionTimestamp; reconciliation=$adapter.ReconciliationTimestamp
++ elapsedMs=$timer.ElapsedMilliseconds; reason=$result.reason; cleanup=$adapter.CleanupStatus
++}
++if($result.reason -ceq 'TIMEOUT_UNRESOLVED'){
++ $latency=($timing.decision-$timing.deadline)*1000.0/$timing.frequency
++ Need ($latency -ge -1) 'TIMEOUT_BEFORE_DEADLINE'
++ $timing.decisionLatencyUpperMs=$latency
++ $timing.decisionLatencyLowerMs=$latency-$timing.deadlineUncertaintyTicks*1000.0/$timing.frequency
++}
++"TIMING "+($timing | ConvertTo-Json -Compress)
++"PASS $Mode reason=$($result.reason) cleanup=$($adapter.CleanupStatus)"
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ReleaseMode.Tests.ps1
+@@ -0,0 +1,22 @@
++$ErrorActionPreference='Stop'
++. "$PSScriptRoot/PhaseA.AggregateSupervisor.ps1"
++$clock={ [long]([Diagnostics.Stopwatch]::GetTimestamp() * (10000000.0 / [Diagnostics.Stopwatch]::Frequency)) }
++$calls=0
++foreach($backend in @(
++ @{Start={$script:calls++}},
++ @{ExecutionMode='UNKNOWN';Request=$null;Worker=$null},
++ @{ExecutionMode='INDEPENDENT_SYNTHETIC';Request=$null;Worker=$null},
++ @{ExecutionMode='FIXED_PROCESS_TRANSPORT';Worker=$null}
++)){
++ $rejected=$false
++ try{$null=New-PhaseAAggregateSession 1000 $backend $clock -RequireIndependentSupervision}
++ catch{$rejected=$true}
++ if(!$rejected){throw 'INDEPENDENT_CONFIGURATION_ACCEPTED'}
++}
++if($calls -ne 0){throw 'LEGACY_CALLBACK_INVOKED'}
++try{
++ $null=New-PhaseAAggregateSession 1000 @{ExecutionMode='UNKNOWN';Request=$null;Worker=$null} $clock
++ throw 'UNKNOWN_MODE_ACCEPTED'
++}catch{if($_.Exception.Message -cne 'AGGREGATE_ADAPTER_REJECTED'){throw}}
++'PASS R02-R04 missing, unsupported and incompatible independent configuration rejected'
++'R01 BLOCKED no checked-in authoritative release caller'

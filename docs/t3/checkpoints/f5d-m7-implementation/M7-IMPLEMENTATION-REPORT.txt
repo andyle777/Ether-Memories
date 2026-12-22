@@ -1,0 +1,32 @@
+M7_F03_F04_D05_DURABLE_EVIDENCE_VERIFIED_OFFLINE
+Client date: 2026-12-10 Australia/Sydney
+Baseline: 0ea039f96a0208d97ccef98cf6871b48b7c52a97
+Branch: dev/v0.8.0-t3-m7-durable-evidence
+Approved contract: 42C7CB18C388DBF55A81697E256EF24D165F19CE0D6198B56A4D8B6BF4F7DC3D
+
+27 source/test files: six minimal existing-source extensions, two new product components, one new strict product loader and eighteen test/verification files. Actual complete source/test diff: M7-source-tests.patch (zero context; apply with --unidiff-zero). Exact sizes/hashes/Git blobs: SOURCE-TEST-INVENTORY.json. Existing original claim digest and same-gate source flag retain truthful association; no claim identity migration or deletion.
+Canonical signed envelope, ephemeral offline authority, independently pinned public inventory, create-once nofollow publication, original cleanup barrier and independent historical reader implemented. One pre0 and optional linked cleanup1; partial/adverse/unknown facts survive errors. Actual Write/Flush/close/readback facts remain separate. No signature attests its own future flush/restart. Stage2 formatter copies and supplied snapshots remain explicitly untrusted.
+
+Verified: format29groups/150assertions; publication7/38; faults12/72; repair8/61; fourteen separate-process restart cases; seven strict loader cases; copied-source unknown-write and cancellation; reader-close adverse floor; Stage2 owned durable path. 62 applicable compatibility groups PASS; original M1-M6 combined same assembly PASS; 27 product sources compile;224 PowerShell files parse; no public M7 product exports. Project typecheck/build PASS;61 test files/1260 tests PASS,1 skipped.
+Independent original source/evidence review identified seven Important and one Minor findings. All are preserved; header-allocation finding regraded Important and repaired with RED-first evidence. Further attachment capacity/replacement RED repaired in same bounded pass. Original independent review was PARTIAL before correction and did not rerun tests; later resolutions are implementer-verified. No fresh independent approval is claimed.
+Three actual resource trials and complete retained fault/restart observations supplied; all failures/outliers retained privately. Logical reservations are not physical CLR/provider memory guarantees. Production memory/storage/timing and RSA-PSS/provider/custody decisions remain pending PS/IA. No R8 thresholds/budgets changed or campaign needlessly repeated.
+R9 archive and26 historical runtime pins match; approved M7 contract/manifest/plan unchanged. Baseline source blobs unchanged except six listed extensions. Original race-model RED, legacy500ms RED, LateAck INSUFFICIENT_EVIDENCE and frozen evidence retained.
+Shutdown recovery: surviving candidate snapshotted privately; reachable Git connectivity passed; interrupted reader-close regression resumed and repaired. No hardware power-loss certification.
+Synchronization: approved reviewed checkpoint to be committed and fast-forward pushed; exact remote commit/tree and four standard CI jobs will be checked in the separate post-commit synchronization receipt. No future CI result is asserted by this pre-commit report.
+NEXT_AUTHORIZED_ACTION: complete checkpoint synchronization verification, then owner review of remaining production/M8 dependencies; no automatic M8 implementation.
+
+WA = PENDING.
+IA = PENDING.
+PS = PENDING.
+PRODUCTION_AUTHORITY = NOT_PROVISIONED.
+PRODUCTION_SIGNING_AUTHORITY = NOT_PROVISIONED.
+PRODUCTION_CONTEXT_ISSUER = NOT_IMPLEMENTED.
+AUTHENTIC_PRODUCTION_PROVENANCE = UNVERIFIED.
+ORIGINAL_NATIVE_READ = UNVERIFIED / INDEPENDENT_OBSERVATION_MISSING.
+PRODUCTION_INTEGRATION = HOLD.
+FIX005 = BLOCKED.
+FIX006 = INCOMPLETE.
+NATIVE_EXECUTION = HOLD.
+LIVE = UNVERIFIED.
+T3_ACCEPTANCE = HOLD.
+RELEASE = NOT_AUTHORIZED.

@@ -1,0 +1,37 @@
+{
+  "baseline": "e76df1a98310c8cad64eeb20e2d0284acaadbfc5",
+  "oldFileChanges": [],
+  "sourceTestAdditions": [
+    "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+    "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+    "scripts/t3-phase-a/PhaseA.M1.Tests.cs",
+    "scripts/t3-phase-a/PhaseA.M1.Tests.ps1",
+    "scripts/t3-phase-a/PhaseA.M1.CrossProcess.Tests.ps1",
+    "scripts/t3-phase-a/PhaseA.M1.Filesystem.Tests.ps1"
+  ],
+  "addedFiles": [
+    "docs/t3/checkpoints/f5d-m1/CHANGED-FILES.json",
+    "docs/t3/checkpoints/f5d-m1/IMPLEMENTATION-PLAN.md",
+    "docs/t3/checkpoints/f5d-m1/IMPLEMENTED-BOUNDARIES.md",
+    "docs/t3/checkpoints/f5d-m1/INDEPENDENT-REVIEW.md",
+    "docs/t3/checkpoints/f5d-m1/M1-EXIT-CRITERIA-VERIFICATION.csv",
+    "docs/t3/checkpoints/f5d-m1/M1-IMPLEMENTATION-REPORT.txt",
+    "docs/t3/checkpoints/f5d-m1/OFFICIAL-TECHNICAL-REFERENCES.md",
+    "docs/t3/checkpoints/f5d-m1/OWNER-DECISION-RECORD.json",
+    "docs/t3/checkpoints/f5d-m1/PRESERVATION.json",
+    "docs/t3/checkpoints/f5d-m1/README.md",
+    "docs/t3/checkpoints/f5d-m1/RESOURCE-RECOMMENDATIONS-M3-M5.md",
+    "docs/t3/checkpoints/f5d-m1/SHA256-MANIFEST.json",
+    "docs/t3/checkpoints/f5d-m1/SOURCE-REFERENCE-HASHES.json",
+    "docs/t3/checkpoints/f5d-m1/VERIFICATION-RESULTS.json",
+    "docs/t3/checkpoints/lineage/M1-authority-admission-prelaunch-source-tests.patch",
+    "scripts/t3-phase-a/PhaseA.M1.CrossProcess.Tests.ps1",
+    "scripts/t3-phase-a/PhaseA.M1.Filesystem.Tests.ps1",
+    "scripts/t3-phase-a/PhaseA.M1.Tests.cs",
+    "scripts/t3-phase-a/PhaseA.M1.Tests.ps1",
+    "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+    "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs"
+  ],
+  "count": 21,
+  "privateEvidence": "Raw local paths/records/claims/SIDs/compiler/archive and original review remain outside public repository"
+}

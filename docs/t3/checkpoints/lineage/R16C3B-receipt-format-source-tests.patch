@@ -1,0 +1,383 @@
+diff --git a/scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs b/scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs
+new file mode 100644
+index 0000000..31daacd
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs
+@@ -0,0 +1,94 @@
++using System;
++using System.Text;
++using System.Globalization;
++using System.Collections.Generic;
++
++// Bounded project-specific canonical JSON, not RFC8785. All values remain
++// untrusted data. No producer, authority, filesystem or dispatch integration.
++namespace EtherMemories.PhaseA.R16C3B {
++ internal enum ReceiptKind {Null,String,UInt,Bool,Object,Array}
++ internal sealed class ReceiptValue {
++  internal readonly ReceiptKind Kind;
++  readonly string text;readonly uint number;readonly bool boolean;readonly string[] names;readonly ReceiptValue[] values;
++  internal static readonly ReceiptValue Null=new ReceiptValue(ReceiptKind.Null,null,0,false,null,null);
++  ReceiptValue(ReceiptKind kind,string s,uint n,bool b,string[] keys,ReceiptValue[] children){Kind=kind;text=s;number=n;boolean=b;names=keys;values=children;}
++  internal static ReceiptValue String(string value){if(value==null||value.Length>ReceiptCanonicalJson.MaxBytes)throw new ArgumentException("RECEIPT_STRING_INVALID");return new ReceiptValue(ReceiptKind.String,value,0,false,null,null);}
++  internal static ReceiptValue UInt(uint value){return new ReceiptValue(ReceiptKind.UInt,null,value,false,null,null);}
++  internal static ReceiptValue Bool(bool value){return new ReceiptValue(ReceiptKind.Bool,null,0,value,null,null);}
++  internal static ReceiptValue Object(string[] keys,params ReceiptValue[] children){
++   if(keys==null||children==null||keys.Length!=children.Length||keys.Length>ReceiptCanonicalJson.MaxMembers)throw new ArgumentException("RECEIPT_OBJECT_BOUND");var unique=new HashSet<string>(StringComparer.Ordinal);
++   for(int i=0;i<keys.Length;i++)if(System.String.IsNullOrEmpty(keys[i])||keys[i].Length>ReceiptCanonicalJson.MaxBytes||!unique.Add(keys[i])||children[i]==null)throw new ArgumentException("RECEIPT_OBJECT_INVALID");
++   return new ReceiptValue(ReceiptKind.Object,null,0,false,(string[])keys.Clone(),(ReceiptValue[])children.Clone());
++  }
++  internal static ReceiptValue Array(params ReceiptValue[] children){if(children==null||children.Length>ReceiptCanonicalJson.MaxArrayItems)throw new ArgumentException("RECEIPT_ARRAY_BOUND");foreach(var v in children)if(v==null)throw new ArgumentException("RECEIPT_VALUE_MISSING");return new ReceiptValue(ReceiptKind.Array,null,0,false,null,(ReceiptValue[])children.Clone());}
++  internal int Count {get{if(values==null)throw new ArgumentException("RECEIPT_CONTAINER_REQUIRED");return values.Length;}}
++  internal string Name(int i){if(Kind!=ReceiptKind.Object||i<0||i>=names.Length)throw new ArgumentException("RECEIPT_MEMBER_INVALID");return names[i];}
++  internal ReceiptValue Get(int i){if(values==null||i<0||i>=values.Length)throw new ArgumentException("RECEIPT_INDEX_INVALID");return values[i];}
++  internal ReceiptValue Get(string name){if(Kind!=ReceiptKind.Object)throw new ArgumentException("RECEIPT_OBJECT_REQUIRED");for(int i=0;i<names.Length;i++)if(names[i]==name)return values[i];throw new ArgumentException("RECEIPT_MEMBER_MISSING");}
++  internal string AsString(){if(Kind!=ReceiptKind.String)throw new ArgumentException("RECEIPT_STRING_REQUIRED");return text;}
++  internal uint AsUInt(){if(Kind!=ReceiptKind.UInt)throw new ArgumentException("RECEIPT_UINT_REQUIRED");return number;}
++  internal bool AsBool(){if(Kind!=ReceiptKind.Bool)throw new ArgumentException("RECEIPT_BOOL_REQUIRED");return boolean;}
++ }
++ internal static class ReceiptCanonicalJson {
++  internal const int MaxBytes=1048576,MaxDepth=16,MaxNodes=4096,MaxMembers=32,MaxArrayItems=8;
++  static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
++  internal static ReceiptValue DecodeOwned(byte[] bytes,out int nodes){
++   if(bytes==null||bytes.Length==0||bytes.Length>MaxBytes)throw new ArgumentException("RECEIPT_SIZE_INVALID");
++   if(bytes.Length>=3&&bytes[0]==0xef&&bytes[1]==0xbb&&bytes[2]==0xbf)throw new ArgumentException("RECEIPT_BOM");
++   string text;try{text=Utf8.GetString(bytes);}catch(DecoderFallbackException){throw new ArgumentException("RECEIPT_UTF8_INVALID");}
++   var reader=new Reader(text);var value=reader.Value(0);reader.End();nodes=reader.Nodes;return value;
++  }
++  internal static byte[] Encode(ReceiptValue value){if(value==null)throw new ArgumentException("RECEIPT_VALUE_MISSING");var w=new Writer();w.Value(value,0);w.Byte(10);return w.Finish();}
++  sealed class Reader {
++   readonly string text;int at;internal int Nodes;
++   internal Reader(string value){text=value;}
++   bool Take(char c){if(at<text.Length&&text[at]==c){at++;return true;}return false;}
++   void Require(char c){if(!Take(c))throw new ArgumentException("RECEIPT_JSON_SYNTAX");}
++   internal void End(){if(at!=text.Length-1||text[at]!='\n')throw new ArgumentException("RECEIPT_FINAL_LF_REQUIRED");}
++   internal ReceiptValue Value(int depth){
++    if(depth>MaxDepth||++Nodes>MaxNodes||at>=text.Length)throw new ArgumentException("RECEIPT_STRUCTURE_BOUND");char c=text[at];
++    if(c=='"')return ReceiptValue.String(String());
++    if(c=='{'){
++     at++;var names=new List<string>();var values=new List<ReceiptValue>();var unique=new HashSet<string>(StringComparer.Ordinal);
++     if(Take('}'))return ReceiptValue.Object(names.ToArray(),values.ToArray());
++     while(true){if(names.Count>=MaxMembers)throw new ArgumentException("RECEIPT_OBJECT_BOUND");string key=String();if(!unique.Add(key))throw new ArgumentException("RECEIPT_DUPLICATE_MEMBER");Require(':');names.Add(key);values.Add(Value(depth+1));if(Take('}'))break;Require(',');}
++     return ReceiptValue.Object(names.ToArray(),values.ToArray());
++    }
++    if(c=='['){at++;var values=new List<ReceiptValue>();if(Take(']'))return ReceiptValue.Array(values.ToArray());while(true){if(values.Count>=MaxArrayItems)throw new ArgumentException("RECEIPT_ARRAY_BOUND");values.Add(Value(depth+1));if(Take(']'))break;Require(',');}return ReceiptValue.Array(values.ToArray());}
++    if(c>='0'&&c<='9'){int start=at;ulong n=0;while(at<text.Length&&text[at]>='0'&&text[at]<='9'){if(at>start&&text[start]=='0')throw new ArgumentException("RECEIPT_NONCANONICAL_NUMBER");n=n*10+(uint)(text[at++]-'0');if(n>UInt32.MaxValue)throw new ArgumentException("RECEIPT_UINT_OVERFLOW");}return ReceiptValue.UInt((uint)n);}
++    if(Literal("true"))return ReceiptValue.Bool(true);if(Literal("false"))return ReceiptValue.Bool(false);if(Literal("null"))return ReceiptValue.Null;throw new ArgumentException("RECEIPT_JSON_VALUE_INVALID");
++   }
++   bool Literal(string s){if(at+s.Length>text.Length||System.String.CompareOrdinal(text,at,s,0,s.Length)!=0)return false;at+=s.Length;return true;}
++   string String(){
++    Require('"');int start=at;StringBuilder builder=null;
++    while(at<text.Length){char c=text[at++];if(c=='"'){if(builder==null)return text.Substring(start,at-start-1);builder.Append(text,start,at-start-1);return builder.ToString();}
++     if(c<32)throw new ArgumentException("RECEIPT_STRING_CONTROL");
++     if(c=='\\'){if(builder==null)builder=new StringBuilder();builder.Append(text,start,at-start-1);if(at==text.Length||(text[at]!='"'&&text[at]!='\\'))throw new ArgumentException("RECEIPT_NONCANONICAL_ESCAPE");builder.Append(text[at++]);start=at;}
++    }throw new ArgumentException("RECEIPT_STRING_UNTERMINATED");
++   }
++  }
++  sealed class Writer {
++   byte[] buffer=new byte[4096];int used,nodes;
++   void Room(int n){if(n<0||n>MaxBytes-used)throw new ArgumentException("RECEIPT_SIZE_INVALID");int need=used+n;if(need>buffer.Length){int size=buffer.Length;while(size<need)size=Math.Min(MaxBytes,size*2);Array.Resize(ref buffer,size);}}
++   internal void Byte(byte b){Room(1);buffer[used++]=b;}
++   void Raw(byte[] bytes){Room(bytes.Length);Buffer.BlockCopy(bytes,0,buffer,used,bytes.Length);used+=bytes.Length;}
++   void String(string s){
++    int count;try{count=Utf8.GetByteCount(s);}catch(EncoderFallbackException){throw new ArgumentException("RECEIPT_SURROGATE_INVALID");}int escapes=0;foreach(char c in s){if(c<32)throw new ArgumentException("RECEIPT_STRING_CONTROL");if(c=='"'||c=='\\')escapes++;}Room(count+escapes+2);
++    byte[] bytes=Utf8.GetBytes(s);Byte(34);foreach(byte b in bytes){if(b==34||b==92)Byte(92);Byte(b);}Byte(34);
++   }
++   internal void Value(ReceiptValue v,int depth){
++    if(depth>MaxDepth||++nodes>MaxNodes)throw new ArgumentException("RECEIPT_STRUCTURE_BOUND");
++    switch(v.Kind){
++     case ReceiptKind.Null:Raw(new byte[]{110,117,108,108});return;
++     case ReceiptKind.Bool:Raw(v.AsBool()?new byte[]{116,114,117,101}:new byte[]{102,97,108,115,101});return;
++     case ReceiptKind.UInt:Raw(Utf8.GetBytes(v.AsUInt().ToString(CultureInfo.InvariantCulture)));return;
++     case ReceiptKind.String:String(v.AsString());return;
++     case ReceiptKind.Object:case ReceiptKind.Array:
++      bool obj=v.Kind==ReceiptKind.Object;Byte(obj?(byte)123:(byte)91);for(int i=0;i<v.Count;i++){if(i>0)Byte(44);if(obj){String(v.Name(i));Byte(58);}Value(v.Get(i),depth+1);}Byte(obj?(byte)125:(byte)93);return;
++     default:throw new ArgumentException("RECEIPT_KIND_INVALID");
++    }
++   }
++   internal byte[] Finish(){var bytes=new byte[used];Buffer.BlockCopy(buffer,0,bytes,0,used);return bytes;}
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.cs b/scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.cs
+new file mode 100644
+index 0000000..a54a7b4
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.cs
+@@ -0,0 +1,159 @@
++using System;
++using System.IO;
++using System.Text;
++using System.Linq;
++using System.Reflection;
++using System.Globalization;
++using System.Security.AccessControl;
++using System.Security.Principal;
++using System.Diagnostics;
++using System.Collections.Generic;
++using EtherMemories.PhaseA.R16B;
++
++namespace EtherMemories.PhaseA.R16C3B {
++ public static class ReceiptFormatsTests {
++  static int passed,failed,assertions;
++  static ReceiptValue S(string s){return ReceiptValue.String(s);}static ReceiptValue U(uint n){return ReceiptValue.UInt(n);}static ReceiptValue B(bool b){return ReceiptValue.Bool(b);}static ReceiptValue N(){return ReceiptValue.Null;}
++  static ReceiptValue O(string fields,params ReceiptValue[] values){return ReceiptValue.Object(fields.Split(','),values);}static ReceiptValue A(params ReceiptValue[] values){return ReceiptValue.Array(values);}
++  static ReceiptValue Obs(ReceiptValue v){return O("state,value,win32Error,reason",S("OBSERVED"),v,N(),S("NONE"));}
++  static ReceiptValue Unknown(string reason){return O("state,value,win32Error,reason",S("UNAVAILABLE"),N(),N(),S(reason));}
++  static ReceiptValue Error(string reason,uint? error){return O("state,value,win32Error,reason",S("FAILED"),N(),error.HasValue?U(error.Value):N(),S(reason));}
++  static string Id(char c){return new string(c,32);}static string Hash(char c){return new string(c,64);}
++  static ReceiptValue Association(){return O("installation,hostBindingId,experiment,attempt,controllerRun,sessionId,reservationId,scenario,workerSha256,authoritySha256",S(Id('1')),S(Id('2')),S(Id('3')),S(Id('4')),S(Id('5')),S(Id('6')),S(Id('7')),S("READ_PROTECTED_AUTHORIZED"),S(Hash('8')),S(Hash('9')));}
++  static ReceiptValue Clock(){return O("domainId,frequency,reservationTick,observationStartTick,observationEndTick,effectiveDeadlineTick",S(Id('a')),S("10000000"),S("100"),S("110"),S("120"),S("1000"));}
++  static ReceiptValue Identity(bool directory){return O("volumeSerial,fileIndex,attributes,links",S("1234abcd"),S("0000000000000001"),S(directory?"00000010":"00000080"),U(1));}
++  static string Sd(){var sd=new RawSecurityDescriptor("O:SYG:SYD:(A;;FR;;;WD)");byte[] b=new byte[sd.BinaryLength];sd.GetBinaryForm(b,0);return Convert.ToBase64String(b);}
++  static string LargeSd(){var acl=new RawAcl(2,3274);for(int i=0;i<3274;i++)acl.InsertAce(i,new CommonAce(AceFlags.None,AceQualifier.AccessAllowed,1,new SecurityIdentifier(i==0?"S-1-5-32-545":"S-1-1-0"),false,null));var system=new SecurityIdentifier("S-1-5-18");var sd=new RawSecurityDescriptor(ControlFlags.SelfRelative|ControlFlags.DiscretionaryAclPresent,system,system,null,acl);byte[] bytes=new byte[sd.BinaryLength];sd.GetBinaryForm(bytes,0);if(bytes.Length!=65536)throw new Exception("large in-memory descriptor size "+bytes.Length);return Convert.ToBase64String(bytes);}
++  static ReceiptValue DirectoryFact(string descriptor){return O("presence,identity,securityDescriptor",Obs(B(true)),Obs(Identity(true)),Obs(S(descriptor)));}
++  static readonly string[] Inventory={"protected/original.bin","protected/committed.bin","protected/rejected.bin","protected/original.bin.renamed","control/original.bin","protected/witness-authorized.bin","control/witness-permissive.bin","control/original.bin.renamed"};
++  static ReceiptValue Fixture(string descriptor){
++   var entries=Inventory.Select(name=>O("logicalName,presence,identity,length,verificationReadDigest,securityDescriptor",S(name),Obs(B(true)),Obs(Identity(false)),Obs(S("0")),Obs(S(Hash('0'))),Obs(S(descriptor)))).ToArray();
++   return Receipt("phasea.fixture-binding.receipt.v1",O("rootPath,rootDirectory,protectedDirectory,controlDirectory,entries",S("C:\\untrusted-receipt-fixture"),DirectoryFact(descriptor),DirectoryFact(descriptor),DirectoryFact(descriptor),A(entries)));
++  }
++  static ReceiptValue Token(bool child){
++   var values=new[]{Obs(S("S-1-5-18")),Obs(B(true)),Obs(B(false)),Obs(B(false)),Obs(B(true)),Obs(S("0000000000000001")),Obs(S("0000000000000002")),Obs(S("0000000000000003"))};
++   string names="sid,primary,admin,elevated,standard,tokenId,authenticationId,modifiedId";
++   return child?O("pid,createdAtUtc,"+names,new[]{Obs(U(123)),Obs(S("2026-12-05T01:02:03.1234567Z"))}.Concat(values).ToArray()):O(names,values);
++  }
++  static ReceiptValue Acquisition(){return Receipt("phasea.acquisition-binding.receipt.v1",O("phase,role,expectedAccountSid,ownerRef,launcherRef,tokenOwnerRef,jobOwnerRef,requestedCreationFlags,resumeInvoked,childIdentity,launchTokenBefore,launchTokenAfter,childTokenFirst,childTokenSecond,childTokenFinal,contained",S("PRE_DISPATCH"),S("broker"),S("S-1-5-18"),S(Id('b')),S(Id('c')),S(Id('d')),S(Id('e')),Obs(S("00000004")),Obs(B(false)),O("pid,createdAtUtc",Obs(U(123)),Obs(S("2026-12-05T01:02:03.1234567Z"))),Token(false),Token(false),Token(true),Token(true),Token(true),Obs(B(true))));}
++  static ReceiptValue Receipt(string schema,ReceiptValue facts){return O("schema,receiptId,managerEpoch,association,clock,observationState,facts",S(schema),S(Id('f')),S(Id('a')),Association(),Clock(),S("COMPLETE"),facts);}
++  static ReceiptValue Change(ReceiptValue root,string path,ReceiptValue value){return ChangeAt(root,path.Split('.'),0,value);}
++  static ReceiptValue ChangeAt(ReceiptValue node,string[] path,int at,ReceiptValue value){
++   if(at==path.Length)return value;var children=Enumerable.Range(0,node.Count).Select(i=>node.Get(i)).ToArray();
++   if(node.Kind==ReceiptKind.Array){int n=int.Parse(path[at],CultureInfo.InvariantCulture);children[n]=ChangeAt(children[n],path,at+1,value);return A(children);}
++   var names=Enumerable.Range(0,node.Count).Select(i=>node.Name(i)).ToArray();int index=Array.IndexOf(names,path[at]);if(index<0)throw new Exception("bad test path "+path[at]);children[index]=ChangeAt(children[index],path,at+1,value);return ReceiptValue.Object(names,children);
++  }
++  static ReceiptValue AllUnknown(ReceiptValue n){
++   if(n.Kind==ReceiptKind.Object&&n.Count==4&&n.Name(0)=="state"&&n.Name(1)=="value")return Unknown("NOT_OBSERVED");
++   if(n.Kind==ReceiptKind.Array)return A(Enumerable.Range(0,n.Count).Select(i=>AllUnknown(n.Get(i))).ToArray());
++   if(n.Kind==ReceiptKind.Object)return ReceiptValue.Object(Enumerable.Range(0,n.Count).Select(i=>n.Name(i)).ToArray(),Enumerable.Range(0,n.Count).Select(i=>AllUnknown(n.Get(i))).ToArray());return n;
++  }
++  static void Need(bool b,string m){assertions++;if(!b)throw new Exception(m);}static void Reject(Action a){bool rejected=false;try{a();}catch(ArgumentException){rejected=true;}Need(rejected,"invalid receipt accepted");}
++  static void Test(string n,Action a){try{a();passed++;Console.WriteLine("PASS "+n);}catch(Exception e){failed++;Console.WriteLine("FAIL "+n+": "+e.Message);}}
++  static void Untrusted(OfflineReceipt r){Need(!r.AuthorityVerified&&!r.AuthenticProducerVerified&&!r.CanDispatch&&r.EvidenceClass=="OFFLINE_RECEIPT_FORMAT_UNTRUSTED","format promoted to authority");}
++  static string Text(byte[] b){return new UTF8Encoding(false,true).GetString(b);}static byte[] Bytes(string s){return new UTF8Encoding(false,true).GetBytes(s);}
++  public static void Run(){passed=failed=assertions=0;
++   Test("both exact schemas positive canonical roundtrip",()=>{foreach(var root in new[]{Fixture(Sd()),Acquisition()}){var r=OfflineReceiptFormats.FromUntrustedValue(root);var p=OfflineReceiptFormats.Parse(r.CanonicalBytes);Untrusted(p);Need(p.ObservationState=="COMPLETE"&&p.CanonicalBytes.SequenceEqual(r.CanonicalBytes),"roundtrip");Need(Text(p.CanonicalBytes).EndsWith("}\n",StringComparison.Ordinal)&&p.CanonicalBytes.Count(x=>x==10)==1,"project canonical terminator");if(p.Schema==OfflineReceiptFormats.FixtureSchema)Need(Text(p.CanonicalBytes).Contains("\"rootPath\":\"C:\\\\untrusted-receipt-fixture\""),"literal backslash-u path encoding");}});
++   Test("partial failed adverse and genuine zero observations preserved",()=>{
++    var a=Change(Acquisition(),"facts.childTokenFirst.primary",Obs(B(false)));a=Change(a,"facts.contained",Obs(B(false)));a=Change(a,"facts.childTokenFinal.sid",Error("API_ERROR",5));a=Change(a,"observationState",S("PARTIAL"));var p=OfflineReceiptFormats.Parse(OfflineReceiptFormats.Serialize(a));Untrusted(p);Need(!p.Root.Get("facts").Get("childTokenFirst").Get("primary").Get("value").AsBool()&&!p.Root.Get("facts").Get("contained").Get("value").AsBool(),"adverse false erased");Need(p.Root.Get("facts").Get("childTokenFinal").Get("sid").Get("win32Error").AsUInt()==5,"native error erased");
++    var failedRecord=Change(AllUnknown(Acquisition()),"observationState",S("FAILED"));Need(OfflineReceiptFormats.FromUntrustedValue(failedRecord).ObservationState=="FAILED","failed observations fabricated");
++    var zero=Change(Acquisition(),"facts.launchTokenAfter.tokenId",Obs(S(new string('0',16))));Need(OfflineReceiptFormats.FromUntrustedValue(zero).Root.Get("facts").Get("launchTokenAfter").Get("tokenId").Get("value").AsString()==new string('0',16),"observed zero became unknown");
++   });
++   Test("absent entry applicability and directory digest",()=>{
++    var f=Fixture(Sd());f=Change(f,"facts.entries.1.presence",Obs(B(false)));foreach(string field in new[]{"identity","length","verificationReadDigest","securityDescriptor"})f=Change(f,"facts.entries.1."+field,Unknown("NOT_APPLICABLE"));Need(OfflineReceiptFormats.FromUntrustedValue(f).ObservationState=="COMPLETE","observed absence became partial");
++    Reject(()=>OfflineReceiptFormats.Serialize(Change(Fixture(Sd()),"facts.entries.0.identity",Unknown("NOT_APPLICABLE"))));
++    var dir=Change(Fixture(Sd()),"facts.entries.0.identity",Obs(Identity(true)));dir=Change(dir,"facts.entries.0.verificationReadDigest",Unknown("NOT_APPLICABLE"));Need(OfflineReceiptFormats.FromUntrustedValue(dir).ObservationState=="COMPLETE","directory digest applicability");
++   });
++   Test("invalid observation declarations state reasons values and codes",()=>{
++    var a=Acquisition();foreach(var invalid in new[]{Unknown("NONE"),Error("NOT_OBSERVED",5),O("state,value,win32Error,reason",S("OBSERVED"),N(),N(),S("NONE")),O("state,value,win32Error,reason",S("UNAVAILABLE"),N(),U(5),S("NOT_OBSERVED")),Unknown("NOT_APPLICABLE")})Reject(()=>OfflineReceiptFormats.Serialize(Change(a,"facts.contained",invalid)));
++    Reject(()=>OfflineReceiptFormats.Serialize(Change(a,"observationState",S("PARTIAL"))));Reject(()=>OfflineReceiptFormats.Serialize(Change(a,"observationState",S("FAILED"))));
++    var partial=Change(Change(a,"facts.contained",Unknown("NOT_OBSERVED")),"observationState",S("PARTIAL"));Need(OfflineReceiptFormats.FromUntrustedValue(partial).ObservationState=="PARTIAL","partial rejected");
++   });
++   Test("canonical properties order escaping whitespace UTF8 and terminator",()=>{
++    byte[] bytes=OfflineReceiptFormats.Serialize(Fixture(Sd()));string s=Text(bytes);
++    foreach(string bad in new[]{" "+s,s+"\n",s.TrimEnd('\n'),s.Replace("{\"schema\"","{ \"schema\""),s.Replace("\"schema\"","\"sch\\u0065ma\""),s.Replace("C:\\\\untrusted","C:\\u005cuntrusted"),s.Replace("\"schema\":","\"schema\":\"x\",\"schema\":"),s.Replace("\"schema\":","\"extra\":null,\"schema\":"),s.Replace("\"schema\"","\"Schema\""),s.Replace("\n","\r\n")})Reject(()=>OfflineReceiptFormats.Parse(Bytes(bad)));
++    Reject(()=>OfflineReceiptFormats.Parse(new byte[]{0xef,0xbb,0xbf}.Concat(bytes).ToArray()));Reject(()=>OfflineReceiptFormats.Parse(new byte[]{0xc0,0xaf}));Reject(()=>OfflineReceiptFormats.Parse(new byte[]{0}));
++    var unicode=Change(Fixture(Sd()),"facts.rootPath",S("C:\\untrusted-\u03bb-\U0001f642"));Need(Text(OfflineReceiptFormats.Serialize(unicode)).Contains("\u03bb"),"Unicode normalized/escaped");
++   });
++   Test("shared type bounds closed members and fixed inventory",()=>{
++    var f=Fixture(Sd());foreach(string id in new[]{"NOT_PROVISIONED",new string('0',32),new string('A',32)})Reject(()=>OfflineReceiptFormats.Serialize(Change(f,"association.installation",S(id))));
++    foreach(string tick in new[]{"01","-1","9223372036854775808"})Reject(()=>OfflineReceiptFormats.Serialize(Change(f,"clock.frequency",S(tick))));
++    Reject(()=>OfflineReceiptFormats.Serialize(Change(f,"clock.frequency",S("0"))));Reject(()=>OfflineReceiptFormats.Serialize(Change(f,"facts.entries.0.length",Obs(S("18446744073709551616")))));
++    Reject(()=>OfflineReceiptFormats.Serialize(Change(f,"facts.entries.0.logicalName",S("caller/selected.bin"))));Reject(()=>OfflineReceiptFormats.Serialize(Change(f,"facts.entries",A(f.Get("facts").Get("entries").Get(0)))));
++    Reject(()=>OfflineReceiptFormats.Serialize(Change(Acquisition(),"facts.role",S("legacy"))));Reject(()=>OfflineReceiptFormats.Serialize(Change(Acquisition(),"facts.childIdentity.pid",Obs(U(0)))));Reject(()=>OfflineReceiptFormats.Serialize(Change(Acquisition(),"facts.childIdentity.createdAtUtc",Obs(S("2026-02-30T00:00:00.0000000Z")))));
++    Reject(()=>OfflineReceiptFormats.Serialize(Change(f,"facts.rootDirectory.securityDescriptor",Obs(S(Convert.ToBase64String(new byte[20]))))));Reject(()=>OfflineReceiptFormats.Serialize(Change(f,"facts.rootDirectory.securityDescriptor",Obs(S(Sd()+"\n")))));
++   });
++   Test("clock consistency unknown timestamps late data not eligibility",()=>{
++    var a=Acquisition();Reject(()=>OfflineReceiptFormats.Serialize(Change(a,"clock.observationStartTick",S("99"))));Reject(()=>OfflineReceiptFormats.Serialize(Change(a,"clock.observationEndTick",S("109"))));
++    var unknown=Change(Change(a,"clock.observationStartTick",N()),"observationState",S("PARTIAL"));Need(OfflineReceiptFormats.FromUntrustedValue(unknown).ObservationState=="PARTIAL","unknown time fabricated");
++    var late=Change(a,"clock.observationEndTick",S("1000"));var r=OfflineReceiptFormats.FromUntrustedValue(late);Need(r.ObservationState=="COMPLETE"&&!r.CanDispatch,"late facts erased or success eligibility granted");
++   });
++   Test("supplied association matches data only rejects each mismatched identity",()=>{
++    var f=OfflineReceiptFormats.FromUntrustedValue(Fixture(Sd()));var a=OfflineReceiptFormats.FromUntrustedValue(Acquisition());OfflineReceiptFormats.RequireSameSuppliedContext(f,a);Untrusted(f);Untrusted(a);
++    foreach(string field in new[]{"installation","hostBindingId","experiment","attempt","controllerRun","sessionId","reservationId"}){var changed=OfflineReceiptFormats.FromUntrustedValue(Change(Acquisition(),"association."+field,S(Id('b'))));Reject(()=>OfflineReceiptFormats.RequireSameSuppliedContext(f,changed));}
++    foreach(string field in new[]{"workerSha256","authoritySha256"})Reject(()=>OfflineReceiptFormats.RequireSameSuppliedContext(f,OfflineReceiptFormats.FromUntrustedValue(Change(Acquisition(),"association."+field,S(Hash('b'))))));
++    foreach(string field in new[]{"frequency","reservationTick","effectiveDeadlineTick"}){string replacement=field=="frequency"?"20000000":field=="reservationTick"?"99":"2000";Reject(()=>OfflineReceiptFormats.RequireSameSuppliedContext(f,OfflineReceiptFormats.FromUntrustedValue(Change(Acquisition(),"clock."+field,S(replacement)))));}
++    Reject(()=>OfflineReceiptFormats.RequireSameSuppliedContext(f,OfflineReceiptFormats.FromUntrustedValue(Change(Acquisition(),"managerEpoch",S(Id('b'))))));Reject(()=>OfflineReceiptFormats.RequireSameSuppliedContext(f,OfflineReceiptFormats.FromUntrustedValue(Change(Acquisition(),"clock.domainId",S(Id('b'))))));
++   });
++   Test("immutable tree input and byte copies plus no producer surface",()=>{
++    string[] names={"x"};ReceiptValue[] children={S("original")};var v=ReceiptValue.Object(names,children);names[0]="changed";children[0]=S("changed");Need(v.Name(0)=="x"&&v.Get(0).AsString()=="original","tree aliases caller arrays");
++    byte[] b=OfflineReceiptFormats.Serialize(Acquisition());var r=OfflineReceiptFormats.Parse(b);b[0]=0;var copy=r.CanonicalBytes;copy[0]=0;Need(r.CanonicalBytes[0]==123,"receipt aliases input/output");
++    var constructors=typeof(OfflineReceipt).GetConstructors(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance);Need(constructors.Length==1&&constructors[0].IsPrivate,"raw representation construction bypasses validated factories");
++    var direct=OfflineReceiptFormats.FromUntrustedValue(Acquisition());var directCopy=direct.CanonicalBytes;directCopy[0]=0;Need(direct.CanonicalBytes[0]==123,"immutable representation aliases factory output");
++    Need(OfflineReceiptFormats.Parse(direct.CanonicalBytes).Schema==direct.Schema,"factory root/canonical mismatch");
++    foreach(Type type in new[]{typeof(ReceiptValue),typeof(OfflineReceipt)})Need(type.GetFields(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance).All(x=>x.IsInitOnly),"mutable field");
++   });
++   Test("oversize malicious structure and truncated data reject",()=>{
++    Reject(()=>OfflineReceiptFormats.Parse(null));Reject(()=>OfflineReceiptFormats.Parse(new byte[1048577]));Reject(()=>OfflineReceiptFormats.Parse(new byte[0]));
++    Reject(()=>OfflineReceiptFormats.Parse(Bytes(new string('[',100)+new string(']',100)+"\n")));Reject(()=>OfflineReceiptFormats.Parse(Bytes("["+String.Join(",",Enumerable.Repeat("null",100))+ "]\n")));
++    byte[] bytes=OfflineReceiptFormats.Serialize(Acquisition());foreach(int length in new[]{1,4,100,bytes.Length-2,bytes.Length-1})Reject(()=>OfflineReceiptFormats.Parse(bytes.Take(length).ToArray()));
++    Reject(()=>ReceiptCanonicalJson.Encode(S(new string('x',1048576))));
++    string wide="null";for(int depth=0;depth<4;depth++)wide="["+String.Join(",",Enumerable.Repeat(wide,8))+"]";bool nodeBound=false;try{OfflineReceiptFormats.Parse(Bytes(wide+"\n"));}catch(ArgumentException e){nodeBound=e.Message=="RECEIPT_STRUCTURE_BOUND";}Need(nodeBound,"node budget was not enforced before schema validation");
++   });
++   Test("near-limit complete fixture preserves all maximum descriptor bytes",()=>{
++    string sd=LargeSd();byte[] encoded=OfflineReceiptFormats.Serialize(Fixture(sd));Need(encoded.Length>950000&&encoded.Length<=1048576,"large valid fixture did not exercise individual size bound");var parsed=OfflineReceiptFormats.Parse(encoded);Need(parsed.Root.Get("facts").Get("rootDirectory").Get("securityDescriptor").Get("value").AsString()==sd,"large descriptor changed/truncated");Untrusted(parsed);
++    string tooLarge=Convert.ToBase64String(Convert.FromBase64String(sd).Concat(new byte[]{0}).ToArray());Reject(()=>OfflineReceiptFormats.Serialize(Change(Fixture(Sd()),"facts.rootDirectory.securityDescriptor",Obs(S(tooLarge)))));
++   });
++   Test("malformed descriptor offsets and canonical scalar spellings reject",()=>{
++    // Owner/group/DACL are present in this descriptor. Do not treat the unused
++    // SACL offset as an observed SACL or impose normalization on retained bytes.
++    byte[] original=Convert.FromBase64String(Sd());foreach(int offset in new[]{4,8,16}){byte[] bad=(byte[])original.Clone();for(int i=0;i<4;i++)bad[offset+i]=255;string invalid=Convert.ToBase64String(bad);Reject(()=>OfflineReceiptFormats.Serialize(Change(Fixture(Sd()),"facts.rootDirectory.securityDescriptor",Obs(S(invalid)))));}
++    string text=Text(OfflineReceiptFormats.Serialize(Acquisition()));foreach(string bad in new[]{text.Replace("\"value\":123","\"value\":0123"),text.Replace("\"value\":123","\"value\":123.0"),text.Replace("\"value\":123","\"value\":1.23e2"),text.Replace("\"value\":123","\"value\":-1")})Reject(()=>OfflineReceiptFormats.Parse(Bytes(bad)));
++    Reject(()=>OfflineReceiptFormats.Serialize(Change(Acquisition(),"facts.expectedAccountSid",S("S-1-05-18"))));
++   });
++   Test("adverse complete receipt and known zero error remain distinct from unknown",()=>{
++    var a=Change(Acquisition(),"facts.childTokenFirst.sid",Obs(S("S-1-5-32-545")));a=Change(a,"facts.launchTokenAfter.modifiedId",Obs(S("00000000000000ff")));var parsed=OfflineReceiptFormats.FromUntrustedValue(a);Need(parsed.ObservationState=="COMPLETE"&&parsed.Root.Get("facts").Get("childTokenFirst").Get("sid").Get("value").AsString()=="S-1-5-32-545","observed mismatch rejected/erased");Untrusted(parsed);
++    var partial=Change(Change(a,"facts.contained",Error("API_ERROR",0)),"observationState",S("PARTIAL"));Need(OfflineReceiptFormats.FromUntrustedValue(partial).Root.Get("facts").Get("contained").Get("win32Error").AsUInt()==0,"observed error zero fabricated as unknown");
++    var different=Change(Change(Acquisition(),"association.scenario",S("READ_PROTECTED_DENIED")),"facts.role",S("legacy"));Reject(()=>OfflineReceiptFormats.RequireSameSuppliedContext(OfflineReceiptFormats.FromUntrustedValue(Fixture(Sd())),OfflineReceiptFormats.FromUntrustedValue(different)));
++   });
++   Test("unchanged v1 v2 format boundaries reject receipt data",()=>{
++    var q=PhaseAWorkerRequest.Parse(new System.Collections.Hashtable{{"schema","phasea.worker.synthetic.v1"},{"experiment",Id('1')},{"attempt",Id('2')},{"operation","CONTROLLED_WAIT"},{"budgetMs",1000},{"role","SYNTHETIC"},{"source","SYNTHETIC"}});
++    var v2=new WireRequest((Scenario)1,Id('1'),Id('2'),Id('3'),Id('4'),Enumerable.Repeat((byte)1,32).ToArray(),1000);byte[] receipt=OfflineReceiptFormats.Serialize(Acquisition());
++    Reject(()=>PhaseATransportProtocol.DecodeRequest(receipt));Reject(()=>OperationProtocolV2.DecodeRequest(receipt,v2));Reject(()=>OfflineReceiptFormats.Parse(PhaseATransportProtocol.EncodeRequest(q)));Reject(()=>OfflineReceiptFormats.Parse(OperationProtocolV2.EncodeRequest(v2)));
++   });
++   Console.WriteLine("RECEIPT_FORMAT_GROUPS_PASSED="+passed+" FAILED="+failed+" ASSERTIONS="+assertions);if(failed!=0)throw new Exception("RECEIPT_FORMAT_TEST_FAILURE");
++  }
++  static int resourceSink;
++  static long[] AllocationTrials(Action action,int count){var values=new long[count];for(int i=0;i<count;i++){long before=AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize;action();values[i]=AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize-before;}return values;}
++  static void Collect(){GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();}
++  static string Numbers(long[] values){return "["+String.Join(",",values.Select(x=>x.ToString(CultureInfo.InvariantCulture)))+"]";}
++  static string MeasureProfile(string name,ReceiptValue model){
++   byte[] encoded=OfflineReceiptFormats.Serialize(model);var warm=OfflineReceiptFormats.Parse(encoded);resourceSink+=warm.ParsedNodes;
++   long[] parse=AllocationTrials(()=>{var value=OfflineReceiptFormats.Parse(encoded);resourceSink+=value.ParsedNodes;},3);
++   long[] serialize=AllocationTrials(()=>{var value=OfflineReceiptFormats.Serialize(model);resourceSink+=value.Length;},3);
++   long[] copy=AllocationTrials(()=>{byte[] bytes=warm.CanonicalBytes;resourceSink+=bytes.Length;},3);
++   Collect();long baseline=GC.GetTotalMemory(true);var retained=new List<OfflineReceipt>();for(int i=0;i<128;i++)retained.Add(OfflineReceiptFormats.Parse(encoded));long after=GC.GetTotalMemory(true);long retainedDelta=after-baseline;
++   long peak,privateBytes;using(var process=Process.GetCurrentProcess()){peak=process.PeakWorkingSet64;privateBytes=process.PrivateMemorySize64;}
++   GC.KeepAlive(retained);retained.Clear();retained=null;Collect();long released=GC.GetTotalMemory(true);
++   return "{\"profile\":\""+name+"\",\"encodedBytes\":"+encoded.Length+",\"parsedNodes\":"+warm.ParsedNodes+",\"parseAllocatedBytes\":"+Numbers(parse)+",\"serializeAllocatedBytes\":"+Numbers(serialize)+",\"defensiveCopyAllocatedBytes\":"+Numbers(copy)+",\"retainedCount\":128,\"baselineHeapBytes\":"+baseline+",\"retainedHeapDeltaBytes\":"+retainedDelta+",\"afterReleaseHeapBytes\":"+released+",\"processPeakWorkingSetBytes\":"+peak+",\"processPrivateBytes\":"+privateBytes+"}";
++  }
++  public static void MeasureResources(string evidenceDirectory){
++   Directory.CreateDirectory(evidenceDirectory);AppDomain.MonitoringIsEnabled=true;var clock=Stopwatch.StartNew();
++   string[] rows={MeasureProfile("fixture-small",Fixture(Sd())),MeasureProfile("acquisition-complete",Acquisition()),MeasureProfile("fixture-near-limit",Fixture(LargeSd()))};
++   byte[] oversized=new byte[1048577];long[] rejected=AllocationTrials(()=>{bool denied=false;try{OfflineReceiptFormats.Parse(oversized);}catch(ArgumentException){denied=true;}if(!denied)throw new Exception("oversize accepted");},3);
++   long beforeBatch=AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize;for(int i=0;i<1000;i++){try{OfflineReceiptFormats.Parse(oversized);throw new Exception("oversize accepted");}catch(ArgumentException){}}long batchAllocated=AppDomain.CurrentDomain.MonitoringTotalAllocatedMemorySize-beforeBatch;
++   string json="{\"classification\":\"OFFLINE_RESOURCE_OBSERVATIONS_NOT_PS_APPROVAL\",\"runtime\":\""+Environment.Version+"\",\"osVersion\":\""+Environment.OSVersion.Version+"\",\"is64BitProcess\":"+(Environment.Is64BitProcess?"true":"false")+",\"individualLimitBytes\":1048576,\"existingCoordinatorCountsChanged\":false,\"maxDepth\":16,\"maxNodes\":4096,\"maxObjectMembers\":32,\"maxArrayItems\":8,\"allocationMetric\":\"AppDomain.MonitoringTotalAllocatedMemorySize delta; allocation blocks can produce zero deltas, not zero-allocation proof\",\"profiles\":["+String.Join(",",rows)+"],\"oversizeRejectAllocatedBytes\":"+Numbers(rejected)+",\"oversizeRejectBatchCount\":1000,\"oversizeRejectBatchAllocatedBytes\":"+batchAllocated+",\"elapsedSeconds\":"+clock.Elapsed.TotalSeconds.ToString("F3",CultureInfo.InvariantCulture)+",\"aggregateProductionMemoryApproval\":\"PENDING_PS\"}";
++   File.WriteAllText(Path.Combine(evidenceDirectory,"RESOURCE-OBSERVATIONS.json"),json,new UTF8Encoding(false));Console.WriteLine(json);
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1 b/scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1
+new file mode 100644
+index 0000000..f7fb528
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1
+@@ -0,0 +1,7 @@
++param([switch]$Resource,[string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++$missing=@('PhaseA.ReceiptCanonicalJson.cs','PhaseA.ReceiptFormats.cs') | Where-Object {!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $_))}
++if($missing){foreach($name in $missing){"FAIL RECEIPT_FORMAT_COMPONENT_NOT_IMPLEMENTED: $name"};exit 1}
++$paths=@('PhaseA.OperationProtocolV2.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.ReceiptCanonicalJson.cs','PhaseA.ReceiptFormats.cs','PhaseA.ReceiptFormats.Tests.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++Add-Type -Path $paths -ErrorAction Stop
++if($Resource){if([string]::IsNullOrWhiteSpace($EvidenceDirectory)){throw 'RESOURCE_EVIDENCE_DIRECTORY_REQUIRED'};[EtherMemories.PhaseA.R16C3B.ReceiptFormatsTests]::MeasureResources($EvidenceDirectory)}else{[EtherMemories.PhaseA.R16C3B.ReceiptFormatsTests]::Run()}
+diff --git a/scripts/t3-phase-a/PhaseA.ReceiptFormats.cs b/scripts/t3-phase-a/PhaseA.ReceiptFormats.cs
+new file mode 100644
+index 0000000..14b7067
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.ReceiptFormats.cs
+@@ -0,0 +1,99 @@
++using System;
++using System.Globalization;
++using System.Security.Principal;
++using System.Security.AccessControl;
++using EtherMemories.PhaseA.R16B;
++using EtherMemories.PhaseA.R16C2;
++
++// Closed-schema consistency of supplied offline data only. No authentic producer,
++// authority lease, coordinator port/bridge, native acquisition or dispatch path.
++namespace EtherMemories.PhaseA.R16C3B {
++ internal sealed class OfflineReceipt {
++  internal readonly string EvidenceClass="OFFLINE_RECEIPT_FORMAT_UNTRUSTED",Schema,ObservationState;
++  internal readonly bool AuthorityVerified=false,AuthenticProducerVerified=false,CanDispatch=false;
++  internal readonly ReceiptValue Root;
++  internal readonly int ParsedNodes;
++  readonly byte[] canonical;
++  internal byte[] CanonicalBytes {get{return (byte[])canonical.Clone();}}
++  private OfflineReceipt(ReceiptValue root,byte[] owned,int nodes){if(root==null||owned==null||owned.Length==0||owned.Length>ReceiptCanonicalJson.MaxBytes||nodes<0||nodes>ReceiptCanonicalJson.MaxNodes)throw new ArgumentException("RECEIPT_REPRESENTATION_BOUND");Root=root;canonical=(byte[])owned.Clone();ParsedNodes=nodes;Schema=root.Get("schema").AsString();ObservationState=root.Get("observationState").AsString();}
++  internal static OfflineReceipt FromUntrustedValue(ReceiptValue root){OfflineReceiptFormats.Validate(root);return new OfflineReceipt(root,ReceiptCanonicalJson.Encode(root),0);}
++  internal static OfflineReceipt Parse(byte[] input){
++   if(input==null||input.Length==0||input.Length>ReceiptCanonicalJson.MaxBytes)throw new ArgumentException("RECEIPT_SIZE_INVALID");
++   byte[] snapshot=(byte[])input.Clone();int nodes;var root=ReceiptCanonicalJson.DecodeOwned(snapshot,out nodes);OfflineReceiptFormats.Validate(root);byte[] encoded=ReceiptCanonicalJson.Encode(root);
++   if(snapshot.Length!=encoded.Length)throw new ArgumentException("RECEIPT_NONCANONICAL_BYTES");for(int i=0;i<snapshot.Length;i++)if(snapshot[i]!=encoded[i])throw new ArgumentException("RECEIPT_NONCANONICAL_BYTES");return new OfflineReceipt(root,snapshot,nodes);
++  }
++ }
++ internal static class OfflineReceiptFormats {
++  internal const string FixtureSchema="phasea.fixture-binding.receipt.v1",AcquisitionSchema="phasea.acquisition-binding.receipt.v1";
++  static readonly string[] Inventory={"protected/original.bin","protected/committed.bin","protected/rejected.bin","protected/original.bin.renamed","control/original.bin","protected/witness-authorized.bin","control/witness-permissive.bin","control/original.bin.renamed"};
++  internal static OfflineReceipt FromUntrustedValue(ReceiptValue root){return OfflineReceipt.FromUntrustedValue(root);}
++  internal static byte[] Serialize(ReceiptValue root){Validate(root);return ReceiptCanonicalJson.Encode(root);}
++  internal static OfflineReceipt Parse(byte[] input){return OfflineReceipt.Parse(input);}
++  static void Fields(ReceiptValue value,string csv){string[] expected=csv.Split(',');if(value==null||value.Kind!=ReceiptKind.Object||value.Count!=expected.Length)throw new ArgumentException("RECEIPT_FIELDS_INVALID");for(int i=0;i<expected.Length;i++)if(value.Name(i)!=expected[i])throw new ArgumentException("RECEIPT_MEMBER_ORDER_OR_NAME_INVALID");}
++  static string Str(ReceiptValue v){return v.AsString();}
++  static void Hex(ReceiptValue v,int n,bool nonzero){string s=Str(v);if(s.Length!=n)throw new ArgumentException("RECEIPT_HEX_LENGTH");bool any=false;foreach(char c in s){if(!((c>='0'&&c<='9')||(c>='a'&&c<='f')))throw new ArgumentException("RECEIPT_HEX_INVALID");if(c!='0')any=true;}if(nonzero&&!any)throw new ArgumentException("RECEIPT_ZERO_IDENTIFIER");}
++  static ulong Decimal(ReceiptValue v,ulong max){string s=Str(v);if(s.Length==0||s.Length>20||(s.Length>1&&s[0]=='0'))throw new ArgumentException("RECEIPT_DECIMAL_INVALID");foreach(char c in s)if(c<'0'||c>'9')throw new ArgumentException("RECEIPT_DECIMAL_INVALID");ulong n;if(!UInt64.TryParse(s,NumberStyles.None,CultureInfo.InvariantCulture,out n)||n>max)throw new ArgumentException("RECEIPT_DECIMAL_OVERFLOW");return n;}
++  static void Sid(ReceiptValue v){string s=Str(v);try{if(s.Length>256||new SecurityIdentifier(s).Value!=s)throw new ArgumentException();}catch(ArgumentException){throw new ArgumentException("RECEIPT_SID_INVALID");}}
++  static void Utc(ReceiptValue v){string s=Str(v);DateTime t;if(!DateTime.TryParseExact(s,"yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal|DateTimeStyles.AdjustToUniversal,out t)||t.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'",CultureInfo.InvariantCulture)!=s)throw new ArgumentException("RECEIPT_UTC_INVALID");}
++  static void Sd(ReceiptValue v){
++   string s=Str(v);if(s.Length<28||s.Length>87384)throw new ArgumentException("RECEIPT_SD_BOUND");byte[] bytes;try{bytes=Convert.FromBase64String(s);}catch(FormatException){throw new ArgumentException("RECEIPT_SD_BASE64");}
++   if(bytes.Length<20||bytes.Length>65536||Convert.ToBase64String(bytes)!=s)throw new ArgumentException("RECEIPT_SD_CANONICAL");
++   try{var sd=new RawSecurityDescriptor(bytes,0);if((sd.ControlFlags&ControlFlags.SelfRelative)==0)throw new ArgumentException();}catch(ArgumentException){throw new ArgumentException("RECEIPT_SD_STRUCTURE");}
++  }
++  static Scenario Association(ReceiptValue a){
++   Fields(a,"installation,hostBindingId,experiment,attempt,controllerRun,sessionId,reservationId,scenario,workerSha256,authoritySha256");for(int i=0;i<7;i++)Hex(a.Get(i),32,true);for(int i=8;i<10;i++)Hex(a.Get(i),64,true);
++   Scenario scenario;string name=Str(a.Get("scenario"));if(!Enum.TryParse<Scenario>(name,false,out scenario)||scenario.ToString()!=name)throw new ArgumentException("RECEIPT_SCENARIO_INVALID");OperationProtocolV2.OperationOf(scenario);return scenario;
++  }
++  static bool Clock(ReceiptValue c){
++   Fields(c,"domainId,frequency,reservationTick,observationStartTick,observationEndTick,effectiveDeadlineTick");Hex(c.Get(0),32,true);if(Decimal(c.Get(1),Int64.MaxValue)==0)throw new ArgumentException("RECEIPT_CLOCK_FREQUENCY");ulong reserved=Decimal(c.Get(2),Int64.MaxValue);Decimal(c.Get(5),Int64.MaxValue);
++   bool start=c.Get(3).Kind!=ReceiptKind.Null,end=c.Get(4).Kind!=ReceiptKind.Null;ulong first=0,last=0;
++   if(start){first=Decimal(c.Get(3),Int64.MaxValue);if(first<reserved)throw new ArgumentException("RECEIPT_CLOCK_ORDER");}if(end){last=Decimal(c.Get(4),Int64.MaxValue);if(last<reserved||(start&&last<first))throw new ArgumentException("RECEIPT_CLOCK_ORDER");}return start&&end;
++  }
++  sealed class Stats {internal int Observed,Missing;}
++  static bool Obs(ReceiptValue o,Stats stats,Action<ReceiptValue> validate,bool notApplicable){
++   Fields(o,"state,value,win32Error,reason");string state=Str(o.Get(0)),reason=Str(o.Get(3));ReceiptValue value=o.Get(1),error=o.Get(2);if(error.Kind!=ReceiptKind.Null)error.AsUInt();
++   if(state=="OBSERVED"){if(value.Kind==ReceiptKind.Null||reason!="NONE")throw new ArgumentException("RECEIPT_OBSERVED_INVALID");validate(value);stats.Observed++;return true;}
++   if(value.Kind!=ReceiptKind.Null)throw new ArgumentException("RECEIPT_UNKNOWN_VALUE_FABRICATED");
++   if(state=="UNAVAILABLE"){
++    if(error.Kind!=ReceiptKind.Null)throw new ArgumentException("RECEIPT_UNAVAILABLE_ERROR");
++    if(reason=="NOT_APPLICABLE"){if(!notApplicable)throw new ArgumentException("RECEIPT_INAPPLICABILITY_UNPROVEN");return false;}
++    if(reason!="NOT_OBSERVED"&&reason!="DEPENDENCY_MISSING")throw new ArgumentException("RECEIPT_UNAVAILABLE_REASON");
++   }else if(state=="FAILED"){if(reason!="API_ERROR"&&reason!="CONTEXT_CHANGED"&&reason!="DEADLINE_EXPIRED"&&reason!="SIZE_LIMIT"&&reason!="UNSUPPORTED_ENTRY")throw new ArgumentException("RECEIPT_FAILED_REASON");}else throw new ArgumentException("RECEIPT_OBSERVATION_STATE");
++   stats.Missing++;return false;
++  }
++  static void Bool(ReceiptValue v){v.AsBool();}static void U32(ReceiptValue v){v.AsUInt();}static void Pid(ReceiptValue v){uint n=v.AsUInt();if(n==0||n>Int32.MaxValue)throw new ArgumentException("RECEIPT_PID_RANGE");}
++  static void Identity(ReceiptValue value){Fields(value,"volumeSerial,fileIndex,attributes,links");Hex(value.Get(0),8,false);Hex(value.Get(1),16,false);Hex(value.Get(2),8,false);value.Get(3).AsUInt();}
++  static bool Presence(ReceiptValue value,Stats stats){bool observed=Obs(value,stats,Bool,false);return observed&&!value.Get("value").AsBool();}
++  static void Directory(ReceiptValue d,Stats stats){Fields(d,"presence,identity,securityDescriptor");bool absent=Presence(d.Get(0),stats);Obs(d.Get(1),stats,Identity,absent);Obs(d.Get(2),stats,Sd,absent);}
++  static void Fixture(ReceiptValue facts,Stats stats){
++   Fields(facts,"rootPath,rootDirectory,protectedDirectory,controlDirectory,entries");string path=Str(facts.Get(0));if(AuthorityRecordValidator.NormalizeRoot(path)!=path)throw new ArgumentException("RECEIPT_ROOT_NOT_NORMALIZED");for(int i=1;i<4;i++)Directory(facts.Get(i),stats);
++   var entries=facts.Get(4);if(entries.Kind!=ReceiptKind.Array||entries.Count!=Inventory.Length)throw new ArgumentException("RECEIPT_INVENTORY_INVALID");
++   for(int i=0;i<Inventory.Length;i++){
++    var entry=entries.Get(i);Fields(entry,"logicalName,presence,identity,length,verificationReadDigest,securityDescriptor");if(Str(entry.Get(0))!=Inventory[i])throw new ArgumentException("RECEIPT_LOGICAL_NAME_INVALID");bool absent=Presence(entry.Get(1),stats);bool observed=Obs(entry.Get(2),stats,Identity,absent);
++    bool directory=observed&&(UInt32.Parse(Str(entry.Get(2).Get("value").Get("attributes")),NumberStyles.HexNumber,CultureInfo.InvariantCulture)&16)!=0;
++    Obs(entry.Get(3),stats,v=>{Decimal(v,UInt64.MaxValue);},absent);Obs(entry.Get(4),stats,v=>Hex(v,64,false),absent||directory);Obs(entry.Get(5),stats,Sd,absent);
++   }
++  }
++  static void ChildIdentity(ReceiptValue v,Stats stats){Fields(v,"pid,createdAtUtc");Obs(v.Get(0),stats,Pid,false);Obs(v.Get(1),stats,Utc,false);}
++  static void Token(ReceiptValue v,Stats stats,bool child){
++   string names="sid,primary,admin,elevated,standard,tokenId,authenticationId,modifiedId";Fields(v,child?"pid,createdAtUtc,"+names:names);int at=0;if(child){Obs(v.Get(at++),stats,Pid,false);Obs(v.Get(at++),stats,Utc,false);}Obs(v.Get(at++),stats,Sid,false);for(int i=0;i<4;i++)Obs(v.Get(at++),stats,Bool,false);for(int i=0;i<3;i++)Obs(v.Get(at++),stats,x=>Hex(x,16,false),false);
++  }
++  static void Acquisition(ReceiptValue f,Stats stats,Scenario scenario){
++   Fields(f,"phase,role,expectedAccountSid,ownerRef,launcherRef,tokenOwnerRef,jobOwnerRef,requestedCreationFlags,resumeInvoked,childIdentity,launchTokenBefore,launchTokenAfter,childTokenFirst,childTokenSecond,childTokenFinal,contained");
++   bool broker=scenario==Scenario.READ_PROTECTED_AUTHORIZED||scenario==Scenario.CREATE_COMMITTED_AUTHORIZED||scenario==Scenario.READ_COMMITTED_AUTHORIZED||scenario==Scenario.OVERWRITE_PROTECTED_AUTHORIZED_CONTROL||scenario==Scenario.CREATE_AUTHORIZED_PROBE;
++   if(Str(f.Get(0))!="PRE_DISPATCH"||Str(f.Get(1))!=(broker?"broker":"legacy"))throw new ArgumentException("RECEIPT_PHASE_OR_ROLE");Sid(f.Get(2));for(int i=3;i<7;i++)Hex(f.Get(i),32,true);
++   Obs(f.Get(7),stats,v=>Hex(v,8,false),false);Obs(f.Get(8),stats,Bool,false);ChildIdentity(f.Get(9),stats);Token(f.Get(10),stats,false);Token(f.Get(11),stats,false);for(int i=12;i<15;i++)Token(f.Get(i),stats,true);Obs(f.Get(15),stats,Bool,false);
++  }
++  internal static void Validate(ReceiptValue root){
++   Fields(root,"schema,receiptId,managerEpoch,association,clock,observationState,facts");string schema=Str(root.Get(0));Hex(root.Get(1),32,true);Hex(root.Get(2),32,true);Scenario scenario=Association(root.Get(3));bool times=Clock(root.Get(4));var stats=new Stats();
++   if(schema==FixtureSchema)Fixture(root.Get(6),stats);else if(schema==AcquisitionSchema)Acquisition(root.Get(6),stats,scenario);else throw new ArgumentException("RECEIPT_SCHEMA_UNSUPPORTED");
++   string expected=stats.Observed==0?"FAILED":stats.Missing==0&&times?"COMPLETE":"PARTIAL";if(Str(root.Get(5))!=expected)throw new ArgumentException("RECEIPT_DECLARED_STATE_INCONSISTENT");
++  }
++  static bool Same(ReceiptValue a,ReceiptValue b){if(a.Kind!=b.Kind)return false;switch(a.Kind){case ReceiptKind.Null:return true;case ReceiptKind.String:return a.AsString()==b.AsString();case ReceiptKind.UInt:return a.AsUInt()==b.AsUInt();case ReceiptKind.Bool:return a.AsBool()==b.AsBool();default:if(a.Count!=b.Count)return false;for(int i=0;i<a.Count;i++)if((a.Kind==ReceiptKind.Object&&a.Name(i)!=b.Name(i))||!Same(a.Get(i),b.Get(i)))return false;return true;}}
++  internal static void RequireSuppliedAssociation(OfflineReceipt receipt,ReceiptValue association,string managerEpoch,ReceiptValue clock){
++   if(receipt==null)throw new ArgumentException("RECEIPT_MISSING");Association(association);Hex(ReceiptValue.String(managerEpoch),32,true);Clock(clock);
++   if(!Same(receipt.Root.Get("association"),association)||receipt.Root.Get("managerEpoch").AsString()!=managerEpoch)throw new ArgumentException("RECEIPT_SUPPLIED_ASSOCIATION_MISMATCH");var actual=receipt.Root.Get("clock");foreach(int i in new[]{0,1,2,5})if(!Same(actual.Get(i),clock.Get(i)))throw new ArgumentException("RECEIPT_SUPPLIED_CLOCK_MISMATCH");
++  }
++  internal static void RequireSameSuppliedContext(OfflineReceipt fixture,OfflineReceipt acquisition){if(fixture==null||acquisition==null||fixture.Schema!=FixtureSchema||acquisition.Schema!=AcquisitionSchema)throw new ArgumentException("RECEIPT_PAIR_INVALID");RequireSuppliedAssociation(acquisition,fixture.Root.Get("association"),fixture.Root.Get("managerEpoch").AsString(),fixture.Root.Get("clock"));}
++ }
++}

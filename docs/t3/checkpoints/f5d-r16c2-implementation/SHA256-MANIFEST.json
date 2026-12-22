@@ -1,0 +1,105 @@
+{
+  "algorithm": "SHA-256",
+  "baseline": "d598e1c22cfff388a771bd572fcab0854ea40b65",
+  "scope": "Exact final source/test/doc/patch bytes; this manifest excludes itself to avoid recursion. Private delivery receipt hashes manifest and evidence archive.",
+  "files": [
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/CHANGED-FILES.json",
+      "bytes": 2041,
+      "sha256": "D288B8FFAAA998C88D7A68A3CF09A2A34625ED8513749BB3CE1DBF21D6565DDB"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/CLAIM-BODY-COMPATIBILITY-PROPOSAL.md",
+      "bytes": 5205,
+      "sha256": "07203DC7BC25C6E1AA460C06AE77A5D0A8B6CD1A945A6E326083A6D94B238001"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/COMPATIBILITY-REGRESSION-RESULTS.md",
+      "bytes": 4583,
+      "sha256": "94D09FCACE8BFC8F0FF525B8179FE3166FAE155F5C5FA7B7DBADA4A159F680F4"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/COMPONENT-BOUNDARIES.md",
+      "bytes": 4610,
+      "sha256": "C0A25C008D0E9A59B99C356EB8F7EAEDFCDCFE7E846348373E082ED655BBDAA1"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/IMPLEMENTATION-PLAN.md",
+      "bytes": 5314,
+      "sha256": "2D6B0EBF4F943FCCA2A8CB5C8E169E03116F611A5ACACC4907BBEB5127E83B31"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/INDEPENDENT-REVIEW.md",
+      "bytes": 6843,
+      "sha256": "BE490CC638FD2A797B705E8C18135B041E7BECB9564F7B82E7987259AFD71B1F"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/PRESERVATION.json",
+      "bytes": 5929,
+      "sha256": "0E81AE3C6214AB6E96A6399430DF9E2CD9D702D4C7AB01C0E36EECA644E85497"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/R16C2-IMPLEMENTATION-REPORT.txt",
+      "bytes": 3833,
+      "sha256": "E6498BF7629586A5311ABE552F4E536B84C2E21E3BD31D4DA2360323DB314552"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/README.md",
+      "bytes": 1492,
+      "sha256": "0DE48BC06DB2216DFD47F047BDA4F3A60A8EC9B486F297A33E3A8C67132EB7D9"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/RECEIPT-INTERFACE-DECISIONS.md",
+      "bytes": 7079,
+      "sha256": "1E8FAE4FB446451214C7EC65B9481FF9D72B9DA91F4BAA396807A69215248AE4"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/UPDATED-DEPENDENCY-REGISTER.json",
+      "bytes": 10042,
+      "sha256": "E95FCFE8014E0D1611E8B6E17EA6829ABC5767C0CAE2A82F4399A5FD61303268"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16c2-implementation/VERIFICATION-RESULTS.json",
+      "bytes": 3541,
+      "sha256": "2834C1F1F7DC3011FC4C456019F70092811B05EFB88F9720E3FED63210B5C4A5"
+    },
+    {
+      "path": "docs/t3/checkpoints/lineage/R16C2-authority-context-source-tests.patch",
+      "bytes": 32568,
+      "sha256": "2411C01F17649467F88C8112878AC898D493E12E49EA1720AB7F83AA3341867D"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.cs",
+      "bytes": 14994,
+      "sha256": "B4A3A6AD5D4F8384DA8A97329BF76663C52241D8BF873009B4B5C79FD01FAF2B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.ps1",
+      "bytes": 624,
+      "sha256": "1B5C3FA8F85D145C40F4BFC0F579FB78CB4045B5F7AFA10C7DE2BCEFC80D3290"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.InstallationAuthorityRecord.cs",
+      "bytes": 10353,
+      "sha256": "1199E69D43D28826A6DCB32D08131E7C96E0C904948A3B038711322E1FD2B86C"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OfflineContextState.cs",
+      "bytes": 5300,
+      "sha256": "63BC92BBDE2FBE5143118ACE3EE8B0E13E26CE78840AF514DD1524348E2ABD92"
+    }
+  ],
+  "privateArtifacts": [
+    {
+      "name": "PhaseA.AuthorityContext.Offline.dll",
+      "bytes": 26112,
+      "sha256": "6B59BAFB7A62B296EF270B8D08609583561098943FBA5A7984FA0FAFDC35AE55",
+      "approval": "UNTRUSTED_OFFLINE_LIBRARY_NOT_PRODUCTION_WORKER"
+    },
+    {
+      "name": "INDEPENDENT-REVIEW.md",
+      "sha256": "F596A0BC837EEA0A879CBEEFAA56B3F177C1E0A1921D8BBDFE71007FC2848496",
+      "classification": "Original review with local path; public copy sanitized"
+    }
+  ]
+}

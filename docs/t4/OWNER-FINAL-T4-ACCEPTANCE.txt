@@ -1,0 +1,21 @@
+ORION — FINAL TRENCH 4 OWNER ACCEPTANCE
+
+I accept T4A and T4B as GREEN.
+
+Accepted checkpoint:
+e5d4fd77b949ce37009f409f9180d79bdaf78182
+
+Record final Trench 4 closure, linking the successful four-job GitHub Actions run 50945986050.
+
+Preserve all historical evidence, limitations, frozen artifacts and accepted T1–T3 foundations.
+
+Synchronize the closure record to the existing development branch.
+
+Prepare the recovered Trench 5 acceptance specification and implementation plan.
+
+Reuse applicable evidence from Trenches 1–4. Do not reopen settled requirements or repeat unchanged native security campaigns.
+
+No merge into main, release, tag or version change.
+
+Protected execution remains deferred and disabled.
+Production authority DENIED. Activation HOLD.

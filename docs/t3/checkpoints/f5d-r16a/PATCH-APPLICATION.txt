@@ -1,0 +1,8 @@
+Apply only to an isolated copy of exact R9 tested source, never to a frozen archive.
+To retain the reviewed exact source bytes on this machine, use per-command Git settings:
+git -c core.autocrlf=false apply --check <absolute-path>/FIX_005D-R16A-source-tests.patch
+git -c core.autocrlf=false apply <absolute-path>/FIX_005D-R16A-source-tests.patch
+No global Git configuration change is required or performed. Default system core.autocrlf
+is true; the first byte-verification attempt exposed LF-to-CRLF conversion in added files.
+The retained initial-failure receipt records that delivery-only issue. The corrected replay
+must match all 447 candidate files byte-for-byte, including untouched CRLF source.

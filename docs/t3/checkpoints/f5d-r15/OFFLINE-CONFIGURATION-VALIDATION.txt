@@ -1,0 +1,31 @@
+R15 OFFLINE CONFIGURATION VALIDATION
+CONFIGURATION_TESTS: PASS -- unchanged Test-PhaseAReleaseConfiguration from frozen R9.
+OFFLINE_SESSION_CONSTRUCTION: PASS; worker launches = 0; no fixed-process dispatch.
+The unchanged configuration test deliberately invokes and rejects a legacy session.
+STRUCTURAL_PRODUCTION_DESCRIPTOR: AUTHORITY_NOT_PROVISIONED; session null.
+NATIVE_GUARD: CLOSED (ADMISSION_AUTHORITY_UNAVAILABLE).
+SYNTHETIC_AUTHORITY: PASS -- exact create-once provisioner/parser, independent root-bound
+expected identity; first claim; A/B/A mismatch before claim; restoration ATTEMPT_CONSUMED;
+original claim SHA-256 unchanged; wrong-root record rejected; second Provision refused.
+CONSUMED_CLAIM_SHA256: 6B100984BA5A764DAD22CB6A7D3728104A85A34D073C7C53C5A92B10AE8648A9
+SYNTHETIC_INSTALLATION_ID: <LOCAL_SYNTHETIC_ID> -- NOT A PRODUCTION ID.
+SCOPE: disposable fixture only; no worker dispatch, production provisioning or native execution.
+COMPILE: canonical sources + existing ProcessTransport.Tests in memory, one copied source
+with exactly two established root-isolation substitutions; no worker EXE built.
+OFFLINE_LIMITS: aggregate 10000 ms; request 1000 ms; cleanup 150 ms; test values only.
+PRODUCTION_JSON_LOADER_VALIDATION: NOT_RUN_NOT_IMPLEMENTED.
+PRODUCTION_TEMPLATE: incomplete/rejected intentionally; it does not pass deployment validation.
+ACTUAL_DATA_FILES: PASS -- both generated .psd1 files imported with the existing schema;
+offline placeholder rejected, sealed fixture injection accepted; production placeholder
+rejected, structurally completed descriptor still AUTHORITY_NOT_PROVISIONED; zero launches.
+Receipt: evidence/PREPARED-PROFILES-VALIDATION.json. No authority provisioning in this check.
+FAILURES_PRESERVED: original, status diagnostic and exception diagnostic sandbox logs.
+Initial provisioning failed STORE_PROVISION_UNVERIFIED; disposable diagnostic catch revealed
+STORE_OPEN_FAILED opening the checked directory chain. Same non-diagnostic validation passed
+outside sandbox after tool approval. Boundary-sensitive failure is not evidence of a product
+source defect or proof of which directory access rule failed. No access check was weakened.
+DIAGNOSTIC_CHANGE: disposable copy only, catch prints exception and retains original result;
+successful run used no diagnostic transform. Frozen source unchanged.
+EVIDENCE: evidence/offline-validation*.log; evidence/OFFLINE-VALIDATION-RECEIPT.json;
+examples/synthetic-installation.id and synthetic-installation.expected are actual exported bytes.
+NOT_REPEATED: full project suite, timing campaign, native tests, FIX_006 implementation.

@@ -1,0 +1,169 @@
+{
+  "schema": "ether.t5.final-acceptance.v1",
+  "recordedUtc": "2026-12-22T12:26:31.954177+00:00",
+  "status": "OWNER_ACCEPTED_CLOSED",
+  "acceptedCheckpoint": "2f22a68c5cb877386b43c7e1dc69e9487844ab7b",
+  "acceptedTree": "ac774edfb4fa1b1bb0b5a5905f037cc55a6582e7",
+  "ownerDecision": "OWNER-FINAL-T5-ACCEPTANCE-T6-AUTHORIZATION.txt",
+  "ciRunId": 51033983526,
+  "ciRunUrl": "https://github.com/andyle777/Ether-Memories/actions/runs/51033983526",
+  "ciConclusion": "success",
+  "jobs": [
+    {
+      "id": 157564938918,
+      "name": "test (windows-latest, 22)",
+      "node": "v22.24.0",
+      "url": "https://github.com/andyle777/Ether-Memories/actions/runs/51033983526/job/157564938918",
+      "conclusion": "success",
+      "passed": 1316,
+      "failed": 0,
+      "existingSkip": 1,
+      "files": 64,
+      "integrationCases": 5,
+      "nativeWindowsCases": 9,
+      "packedConsumer": {
+        "package": "ether-memories@0.7.0",
+        "files": 138,
+        "namedExports": 35,
+        "blockedModules": 68,
+        "snapshot": "passed",
+        "migration": "source unchanged/new lineage/reopen/reinitialization refusal passed",
+        "durable": "strict fails closed: DURABILITY_UNAVAILABLE",
+        "recoverable": "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4 passed",
+        "declarations": "passed"
+      }
+    },
+    {
+      "id": 157564939335,
+      "name": "test (windows-latest, 24)",
+      "node": "v24.24.0",
+      "url": "https://github.com/andyle777/Ether-Memories/actions/runs/51033983526/job/157564939335",
+      "conclusion": "success",
+      "passed": 1316,
+      "failed": 0,
+      "existingSkip": 1,
+      "files": 64,
+      "integrationCases": 5,
+      "nativeWindowsCases": 9,
+      "packedConsumer": {
+        "package": "ether-memories@0.7.0",
+        "files": 138,
+        "namedExports": 35,
+        "blockedModules": 68,
+        "snapshot": "passed",
+        "migration": "source unchanged/new lineage/reopen/reinitialization refusal passed",
+        "durable": "strict fails closed: DURABILITY_UNAVAILABLE",
+        "recoverable": "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4 passed",
+        "declarations": "passed"
+      }
+    },
+    {
+      "id": 157564939473,
+      "name": "test (ubuntu-latest, 22)",
+      "node": "v22.24.0",
+      "url": "https://github.com/andyle777/Ether-Memories/actions/runs/51033983526/job/157564939473",
+      "conclusion": "success",
+      "passed": 1316,
+      "failed": 0,
+      "existingSkip": 1,
+      "files": 64,
+      "integrationCases": 5,
+      "nativeWindowsCases": null,
+      "packedConsumer": {
+        "package": "ether-memories@0.7.0",
+        "files": 138,
+        "namedExports": 35,
+        "blockedModules": 68,
+        "snapshot": "passed",
+        "migration": "source unchanged/new lineage/reopen/reinitialization refusal passed",
+        "durable": "native strict write/reopen passed",
+        "recoverable": "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4 passed",
+        "declarations": "passed"
+      }
+    },
+    {
+      "id": 157564939505,
+      "name": "test (ubuntu-latest, 24)",
+      "node": "v24.24.0",
+      "url": "https://github.com/andyle777/Ether-Memories/actions/runs/51033983526/job/157564939505",
+      "conclusion": "success",
+      "passed": 1316,
+      "failed": 0,
+      "existingSkip": 1,
+      "files": 64,
+      "integrationCases": 5,
+      "nativeWindowsCases": null,
+      "packedConsumer": {
+        "package": "ether-memories@0.7.0",
+        "files": 138,
+        "namedExports": 35,
+        "blockedModules": 68,
+        "snapshot": "passed",
+        "migration": "source unchanged/new lineage/reopen/reinitialization refusal passed",
+        "durable": "native strict write/reopen passed",
+        "recoverable": "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4 passed",
+        "declarations": "passed"
+      }
+    }
+  ],
+  "acceptedRecords": [
+    {
+      "path": "docs/t5/T5-CLOSURE-DOSSIER.md",
+      "gitBlob": "af5920ec06ae27ca06ab1869d20b818b79cf3136",
+      "committedSha256": "aa514a2046b914880fa4039cdc510c2569500d89f499b7347e27b33bc9cf1591"
+    },
+    {
+      "path": "docs/t5/T5-VERIFICATION-RESULTS.json",
+      "gitBlob": "1e447132230f84320fdc216d3c50a9de4de221b1",
+      "committedSha256": "8e099df593af607a24c6f7c5bb3f8439b71808bb4dec2814e3353b1a0194bf8a"
+    },
+    {
+      "path": "docs/t5/T5-ACCEPTANCE-SPECIFICATION.md",
+      "gitBlob": "2bac2c8597276ca4dc48b8818853ee287bf86345",
+      "committedSha256": "98e4c4db672f45cb8bbe56434e61d5b30b733d4ab43573c4f389063196acc95c"
+    }
+  ],
+  "frozenArtifacts": [
+    {
+      "filename": "PhaseA.FixedWorker.exe",
+      "bytes": 207360,
+      "sha256": "7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+      "unchanged": true
+    },
+    {
+      "filename": "PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 64000,
+      "sha256": "2c8b97730bc5d59b3589bceb1b468f21fc12a7023eda21d48f29560fef031db8",
+      "unchanged": true
+    },
+    {
+      "filename": "PhaseA.M8.DisposableVerifier.exe",
+      "bytes": 45056,
+      "sha256": "24263df6657285ef2ee6e4a848c13b6a5e6f4ce2dfc028f98f6ee6d2618395c1",
+      "unchanged": true
+    },
+    {
+      "filename": "PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 389632,
+      "sha256": "5d5f6edea9fd41e998305baa0c9a68b783e3340711436ad7d7fd526b88baa5fe",
+      "unchanged": true
+    }
+  ],
+  "compiledFilesUnchangedAtAcceptedCheckpoint": 134,
+  "acceptedLimitations": [
+    "One pre-existing K12B diagnostic remains skipped; no new skips.",
+    "Trusted host supplies authentication/authorization/redaction; provenance and actor names confer no authority.",
+    "Windows process-recoverable evidence is not power-loss durability, universal filesystem support or hard synchronous-native-call preemption.",
+    "v0.6 fixtures are owner-approved SOURCE_BUILT_V060 with modeled Windows producer directory barriers, not unavailable historical npm artifacts.",
+    "Performance runs are observational local Windows baselines; no cross-platform performance or peak-memory SLA claim.",
+    "Protected Windows production execution remains deferred, disabled and unqualified."
+  ],
+  "T1ThroughT4": "ACCEPTED_PRESERVED",
+  "historicalPendingWording": "Preserved verbatim; this later owner receipt controls final T5 status.",
+  "successorScope": "../t6/T6-ACCEPTANCE-SPECIFICATION.md",
+  "productionAuthority": "DENIED",
+  "activation": "HOLD",
+  "protectedExecution": "DEFERRED_DISABLED_UNQUALIFIED",
+  "mainMergeAuthorized": false,
+  "releaseAuthorized": false
+}

@@ -1,0 +1,11 @@
+# Official technical references
+
+Consulted 2026-12-09 for focused M7 guidance. These sources do not add adopted requirements or authorize implementation/provisioning. Source-to-design conclusions below are project inferences.
+
+- Microsoft [FileStream.Flush(Boolean)](https://learn.microsoft.com/en-us/dotnet/api/system.io.filestream.flush?view=netframework-4.8): documents flushing stream/intermediate file buffers and exceptions. Inference: observe Write/Flush/close/readback separately; a returned flush is not an independent restart/provenance result.
+- Microsoft [FlushFileBuffers](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers): documents flushing buffered information to the specified device. Inference: process-restart tests do not certify every hardware/storage/power-loss behavior.
+- Microsoft [CryptProtectData](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata): describes user/machine scope; machine-scope decryption is available to users on that computer. Inference: DPAPI alone is insufficient to establish independent producer/verification authority or original-operation provenance.
+- NIST [Message Authentication Codes](https://csrc.nist.gov/Projects/Message-Authentication-Codes): MACs require a secret established between originator and intended receivers. Inference: sharing the secret with the restart verifier also gives that verifier forging capability; existing ephemeral scratch HMAC has incompatible restart semantics.
+- NIST [FIPS 186-5 Digital Signature Standard](https://csrc.nist.gov/pubs/fips/186-5/final): signatures support modification detection/signatory authentication. Inference: an independently established public verification authority suits this offline contract, while valid signatures alone cannot establish that a genuine original protected operation occurred. No implementation/module certification claim follows.
+
+Existing project OIDC code demonstrates RSA/SHA-256 API usage in its own contract, not approval of M7 keys, producers, algorithm parameters or deployment authority. Actual supported provider/parameter compatibility must be verified after focused contract approval.

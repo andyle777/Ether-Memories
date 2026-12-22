@@ -1,0 +1,500 @@
+diff --git a/scripts/t3-phase-a/PhaseA.FixedOperationCore.cs b/scripts/t3-phase-a/PhaseA.FixedOperationCore.cs
+index 6accce3..30c990f 100644
+--- a/scripts/t3-phase-a/PhaseA.FixedOperationCore.cs
++++ b/scripts/t3-phase-a/PhaseA.FixedOperationCore.cs
+@@ -68,7 +68,9 @@ namespace EtherMemories.PhaseA.R16A {
+   public readonly string IdentityAssurance="PATH_CONTENT_ONLY";
+   internal CoreCleanupResult(string status,string reason){Status=status;Reason=reason;}
+  }
+- public sealed class FixedOperationCore : IDisposable {
++ public sealed partial class FixedOperationCore : IDisposable {
++  partial void OnDisposableCreatedForAttachment();
++  partial void BeforeDisposableCleanupForAttachment();
+   public const int MaxFixtureBytes=4096;
+   static readonly string[] ids={"READ_PROTECTED_AUTHORIZED","CREATE_COMMITTED_AUTHORIZED","READ_COMMITTED_AUTHORIZED","READ_PROTECTED_DENIED","OVERWRITE_PROTECTED_DENIED","CREATE_REJECTED_DENIED","DELETE_PROTECTED_DENIED","RENAME_PROTECTED_DENIED","READ_CONTROL_PERMISSIVE","OVERWRITE_PROTECTED_AUTHORIZED_CONTROL","OVERWRITE_CONTROL_PERMISSIVE","CREATE_AUTHORIZED_PROBE","CREATE_CONTROL_PROBE","DELETE_CONTROL_PERMISSIVE","RENAME_CONTROL_PERMISSIVE"};
+   static readonly string[] files={"protected/original.bin","protected/committed.bin","protected/rejected.bin","protected/original.bin.renamed","control/original.bin","protected/witness-authorized.bin","control/witness-permissive.bin","control/original.bin.renamed"};
+@@ -77,6 +79,7 @@ namespace EtherMemories.PhaseA.R16A {
+   readonly long rootCreated,parentCreated;
+   bool cleaned;
+   public static string[] ScenarioIds {get{return (string[])ids.Clone();}}
++  internal static string[] FixedInventoryForAttachment {get{return (string[])files.Clone();}}
+   internal string Root {get{return root;}}
+   public string FixtureId {get{return fixtureId;}}
+   sealed class BoundaryException:Exception {internal readonly string Code;internal BoundaryException(string code){Code=code;}}
+@@ -85,7 +88,7 @@ namespace EtherMemories.PhaseA.R16A {
+    parent=ownerParent;root=ownedRoot;fixtureId=id;
+    Directory.CreateDirectory(root);Directory.CreateDirectory(Path.Combine(root,"protected"));Directory.CreateDirectory(Path.Combine(root,"control"));
+    parentCreated=Directory.GetCreationTimeUtc(parent).Ticks;rootCreated=Directory.GetCreationTimeUtc(root).Ticks;
+-   WriteSeed("protected/original.bin","ether-phase-a-synthetic");WriteSeed("control/original.bin","ether-phase-a-control");
++   WriteSeed("protected/original.bin","ether-phase-a-synthetic");WriteSeed("control/original.bin","ether-phase-a-control");OnDisposableCreatedForAttachment();
+   }
+   public static FixedOperationCore CreateDisposable() {
+    string temp=Path.GetFullPath(Path.GetTempPath());CheckAncestors(temp);
+@@ -251,6 +254,7 @@ namespace EtherMemories.PhaseA.R16A {
+      CheckRoot();
+      foreach(string entry in Directory.EnumerateFileSystemEntries(parent))
+       if(!String.Equals(entry,root,StringComparison.Ordinal))throw new BoundaryException("UNEXPECTED_ENTRY");
++     BeforeDisposableCleanupForAttachment();
+      // Preflight the whole closed tree before deleting any entry. No recursion.
+      foreach(string d in new[]{"","protected","control"}) {
+       string dir=d==""?root:Path.Combine(root,d);
+diff --git a/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs b/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs
+index a194619..855213c 100644
+--- a/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs
++++ b/scripts/t3-phase-a/PhaseA.M3.OfflineAccounting.cs
+@@ -7,15 +7,16 @@ using EtherMemories.PhaseA.R16C3B;
+ // No installation authority, production coordinator, eviction or heap bound.
+ namespace EtherMemories.PhaseA.M3 {
+  internal sealed class M3AccountingSnapshot {
+-  internal int Active,Seen,PendingAndCompleted;internal long ChargedBytes,EncodedRetainedBytes,CopyBytes;internal bool ParseBusy;
++  internal int Active,Seen,PendingAndCompleted;internal long ChargedBytes,EncodedRetainedBytes,CopyBytes,ObservationReservationBytes;internal bool ParseBusy;
+  }
+  internal sealed class M3OfflineAccounting {
+   internal const int IndividualBytes=1048576,PairBytes=2097152,CapacityBytes=16777216;
+   internal readonly object Gate=new object();readonly Dictionary<object,M3ReceiptTicket> tickets=new Dictionary<object,M3ReceiptTicket>(new References());
+-  long charged,encoded,copies;int active;bool parsing;
++  long charged,encoded,copies,observations;int active;bool parsing;
+   sealed class References:IEqualityComparer<object>{public new bool Equals(object a,object b){return Object.ReferenceEquals(a,b);}public int GetHashCode(object o){return RuntimeHelpers.GetHashCode(o);}}
+   internal M3ReceiptTicket Reserve(object original){lock(Gate){if(original==null||tickets.ContainsKey(original)||active>=32||tickets.Count>=128||charged>CapacityBytes-PairBytes)throw new InvalidOperationException("M3_OFFLINE_CAPACITY_UNAVAILABLE");var t=new M3ReceiptTicket(this);tickets.Add(original,t);charged+=PairBytes;active++;return t;}}
+-  internal M3AccountingSnapshot Snapshot(){lock(Gate)return new M3AccountingSnapshot{Active=active,Seen=tickets.Count,PendingAndCompleted=tickets.Count,ChargedBytes=charged,EncodedRetainedBytes=encoded,CopyBytes=copies,ParseBusy=parsing};}
++  internal M3AccountingSnapshot Snapshot(){lock(Gate)return new M3AccountingSnapshot{Active=active,Seen=tickets.Count,PendingAndCompleted=tickets.Count,ChargedBytes=charged,EncodedRetainedBytes=encoded,CopyBytes=copies,ObservationReservationBytes=observations,ParseBusy=parsing};}
++  internal void ChargeFixedObservation(){Charge(IndividualBytes);observations+=IndividualBytes;}
+   internal void Charge(long bytes){if(bytes<0||bytes>CapacityBytes||charged>CapacityBytes-bytes)throw new InvalidOperationException("M3_OFFLINE_BYTE_CAPACITY_UNAVAILABLE");charged+=bytes;}
+   internal void ReturnTransient(long bytes){charged-=bytes;}
+   internal void Adopted(int length){charged+=2L*length-PairBytes;encoded+=length;}
+@@ -25,7 +26,8 @@ namespace EtherMemories.PhaseA.M3 {
+   internal void EndParse(){lock(Gate){parsing=false;charged-=3L*IndividualBytes;}}
+  }
+  internal sealed class M3ReceiptTicket {
+-  internal readonly M3OfflineAccounting Pool;byte[] fixture,acquisition;bool attempted,complete,fixtureCopy,acquisitionCopy;
++  internal readonly M3OfflineAccounting Pool;byte[] fixture,acquisition;bool attempted,complete,fixtureCopy,acquisitionCopy;int fixedObservations;
++  internal void ReserveFixedObservation(){lock(Pool.Gate){if(!Adopted||complete||fixedObservations>=4)throw new InvalidOperationException("M4_OBSERVATION_CAPACITY_UNAVAILABLE");Pool.ChargeFixedObservation();fixedObservations++;}}
+   internal bool Adopted{get{return fixture!=null&&acquisition!=null;}}
+   internal M3ReceiptTicket(M3OfflineAccounting pool){Pool=pool;}
+   internal void Adopt(OfflineReceipt first,OfflineReceipt second){lock(Pool.Gate){if(attempted||first==null||second==null)throw new InvalidOperationException("M3_OFFLINE_RECEIPTS_UNAVAILABLE");attempted=true;
+diff --git a/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs b/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
+index dfd72de..03be26f 100644
+--- a/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
++++ b/scripts/t3-phase-a/PhaseA.M3.ResourceComposition.cs
+@@ -45,6 +45,8 @@ namespace EtherMemories.PhaseA.M3 {
+   internal void BeginReconcile(){cleanupAttempted=true;} // Set only with original controller gate held, before any wait.
+   internal bool ResourcesReconciled{get{return cleanupComplete;}}internal M2BoundObservation Observation{get{lock(sync)return observation;}}
+   internal M3Composition(PhaseAIndependentControl manager,M2OfflineInvocation invocation,M3OfflineFault fault){Manager=manager;Invocation=invocation;backend=new M3OfflineBackend(fault);preparationRelease=new ManualResetEvent(fault!=M3OfflineFault.PausePreparation);}
++  internal void ParseFixtureForAttachment(EtherMemories.PhaseA.R16C3B.OfflineReceipt receipt){if(!attachmentComplete||ticket==null||!Object.ReferenceEquals(receipt,Invocation.Data.Fixture))throw new InvalidOperationException("M4_ORIGINAL_RECEIPT_UNAVAILABLE");using(var parse=ticket.Pool.BeginParse(ticket)){if(!parse.ValidateFixture())throw new InvalidOperationException("M4_FIXTURE_PARSE_FAILED");}}
++  internal void ReserveFixtureObservation(){if(!attachmentComplete||ticket==null)throw new InvalidOperationException("M4_ORIGINAL_TICKET_UNAVAILABLE");ticket.ReserveFixedObservation();}
+   internal void AttachAccounting(M3OfflineAccounting accounting){try{ticket=accounting.Reserve(Invocation);ticket.Adopt(Invocation.Data.Fixture,Invocation.Data.Acquisition);ready=true;phase="PREPARED_OFFLINE";}catch{phase="CAPACITY_OR_RECEIPT_UNRESOLVED";}finally{attachmentComplete=true;}}
+   void Current(){Invocation.Preparation.RequireCurrent();if(cancel||!ready||cleanupAttempted)throw new InvalidOperationException("M3_PREPARATION_NOT_ELIGIBLE");}
+   internal void Prepare(){
+@@ -87,6 +89,13 @@ namespace EtherMemories.PhaseA.M3 {
+  internal static class M3OfflineCompositionMarker {internal const string Version="phasea-m3-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type CompositionType{get{return typeof(M3Composition);}}internal static Type M2InvocationType{get{return typeof(M2OfflineInvocation);}}}
+ }
+ public sealed partial class PhaseAIndependentControl {
++ partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow);
++ partial void BeforeM3PrepareForAttachment(M3Composition resources);
++ partial void AfterM3PrepareForAttachment(M3Composition resources);
++ partial void AfterM3OriginalForAttachment(M3Composition resources,M2BoundObservation observed);
++ partial void BeforeM3PublishForAttachment(M3Composition resources,ref bool allow);
++ partial void ReconcileM3Attachment(M3Composition resources,ref bool allow);
++ partial void BeforeM3FixtureCleanupForAttachment(M3Composition resources,ref bool allow);
+  readonly Dictionary<M2OfflineInvocation,M3Composition> m3Resources=new Dictionary<M2OfflineInvocation,M3Composition>();
+  readonly HashSet<M3Composition> m3Closing=new HashSet<M3Composition>();
+  M3Composition OwnM3(M3Composition composition){M3Composition original;if(composition==null||!Object.ReferenceEquals(composition.Manager,this)||!m3Resources.TryGetValue(composition.Invocation,out original)||!Object.ReferenceEquals(composition,original))throw new InvalidOperationException("M3_ORIGINAL_OWNER_INVALID");return original;}
+@@ -98,17 +107,17 @@ public sealed partial class PhaseAIndependentControl {
+  internal M3ResourceSnapshot ReadM3Offline(M3Composition composition){lock(gate)OwnM3(composition);return composition.Snapshot();}
+  internal void CancelM3Offline(M3Composition composition){lock(gate)OwnM3(composition);composition.Cancel();}
+  internal void SignalM3Offline(M3Composition composition,M3OfflineSignal signal){lock(gate)OwnM3(composition);composition.Signal(signal);}
+- partial void BeforeM2CoreForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Prepare();}
+- partial void BeforeM2RunForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)&&(!composition.CanStart||m3Closing.Contains(composition)))allow=false;}
+- partial void AfterM2CoreForComposition(M2OfflineInvocation invocation,M2BoundObservation observation){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition))composition.ActualReturn(observation);}
+- partial void BeforeM2PublicationForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)&&!composition.CanPublish)allow=false;}
+- partial void BeforeM2CleanupForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)&&!composition.ResourcesReconciled)allow=false;}
++ partial void BeforeM2CoreForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;BeforeM3PrepareForAttachment(composition);composition.Prepare();AfterM3PrepareForAttachment(composition);}
++ partial void BeforeM2RunForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.CanStart||m3Closing.Contains(composition))allow=false;BeforeM3RunForAttachment(composition,ref allow);}}
++ partial void AfterM2CoreForComposition(M2OfflineInvocation invocation,M2BoundObservation observation){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){composition.ActualReturn(observation);AfterM3OriginalForAttachment(composition,observation);}}
++ partial void BeforeM2PublicationForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.CanPublish)allow=false;BeforeM3PublishForAttachment(composition,ref allow);}}
++ partial void BeforeM2CleanupForComposition(M2OfflineInvocation invocation,ref bool allow){M3Composition composition;if(m3Resources.TryGetValue(invocation,out composition)){if(!composition.ResourcesReconciled)allow=false;BeforeM3FixtureCleanupForAttachment(composition,ref allow);}}
+  partial void AfterM2CleanupForComposition(M2OfflineInvocation invocation){M3Composition composition;lock(gate)if(!m3Resources.TryGetValue(invocation,out composition))return;composition.Complete();}
+  internal bool ReconcileM3Offline(M3Composition composition,int milliseconds){
+   if(milliseconds<1||milliseconds>5000)return false;bool ran;lock(gate){try{OwnM3(composition);if(composition.Finalized)return true;var owned=OwnM2(composition.Invocation);if(!composition.AttachmentComplete||owned.Phase=="RUNNING"||owned.Phase=="CLOSING"||owned.Phase=="RELEASED"||!m3Closing.Add(composition))return false;composition.BeginReconcile();ran=owned.Snapshot!=null;}catch{return false;}}
+   try{
+    var watch=Stopwatch.StartNew();if(ran&&!WaitForFixedProcessWorker(composition.Invocation.Configuration.Worker.Worker,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}
+-   if(!composition.ReconcileModel(watch,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}int left=PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds);if(left<1){composition.NoteCleanupExpiry();return false;}if(!ReconcileM2Offline(composition.Invocation,left)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}if(watch.ElapsedMilliseconds>=milliseconds){composition.NoteCleanupExpiry();return false;}return composition.Finalized;
++   if(!composition.ReconcileModel(watch,milliseconds)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}bool allow=true;ReconcileM3Attachment(composition,ref allow);if(!allow){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}int left=PhaseAFixedProcessLifecycle.CleanupLeft(watch,milliseconds);if(left<1){composition.NoteCleanupExpiry();return false;}if(!ReconcileM2Offline(composition.Invocation,left)){if(watch.ElapsedMilliseconds>=milliseconds)composition.NoteCleanupExpiry();return false;}if(watch.ElapsedMilliseconds>=milliseconds){composition.NoteCleanupExpiry();return false;}return composition.Finalized;
+   }finally{lock(gate)m3Closing.Remove(composition);}
+  }
+ }
+diff --git a/scripts/t3-phase-a/PhaseA.M4.CoreOrigin.cs b/scripts/t3-phase-a/PhaseA.M4.CoreOrigin.cs
+new file mode 100644
+index 0000000..a6f7ad7
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M4.CoreOrigin.cs
+@@ -0,0 +1,74 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Text;
++using System.Collections.Generic;
++using System.Collections.ObjectModel;
++using System.Runtime.InteropServices;
++using System.Security.Cryptography;
++using Microsoft.Win32.SafeHandles;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.R16A;
++
++namespace EtherMemories.PhaseA.M4 {
++ internal sealed class M4DirectoryObservation {
++  internal readonly string Name,Error;internal readonly M1Stamp Identity;
++  internal bool Complete{get{return Identity!=null&&Error==null;}}
++  internal M4DirectoryObservation(string name,M1Stamp identity,string error){Name=name;Identity=identity;Error=error;}
++ }
++ internal sealed class M4FileObservation {
++  internal readonly string Relative,Digest,Error;internal readonly bool? Present;internal readonly M1Stamp Identity;internal readonly long? Length,ReturnedReadBytes;internal readonly bool ReadComplete;
++  internal bool Complete{get{return Error==null&&Present.HasValue&&(!Present.Value||(Identity!=null&&Length.HasValue&&ReadComplete&&Digest!=null));}}
++  internal M4FileObservation(string relative,bool? present,M1Stamp identity,long? length,long? count,string digest,bool readComplete,string error){Relative=relative;Present=present;Identity=identity;Length=length;ReturnedReadBytes=count;Digest=digest;ReadComplete=readComplete;Error=error;}
++ }
++ internal sealed class M4Snapshot {
++  internal readonly string EvidenceClass="ACTUAL_DISPOSABLE_FILESYSTEM_OBSERVATIONS_NOT_AUTHENTIC_PRODUCTION",Stage,Error,FixtureId;
++  internal readonly ReadOnlyCollection<M4DirectoryObservation> Directories;internal readonly ReadOnlyCollection<M4FileObservation> Files;internal readonly bool Complete;
++  internal M4Snapshot(string stage,string id,IEnumerable<M4DirectoryObservation> dirs,IEnumerable<M4FileObservation> files,string error){Stage=stage;FixtureId=id;Directories=new List<M4DirectoryObservation>(dirs).AsReadOnly();Files=new List<M4FileObservation>(files).AsReadOnly();Error=error;Complete=error==null&&Directories.Count==3&&Files.Count==8&&Directories.All(x=>x.Complete)&&Files.All(x=>x.Complete);}
++  internal M4Snapshot Failed(string error){return new M4Snapshot(Stage,FixtureId,Directories,Files,error);}
++  public override string ToString(){var text=new StringBuilder();text.AppendLine("STAGE="+Stage+" COMPLETE="+Complete+" ERROR="+(Error??"NONE"));foreach(var d in Directories)text.AppendLine("DIRECTORY="+d.Name+" ID="+(d.Identity==null?"UNKNOWN":d.Identity.Volume+":"+d.Identity.Index)+" ERROR="+(d.Error??"NONE"));foreach(var f in Files)text.AppendLine("FILE="+f.Relative+" PRESENT="+(f.Present.HasValue?f.Present.Value.ToString():"UNKNOWN")+" ID="+(f.Identity==null?"UNKNOWN":f.Identity.Volume+":"+f.Identity.Index)+" LENGTH="+(f.Length.HasValue?f.Length.ToString():"UNKNOWN")+" RETURNED_READ_BYTES="+(f.ReturnedReadBytes.HasValue?f.ReturnedReadBytes.ToString():"UNKNOWN")+" READ_COMPLETE="+f.ReadComplete+" VERIFICATION_DIGEST="+(f.Digest??"UNKNOWN")+" ERROR="+(f.Error??"NONE"));return text.ToString();}
++ }
++ internal static class M4Filesystem {
++  static readonly string[] Directories={"","protected","control"};
++  [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)]static extern SafeFileHandle CreateFileW(string path,uint access,uint share,IntPtr security,uint disposition,uint flags,IntPtr template);
++  internal static M4FileObservation ReadFixed(FixedOperationCore core,int index){
++   string[] inventory=FixedOperationCore.FixedInventoryForAttachment;if(core==null||index<0||index>=inventory.Length)throw new ArgumentException("M4_FIXED_ENTRY_INVALID");string relative=inventory[index],path=Path.Combine(core.Root,relative.Replace('/',Path.DirectorySeparatorChar));M1Stamp stamp=null;long? length=null,count=null;string digest=null;bool completed=false;
++   var handle=CreateFileW(path,0x80020080U,1,IntPtr.Zero,3,0x00200000U,IntPtr.Zero);
++   if(handle==null||handle.IsInvalid){int error=Marshal.GetLastWin32Error();if(handle!=null)handle.Dispose();return new M4FileObservation(relative,error==2||error==3?(bool?)false:null,null,null,null,null,false,error==2||error==3?null:"FILE_OPEN_UNVERIFIED");}
++   try{using(var opened=new M1Opened(handle,path,false)){
++    stamp=opened.Original;using(var stream=new FileStream(opened.Handle,FileAccess.Read)){length=stream.Length;if(length>FixedOperationCore.MaxFixtureBytes)throw new IOException("M4_FILE_SIZE_BOUND");byte[] buffer=new byte[FixedOperationCore.MaxFixtureBytes+1];using(var bytes=new MemoryStream()){
++     while(true){int n=stream.Read(buffer,0,buffer.Length);if(!count.HasValue)count=0;if(n==0)break;count+=n;if(count>FixedOperationCore.MaxFixtureBytes)throw new IOException("M4_FILE_SIZE_BOUND");bytes.Write(buffer,0,n);}completed=true;using(var sha=SHA256.Create())digest=BitConverter.ToString(sha.ComputeHash(bytes.ToArray())).Replace("-","").ToLowerInvariant();opened.Revalidate();
++    }}
++   }return new M4FileObservation(relative,true,stamp,length,count,digest,completed,null);}
++   catch(Exception e){handle.Dispose();return new M4FileObservation(relative,stamp==null?(bool?)null:true,stamp,length,count,digest,completed,e is M1Failure?e.Message:"FILE_READ_UNVERIFIED");}
++  }
++  internal static M4Snapshot Capture(FixedOperationCore core,List<M1Opened> held,M4Origin origin,string stage){
++   var dirs=new List<M4DirectoryObservation>();var files=new List<M4FileObservation>();string error=null;
++   try{
++    if(held.Count==0){var volume=new DriveInfo(Path.GetPathRoot(core.Root));if(volume.DriveType!=DriveType.Fixed||volume.DriveFormat!="NTFS")throw new InvalidOperationException("M4_LOCAL_NTFS_REQUIRED");held.AddRange(M1Native.Chain(core.Root));if(origin!=null&&!origin.Factory.Directories[0].Identity.Same(held[held.Count-1].Original)){dirs.Add(new M4DirectoryObservation("",held[held.Count-1].Original,null));throw new InvalidOperationException("M4_ORIGINAL_DIRECTORY_CHANGED");}foreach(string name in Directories.Skip(1)){try{held.Add(M1Native.Open(Path.Combine(core.Root,name),true));}catch(Exception){/* Record missing/failed directory below without erasing acquired root facts. */}}}
++    foreach(string name in Directories){string path=name==""?core.Root:Path.Combine(core.Root,name);var opened=held.FirstOrDefault(x=>String.Equals(x.Path,path,StringComparison.OrdinalIgnoreCase));if(opened==null){dirs.Add(new M4DirectoryObservation(name,null,"DIRECTORY_UNOBSERVED"));continue;}try{opened.Revalidate();dirs.Add(new M4DirectoryObservation(name,opened.Original,null));}catch(Exception e){dirs.Add(new M4DirectoryObservation(name,null,e is M1Failure?e.Message:"DIRECTORY_UNVERIFIED"));}}
++    if(dirs.Count!=3||dirs.Any(x=>!x.Complete))throw new InvalidOperationException("M4_DIRECTORY_UNVERIFIED");
++    if(origin!=null)origin.RequireDirectories(dirs);
++    for(int i=0;i<FixedOperationCore.FixedInventoryForAttachment.Length;i++)files.Add(ReadFixed(core,i));
++    foreach(string name in Directories){string directory=name==""?core.Root:Path.Combine(core.Root,name);foreach(string path in Directory.EnumerateFileSystemEntries(directory)){string relative=name==""?Path.GetFileName(path):name+"/"+Path.GetFileName(path);if(name==""&&(relative=="protected"||relative=="control"))continue;if(!FixedOperationCore.FixedInventoryForAttachment.Contains(relative))throw new InvalidOperationException("UNEXPECTED_FIXED_INVENTORY_ENTRY");}}
++   }catch(Exception e){error=e is M1Failure||e is InvalidOperationException?e.Message:"FILESYSTEM_OBSERVATION_UNVERIFIED";}
++   while(dirs.Count<3)dirs.Add(new M4DirectoryObservation(Directories[dirs.Count],null,"DIRECTORY_UNOBSERVED"));while(files.Count<8)files.Add(new M4FileObservation(FixedOperationCore.FixedInventoryForAttachment[files.Count],null,null,null,null,null,false,"FILE_UNOBSERVED"));return new M4Snapshot(stage,core.FixtureId,dirs,files,error);
++  }
++ }
++ internal sealed class M4Origin {
++  internal readonly FixedOperationCore Core;internal readonly M4Snapshot Factory;
++  private M4Origin(FixedOperationCore core,M4Snapshot factory){Core=core;Factory=factory;}
++  internal static M4Origin CaptureFactory(FixedOperationCore core){var held=new List<M1Opened>();try{var result=M4Filesystem.Capture(core,held,null,"FACTORY_PREOP_VERIFICATION_READ");if(!result.Complete)throw new InvalidOperationException("M4_FACTORY_ORIGIN_UNVERIFIED");return new M4Origin(core,result);}finally{M1Native.Close(held);}}
++  internal void RequireDirectories(IEnumerable<M4DirectoryObservation> values){var dirs=values.ToArray();for(int i=0;i<3;i++)if(!dirs[i].Complete||!Factory.Directories[i].Identity.Same(dirs[i].Identity))throw new InvalidOperationException("M4_ORIGINAL_DIRECTORY_CHANGED");}
++  internal void RequireSeeds(M4Snapshot snapshot){foreach(int i in new[]{0,4}){var expected=Factory.Files[i];var actual=snapshot.Files[i];if(!actual.Complete||actual.Present!=true||!expected.Identity.Same(actual.Identity)||actual.Length!=expected.Length||actual.Digest!=expected.Digest)throw new InvalidOperationException("M4_ORIGINAL_SEED_CHANGED");}}
++  internal void RequireCleanupOrigin(){foreach(var d in Factory.Directories){string path=d.Name==""?Core.Root:Path.Combine(Core.Root,d.Name);if(!d.Identity.Same(M1Native.Inspect(path,true)))throw new InvalidOperationException("M4_CLEANUP_DIRECTORY_CHANGED");}foreach(int seed in new[]{0,4})foreach(int i in new[]{seed,seed==0?3:7}){string path=Path.Combine(Core.Root,FixedOperationCore.FixedInventoryForAttachment[i].Replace('/',Path.DirectorySeparatorChar));if(!File.Exists(path))continue;var current=M1Native.Inspect(path,false);var original=Factory.Files[seed].Identity;if(current.Volume!=original.Volume||current.Index!=original.Index)throw new InvalidOperationException("M4_CLEANUP_SEED_CHANGED");}}
++ }
++}
++namespace EtherMemories.PhaseA.R16A {
++ public sealed partial class FixedOperationCore {
++  EtherMemories.PhaseA.M4.M4Origin m4Origin;
++  internal EtherMemories.PhaseA.M4.M4Origin OriginalForM4{get{return m4Origin;}}
++  partial void OnDisposableCreatedForAttachment(){if(m4Origin!=null)throw new InvalidOperationException("M4_ORIGIN_ALREADY_ISSUED");m4Origin=EtherMemories.PhaseA.M4.M4Origin.CaptureFactory(this);}
++  partial void BeforeDisposableCleanupForAttachment(){if(m4Origin==null)throw new InvalidOperationException("M4_ORIGIN_UNAVAILABLE");m4Origin.RequireCleanupOrigin();}
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M4.Faults.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M4.Faults.Tests.ps1
+new file mode 100644
+index 0000000..1b51fbb
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M4.Faults.Tests.ps1
+@@ -0,0 +1,23 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory,[ValidateSet('all','partial-preflight','partial-verification','close-failure','unknown-write','verification-pending')][string]$Mode='all')
++$ErrorActionPreference='Stop'
++New-Item -ItemType Directory -Path $EvidenceDirectory -Force | Out-Null
++if($Mode -eq 'all'){
++ $results=@()
++ foreach($case in @('partial-preflight','partial-verification','close-failure','unknown-write','verification-pending')){$log=Join-Path $EvidenceDirectory ($case+'.log');$previous=$ErrorActionPreference;$ErrorActionPreference='Continue'; & powershell.exe -NoProfile -NonInteractive -File $PSCommandPath -EvidenceDirectory ([IO.Path]::GetFullPath((Join-Path $EvidenceDirectory $case))) -Mode $case *> $log;$code=$LASTEXITCODE;$ErrorActionPreference=$previous;$results+=@{case=$case;exitCode=$code;log=$log};Get-Content -LiteralPath $log | Select-Object -Last 2}
++ $results | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $EvidenceDirectory 'FAULT-RESULTS.json')
++ if(@($results | Where-Object {$_.exitCode -ne 0}).Count -ne 0){throw 'M4_FAULT_TEST_FAILURE'}
++ 'PASS all5 copied-source M4 validation/verification/cleanup/unknown-write cases; actual disposable IO, no native production evidence';return
++}
++$names=@('PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.ClaimBodyFormat.cs','PhaseA.ReceiptCanonicalJson.cs','PhaseA.ReceiptFormats.cs','PhaseA.OperationProtocolV2.cs','PhaseA.FixedOperationCore.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.M1Authority.cs','PhaseA.M1Prelaunch.cs','PhaseA.M2.FixedWorker.cs','PhaseA.M2.TypedTransport.cs','PhaseA.M3.OfflineAccounting.cs','PhaseA.M3.ResourceComposition.cs','PhaseA.M4.CoreOrigin.cs','PhaseA.M4.FixtureAttachment.cs','PhaseA.M2.Tests.cs','PhaseA.M3.Tests.cs','PhaseA.M4.Tests.cs')
++$files=@();$originals=@()
++foreach($name in $names){$source=Join-Path $PSScriptRoot $name;$body=[IO.File]::ReadAllText($source);$originals+=@{path=$source;sha256=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash}
++ if($name -eq 'PhaseA.M4.CoreOrigin.cs' -and $Mode -in @('partial-preflight','partial-verification','verification-pending')){$anchor='int n=stream.Read(buffer,0,buffer.Length);';if(([regex]::Matches($body,[regex]::Escape($anchor))).Count -ne 1){throw 'M4_READ_ANCHOR_INVALID'};$body=$body.Replace($anchor,'int n=EtherMemories.PhaseA.M4.M4Tests.ReadFault(stream,buffer);')}
++ if($name -eq 'PhaseA.M4.FixtureAttachment.cs' -and $Mode -eq 'close-failure'){$anchor='held[i].Dispose();';if(([regex]::Matches($body,[regex]::Escape($anchor))).Count -ne 1){throw 'M4_CLOSE_ANCHOR_INVALID'};$body=$body.Replace($anchor,'EtherMemories.PhaseA.M4.M4Tests.DisposeFault(held[i]);')}
++ if($name -eq 'PhaseA.FixedOperationCore.cs' -and $Mode -eq 'unknown-write'){$anchor='stream=new FileStream(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None);';if(([regex]::Matches($body,[regex]::Escape($anchor))).Count -ne 1){throw 'M4_WRITE_ANCHOR_INVALID'};$body=$body.Replace($anchor,'stream=new EtherMemories.PhaseA.M4.M4Tests.UnknownWriteStream(path,create);')}
++ $copy=Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) $name;[IO.File]::WriteAllText($copy,$body,[Text.UTF8Encoding]::new($false));$files+=$copy
++}
++Add-Type -Path $files
++[EtherMemories.PhaseA.M4.M4Tests]::SetEvidenceDirectory((Join-Path ([IO.Path]::GetFullPath($EvidenceDirectory)) 'records'))
++[EtherMemories.PhaseA.M4.M4Tests]::FaultCase($Mode)
++foreach($item in $originals){if((Get-FileHash -LiteralPath $item.path -Algorithm SHA256).Hash -cne $item.sha256){throw 'ORIGINAL_SOURCE_CHANGED'}}
++@{classification='COPIED_SOURCE_WITH_ACTUAL_DISPOSABLE_IO_NOT_AUTHENTIC_PRODUCTION';case=$Mode;originalsUnchanged=$true;copiedFiles=@($files | ForEach-Object {@{name=[IO.Path]::GetFileName($_);sha256=(Get-FileHash -LiteralPath $_ -Algorithm SHA256).Hash}})} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $EvidenceDirectory 'CASE-RESULT.json')
+diff --git a/scripts/t3-phase-a/PhaseA.M4.Filesystem.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M4.Filesystem.Tests.ps1
+new file mode 100644
+index 0000000..2de50d3
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M4.Filesystem.Tests.ps1
+@@ -0,0 +1,12 @@
++param([Parameter(Mandatory=$true)][string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++$m4Evidence=[IO.Path]::GetFullPath($EvidenceDirectory)
++& (Join-Path $PSScriptRoot 'PhaseA.M4.Tests.ps1') -LoadOnly
++[EtherMemories.PhaseA.M4.M4Tests]::SetEvidenceDirectory($m4Evidence)
++$fixture=[EtherMemories.PhaseA.M4.M4Tests]::BeginReparseCase()
++# Exactly the fresh test-owned protected directory, to its same fixture's
++# control directory. No privilege escalation or link to production resources.
++New-Item -ItemType Junction -Path $fixture[0] -Target $fixture[1] -ErrorAction Stop | Out-Null
++[EtherMemories.PhaseA.M4.M4Tests]::ValidateReparseCase()
++[EtherMemories.PhaseA.M4.M4Tests]::RestoreReparseCase()
++@{classification='ACTUAL_DISPOSABLE_JUNCTION_NOT_PRODUCTION_PROTECTION';targetBytesPreserved=$true;originalDirectoryRestoredBeforeCleanup=$true;permissionsChanged=$false} | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $m4Evidence 'FILESYSTEM-RESULT.json')
+diff --git a/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs b/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs
+new file mode 100644
+index 0000000..c8c2f16
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M4.FixtureAttachment.cs
+@@ -0,0 +1,58 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Threading;
++using System.Collections.Generic;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M2;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.M4;
++using EtherMemories.PhaseA.R16C3B;
++
++namespace EtherMemories.PhaseA.M4 {
++ internal sealed class M4AssociationView {
++  internal readonly bool AuthenticProductionVerified=false,OriginalOperationProvenanceVerified=false;
++  internal readonly M4Snapshot Factory,Preflight,Revalidation,Verification;internal readonly M2BoundObservation Original;internal readonly string Status,FirstCloseError;internal readonly bool LeaseClosed;internal readonly int HeldDirectories;
++  internal M4AssociationView(string status,M4Snapshot factory,M4Snapshot before,M4Snapshot revalidation,M2BoundObservation actual,M4Snapshot later,bool closed,int held,string closeError){Status=status;Factory=factory;Preflight=before;Revalidation=revalidation;Original=actual;Verification=later;LeaseClosed=closed;HeldDirectories=held;FirstCloseError=closeError;}
++  public override string ToString(){return "EVIDENCE=OFFLINE_ORIGINAL_REFERENCE_ASSOCIATION_NOT_PRODUCTION\nSTATUS="+Status+"\nLEASE_CLOSED="+LeaseClosed+"\nHELD_DIRECTORIES="+HeldDirectories+"\nFIRST_CLOSE_ERROR="+(FirstCloseError??"NONE")+"\nFACTORY:\n"+Factory+"\nPREFLIGHT:\n"+Preflight+"\nREVALIDATION:\n"+Revalidation+"\nACTUAL_ORIGINAL="+(Original==null?"UNAVAILABLE":Original.LegacyObserved+" OP="+Original.Operation+" TARGET="+Original.TargetRelative+" RETURNED_READ_DIGEST="+Original.Stages.ReadDigestReturned+" READ_DIGEST="+Original.Stages.ReadDigest+" MAPPING="+Original.MappingDisposition)+"\nLATER_VERIFICATION:\n"+Verification+"\nAUTHENTIC_PRODUCTION=false\nORIGINAL_NATIVE_OPERATION_PROVENANCE=false\n";}
++ }
++ internal sealed class M4Attachment {
++  internal readonly PhaseAIndependentControl Manager;internal readonly M3Composition Resources;internal readonly M2OfflineInvocation Invocation;readonly OfflineReceipt supplied;readonly M4Origin origin;readonly List<M1Opened> held=new List<M1Opened>();readonly object sync=new object();
++  volatile bool attached,eligible,closed;volatile string status="ATTACHING";int verificationState,preparing;M4Snapshot preflight,revalidation,verification;M2BoundObservation original;string firstCloseError;
++  internal bool AttachmentComplete{get{return attached;}}internal bool CanStart{get{return attached&&eligible&&!closed;}}internal bool LeaseClosed{get{return closed;}}
++  internal M4Attachment(PhaseAIndependentControl manager,M3Composition resources,OfflineReceipt receipt){Manager=manager;Resources=resources;Invocation=resources.Invocation;supplied=receipt;origin=Invocation.Configuration.Worker.Worker.Fixture.OriginalForM4;}
++  internal void ValidateSupplied(){try{
++   Resources.ReserveFixtureObservation();Invocation.Preparation.RequireCurrent();if(origin==null||!Object.ReferenceEquals(origin.Core,Invocation.Configuration.Worker.Worker.Fixture)||supplied==null||!Object.ReferenceEquals(supplied,Invocation.Data.Fixture)||supplied.Schema!=OfflineReceiptFormats.FixtureSchema||supplied.ObservationState!="COMPLETE")throw new InvalidOperationException("M4_ORIGINAL_COMPLETE_FIXTURE_RECEIPT_REQUIRED");
++   Resources.ParseFixtureForAttachment(supplied);Invocation.Preparation.RequireCurrent();eligible=true;status="ORIGINAL_DISPOSABLE_ATTACHMENT_REGISTERED";
++  }catch(Exception e){eligible=false;status=e is M1Failure||e is InvalidOperationException?e.Message:"M4_SUPPLIED_FIXTURE_UNVERIFIED";}finally{attached=true;}}
++  static ReceiptValue Observed(ReceiptValue observation){if(observation.Get("state").AsString()!="OBSERVED")throw new InvalidOperationException("M4_REQUIRED_OBSERVATION_MISSING");return observation.Get("value");}
++  static void SameIdentity(ReceiptValue value,M1Stamp actual){if(actual==null||value.Get("volumeSerial").AsString()!=actual.Volume||value.Get("fileIndex").AsString()!=actual.Index||value.Get("attributes").AsString()!=actual.Attributes.ToString("x8")||value.Get("links").AsUInt()!=actual.Links)throw new InvalidOperationException("M4_SUPPLIED_IDENTITY_MISMATCH");}
++  void Match(M4Snapshot snapshot){if(!snapshot.Complete)throw new InvalidOperationException(snapshot.Error??"M4_PARTIAL_FILESYSTEM_OBSERVATION");var facts=supplied.Root.Get("facts");if(!String.Equals(facts.Get("rootPath").AsString(),origin.Core.Root,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("M4_ROOT_ASSOCIATION_MISMATCH");string[] dirs={"rootDirectory","protectedDirectory","controlDirectory"};for(int i=0;i<3;i++){var expected=facts.Get(dirs[i]);if(!Observed(expected.Get("presence")).AsBool())throw new InvalidOperationException("M4_DIRECTORY_PRESENCE_MISMATCH");SameIdentity(Observed(expected.Get("identity")),snapshot.Directories[i].Identity);if(Observed(expected.Get("securityDescriptor")).AsString()!=snapshot.Directories[i].Identity.Security)throw new InvalidOperationException("M4_DIRECTORY_SECURITY_MISMATCH");}
++   for(int i=0;i<8;i++){var expected=facts.Get("entries").Get(i);var actual=snapshot.Files[i];if(expected.Get("logicalName").AsString()!=actual.Relative||Observed(expected.Get("presence")).AsBool()!=actual.Present.Value)throw new InvalidOperationException("M4_FILE_PRESENCE_MISMATCH");if(!actual.Present.Value)continue;SameIdentity(Observed(expected.Get("identity")),actual.Identity);if(Observed(expected.Get("length")).AsString()!=actual.Length.Value.ToString()||Observed(expected.Get("verificationReadDigest")).AsString()!=actual.Digest||Observed(expected.Get("securityDescriptor")).AsString()!=actual.Identity.Security)throw new InvalidOperationException("M4_FILE_OBSERVATION_MISMATCH");}
++  }
++  M4Snapshot Capture(string stage,bool seeds){M4Snapshot snapshot;try{Resources.ReserveFixtureObservation();snapshot=M4Filesystem.Capture(origin.Core,held,origin,stage);}catch(Exception e){return new M4Snapshot(stage,origin.Core.FixtureId,new M4DirectoryObservation[0],new M4FileObservation[0],e is InvalidOperationException?e.Message:"M4_OBSERVATION_UNVERIFIED");}try{Invocation.Preparation.RequireCurrent();if(seeds)origin.RequireSeeds(snapshot);Match(snapshot);}catch(Exception e){snapshot=snapshot.Failed(e is M1Failure||e is InvalidOperationException?e.Message:"M4_VALIDATION_UNVERIFIED");}return snapshot;}
++  internal void Prepare(){lock(sync){if(!CanStart||Interlocked.CompareExchange(ref preparing,1,0)!=0)throw new InvalidOperationException("M4_ATTACHMENT_NOT_ELIGIBLE");preflight=Capture("PRE_OPERATION_FIXTURE_VERIFICATION_READ",true);if(!preflight.Complete){eligible=false;status="PREFLIGHT_UNVERIFIED";throw new InvalidOperationException("M4_PREFLIGHT_UNVERIFIED");}status="PREFLIGHT_COMPLETE_OFFLINE";}}
++  internal void Revalidate(){lock(sync){if(!CanStart||preflight==null)throw new InvalidOperationException("M4_ATTACHMENT_NOT_ELIGIBLE");revalidation=Capture("IMMEDIATE_PRE_OPERATION_REVALIDATION",true);if(!revalidation.Complete){eligible=false;status="REVALIDATION_UNVERIFIED";throw new InvalidOperationException("M4_REVALIDATION_UNVERIFIED");}status="REVALIDATED_OFFLINE_NOT_PRODUCTION";}}
++  internal void RecordOriginal(M2BoundObservation actual){lock(sync){if(!eligible||revalidation==null||!revalidation.Complete||original!=null||!Object.ReferenceEquals(actual.Invocation,Invocation)||actual.Stages.FixtureId!=origin.Core.FixtureId)throw new InvalidOperationException("M4_ORIGINAL_ASSOCIATION_INVALID");original=actual;status="ORIGINAL_WORKER_OBSERVATION_ASSOCIATED_OFFLINE";}}
++  internal bool CanPublish{get{lock(sync)return eligible&&!closed&&original!=null;}}
++  internal bool BeginVerification(){if(closed||original==null||Interlocked.CompareExchange(ref verificationState,1,0)!=0)return false;return true;}
++  internal M4Snapshot Verify(){try{Resources.ReserveFixtureObservation();var snapshot=M4Filesystem.Capture(origin.Core,held,origin,"SUBSEQUENT_VERIFICATION_READ_NOT_WORKER_OBSERVATION");try{Invocation.Preparation.RequireCurrent();}catch{snapshot=snapshot.Failed("VERIFICATION_DEADLINE_EXPIRED");}lock(sync){verification=snapshot;return snapshot;}}catch(Exception e){lock(sync){verification=new M4Snapshot("SUBSEQUENT_VERIFICATION_NOT_COMPLETED",origin.Core.FixtureId,new M4DirectoryObservation[0],new M4FileObservation[0],e is InvalidOperationException?e.Message:"M4_VERIFICATION_UNVERIFIED");return verification;}}finally{Volatile.Write(ref verificationState,2);}}
++  internal bool ReleaseLease(){lock(sync){if(closed)return true;if(Volatile.Read(ref verificationState)==1)return false;bool success=true;for(int i=held.Count-1;i>=0;i--){if(held[i].Handle.IsClosed)continue;try{held[i].Dispose();if(!held[i].Handle.IsClosed)throw new IOException();}catch{success=false;if(firstCloseError==null)firstCloseError="DIRECTORY_DISPOSE_UNVERIFIED";}}if(!success)return false;closed=true;return true;}}
++  internal M4AssociationView View(){lock(sync)return new M4AssociationView(status,origin==null?null:origin.Factory,preflight,revalidation,original,verification,closed,held.Count(x=>!x.Handle.IsClosed),firstCloseError);}
++ }
++ internal static class M4OfflineCompositionMarker {internal const string Version="phasea-m4-offline-v1";internal static Type ControllerType{get{return typeof(PhaseAIndependentControl);}}internal static Type AttachmentType{get{return typeof(M4Attachment);}}internal static Type M3CompositionType{get{return typeof(M3Composition);}}}
++}
++public sealed partial class PhaseAIndependentControl {
++ readonly Dictionary<M3Composition,M4Attachment> m4Attachments=new Dictionary<M3Composition,M4Attachment>();
++ M4Attachment OwnM4(M4Attachment attachment){M4Attachment original;if(attachment==null||!Object.ReferenceEquals(attachment.Manager,this)||!m4Attachments.TryGetValue(attachment.Resources,out original)||!Object.ReferenceEquals(attachment,original))throw new InvalidOperationException("M4_ORIGINAL_OWNER_INVALID");return original;}
++ internal M4Attachment AttachM4Offline(M3Composition resources,OfflineReceipt supplied){M4Attachment result;lock(gate){OwnM3(resources);var owned=OwnM2(resources.Invocation);if(owned.Phase!="RECEIVING"||!resources.CanStart||m3Closing.Contains(resources)||m4Attachments.ContainsKey(resources))throw new InvalidOperationException("M4_ATTACH_NOT_ELIGIBLE");result=new M4Attachment(this,resources,supplied);m4Attachments.Add(resources,result);}result.ValidateSupplied();return result;}
++ internal M4AssociationView ReadM4Offline(M4Attachment attachment){lock(gate)OwnM4(attachment);return attachment.View();}
++ internal M4Snapshot VerifyM4Offline(M4Attachment attachment){lock(gate){OwnM4(attachment);var owned=OwnM2(attachment.Invocation);if(owned.Phase!="RETAINED"||!owned.RunReturned||m3Closing.Contains(attachment.Resources)||!attachment.BeginVerification())throw new InvalidOperationException("M4_VERIFICATION_NOT_ELIGIBLE");}return attachment.Verify();}
++ partial void BeforeM3RunForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)&&!attachment.CanStart)allow=false;}
++ partial void BeforeM3PrepareForAttachment(M3Composition resources){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;attachment.Prepare();}
++ partial void AfterM3PrepareForAttachment(M3Composition resources){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;attachment.Revalidate();}
++ partial void AfterM3OriginalForAttachment(M3Composition resources,M2BoundObservation observed){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment))attachment.RecordOriginal(observed);}
++ partial void BeforeM3PublishForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)&&!attachment.CanPublish)allow=false;}
++ partial void ReconcileM3Attachment(M3Composition resources,ref bool allow){M4Attachment attachment;lock(gate)if(!m4Attachments.TryGetValue(resources,out attachment))return;if(!attachment.AttachmentComplete||!attachment.ReleaseLease())allow=false;}
++ partial void BeforeM3FixtureCleanupForAttachment(M3Composition resources,ref bool allow){M4Attachment attachment;if(m4Attachments.TryGetValue(resources,out attachment)&&!attachment.LeaseClosed)allow=false;}
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M4.Loader.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M4.Loader.Tests.ps1
+new file mode 100644
+index 0000000..1c441d2
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M4.Loader.Tests.ps1
+@@ -0,0 +1,41 @@
++param([string]$Mode='all',[string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++if($Mode -eq 'all'){
++ if(!$EvidenceDirectory){throw 'LOADER_EVIDENCE_DIRECTORY_REQUIRED'}
++ New-Item -ItemType Directory -Path $EvidenceDirectory -Force | Out-Null
++ $results=@()
++ foreach($name in @('fresh','repeat','coexist','legacy-first','partial-feature','partial-core','duplicate-feature','duplicate-base','incompatible-marker')){
++  $log=Join-Path $EvidenceDirectory ($name+'.log');$previous=$ErrorActionPreference;$ErrorActionPreference='Continue'
++  & powershell.exe -NoProfile -NonInteractive -File $PSCommandPath -Mode $name -EvidenceDirectory ([IO.Path]::GetFullPath($EvidenceDirectory)) *> $log
++  $code=$LASTEXITCODE;$ErrorActionPreference=$previous;$results+=@{case=$name;exitCode=$code;log=$log};Get-Content -LiteralPath $log | Select-Object -Last 2
++ }
++ $results | ConvertTo-Json -Depth 4 | Set-Content -Encoding UTF8 (Join-Path $EvidenceDirectory 'LOADER-RESULTS.json')
++ if(@($results | Where-Object {$_.exitCode -ne 0}).Count -ne 0){throw 'M4_LOADER_TEST_FAILURE'}
++ 'PASS all9 strict M4/canonical typeset cases; no configuration or production entry widened';return
++}
++$loader=Join-Path $PSScriptRoot 'PhaseA.M4.OfflineLoader.ps1'
++if(!(Test-Path -LiteralPath $loader)){throw 'M4_OFFLINE_LOADER_NOT_IMPLEMENTED'}
++. $loader
++function Expect-Rejection([string]$reason){try{Initialize-PhaseAM4OfflineTypes | Out-Null;throw 'INVALID_TYPESET_ACCEPTED'}catch{if($_.Exception.Message -cne $reason){throw}};"PASS $Mode rejected"}
++switch($Mode){
++ 'legacy-first'{. (Join-Path $PSScriptRoot 'PhaseA.CanonicalLoader.ps1');Initialize-PhaseACanonicalTypes;Expect-Rejection 'PHASEA_M4_TYPESET_PARTIAL';return}
++ 'partial-feature'{Add-Type -TypeDefinition 'namespace EtherMemories.PhaseA.M4 { internal sealed class M4Attachment {} } public class M4PartialFixture {}';Expect-Rejection 'PHASEA_M4_TYPESET_PARTIAL';return}
++ 'partial-core'{Add-Type -Path (Join-Path $PSScriptRoot 'PhaseA.FixedOperationCore.cs');Expect-Rejection 'PHASEA_M4_TYPESET_PARTIAL';return}
++ 'incompatible-marker'{
++  $files=@('PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.ClaimBodyFormat.cs','PhaseA.ReceiptCanonicalJson.cs','PhaseA.ReceiptFormats.cs','PhaseA.OperationProtocolV2.cs','PhaseA.FixedOperationCore.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.M1Authority.cs','PhaseA.M1Prelaunch.cs','PhaseA.M2.FixedWorker.cs','PhaseA.M2.TypedTransport.cs','PhaseA.M3.OfflineAccounting.cs','PhaseA.M3.ResourceComposition.cs','PhaseA.M4.CoreOrigin.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++  $sourcePath=Join-Path $PSScriptRoot 'PhaseA.M4.FixtureAttachment.cs';$source=[IO.File]::ReadAllText($sourcePath);$anchor='ControllerType{get{return typeof(PhaseAIndependentControl);}}'
++  if(([regex]::Matches($source,[regex]::Escape($anchor))).Count -ne 1){throw 'MARKER_ANCHOR_INVALID'}
++  $copy=Join-Path $EvidenceDirectory 'M4WrongMarker.cs';[IO.File]::WriteAllText($copy,$source.Replace($anchor,'ControllerType{get{return typeof(object);}}'),[Text.UTF8Encoding]::new($false))
++  Add-Type -Path @($files+$copy);Expect-Rejection 'PHASEA_M4_TYPESET_INCOMPATIBLE';return
++ }
++}
++$assembly=Initialize-PhaseAM4OfflineTypes
++if($Mode -in @('duplicate-feature','duplicate-base')){
++ $name=if($Mode -eq 'duplicate-feature'){'EtherMemories.PhaseA.M4.M4Attachment'}else{'PhaseAIndependentControl'}
++ $builder=[AppDomain]::CurrentDomain.DefineDynamicAssembly([Reflection.AssemblyName]::new('M4Poison'+[Guid]::NewGuid().ToString('N')),[Reflection.Emit.AssemblyBuilderAccess]::Run)
++ $module=$builder.DefineDynamicModule('fixture');$type=$module.DefineType($name,[Reflection.TypeAttributes]::NotPublic);$null=$type.CreateType();Expect-Rejection 'PHASEA_M4_TYPESET_INCOMPATIBLE';return
++}
++if($Mode -eq 'repeat'){if((Initialize-PhaseAM4OfflineTypes) -ne $assembly){throw 'TYPE_IDENTITY_CHANGED'}}
++if($Mode -eq 'coexist'){. (Join-Path $PSScriptRoot 'PhaseA.CanonicalLoader.ps1');Initialize-PhaseACanonicalTypes;if([PhaseACanonicalBinding]::ControllerType.Assembly -ne $assembly){throw 'CANONICAL_TYPE_IDENTITY_CHANGED'}}
++if(@($assembly.GetExportedTypes() | Where-Object {$_.FullName.StartsWith('EtherMemories.PhaseA.M4.')} ).Count -ne 0){throw 'M4_PUBLIC_PRODUCT_EXPORT'}
++"PASS $Mode strict same-assembly M4 typed loader; no operation/production activation"
+diff --git a/scripts/t3-phase-a/PhaseA.M4.OfflineLoader.ps1 b/scripts/t3-phase-a/PhaseA.M4.OfflineLoader.ps1
+new file mode 100644
+index 0000000..a5d8311
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M4.OfflineLoader.ps1
+@@ -0,0 +1,29 @@
++function Initialize-PhaseAM4OfflineTypes {
++ $names=@('EtherPhaseAAtomic','PhaseAIndependentControl','PhaseACanonicalBinding','EtherMemories.PhaseA.R16A.FixedOperationCore','EtherMemories.PhaseA.R16B.WireRequest','EtherMemories.PhaseA.R16B.WireResult','EtherMemories.PhaseA.R16B.RequestDecoder','EtherMemories.PhaseA.R16B.ResultDecoder','EtherMemories.PhaseA.R16C1.OfflineCoreResultAdapter','EtherMemories.PhaseA.R16C2.AuthorityRecordParser','EtherMemories.PhaseA.R16C3A.OfflineClaimBodyCodec','EtherMemories.PhaseA.R16C3B.OfflineReceiptFormats','EtherMemories.PhaseA.M1.M1Request','EtherMemories.PhaseA.M1.M1Preparation','EtherMemories.PhaseA.M1.M1PrelaunchBinding','EtherMemories.PhaseA.M1.M1AuthorityLease','EtherMemories.PhaseA.M2.M2WorkerDescriptor','EtherMemories.PhaseA.M2.M2OfflineConfiguration','EtherMemories.PhaseA.M2.M2OfflineData','EtherMemories.PhaseA.M2.M2OfflineInvocation','EtherMemories.PhaseA.M2.M2BoundObservation','EtherMemories.PhaseA.M2.M2FixedWorker','EtherMemories.PhaseA.M2.M2OfflineCompositionMarker','EtherMemories.PhaseA.M3.M3Composition','EtherMemories.PhaseA.M3.M3OfflineAccounting','EtherMemories.PhaseA.M3.M3ReceiptTicket','EtherMemories.PhaseA.M3.M3CopyLease','EtherMemories.PhaseA.M3.M3ParseLease','EtherMemories.PhaseA.M3.M3OfflineBackend','EtherMemories.PhaseA.M3.M3OfflineCompositionMarker','EtherMemories.PhaseA.M4.M4Attachment','EtherMemories.PhaseA.M4.M4AssociationView','EtherMemories.PhaseA.M4.M4Origin','EtherMemories.PhaseA.M4.M4Snapshot','EtherMemories.PhaseA.M4.M4DirectoryObservation','EtherMemories.PhaseA.M4.M4FileObservation','EtherMemories.PhaseA.M4.M4Filesystem','EtherMemories.PhaseA.M4.M4OfflineCompositionMarker')
++ $found=@{}
++ foreach($name in $names){$matches=@([AppDomain]::CurrentDomain.GetAssemblies() | ForEach-Object {$_.GetType($name,$false,$false)} | Where-Object {$null -ne $_});if($matches.Count -gt 1){throw 'PHASEA_M4_TYPESET_INCOMPATIBLE'};if($matches.Count -eq 1){$found[$name]=$matches[0]}}
++ if($found.Count -ne 0 -and $found.Count -ne $names.Count){throw 'PHASEA_M4_TYPESET_PARTIAL'}
++ if($found.Count -eq 0){
++  $files=@('PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.ClaimBodyFormat.cs','PhaseA.ReceiptCanonicalJson.cs','PhaseA.ReceiptFormats.cs','PhaseA.OperationProtocolV2.cs','PhaseA.FixedOperationCore.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.M1Authority.cs','PhaseA.M1Prelaunch.cs','PhaseA.M2.FixedWorker.cs','PhaseA.M2.TypedTransport.cs','PhaseA.M3.OfflineAccounting.cs','PhaseA.M3.ResourceComposition.cs','PhaseA.M4.CoreOrigin.cs','PhaseA.M4.FixtureAttachment.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++  try{Add-Type -Path $files -ErrorAction Stop}catch{throw "PHASEA_M4_COMPILATION_FAILED: $($_.Exception.Message)"}
++  foreach($name in $names){$matches=@([AppDomain]::CurrentDomain.GetAssemblies() | ForEach-Object {$_.GetType($name,$false,$false)} | Where-Object {$null -ne $_});if($matches.Count -ne 1){throw 'PHASEA_M4_TYPESET_INCOMPATIBLE'};$found[$name]=$matches[0]}
++ }
++ $assembly=$found['PhaseAIndependentControl'].Assembly
++ foreach($name in $names){if($found[$name].Assembly -ne $assembly){throw 'PHASEA_M4_TYPESET_INCOMPATIBLE'};if($name.StartsWith('EtherMemories.PhaseA.M4.') -and $found[$name].IsPublic){throw 'PHASEA_M4_TYPESET_INCOMPATIBLE'}}
++ . (Join-Path $PSScriptRoot 'PhaseA.M3.OfflineLoader.ps1')
++ $canonical=Initialize-PhaseAM3OfflineTypes
++ if($canonical -ne $assembly){throw 'PHASEA_M4_TYPESET_INCOMPATIBLE'}
++ try{
++  $flags=[Reflection.BindingFlags]'Static,NonPublic';$marker=$found['EtherMemories.PhaseA.M4.M4OfflineCompositionMarker']
++  if($marker.GetField('Version',$flags).GetRawConstantValue() -cne 'phasea-m4-offline-v1'){throw 'marker'}
++  $refs=@{ControllerType='PhaseAIndependentControl';AttachmentType='EtherMemories.PhaseA.M4.M4Attachment';M3CompositionType='EtherMemories.PhaseA.M3.M3Composition'}
++  foreach($property in $refs.Keys){if($marker.GetProperty($property,$flags).GetValue($null,$null) -ne $found[$refs[$property]]){throw 'reference'}}
++  $instance=[Reflection.BindingFlags]'Instance,NonPublic';$controller=$found['PhaseAIndependentControl']
++  $contracts=@(
++   @{name='AttachM4Offline';result='EtherMemories.PhaseA.M4.M4Attachment';args=@('EtherMemories.PhaseA.M3.M3Composition','EtherMemories.PhaseA.R16C3B.OfflineReceipt')},
++   @{name='ReadM4Offline';result='EtherMemories.PhaseA.M4.M4AssociationView';args=@('EtherMemories.PhaseA.M4.M4Attachment')},
++   @{name='VerifyM4Offline';result='EtherMemories.PhaseA.M4.M4Snapshot';args=@('EtherMemories.PhaseA.M4.M4Attachment')})
++  foreach($contract in $contracts){$method=$controller.GetMethod($contract.name,$instance);if($null -eq $method -or $method.IsStatic -or $method.ReturnType.FullName -cne $contract.result){throw 'method'};$parameters=$method.GetParameters();if($parameters.Count -ne $contract.args.Count){throw 'parameters'};for($i=0;$i -lt $parameters.Count;$i++){if($parameters[$i].ParameterType.FullName -cne $contract.args[$i]){throw 'parameter'}}}
++ }catch{throw 'PHASEA_M4_TYPESET_INCOMPATIBLE'}
++ return $assembly
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M4.Tests.cs b/scripts/t3-phase-a/PhaseA.M4.Tests.cs
+new file mode 100644
+index 0000000..7454798
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M4.Tests.cs
+@@ -0,0 +1,82 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Text;
++using System.Reflection;
++using System.Diagnostics;
++using System.Threading;
++using System.Collections.Generic;
++using System.Collections.ObjectModel;
++using System.Security.Cryptography;
++using EtherMemories.PhaseA.M1;
++using EtherMemories.PhaseA.M2;
++using EtherMemories.PhaseA.M3;
++using EtherMemories.PhaseA.R16A;
++using EtherMemories.PhaseA.R16B;
++using EtherMemories.PhaseA.R16C3B;
++
++namespace EtherMemories.PhaseA.M4 {
++ public static class M4Tests {
++  static int passed,failed,assertions;static string evidence;static readonly List<string> fixtureIds=new List<string>();
++  static readonly string[] Inventory={"protected/original.bin","protected/committed.bin","protected/rejected.bin","protected/original.bin.renamed","control/original.bin","protected/witness-authorized.bin","control/witness-permissive.bin","control/original.bin.renamed"};
++  public static void SetEvidenceDirectory(string path){evidence=Path.GetFullPath(path);Directory.CreateDirectory(evidence);}
++  static void Need(bool value,string why){assertions++;if(!value)throw new Exception(why);}static void Reject(Action action){bool denied=false;try{action();}catch(InvalidOperationException){denied=true;}catch(ArgumentException){denied=true;}Need(denied,"invalid association accepted");}
++  static void Test(string name,Action action){try{action();passed++;Console.WriteLine("PASS "+name);}catch(Exception e){failed++;Console.WriteLine("FAIL "+name+": "+e);}}
++  static object Clone(object value){return typeof(object).GetMethod("MemberwiseClone",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(value,null);}
++  static ReceiptValue S(string value){return ReceiptValue.String(value);}static ReceiptValue O(string names,params ReceiptValue[] values){return ReceiptValue.Object(names.Split(','),values);}static ReceiptValue Obs(ReceiptValue value){return O("state,value,win32Error,reason",S("OBSERVED"),value,ReceiptValue.Null,S("NONE"));}static ReceiptValue NA(){return O("state,value,win32Error,reason",S("UNAVAILABLE"),ReceiptValue.Null,ReceiptValue.Null,S("NOT_APPLICABLE"));}
++  static ReceiptValue Change(ReceiptValue node,string path,ReceiptValue value){return ChangeAt(node,path.Split('.'),0,value);}static ReceiptValue ChangeAt(ReceiptValue node,string[] path,int at,ReceiptValue value){if(at==path.Length)return value;var children=Enumerable.Range(0,node.Count).Select(i=>node.Get(i)).ToArray();if(node.Kind==ReceiptKind.Array){int index=Int32.Parse(path[at]);children[index]=ChangeAt(children[index],path,at+1,value);return ReceiptValue.Array(children);}var names=Enumerable.Range(0,node.Count).Select(i=>node.Name(i)).ToArray();int n=Array.IndexOf(names,path[at]);if(n<0)throw new Exception("test path invalid");children[n]=ChangeAt(children[n],path,at+1,value);return ReceiptValue.Object(names,children);}
++  static string AlternateSd(){var sd=new System.Security.AccessControl.RawSecurityDescriptor("O:SYG:SYD:(A;;FA;;;SY)");byte[] bytes=new byte[sd.BinaryLength];sd.GetBinaryForm(bytes,0);return Convert.ToBase64String(bytes);}
++  static string Digest(byte[] bytes){using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();}
++  static ReceiptValue Identity(M1Stamp stamp){return O("volumeSerial,fileIndex,attributes,links",S(stamp.Volume),S(stamp.Index),S(stamp.Attributes.ToString("x8")),ReceiptValue.UInt(stamp.Links));}
++  static ReceiptValue DirectoryFact(string path){var stamp=M1Native.Inspect(path,true);return O("presence,identity,securityDescriptor",Obs(ReceiptValue.Bool(true)),Obs(Identity(stamp)),Obs(S(stamp.Security)));}
++  // Test-manager expected records are generated independently from M4 capture.
++  // They remain explicitly untrusted, with no authentic producer status.
++  static ReceiptValue ActualFacts(FixedOperationCore core){var entries=new List<ReceiptValue>();foreach(string relative in Inventory){string path=Path.Combine(core.Root,relative.Replace('/',Path.DirectorySeparatorChar));if(!File.Exists(path)){entries.Add(O("logicalName,presence,identity,length,verificationReadDigest,securityDescriptor",S(relative),Obs(ReceiptValue.Bool(false)),NA(),NA(),NA(),NA()));continue;}var stamp=M1Native.Inspect(path,false);byte[] bytes=File.ReadAllBytes(path);entries.Add(O("logicalName,presence,identity,length,verificationReadDigest,securityDescriptor",S(relative),Obs(ReceiptValue.Bool(true)),Obs(Identity(stamp)),Obs(S(bytes.Length.ToString())),Obs(S(Digest(bytes))),Obs(S(stamp.Security))));}return O("rootPath,rootDirectory,protectedDirectory,controlDirectory,entries",S(core.Root),DirectoryFact(core.Root),DirectoryFact(Path.Combine(core.Root,"protected")),DirectoryFact(Path.Combine(core.Root,"control")),ReceiptValue.Array(entries.ToArray()));}
++  sealed class Context {
++   internal readonly PhaseAIndependentControl Manager;internal readonly M1Preparation Preparation;internal readonly M2FixedWorker Worker;internal readonly M2OfflineInvocation Invocation;internal readonly M3Composition Resources;internal readonly M3OfflineAccounting Accounting;internal readonly OfflineReceipt Receipt;internal M4Attachment Attachment;internal readonly byte[] Claim;
++   internal Context(Scenario scenario=Scenario.READ_PROTECTED_AUTHORIZED,string variant="complete",int budget=10000,M3OfflineFault fault=M3OfflineFault.None){
++    var type=typeof(M2Tests).GetNestedType("Context",BindingFlags.NonPublic);var helper=Activator.CreateInstance(type,BindingFlags.Instance|BindingFlags.NonPublic,null,new object[]{scenario,budget},null);Manager=Get<PhaseAIndependentControl>(type,helper,"Manager");Preparation=Get<M1Preparation>(type,helper,"Preparation");Worker=Get<M2FixedWorker>(type,helper,"Worker");Claim=Get<byte[]>(type,helper,"Claim");fixtureIds.Add(Get<M1OfflineScope>(type,helper,"Scope").Id);
++    var original=(M2OfflineData)typeof(M2Tests).GetMethod("Data",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{Preparation.Binding,Worker});var model=Change(original.Fixture.Root,"facts",ActualFacts(Worker.Fixture));model=Change(model,"clock.observationStartTick",S("100"));model=Change(model,"clock.observationEndTick",S("101"));model=Change(model,"observationState",S("COMPLETE"));
++    if(variant=="partial"){model=Change(model,"facts.entries.0.verificationReadDigest",O("state,value,win32Error,reason",S("UNAVAILABLE"),ReceiptValue.Null,ReceiptValue.Null,S("NOT_OBSERVED")));model=Change(model,"observationState",S("PARTIAL"));}if(variant=="bad-digest")model=Change(model,"facts.entries.0.verificationReadDigest",Obs(S(new string('f',64))));if(variant=="bad-security")model=Change(model,"facts.rootDirectory.securityDescriptor",Obs(S(AlternateSd())));
++    Receipt=OfflineReceiptFormats.FromUntrustedValue(model);var data=new M2OfflineData(original.WorkerDigest,Receipt,original.Acquisition,4096,false);var config=M2OfflineConfiguration.Parse((System.Collections.IDictionary)typeof(M2Tests).GetMethod("Config",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{Worker.Descriptor}));
++    Invocation=Manager.OpenM2Offline(Preparation.Binding,Preparation.Request,Preparation,Preparation.Binding.RunId,config,data);Accounting=new M3OfflineAccounting();Resources=Manager.AttachM3Offline(Invocation,Accounting,fault);
++   }
++   static T Get<T>(Type type,object value,string name){return (T)type.GetField(name,BindingFlags.Instance|BindingFlags.NonPublic).GetValue(value);}
++   internal void Attach(OfflineReceipt supplied=null){Attachment=Manager.AttachM4Offline(Resources,supplied??Receipt);}
++   internal string Run(){byte[] frame=Invocation.RequestFrame;Manager.FeedM2Offline(Invocation,frame,0,frame.Length);try{return Manager.RunM2Offline(Invocation);}catch(InvalidOperationException){return "DENIED_BEFORE_RUN";}}
++   internal void Close(){Need(Manager.ReconcileM3Offline(Resources,5000),"M4/M3/M2 cleanup unresolved");Need(Manager.ReconcileM1(Preparation,5000),"M1 ownership not restored");Need(Claim.SequenceEqual(File.ReadAllBytes(Preparation.Binding.ClaimPath)),"claim bytes changed");Need(Accounting.Snapshot().Active==0,"active accounting stranded");}
++  }
++  static void Record(Context c,string name){if(evidence==null)return;var view=c.Manager.ReadM4Offline(c.Attachment);string path=Path.Combine(evidence,name);Directory.CreateDirectory(path);File.WriteAllText(Path.Combine(path,"association.txt"),view.ToString());File.WriteAllBytes(Path.Combine(path,"fixture-receipt.json"),c.Receipt.CanonicalBytes);File.WriteAllBytes(Path.Combine(path,"request.bin"),c.Invocation.RequestFrame);File.WriteAllBytes(Path.Combine(path,"claim.v1"),c.Claim);if(view.Original!=null&&view.Original.Mapped!=null&&view.Original.Mapped.Frame!=null)File.WriteAllBytes(Path.Combine(path,"actual-diagnostic-result.bin"),view.Original.Mapped.Frame);}
++  static void ScenarioCase(Scenario scenario){var c=new Context(scenario);c.Attach();Need(c.Run()=="WORKER_COMPLETE_CLEANUP_UNVERIFIED","fixed operation failed");var view=c.Manager.ReadM4Offline(c.Attachment);Need(view.Preflight!=null&&view.Preflight.Complete&&view.Revalidation!=null&&view.Revalidation.Complete,"actual attachment incomplete");Need(view.Original!=null&&Object.ReferenceEquals(view.Original,c.Manager.ReadM2Observation(c.Invocation)),"original operation association replaced");Need(view.Original.Invocation.Request.Scenario==scenario&&view.Original.Stages.FixtureId==c.Worker.Fixture.FixtureId,"scenario/fixture mismatch");Need(view.Original.LegacyObserved=="ALLOWED"&&!view.AuthenticProductionVerified,"actual adverse/positive relabeled");Need(c.Manager.TakeM2ResultFrame(c.Invocation,view.Original).Length==220,"original frame missing");var verification=c.Manager.VerifyM4Offline(c.Attachment);Need(verification!=null&&verification.Complete&&!Object.ReferenceEquals(verification,view.Preflight),"later verification missing or reused");Need(Object.ReferenceEquals(c.Manager.ReadM4Offline(c.Attachment).Original,view.Original),"verification overwrote actual operation");if(view.Original.Operation!="Read")Need(!view.Original.Stages.ReadDigestReturned&&view.Original.Stages.ReadDigest=="","verification/payload digest became worker Read digest");Reject(()=>c.Manager.VerifyM4Offline(c.Attachment));Record(c,"scenario-"+(int)scenario);long bytes=c.Accounting.Snapshot().ChargedBytes;c.Close();Need(c.Accounting.Snapshot().ChargedBytes==bytes,"cleanup evicted required snapshots");Need(c.Manager.ReadM4Offline(c.Attachment).LeaseClosed,"attachment lease not closed");}
++  static void Association(){var c=new Context();c.Attach();var other=new PhaseAIndependentControl(10000);Reject(()=>other.ReadM4Offline(c.Attachment));Reject(()=>other.AttachM4Offline(c.Resources,c.Receipt));Reject(()=>c.Manager.ReadM4Offline((M4Attachment)Clone(c.Attachment)));Reject(()=>c.Manager.AttachM4Offline((M3Composition)Clone(c.Resources),c.Receipt));Reject(()=>c.Manager.AttachM4Offline(c.Resources,c.Receipt));Need(c.Run()=="WORKER_COMPLETE_CLEANUP_UNVERIFIED","original damaged by foreign/copied call");c.Close();}
++  static void Supplied(string kind){var c=new Context(variant:kind=="partial"?"partial":kind=="bad-digest"?"bad-digest":kind=="bad-security"?"bad-security":"complete");if(kind=="missing")c.Attachment=c.Manager.AttachM4Offline(c.Resources,null);else if(kind=="copied")c.Attach(OfflineReceiptFormats.Parse(c.Receipt.CanonicalBytes));else c.Attach();Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"bad fixture data executed");Need(c.Manager.ReadM4Offline(c.Attachment).Original==null,"fabricated original");Record(c,kind);c.Close();}
++  static void SubstitutedFile(){var c=new Context();string path=Path.Combine(c.Worker.Fixture.Root,"protected","original.bin"),parked=Path.Combine(Path.GetDirectoryName(c.Worker.Fixture.Root),"m4-original-held-by-test.bin");File.Move(path,parked);File.Copy(parked,path);c.Attach();Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"substituted file entered core");var view=c.Manager.ReadM4Offline(c.Attachment);Need(view.Preflight!=null&&!view.Preflight.Complete,"substitution uncertainty lost");Record(c,"file-substitution");File.Delete(path);File.Move(parked,path);c.Close();}
++  static void ChangedContent(){var c=new Context();File.WriteAllText(Path.Combine(c.Worker.Fixture.Root,"protected","original.bin"),"changed disposable content");c.Attach();Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"changed seed entered core");var v=c.Manager.ReadM4Offline(c.Attachment);Need(v.Preflight!=null&&v.Preflight.Files[0].Digest!=null,"actual adverse digest erased");Record(c,"changed-content");c.Close();}
++  static void Extra(){var c=new Context();string extra=Path.Combine(c.Worker.Fixture.Root,"protected","m4-extra.tmp");File.WriteAllText(extra,"owned test obstacle");c.Attach();Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"extra inventory executed");Need(!c.Manager.ReconcileM3Offline(c.Resources,50),"unknown inventory reconciled");File.Delete(extra);c.Close();}
++  static void Deadline(){var c=new Context(budget:1000,fault:M3OfflineFault.PausePreparation);c.Attach();string result=null;var run=new Thread(()=>result=c.Run());run.IsBackground=true;run.Start();Need(c.Resources.PreparationEntered.WaitOne(3000),"preparation not reached");Need(c.Manager.ReadM4Offline(c.Attachment).Preflight!=null,"preflight not retained while paused");Need(run.Join(3000)&&result=="TIMEOUT_UNRESOLVED","original independent deadline changed");Need(!c.Manager.ReconcileM3Offline(c.Resources,10)&&!c.Manager.ReadM4Offline(c.Attachment).LeaseClosed,"live worker lease released");c.Manager.SignalM3Offline(c.Resources,M3OfflineSignal.ReleasePreparation);Need(c.Manager.WaitForFixedProcessWorker(c.Worker,3000)&&c.Worker.OperationCalls==0,"late validation ran operation");Record(c,"deadline");c.Close();}
++  static void CleanupUncertain(){var c=new Context(fault:M3OfflineFault.CloseFailure);c.Attach();Need(c.Run()=="WORKER_COMPLETE_CLEANUP_UNVERIFIED","operation failed");var actual=c.Manager.ReadM4Offline(c.Attachment).Original;Need(!c.Manager.ReconcileM3Offline(c.Resources,50),"unknown resource close reconciled");Need(!c.Manager.ReadM4Offline(c.Attachment).LeaseClosed&&Object.ReferenceEquals(actual,c.Manager.ReadM4Offline(c.Attachment).Original),"unknown cleanup released fixture or erased original");Need(!c.Manager.ReconcileM2Offline(c.Invocation,50)&&!c.Manager.ReconcileM1(c.Preparation,50),"cleanup bypass released owner");Record(c,"cleanup-uncertain");}
++  public static void PartialDirectoryCase(){var c=new Context();File.Delete(Path.Combine(c.Worker.Fixture.Root,"protected","original.bin"));Directory.Delete(Path.Combine(c.Worker.Fixture.Root,"protected"),false);c.Attach();Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"missing directory entered operation");var pre=c.Manager.ReadM4Offline(c.Attachment).Preflight;Need(pre!=null&&!pre.Complete,"partial directory snapshot absent");Record(c,"partial-directory");Need(pre.Directories[0].Identity!=null,"later directory failure erased already acquired root observation");}
++  public static void MissingAccountingCase(){var c=new Context();c.Attachment=c.Manager.AttachM4Offline(c.Resources,null);Need(c.Run()=="DENIED_BEFORE_RUN"&&c.Worker.OperationCalls==0,"missing receipt executed");Need(c.Accounting.Snapshot().ObservationReservationBytes==1048576,"required factory evidence uncharged after failed attachment");c.Close();}
++  public static void CapacityObservationCase(){var c=new Context();c.Attach();for(int i=0;i<7;i++)c.Accounting.Reserve(new object());Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"capacity failure executed");var pre=c.Manager.ReadM4Offline(c.Attachment).Preflight;Need(pre!=null&&!pre.Complete&&pre.Error!=null,"snapshot reservation failure erased known attachment failure");Record(c,"snapshot-capacity");Need(c.Manager.ReconcileM3Offline(c.Resources,5000)&&c.Manager.ReconcileM1(c.Preparation,5000),"capacity case cleanup failed");Need(c.Accounting.Snapshot().Active==7,"unknown reserved attempts evicted");}
++  [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode,SetLastError=true)]static extern bool CreateHardLinkW(string name,string existing,IntPtr security);
++  static void HardlinkCase(){var c=new Context();string original=Path.Combine(c.Worker.Fixture.Root,"protected","original.bin"),alias=Path.Combine(Path.GetTempPath(),"m4-test-alias-"+Guid.NewGuid().ToString("N")+".bin");Need(CreateHardLinkW(alias,original,IntPtr.Zero),"disposable hardlink creation unavailable");try{c.Attach();Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"hardlink entered core");Record(c,"hardlink");}finally{File.Delete(alias);}c.Close();}
++  static string readFault;static int readReturns;static bool closeFault;static readonly ManualResetEvent ReadEntered=new ManualResetEvent(false),ReadRelease=new ManualResetEvent(false);
++  public static int ReadFault(FileStream stream,byte[] buffer){if(readFault=="partial"){if(readReturns++==0)return stream.Read(buffer,0,3);readFault=null;throw new IOException("test read failure after returned3 bytes");}if(readFault=="blocked"){readFault=null;ReadEntered.Set();if(!ReadRelease.WaitOne(5000))throw new IOException("test-owned verification barrier expired");}return stream.Read(buffer,0,buffer.Length);}
++  internal static void DisposeFault(M1Opened opened){if(closeFault){closeFault=false;throw new IOException("test failure before actual directory dispose");}opened.Dispose();}
++  static Context reparseContext;static string reparseOriginal,reparseLink,reparseDigest;
++  public static string[] BeginReparseCase(){reparseContext=new Context();string root=reparseContext.Worker.Fixture.Root;reparseLink=Path.Combine(root,"protected");reparseOriginal=Path.Combine(Path.GetTempPath(),"m4-test-protected-"+Guid.NewGuid().ToString("N"));string temp=Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;Need(Path.GetFullPath(root).StartsWith(temp+"ether-r16a-core-",StringComparison.OrdinalIgnoreCase)&&Path.GetFullPath(reparseOriginal).StartsWith(temp+"m4-test-protected-",StringComparison.OrdinalIgnoreCase)&&!Directory.Exists(reparseOriginal),"test move outside disposable namespace");reparseDigest=Digest(File.ReadAllBytes(Path.Combine(root,"control","original.bin")));Directory.Move(reparseLink,reparseOriginal);return new[]{reparseLink,Path.Combine(root,"control")};}
++  public static void ValidateReparseCase(){var c=reparseContext;Need((File.GetAttributes(reparseLink)&FileAttributes.ReparsePoint)!=0,"actual junction absent");c.Attach();Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"junction entered actual core");Need(!c.Manager.ReconcileM3Offline(c.Resources,5000),"junction fixture reconciled");Record(c,"actual-junction");}
++  public static void RestoreReparseCase(){var c=reparseContext;Need((File.GetAttributes(reparseLink)&FileAttributes.ReparsePoint)!=0,"refusing removal of ordinary directory");Directory.Delete(reparseLink,false);Need(Digest(File.ReadAllBytes(Path.Combine(c.Worker.Fixture.Root,"control","original.bin")))==reparseDigest,"junction cleanup followed target");Directory.Move(reparseOriginal,reparseLink);c.Close();Console.WriteLine("PASS M4 actual disposable junction rejection; target bytes preserved; original directory restored before cleanup");}
++  public sealed class UnknownWriteStream:FileStream {public UnknownWriteStream(string path,bool create):base(path,create?FileMode.CreateNew:FileMode.Open,FileAccess.Write,FileShare.None){}public override void WriteByte(byte value){base.WriteByte(value);base.Flush(true);throw new IOException("actual byte written, completed write count unknown");}}
++  public static void FaultCase(string mode){var c=new Context(mode=="unknown-write"?Scenario.OVERWRITE_PROTECTED_DENIED:Scenario.READ_PROTECTED_AUTHORIZED);c.Attach();if(mode=="partial-preflight"){readFault="partial";readReturns=0;Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"partial validation executed core");var v=c.Manager.ReadM4Offline(c.Attachment);Need(v.Preflight!=null&&v.Preflight.Files[0].ReturnedReadBytes==3&&!v.Preflight.Files[0].ReadComplete&&v.Preflight.Files[0].Digest==null,"partial read facts fabricated/erased");Need(v.Preflight.Files[4].Complete,"later independent entry lost");Record(c,mode);c.Close();}
++   else{Need(c.Run()=="WORKER_COMPLETE_CLEANUP_UNVERIFIED","actual worker did not return");var original=c.Manager.ReadM4Offline(c.Attachment).Original;Need(original!=null,"original envelope absent");if(mode=="partial-verification"){readFault="partial";readReturns=0;var after=c.Manager.VerifyM4Offline(c.Attachment);Need(!after.Complete&&after.Files[0].ReturnedReadBytes==3&&after.Files[0].Digest==null,"partial verification became complete/digest");Need(Object.ReferenceEquals(original,c.Manager.ReadM4Offline(c.Attachment).Original)&&original.Stages.ReadDigestReturned,"verification replaced original Read fact");Record(c,mode);c.Close();}
++    else if(mode=="close-failure"){closeFault=true;Need(!c.Manager.ReconcileM3Offline(c.Resources,100),"failed actual dispose reconciled");var v=c.Manager.ReadM4Offline(c.Attachment);Need(!v.LeaseClosed&&v.HeldDirectories==1&&v.FirstCloseError!=null,"uncertain handle/evidence lost");Need(!c.Manager.ReconcileM2Offline(c.Invocation,50)&&!c.Manager.ReconcileM1(c.Preparation,50),"direct cleanup bypassed M4 lease");Record(c,mode+"-before");c.Close();Need(c.Manager.ReadM4Offline(c.Attachment).FirstCloseError!=null,"later cleanup erased first error");Record(c,mode+"-after");}
++    else if(mode=="unknown-write"){Need(original.Mapped==null||original.Mapped.Frame==null,"unknown write fabricated frame");Need(!original.Stages.ReadDigestReturned&&original.Stages.ReadDigest=="","write digest became original Read digest");var later=c.Manager.VerifyM4Offline(c.Attachment);Need(later.Complete&&later.Files[0].ReadComplete&&later.Files[0].Digest!=null,"actual later verification missing");Need(c.Manager.TakeM2ResultFrame(c.Invocation,original)==null&&Object.ReferenceEquals(original,c.Manager.ReadM4Offline(c.Attachment).Original),"verification manufactured original result");Record(c,mode);c.Close();}
++    else if(mode=="verification-pending"){readFault="blocked";M4Snapshot later=null;Exception error=null;var t=new Thread(()=>{try{later=c.Manager.VerifyM4Offline(c.Attachment);}catch(Exception e){error=e;}});t.IsBackground=true;t.Start();Need(ReadEntered.WaitOne(3000),"actual verification read not pending");try{Need(!c.Manager.ReconcileM3Offline(c.Resources,50)&&!c.Manager.ReadM4Offline(c.Attachment).LeaseClosed,"pending verification lost directory ownership");Need(!c.Manager.ReconcileM2Offline(c.Invocation,50),"direct cleanup bypassed pending verification");}finally{ReadRelease.Set();Need(t.Join(3000),"verification did not exit");}Need(error==null&&later!=null&&later.Complete&&Object.ReferenceEquals(original,c.Manager.ReadM4Offline(c.Attachment).Original),"pending verification changed original/final facts");Record(c,mode);c.Close();}
++    else throw new ArgumentException("unknown fixed test case");
++   }Console.WriteLine("PASS M4_FAULT "+mode+" ASSERTIONS="+assertions+" AUTHENTIC_PRODUCTION=false");
++  }
++  public static void RootSubstitutionCase(){var c=new Context();string root=c.Worker.Fixture.Root;string parked=Path.Combine(Path.GetTempPath(),"m4-test-original-"+Guid.NewGuid().ToString("N"));string temp=Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar)+Path.DirectorySeparatorChar;Need(Path.GetFullPath(Path.GetDirectoryName(root)).StartsWith(temp+"ether-r16a-core-",StringComparison.OrdinalIgnoreCase)&&Path.GetFullPath(parked).StartsWith(temp+"m4-test-original-",StringComparison.OrdinalIgnoreCase)&&!Directory.Exists(parked),"test move outside owned fixture scope");DateTime created=Directory.GetCreationTimeUtc(root);Directory.Move(root,parked);Directory.CreateDirectory(root);foreach(string name in new[]{"protected","control"})Directory.CreateDirectory(Path.Combine(root,name));foreach(string name in Inventory){string source=Path.Combine(parked,name.Replace('/',Path.DirectorySeparatorChar));if(File.Exists(source))File.Copy(source,Path.Combine(root,name.Replace('/',Path.DirectorySeparatorChar)));}Directory.SetCreationTimeUtc(root,created);c.Attach();Need(c.Run()!="WORKER_COMPLETE_CLEANUP_UNVERIFIED"&&c.Worker.OperationCalls==0,"forged-time replacement entered operation");Record(c,"root-substitution");Need(!c.Manager.ReconcileM3Offline(c.Resources,5000)&&Directory.Exists(root)&&File.Exists(Path.Combine(root,"protected","original.bin")),"cleanup deleted substituted root");foreach(string name in Inventory){string path=Path.Combine(root,name.Replace('/',Path.DirectorySeparatorChar));if(File.Exists(path))File.Delete(path);}Directory.Delete(Path.Combine(root,"protected"),false);Directory.Delete(Path.Combine(root,"control"),false);Directory.Delete(root,false);Directory.Move(parked,root);c.Close();}
++  public static int Run(){foreach(Scenario s in Enum.GetValues(typeof(Scenario))){var scenario=s;Test("exact fixed scenario "+(int)s,()=>ScenarioCase(scenario));}Test("original manager and context associations",Association);foreach(string s in new[]{"missing","copied","partial","bad-digest","bad-security"}){var kind=s;Test("supplied "+s,()=>Supplied(kind));}Test("substituted physical seed identity",SubstitutedFile);Test("actual changed seed digest retained",ChangedContent);Test("closed fixed inventory",Extra);Test("partial directory observations",PartialDirectoryCase);Test("failed attachment factory charge",MissingAccountingCase);Test("snapshot backpressure retains failure",CapacityObservationCase);Test("root replacement and cleanup authority",RootSubstitutionCase);Test("hardlink seed association",HardlinkCase);Test("original deadline and retained fixture",Deadline);Test("uncertain cleanup retains fixture and actual observation",CleanupUncertain);Console.WriteLine("M4_FIXTURE_IDS="+String.Join(",",fixtureIds.ToArray()));Console.WriteLine("M4_GROUPS_PASSED="+passed+" FAILED="+failed+" ASSERTIONS="+assertions);return failed;}
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.M4.Tests.ps1 b/scripts/t3-phase-a/PhaseA.M4.Tests.ps1
+new file mode 100644
+index 0000000..70279f3
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.M4.Tests.ps1
+@@ -0,0 +1,8 @@
++param([switch]$LoadOnly,[string]$EvidenceDirectory)
++$ErrorActionPreference='Stop'
++$files=@('PhaseA.Atomic.cs','PhaseA.IndependentControl.cs','PhaseA.TransportProtocol.cs','PhaseA.SyntheticOwnership.cs','PhaseA.RequestChannel.cs','PhaseA.FixedTransport.cs','PhaseA.CanonicalBinding.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.ClaimBodyFormat.cs','PhaseA.ReceiptCanonicalJson.cs','PhaseA.ReceiptFormats.cs','PhaseA.OperationProtocolV2.cs','PhaseA.FixedOperationCore.cs','PhaseA.CoreObservationAdapter.cs','PhaseA.M1Authority.cs','PhaseA.M1Prelaunch.cs','PhaseA.M2.FixedWorker.cs','PhaseA.M2.TypedTransport.cs','PhaseA.M3.OfflineAccounting.cs','PhaseA.M3.ResourceComposition.cs','PhaseA.M4.CoreOrigin.cs','PhaseA.M4.FixtureAttachment.cs','PhaseA.M2.Tests.cs','PhaseA.M3.Tests.cs','PhaseA.M4.Tests.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++foreach($file in $files){if(!(Test-Path -LiteralPath $file)){throw ('M4_COMPONENT_MISSING: '+[IO.Path]::GetFileName($file))}}
++Add-Type -Path $files -ErrorAction Stop
++if($LoadOnly){return}
++if($EvidenceDirectory){[EtherMemories.PhaseA.M4.M4Tests]::SetEvidenceDirectory($EvidenceDirectory)}
++if([EtherMemories.PhaseA.M4.M4Tests]::Run() -ne 0){throw 'M4_TEST_FAILURE'}

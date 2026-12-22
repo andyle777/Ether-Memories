@@ -1,0 +1,28 @@
+{
+  "clientDate": "2026-12-08 Australia/Sydney",
+  "authorization": "M5 bounded FIX006 F01/F02 source/test implementation and reviewed minimal integration; isolated successor publication after verification/review",
+  "startingCommit": "012ae3d95b6281c9298b195725d43fa113d557b6",
+  "branch": "dev/v0.8.0-t3-m5-f01-f02",
+  "preservedIntegrationBranch": "dev/v0.8.0-t3-r16c-integration",
+  "proposal": {
+    "path": "../f5d-m4/M5-AUTHORIZATION-PROPOSAL.md",
+    "sha256": "8DBB8A287063D65C9E3B89977D9F3D28E819F62B55FB966829973DBBBA18B9FF",
+    "digestQualification": "Owner supplied value exactly identifies the proposal entry, not SHA256-MANIFEST.json itself"
+  },
+  "m4ManifestSha256": "DBC63A8485BDBB466587F669911569766BBBF29539137919C2FBD292B790726B",
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "AUTHENTIC_RECEIPT_PRODUCERS": "NOT_IMPLEMENTED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

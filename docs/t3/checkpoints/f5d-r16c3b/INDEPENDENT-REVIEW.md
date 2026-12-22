@@ -1,0 +1,87 @@
+# Independent bounded R16C.3B source, resource and roadmap review
+
+Review scope: four isolated offline receipt-format files plus their checkpoint resource/dependency/roadmap claims. Worktree <ISOLATED_DEVELOPMENT_WORKTREE>; stated baseline 0028af5632cfe48a2f0446ccb8c30b614281b11d. Reviewed accepted exact receipt contract SHA256 53FF8310B687C3596D02B77503759C83C2D8534EB4544C166E493B6EBF182138. No product or checkpoint documentation was edited by this reviewer. No native acquisition, device IO, permission operations, FIX006 execution, prior full timing campaign, merge or release was performed.
+
+## Result
+
+RECEIPT_FORMAT_COMPONENTS_VERIFIED_OFFLINE for the validated FromUntrustedValue/Serialize/Parse entry points and supplied-data comparison scope, with the low-severity internal representation invariant finding below resolved in the final reviewed source. No unresolved critical/high/medium/low issue was established in the final format entry points. This result confers no authentic producer, independent authority, original resource association, dispatch eligibility, production integration, aggregate PS approval, native/security/T3 acceptance or release authorization. Actual producers/refs/reader/authority lease/context issuer remain NOT_IMPLEMENTED or NOT_PROVISIONED; runtime integration stays HOLD.
+
+## Finding by severity
+
+RESOLVED LOW - Internal representation constructor previously could pair a schema-valid tree with unrelated malformed canonical bytes (PhaseA.ReceiptFormats.cs:18).
+
+OfflineReceipt(root, owned, nodes) enforces byte/node range and copies bytes but does not validate the root or establish that the bytes encode that root. A targeted offline reflection probe constructs an acquisition root paired with bytes "{}\n"; RequireSameSuppliedContext(validFixture, constructedAcquisition) succeeds while Parse of those same bytes rejects RECEIPT_FIELDS_INVALID. The immutable representation can therefore violate root/bytes/schema consistency through same-assembly construction. This is not a current authority/dispatch bypass: all three trust/dispatch fields remain false, the type/constructor are internal, validated factory paths encode or compare exact bytes, and no production consumer exists. Before reuse as a representation carrying validated bytes, restrict construction to validated factories or enforce this invariant centrally. Probe source and stdout are retained beside this report. The author repaired this by making the raw constructor private and placing validated FromUntrustedValue and Parse factories on OfflineReceipt; OfflineReceiptFormats delegates to them. Both remaining new OfflineReceipt calls are inside those validated methods. Encode establishes root/bytes agreement for a value; Parse clones, decodes, validates, re-encodes and compares exact bytes before constructing. Constructor bounds and immutable copies remain. Source review confirms no wire/schema/policy or producer/authority integration change. The new private-construction invariant test failed in retained 16-construction-invariant-red.log and passed in 17-construction-invariant-green.log. The final independent fresh-process suite also passes. This closes the finding. The original reflection probe remains historical evidence; reflective access to a private constructor is not an ordinary same-assembly construction surface or an authenticity boundary.
+
+No SD-profile defect was established. SD validation is bounded canonical base64, 20..65536 bytes, RawSecurityDescriptor parse and SelfRelative requirement; it does not establish requested section provenance, owner/DACL policy, effective access or genuine capture. Those remain authentic producer/verifier obligations. The contract preserves exact retained bytes; reserializing a binary descriptor to demand an invented binary normal form would change that contract. Existing tests deliberately reject invalid active owner/group/DACL offsets without treating an unused SACL offset as an observed section.
+
+## Independent verification
+
+Fresh Windows powershell.exe -NoProfile process ran scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1 once. Result: RECEIPT_FORMAT_GROUPS_PASSED=14 FAILED=0 ASSERTIONS=111. Initial review stdout: INDEPENDENT-FOCUSED-STDOUT.txt. A second fresh Windows powershell.exe -NoProfile focused run after the narrow constructor repair also passed 14 groups / 111 assertions; final stdout: INDEPENDENT-FINAL-FOCUSED-STDOUT.txt. The current assertion count is 111, not the earlier 110 summary. This is the focused component suite, not full regression, standard CI, native validation or performance acceptance.
+
+Source inspection confirms input length rejects before clone/UTF-8 decode; strict UTF-8; exact one final LF; no whitespace/alternate escapes or duplicate/unknown/out-of-order members; bounded depth16/value nodes4096/object members32/array elements8; bounded output growth and final encoded cap including LF; and immutable tree array snapshots plus defensive input/output/canonical copies. Decode/validate/re-encode/byte compare prevents alternative canonical spellings. Existing v1 and v2 codecs reject these receipts and receipt parsing rejects those wire messages.
+
+Closed schema and type validation cover ordered fixed inventory and scenario role, canonical identifiers/hashes/scalars, nullable clock observations and ordering, independently typed Obs failures/unknowns/errors, truthful observed false/zero/adverse values, NOT_APPLICABLE only on proved absent fields or a directory verification digest, and COMPLETE/PARTIAL/FAILED derivation. Supplied comparisons bind all association values, manager epoch and clock domain/frequency/reservation/deadline. They intentionally do not assert that matching supplied IDs identify genuine original resources; receipt-specific observation timestamps need not equal between a pair. Late complete observation facts remain retainable with CanDispatch=false.
+
+## Resource assessment
+
+Existing final resource campaign was reviewed rather than repeated. RESOURCE-OBSERVATIONS.json and RESOURCE-ASSESSMENT-AND-PS-DECISIONS.md agree on the 968150-byte, 334-node near-limit fixture, 11 structurally constructed 65536-byte descriptors, parse allocation 20633096..20638344 bytes, 128-retained managed heap delta 376422464 bytes, and process peak working set 778129408 bytes. Managed allocation counter block granularity/zero samples, process/runtime overhead and development-host limitations are clearly stated. Retained collection is a plain offline list, not an authorized production coordinator. The aggregate retention/byte capacity/admission/concurrency/sharing/lifetime/recovery/headroom decisions remain PENDING_PS. Existing active32/seen128/completed-plus-pending128 limits are explicitly unchanged. The 1MiB individual cap is not represented as a heap budget or native capacity approval.
+
+## Roadmap and provenance
+
+All nine entries in SOURCE-REFERENCE-HASHES.json were recomputed from their exact referenced current worktree paths and matched. Separate FIX006 d3b837fc75754c388586b4f922fab2af6b679223 paths were read only. The seven existingComponents in UPDATED-DEPENDENCY-REGISTER.json compare identically, after compact JSON serialization, with the original R16C.1 components array; no existing component or requirement is dropped or silently replaced.
+
+FINITE-INTEGRATION-SEQUENCE.md provides a finite M1-M8 sequence with bounded deliverables, entry/exit proof, offline independent work, authentic runtime dependencies and separate approvals. M5 explicitly separates F01 same authorized coordinator/reservation/publication/reader and F02 real retained acquisition/original-operation provenance. M7 separately gates only relied-upon F03 authenticated exact pre-cleanup persistence/anti-replay/restart recovery and F04/D05 durable adverse evidence surviving cleanup failure/restart, preserving security FAIL and overall blocked status. M6 cannot produce successful production context before authentic fixture/M5 dependencies and WA/IA/PS; offline fail-closed seams are not claimed to satisfy them. M8 preserves actual provisioning/native/final/release gates. Existing E/T coordinator forwarding, immutable full tuple, manager-owned coordinator/owner/launcher, unchanged count limits, original RED, legacy500ms RED and LateAck INSUFFICIENT_EVIDENCE are retained. No FIX006 port, new persistence system, second controller or blanket unrelated backlog is authorized.
+
+## Reviewed exact four-file hashes
+
+- scripts/t3-phase-a/PhaseA.ReceiptCanonicalJson.cs: 2DCF67A6D685A37E34A047106380726E9A53A932CE4D6BC523A4CF1D91077241
+- scripts/t3-phase-a/PhaseA.ReceiptFormats.cs: B35441B77E0FF71C40BA2821F7274D48BE977FF511AC5AD1E37A4A84E0DBE615
+- scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.cs: 159D6C445AC59A2DF6AD5EA00BEC4F1264D093C99098202555B2870262A45270
+- scripts/t3-phase-a/PhaseA.ReceiptFormats.Tests.ps1: E0D8472B7A3FC0B38FFB123C915D68248F413928A74D9ECC040C7A2F3CC04415
+
+The initial review covered formats 1792B0193C78E59D3F5AE33CD66E727FB29C030D8939CAA55453B0D91DC03D23 and tests 7E3811AB2C69FD5AF0668DD893A86041CB15D733C59E47671A6D7C4060D77E69 (the test file had already advanced from initial 2E200662E7F5D1870E97F1ECE045A8E34E54E149BA24A1B2B5C079C0D971E42C). The final narrow constructor/factory delta and its tests were separately read and rerun; the four hashes listed above identify that final 111-assertion passing source. The canonical codec and PowerShell runner hashes are unchanged. Original review is preserved in INDEPENDENT-REVIEW-BEFORE-CONSTRUCTOR-REPAIR.md. Parent owns remaining documentation/publication/commit/remote/standard-CI verification. Standard CI is post-push pending at this review boundary.
+
+## Final artifact review and final resource snapshot
+
+# Independent final R16C.3B artifact review
+
+This bounded follow-up reviews the final public checkpoint report, observation mapping, verification/resource results, compatibility assessment, preserved dependency/roadmap records, inventory, manifest, source patch, review copy and privacy/classification boundaries. Product source was not changed or re-executed during this follow-up. The prior independent final source review and fresh 14-group/111-assertion passing focused run remain the source verification evidence.
+
+## Findings and publication disposition
+
+No unresolved publication-blocking content, scope, privacy, source-identity, resource-claim or roadmap finding was established. One LOW public-copy encoding defect was found and repaired: the independent review copy initially began with literal mojibake 'ï»¿' before its Markdown heading. Independent byte readback now begins 23-20-49-6E ('# In'), with the expected '# Independent bounde' prefix. No product source change was needed.
+
+The final review append and manifest/archive finalization are still packaging actions at this boundary. The manifest must be regenerated after those exact final public-byte changes and its 19 entries rechecked before publication; that is a deterministic packaging dependency, not an unresolved substantive review issue. No blocker remains once that planned exact-byte finalization succeeds. This review does not claim post-push remote identity, standard CI, native execution or acceptance results that have not happened.
+
+## Final resource run versus earlier reviewed snapshot
+
+The prior independent source report preserves an earlier development resource run: near-limit parse allocation 20633096..20638344 bytes and peak process working set 778129408 bytes. Those are historical observed values for that run and are not the final resource report's numbers.
+
+Final RESOURCE-OBSERVATIONS.json was independently compared semantically with the retained resources-reviewed/RESOURCE-OBSERVATIONS.json and matches. The final report/resource assessment/verification correctly identify this later fresh-process campaign after the constructor repair: near-limit encoding 968150 bytes; 334 parsed nodes; parse allocation trials 20632240, 20635960 and 20627768 bytes (range 20627768..20635960); serialize allocation 14700472..14706928; canonical getter-copy allocation 968176 each trial; 128-retained managed heap delta 376422464; peak process working set 747671552; process private bytes 717250560. Small/acquisition profiles and their ranges also agree, including acquisition retained delta 6149160. Oversize batch rejection count1000 and allocation417792 agree. No resource campaign was rerun by this reviewer.
+
+These measured runs support the same limited conclusion. The individual 1048576 encoded-byte cap is provisional; actual transient/retained heap is substantially larger. CLR counter granularity, zero samples, development-process overhead, plain offline-list retention and lack of worst-case/native guarantees remain explicit. Aggregate byte/heap capacity, admission reservation, concurrent parse/copy, sharing/lifetime/recovery/headroom decisions remain PENDING_PS. Existing active32/seen128/completed-plus-pending128 counts stay unchanged and do not confer a byte budget.
+
+## Inventory, manifest and source patch
+
+CHANGED-FILES.json lists exactly20 additions: four source/test files, fifteen checkpoint files including the manifest, and one actual four-file source/test patch. It lists no existing-file changes. Independent enumeration matches all20 paths. Before the intentional public-review prefix/append change, every one of the manifest's19 non-self entries matched both exact filesystem size and SHA256; self-exclusion and external final-manifest/archive identity are explicit. The finalization instruction above covers subsequent packaging bytes.
+
+The 50114-byte source patch SHA256 is 99787C83D37B009B8FF3DB8A790589535CCD02C2C1DCB11D707E13B7B80B06DA. Independent git apply --stat identifies only the four intended receipt files, and git apply --check --reverse succeeds against the actual files. The private retained PATCH-REPLAY.json additionally records byte-exact baseline replay of all four. No patch hunk edits an original worker/core/protocol/authority/claim/controller file. README artifact links resolve.
+
+All four product/test identities remain exactly those independently reviewed after the constructor repair:
+
+- PhaseA.ReceiptCanonicalJson.cs: 2DCF67A6D685A37E34A047106380726E9A53A932CE4D6BC523A4CF1D91077241
+- PhaseA.ReceiptFormats.cs: B35441B77E0FF71C40BA2821F7274D48BE977FF511AC5AD1E37A4A84E0DBE615
+- PhaseA.ReceiptFormats.Tests.cs: 159D6C445AC59A2DF6AD5EA00BEC4F1264D093C99098202555B2870262A45270
+- PhaseA.ReceiptFormats.Tests.ps1: E0D8472B7A3FC0B38FFB123C915D68248F413928A74D9ECC040C7A2F3CC04415
+
+VERIFICATION-RESULTS.json has those exact hashes/lengths and accurately separates focused evidence, preexisting campaign reuse, local typecheck/build/parse/standalone probes, failure history and post-push CI. Its repaired constructor finding agrees with the independent source review. PRESERVATION.json retains the 583-baseline/26-pin/R9/FIX006/history boundary without claiming that this format component closes prior RED or insufficient-evidence cases. The parent supplied retained evidence for its additional local checks; this final artifact review did not rerun them.
+
+## Mapping, roadmap and privacy
+
+RECEIPT-OBSERVATION-MAPPING.md accurately describes closed canonical supplied-data validation, independent field failures/unknowns, adverse and zero observations, incomplete/failed state derivation, directory/absence applicability and late-data retention. Raw SD parsing is distinguished from authentic capture/section provenance, effective owner/DACL policy and ancestry proof. Supplied ID/hash/context agreement is distinguished from original-resource authentication. Private construction and immutable snapshots establish ordinary representation agreement; reflection is explicitly outside the security boundary. All authority/authenticity/dispatch flags remain false.
+
+The dependency register's seven existingComponents again compare identically with the R16C.1 seven-component array. The finite M1-M8 roadmap retains the precise independent FIX005 work, separately authorized F01/F02 producer/coordinator/original-origin work, relied-upon F03/F04/D05 durable pre-cleanup/restart/adverse-FAIL obligations, actual provisioning/native evidence and final/release gates. M6 production-capable success cannot precede authentic dependencies. No implicit FIX006 implementation/port, new persistence service, second controller, perimeter expansion or unrelated backlog gate is introduced.
+
+Public artifacts were scanned for development home/temporary paths, account identifiers and common credential-like strings; no such leak was found. The public review uses an isolated-worktree placeholder. Raw logs, native/private environment paths, original review/probe, compiled offline libraries and evidence archive remain outside the public repository. Synthetic fixture paths and canonical type/test values are explicitly untrusted, with no production identity or permission claim.
+
+Final disposition remains RECEIPT_FORMAT_COMPONENTS_VERIFIED_OFFLINE. Standard CI is explicitly PENDING_POST_PUSH_STANDARD_CI with exact run/head/four jobs to be recorded externally. WA/IA/PS PENDING; production authority NOT_PROVISIONED; authentic producers/context issuer NOT_IMPLEMENTED; production integration/native/T3 HOLD; FIX005 BLOCKED; FIX006 INCOMPLETE; LIVE UNVERIFIED; RELEASE NOT_AUTHORIZED. Publication of this checkpoint does not authorize any later implementation or native action.

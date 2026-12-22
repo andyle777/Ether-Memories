@@ -1,0 +1,38 @@
+{
+  "classification": "CONTRACT_READY_FOR_OWNER_REVIEW",
+  "scope": "Documentation/source compatibility and identity checks only; no M7 contract implementation",
+  "baseline": "61d32b18ff1aa07c85de2656095bb121a428cb34",
+  "baselineGitBlobsPreserved": 766,
+  "parentCI": {
+    "runId": 48186934976,
+    "independentlyReadThroughGitHub": true,
+    "jobs": 4,
+    "allConclusions": "success"
+  },
+  "proposalFileSha256": "D94DFA67C6705BF5D9119A2AAE8CDB55B624797714433AD826504DCA8794820A",
+  "r9ArchiveFreshSha256": "8054946C37D6ECDD8209AED22E01F913D96F6278F7C1CEB6BDA6C9D954497902",
+  "historicalRuntimePinsFreshlyVerified": 26,
+  "independentReview": "PASS_FOR_CONTRACT_REVIEW_READINESS_ONLY; initial findings repaired; see INDEPENDENT-REVIEW.md",
+  "checks": [
+    "Exact baseline and prescribed isolated successor branch",
+    "Original proposal document SHA-256",
+    "All existing source/test/protocol/receipt/verdict/config/runtime Git identities unchanged",
+    "Documentation UTF-8/LF, local links, CSV row shapes and exact F03/F04 wording",
+    "Framing arithmetic and six separate IO/recovery fact labels",
+    "Observation mapping, review corrections and all pending/hold gates",
+    "Exact changed-file inventory and SHA-256 manifest; no self-reference claim",
+    "Staged raw bytes equal intended document bytes and Git diff whitespace checks"
+  ],
+  "initialDocumentationCheck": {
+    "passed": 39,
+    "failed": 3,
+    "reason": "Review, inventory and manifest documents did not yet exist; initial result retained privately",
+    "repair": "Complete reviewed artifacts and regenerate exact inventory/manifest; final checks must pass before commit"
+  },
+  "implementationTests": "NOT_RUN; unapproved contract must not be implemented",
+  "publicationRestartTamperAndAdverseTests": "NOT_RUN_PENDING_FOCUSED_CONTRACT_APPROVAL",
+  "authenticationParserStorageAndRecoveryCosts": "NOT_MEASURED",
+  "fullImplementationAndTimingCampaign": "NOT_REPEATED; existing source unchanged",
+  "checkpointCI": "Standard CI is verified against the resulting documentation commit after publication; exact remote/run/jobs receipt retained privately and reported to owner. It does not verify the unimplemented M7 contract.",
+  "privateEvidencePolicy": "No private keys, raw token/host evidence, machine-specific configuration or new production values in public docs"
+}

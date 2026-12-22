@@ -1,0 +1,35 @@
+{
+  "scope": "Public repository LF bytes; exact two contract documents and source remain reviewed identities",
+  "reviewedRecords": [
+    {
+      "path": "CONSOLIDATED-VERIFICATION-MATRIX.csv",
+      "reviewedRawSha256": "73A59F0B01704DD69DBD3B071290BE3D2F37A61E7040F39787F12DBF9DB39F32",
+      "reviewedRawBytes": 14398,
+      "normalizedLfSha256BeforePointerRepair": "F672A9EDBE9E53D151C250FA2B775E1FAC7EF8F394EFB01F47AEE7BF06EE8F26",
+      "normalizedLfBytesBeforePointerRepair": 14352,
+      "rawReconstruction": "Exact CRLF representation restored from LF and checked against independently recorded original SHA256; not a new semantic review input",
+      "currentPublicationSha256": "F672A9EDBE9E53D151C250FA2B775E1FAC7EF8F394EFB01F47AEE7BF06EE8F26"
+    },
+    {
+      "path": "review-vectors/VECTOR-MANIFEST.json",
+      "reviewedRawSha256": "84D4BDC36790A807E1120470E3730E4997A8AD6010FDC2E69424AF480EC2C317",
+      "reviewedRawBytes": 3880,
+      "normalizedLfSha256BeforePointerRepair": "4FDDF199169EDFA50FEAA514202E66F3521DE594DABFE735C52D44FF976365C4",
+      "normalizedLfBytesBeforePointerRepair": 3786,
+      "rawReconstruction": "Exact CRLF representation restored from LF and checked against independently recorded original SHA256; not a new semantic review input",
+      "currentPublicationSha256": "4FDDF199169EDFA50FEAA514202E66F3521DE594DABFE735C52D44FF976365C4"
+    },
+    {
+      "path": "CONTRACT-IDENTITIES.json",
+      "reviewedRawSha256": "5B36DD9CADD70C1B4580A6F36FB65E213F34577BBBF1072263EFD0EAA4FDBEC3",
+      "reviewedRawBytes": 554,
+      "normalizedLfSha256BeforePointerRepair": "E45B4306E27828A85EE811DD6FACCFD0D0DC6B567C5BA899C93533F664DD9432",
+      "normalizedLfBytesBeforePointerRepair": 538,
+      "rawReconstruction": "Exact CRLF representation restored from LF and checked against independently recorded original SHA256; not a new semantic review input",
+      "currentPublicationSha256": "CE16EE51FA0695F1761EF4799CB4D785776C90C297E371EC5FA18230205670EA"
+    }
+  ],
+  "pointerRepair": "CONTRACT-IDENTITIES.json now references the actual current LF VECTOR-MANIFEST.json SHA256; content values/case definitions/vector payloads unchanged",
+  "privateReviewedCrlfArchiveSha256": "A7280A720935635E7F23CFF396FC82D675CB3EF804502B92DF3FAA8BC4BF2E68",
+  "independentReports": "Immutable review-time hashes retained in original reports; final SHA256SUMS is the current public file inventory"
+}

@@ -1,0 +1,20 @@
+﻿# Independent focused review: M8 diagnostic access and offline accounting
+
+Disposition: **PASS WITH EXPLICIT SCOPE LIMITATION** for the six identified diagnostic/offline files only. This is not approval or completion of a production bootstrap, authority lease, authorization decision, resource-bound production parser or native protected-operation campaign.
+
+WindowsAccess.CheckUntrusted evaluates one specific non-generic file/standard/security bit through an actual duplicated-token Windows AccessCheck. CheckAnyUntrusted preserves an owned descriptor snapshot and evaluates requested allowed bits separately; this fixes the mixed-rights error where an all-rights denial could hide a separately granted mutation right. The final allowed mask rejects MAXIMUM_ALLOWED (which is not a directly returned granted-right bit) and generic/undefined bits rather than interpreting them as denied. The tests use the current test process token and disposable in-memory security descriptors: they check allowed/denied rights, a DACL granting WRITE_DATA but not DELETE, rejection of combined CheckUntrusted masks and MAXIMUM_ALLOWED, invalid descriptor and zero token. Independent fresh PowerShell test exit 0. The parent's RED/GREEN logs document the mixed-rights and MAXIMUM_ALLOWED defects.
+
+AccountedProfile is confined to M3OfflineAccounting and calls BeginEvidenceWork(8MiB) before ProfileSchema's input clone and parser allocations; a successful read retains 1MiB logical charge; an exception disposes without Complete and leaves 8MiB charged while releasing parser-busy. Independently reran tests for positive fictional profile, full-pool denial and invalid-profile uncertain retention; exit 0. These are conservative logical-accounting observations in an offline caller-created pool, not measured CLR/provider/native overhead, not manager-owned production accounting and not aggregate capacity certification. Caller-owned input before entry and later UntrustedProfileEnvelope.RawBytes cloning are outside that particular reservation; future production interfaces must reserve/account for their actual lifetimes and copies. Tests do not establish concurrent/restart behavior or protected IO.
+
+The diagnostic descriptor and raw IntPtr token are caller-provided, not a held protected-object/security descriptor or original retained token. IntPtr lifetime and token reuse are not protected; each bit uses a separate DuplicateToken. Null or absent DACL, owner, DACL protection state, original-token identity, enabled/deny-only/restricted group behavior, impersonation and privileges, parent DELETE_CHILD and selected-chain alias/substitution all remain separately required. A failed AccessCheck/duplication or 4096-byte privilege-set capacity raises and must remain denial/unverified. A false access result alone must not be interpreted as proof of all required protection. Production integration must retain and revalidate original object/token authority under the original manager and deadline. Existing M1 lease is scoped to M1OfflineScope with false production/protection flags, M5/M6 source records are explicitly offline, and no production lease or authentic acquisition exists here. No source reviewed in this pass creates a profile, claims, account, ACL, key or production authority.
+
+# Exact file identities (SHA-256)
+
+- PhaseA.M8.WindowsAccess.cs: 2EC946A524340C7BE9A9BCB4B5433A780ECE06ED23A93ADA4ACD80C663D25AAA
+- PhaseA.M8.WindowsAccess.Tests.cs: 5173787C4F2C15F3E1DEABB16B201E7C4F32F4B0921F2944C98FC5930C876E77
+- PhaseA.M8.WindowsAccess.Tests.ps1: 49CDBE9FEC844C89D1B2064A67B7CFF5B21CE29A9B6DF38B551A254E105CAE17
+- PhaseA.M8.AccountedProfile.cs: 7649794C8A65341CA84B44E133F64EE649591121383C2ECC63688CCCAC0E4B97
+- PhaseA.M8.AccountedProfile.Tests.cs: AD70684C37B359A9E931641F3BB259385C773DE6D242F586FB791B684BF9AA4A
+- PhaseA.M8.AccountedProfile.Tests.ps1: 64D2C8F714EB2E109B9060709AA65567B1405E7229AA54C274F61DB613C1A62A
+
+The specified implementation task remains incomplete and must not be classified as M8_PROTECTED_BOOTSTRAP_AND_AUTHORITY_LEASE_IMPLEMENTED_OFFLINE on this evidence. All existing authorization gates remain unchanged.

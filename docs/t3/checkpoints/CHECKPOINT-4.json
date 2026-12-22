@@ -1,0 +1,73 @@
+{
+  "checkpoint": "CHECKPOINT_4",
+  "status": "PUBLISHED_VERIFIED",
+  "recordedDateAustraliaSydney": "2026-11-30",
+  "scope": [
+    "REVIEWED_GITHUB_SYNCHRONIZATION",
+    "STANDARD_CI_ONLY"
+  ],
+  "ownerDecision": "Checkpoint 4 - Synchronization Closure and R16B Continuation",
+  "repository": "https://github.com/andyle777/Ether-Memories",
+  "references": [
+    {
+      "name": "fix/t3-fix006-cont4-actor-token-evidence",
+      "sha": "d3b837fc75754c388586b4f922fab2af6b679223"
+    },
+    {
+      "name": "main",
+      "sha": "382d5f20e99c07764f69463c9e1ab287bb9cd783"
+    },
+    {
+      "name": "sync/v0.8.0-t3-r16a",
+      "sha": "8143b121ac9a68e770313d62d022493e56322952"
+    }
+  ],
+  "standardCI": [
+    {
+      "id": 46314362994,
+      "branch": "sync/v0.8.0-t3-r16a",
+      "head": "8143b121ac9a68e770313d62d022493e56322952",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/andyle777/Ether-Memories/actions/runs/46314362994"
+    },
+    {
+      "id": 46314363096,
+      "branch": "fix/t3-fix006-cont4-actor-token-evidence",
+      "head": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/andyle777/Ether-Memories/actions/runs/46314363096"
+    }
+  ],
+  "referenceBranchesPreserved": true,
+  "r16b": {
+    "branch": "dev/v0.8.0-t3-r16b-protocol-review",
+    "startingCommit": "8143b121ac9a68e770313d62d022493e56322952",
+    "scope": "EXISTING_PROTOCOL_REVIEW_BEFORE_IMPLEMENTATION",
+    "protocolApproval": "PENDING_FOCUSED_OWNER_APPROVAL",
+    "productionSourceChanges": false
+  },
+  "notGranted": [
+    "NATIVE_VALIDATION",
+    "PRODUCTION_PROVISIONING",
+    "T3_ACCEPTANCE",
+    "FIX005_ACCEPTANCE",
+    "FIX006_ACCEPTANCE_OR_SCOPE_EXPANSION",
+    "RUNTIME_REPINNING",
+    "MAIN_MERGE",
+    "RELEASE"
+  ],
+  "states": {
+    "PROSPECTIVE_CONTRACT": "ADOPTED",
+    "ADMISSION": "SOURCE_GREEN_OFFLINE_FROZEN",
+    "PROCESS_SUPERVISION": "SOURCE_VERIFIED_OFFLINE",
+    "WORKER_CORE": "WORKER_CORE_VERIFIED_OFFLINE",
+    "FIX_005": "BLOCKED",
+    "FIX_006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

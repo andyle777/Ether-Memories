@@ -1,0 +1,2892 @@
+{
+  "schema": "t3.path-b.requirement-disposition.v1",
+  "documentaryNotRuntimeAuthority": true,
+  "effectiveOwnerDecision": "2026-12-21 Path B; OWNER-PATH-B-SCOPE-DECISION.txt",
+  "originalRequirementCount": 69,
+  "priorClassificationCounts": {
+    "P1": 31,
+    "P3": 2,
+    "P2": 28,
+    "P0": 8
+  },
+  "dispositionCounts": {
+    "RETAINED_GOVERNANCE": 10,
+    "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE": 15,
+    "DEFERRED_PROTECTED_PROFILE": 28,
+    "NOT_APPLICABLE_DISABLED_NATIVE_PATH": 12,
+    "RETAINED_LOCAL": 4
+  },
+  "productionDispatch": "DENIED",
+  "deferredProfileQualification": "NOT_PASSED",
+  "finalOwnerAcceptance": "PENDING",
+  "requirements": [
+    {
+      "requirementId": "R11-A01",
+      "priority": "P1",
+      "originalAdoptedWording": "Preserve the exact R9 archive and its verified source, outputs, pins and evidence.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A01",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "originalSources": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Preserve the original R9 archive identities and every later source/evidence lineage; no historical PASS is reconstructed.",
+      "retainedEssential": "Evidence/source preservation",
+      "deferredPart": "",
+      "dependencyResolution": "No deferred execution dependency; preservation is unconditional.",
+      "evidenceRefs": [
+        "PRESERVATION",
+        "OWNER"
+      ],
+      "evidence": {
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ],
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-A02",
+      "priority": "P1",
+      "originalAdoptedWording": "Keep COMPATIBILITY_ONLY_NON_WATCHDOG within R8 release scope; retain original RED.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A02",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Retain existing local/legacy compatibility and its non-watchdog limitation; retain the original RED.",
+      "retainedEssential": "Compatibility and truthful support scope",
+      "deferredPart": "Protected independent-watchdog acceptance experiment",
+      "dependencyResolution": "Local APIs do not gain a watchdog or protected identity claim.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "BOUNDARY",
+        "OWNER"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-A03",
+      "priority": "P3",
+      "originalAdoptedWording": "Keep LATE_ACK_ROOT_CAUSE = INSUFFICIENT_EVIDENCE; no extrapolation from R8/R10 to unknown history.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A03",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "originalSources": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Keep LateAck root cause INSUFFICIENT_EVIDENCE and retain the original/passing records; do not reopen the search.",
+      "retainedEssential": "Truthful historical record",
+      "deferredPart": "",
+      "dependencyResolution": "P3 means no additional campaign, not permission to erase uncertainty.",
+      "evidenceRefs": [
+        "PRESERVATION",
+        "OWNER"
+      ],
+      "evidence": {
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ],
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-A04",
+      "priority": "P1",
+      "originalAdoptedWording": "Keep verified implementation unchanged absent a demonstrated defect and applicable authorization.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A04",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "originalSources": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Preserve verified implementations and M1–M7 closures; change runtime code only for an independently demonstrated essential defect.",
+      "retainedEssential": "Verified engineering and exact lineage",
+      "deferredPart": "",
+      "dependencyResolution": "No runtime source change in this amendment.",
+      "evidenceRefs": [
+        "PRESERVATION",
+        "CORE_REUSED"
+      ],
+      "evidence": {
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ],
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-A05",
+      "priority": "P1",
+      "originalAdoptedWording": "Keep requirements, artifact, authority, supervision, native validation, final acceptance and release approvals separate.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A05",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "originalSources": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Keep scope amendment, final local-scope acceptance and release separate. Profile WA/IA/PS/native gates remain pending for that deferred profile.",
+      "retainedEssential": "No false acceptance or release grant",
+      "deferredPart": "Profile-specific approval prerequisites for the local release",
+      "dependencyResolution": "Owner has amended applicability, not granted final G08 or G09.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-A06",
+      "priority": "P1",
+      "originalAdoptedWording": "Preserve FIX_006 and every specified HOLD/BLOCKED/NOT_AUTHORIZED state; no provisioning, native activation or publication.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A06",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "originalSources": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Preserve FIX_006/native HOLD and all adverse evidence; keep production dispatch denied. Local memory acceptance no longer requires the disabled profile.",
+      "retainedEssential": "No activation/provisioning or false status",
+      "deferredPart": "Protected profile completion as a local-scope prerequisite",
+      "dependencyResolution": "The profile is excluded from the supported package API and guard bytes are unchanged.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-A07",
+      "priority": "P1",
+      "originalAdoptedWording": "Preserve median <=25 ms, p95 <=50 ms, max <=100 ms over >=100 normal trials, zero late successes; no extension of success eligibility.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-A07",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Preserve existing timeout semantics and never extend an existing success cutoff. Defer the profile-specific >=100-trial 25/50/100ms reporting benchmark.",
+      "retainedEssential": "Truthful deadlines and documented timing limits",
+      "deferredPart": "Native reporting-lateness certification",
+      "dependencyResolution": "No independent process/watchdog guarantee is offered by the amended local API.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "BOUNDARY",
+        "OWNER"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA01",
+      "priority": "P2",
+      "originalAdoptedWording": "Independently bind the two authorized test roles to distinct observed identities.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Independently bind the two authorized test roles to distinct observed identities.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA02",
+      "priority": "P2",
+      "originalAdoptedWording": "Independently verify the broker test principal has the approved non-admin properties.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Independently verify the broker test principal has the approved non-admin properties.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA03",
+      "priority": "P2",
+      "originalAdoptedWording": "Independently verify the legacy test principal has the approved non-admin properties.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Independently verify the legacy test principal has the approved non-admin properties.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA04",
+      "priority": "P2",
+      "originalAdoptedWording": "Bind the broker source token and suspended child observations to the trusted launcher; distinguish token-object identity from session identity.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA04",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Bind the broker source token and suspended child observations to the trusted launcher; distinguish token-object identity from session identity.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA05",
+      "priority": "P2",
+      "originalAdoptedWording": "Bind the legacy source token and suspended child observations to the trusted launcher; reject substituted or inconsistent observations.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA05",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Bind the legacy source token and suspended child observations to the trusted launcher; reject substituted or inconsistent observations.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA06",
+      "priority": "P2",
+      "originalAdoptedWording": "Bind broker account, token, process and actor observations to the same authorized attempt.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA06",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Bind broker account, token, process and actor observations to the same authorized attempt.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA07",
+      "priority": "P2",
+      "originalAdoptedWording": "Bind legacy account, token, process and actor observations to the same authorized attempt.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA07",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Bind legacy account, token, process and actor observations to the same authorized attempt.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA08",
+      "priority": "P2",
+      "originalAdoptedWording": "Check the actor PID against the independently held launcher process.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA08",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Check the actor PID against the independently held launcher process.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA09",
+      "priority": "P2",
+      "originalAdoptedWording": "Correlate held process creation time; reject PID-reuse or creation-time substitution.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA09",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Correlate held process creation time; reject PID-reuse or creation-time substitution.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA10",
+      "priority": "P2",
+      "originalAdoptedWording": "Correlate actor, process-token and account identities independently.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA10",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Correlate actor, process-token and account identities independently.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA11",
+      "priority": "P2",
+      "originalAdoptedWording": "Independently verify the expected process/job membership and approved limits before execution.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA11",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Independently verify the expected process/job membership and approved limits before execution.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA12",
+      "priority": "P1",
+      "originalAdoptedWording": "Independently observe the authorized supervisor-termination case and retain unresolved descendants/resources.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA12",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "This original native experiment is non-applicable to the supported local API: Independently observe the authorized supervisor-termination case and retain unresolved descendants/resources. Preserve its component rule and unresolved outcomes.",
+      "retainedEssential": "Ordinary local resource/IO ownership remains mandatory under N09/N10/N11; preserved native components keep their original rules.",
+      "deferredPart": "The original native experiment: Independently observe the authorized supervisor-termination case and retain unresolved descendants/resources.",
+      "dependencyResolution": "Supported public library API creates no protected child, Job, pipe, fixture account or profile session; package/build/call-path exclusion is verified.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA13",
+      "priority": "P1",
+      "originalAdoptedWording": "Verify the bounded job-closure sequence selected by D04: identity-bound child, inspected job membership/limits, released query duplicate, correlated actual close receipt, supervisor exit, independent child wait/exit and required cleanup. Preserve adverse outcomes and limitations; no global last-handle or causation claim.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA13",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "This original native experiment is non-applicable to the supported local API: Verify the bounded job-closure sequence selected by D04: identity-bound child, inspected job membership/limits, released query duplicate, correlated actual close receipt, supervisor exit, independent child wait/exit and required cleanup. Preserve adverse outcomes and limitations; no global last-handle or causation claim. Preserve its component rule and unresolved outcomes.",
+      "retainedEssential": "Ordinary local resource/IO ownership remains mandatory under N09/N10/N11; preserved native components keep their original rules.",
+      "deferredPart": "The original native experiment: Verify the bounded job-closure sequence selected by D04: identity-bound child, inspected job membership/limits, released query duplicate, correlated actual close receipt, supervisor exit, independent child wait/exit and required cleanup. Preserve adverse outcomes and limitations; no global last-handle or causation claim.",
+      "dependencyResolution": "Supported public library API creates no protected child, Job, pipe, fixture account or profile session; package/build/call-path exclusion is verified.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA14",
+      "priority": "P1",
+      "originalAdoptedWording": "Independently confirm the identity-bound child exit; a termination request is insufficient.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA14",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "This original native experiment is non-applicable to the supported local API: Independently confirm the identity-bound child exit; a termination request is insufficient. Preserve its component rule and unresolved outcomes.",
+      "retainedEssential": "Ordinary local resource/IO ownership remains mandatory under N09/N10/N11; preserved native components keep their original rules.",
+      "deferredPart": "The original native experiment: Independently confirm the identity-bound child exit; a termination request is insufficient.",
+      "dependencyResolution": "Supported public library API creates no protected child, Job, pipe, fixture account or profile session; package/build/call-path exclusion is verified.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA15",
+      "priority": "P1",
+      "originalAdoptedWording": "Show timeout of the independently controlled alternate process while preserving separate termination and cleanup outcomes.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA15",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.Job.cs",
+        "scripts/t3-phase-a/PhaseA.IndependentControl.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "This original native experiment is non-applicable to the supported local API: Show timeout of the independently controlled alternate process while preserving separate termination and cleanup outcomes. Preserve its component rule and unresolved outcomes.",
+      "retainedEssential": "Ordinary local resource/IO ownership remains mandatory under N09/N10/N11; preserved native components keep their original rules.",
+      "deferredPart": "The original native experiment: Show timeout of the independently controlled alternate process while preserving separate termination and cleanup outcomes.",
+      "dependencyResolution": "Supported public library API creates no protected child, Job, pipe, fixture account or profile session; package/build/call-path exclusion is verified.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA16",
+      "priority": "P2",
+      "originalAdoptedWording": "Independently verify that the approved disposable fixture is on the required filesystem.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA16",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.WindowsAccess.cs",
+        "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Independently verify that the approved disposable fixture is on the required filesystem.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA17",
+      "priority": "P2",
+      "originalAdoptedWording": "Establish the owner-approved fixture security descriptor and independently reread its effective policy.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA17",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.WindowsAccess.cs",
+        "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Establish the owner-approved fixture security descriptor and independently reread its effective policy.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA18",
+      "priority": "P2",
+      "originalAdoptedWording": "Correlate independent descriptor inspection with exact fixture/actor identities and expected policy.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA18",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.M8.WindowsAccess.cs",
+        "scripts/t3-phase-a/PhaseA.M1Authority.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Correlate independent descriptor inspection with exact fixture/actor identities and expected policy.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA19",
+      "priority": "P2",
+      "originalAdoptedWording": "Observe authorized retrieval of expected protected bytes, with identity and content proof.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA19",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Observe authorized retrieval of expected protected bytes, with identity and content proof.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA20",
+      "priority": "P2",
+      "originalAdoptedWording": "Observe creation of the intended authorized fixture target and independently corroborate its identity/content.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA20",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Observe creation of the intended authorized fixture target and independently corroborate its identity/content.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA21",
+      "priority": "P2",
+      "originalAdoptedWording": "Independently verify the expected content after the authorized operation.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA21",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Independently verify the expected content after the authorized operation.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA22",
+      "priority": "P2",
+      "originalAdoptedWording": "Verify the denied read outcome required by the adopted original-operation contract; do not substitute read-open or a second probe for protected-byte retrieval proof.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA22",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Verify the denied read outcome required by the adopted original-operation contract; do not substitute read-open or a second probe for protected-byte retrieval proof.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA23",
+      "priority": "P2",
+      "originalAdoptedWording": "Verify the denied write outcome and unchanged protected content; obtaining write access is distinct from modifying bytes.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA23",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Verify the denied write outcome and unchanged protected content; obtaining write access is distinct from modifying bytes.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA24",
+      "priority": "P2",
+      "originalAdoptedWording": "Verify the denied create outcome on the correct existing fixture; wrong paths or missing prerequisites are not successful denial.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA24",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Verify the denied create outcome on the correct existing fixture; wrong paths or missing prerequisites are not successful denial.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA25",
+      "priority": "P2",
+      "originalAdoptedWording": "Compare the authorized baseline and each relevant protected state, including identity/content/security and additions/deletions; disclose race assumptions.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA25",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: Compare the authorized baseline and each relevant protected state, including identity/content/security and additions/deletions; disclose race assumptions.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA26",
+      "priority": "P2",
+      "originalAdoptedWording": "A controlled permissive-ACL negative case must be detected and must prevent overall GREEN.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA26",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs",
+        "scripts/t3-phase-a/PhaseA.CoreObservationAdapter.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this exact protected-profile outcome; do not report it PASS: A controlled permissive-ACL negative case must be detected and must prevent overall GREEN.",
+      "retainedEssential": "Ordinary memory content, validation and local permissions remain covered by P01–P03/N09–N14.",
+      "deferredPart": "Original outcome unchanged and unqualified",
+      "dependencyResolution": "The distinct-principal/protected fixture and native execution perimeter is disabled and outside this release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA27",
+      "priority": "P1",
+      "originalAdoptedWording": "Independently reconcile every required owned process/job/thread/IO resource; unconfirmed observations retain ownership and block success/retry as applicable.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA27",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Provision.ps1",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "This original native experiment is non-applicable to the supported local API: Independently reconcile every required owned process/job/thread/IO resource; unconfirmed observations retain ownership and block success/retry as applicable. Preserve its component rule and unresolved outcomes.",
+      "retainedEssential": "Ordinary local resource/IO ownership remains mandatory under N09/N10/N11; preserved native components keep their original rules.",
+      "deferredPart": "The original native experiment: Independently reconcile every required owned process/job/thread/IO resource; unconfirmed observations retain ownership and block success/retry as applicable.",
+      "dependencyResolution": "Supported public library API creates no protected child, Job, pipe, fixture account or profile session; package/build/call-path exclusion is verified.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA28",
+      "priority": "P1",
+      "originalAdoptedWording": "Verify cleanup of the original fixture identity; a missing path alone is not deletion/rename continuity proof.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA28",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Provision.ps1",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "This original native experiment is non-applicable to the supported local API: Verify cleanup of the original fixture identity; a missing path alone is not deletion/rename continuity proof. Preserve its component rule and unresolved outcomes.",
+      "retainedEssential": "Ordinary local resource/IO ownership remains mandatory under N09/N10/N11; preserved native components keep their original rules.",
+      "deferredPart": "The original native experiment: Verify cleanup of the original fixture identity; a missing path alone is not deletion/rename continuity proof.",
+      "dependencyResolution": "Supported public library API creates no protected child, Job, pipe, fixture account or profile session; package/build/call-path exclusion is verified.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA29",
+      "priority": "P1",
+      "originalAdoptedWording": "Independently confirm disposition of each authorized test account/token; retain dependencies if cleanup is unconfirmed.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA29",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Provision.ps1",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "This original native experiment is non-applicable to the supported local API: Independently confirm disposition of each authorized test account/token; retain dependencies if cleanup is unconfirmed. Preserve its component rule and unresolved outcomes.",
+      "retainedEssential": "Ordinary local resource/IO ownership remains mandatory under N09/N10/N11; preserved native components keep their original rules.",
+      "deferredPart": "The original native experiment: Independently confirm disposition of each authorized test account/token; retain dependencies if cleanup is unconfirmed.",
+      "dependencyResolution": "Supported public library API creates no protected child, Job, pipe, fixture account or profile session; package/build/call-path exclusion is verified.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-PA30",
+      "priority": "P1",
+      "originalAdoptedWording": "Require individually verified mandatory observations before overall acceptance; stage completion cannot substitute for missing controls.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-PA30",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Tests.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Require individually supported retained requirements before amended-scope acceptance; stage completion is insufficient.",
+      "retainedEssential": "Evidence completeness; final owner acceptance",
+      "deferredPart": "Completeness of the deferred original protected matrix",
+      "dependencyResolution": "The dossier assesses a separate amended scope and never labels the original matrix PASS.",
+      "evidenceRefs": [
+        "OWNER",
+        "CONSISTENCY"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "CONSISTENCY": [
+          "validate-dossier.py; documentary checks, not native qualification"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N01",
+      "priority": "P1",
+      "originalAdoptedWording": "Independent process mode selected and invalid/missing config rejected before launch",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N01",
+        "originalMandatoryScope": "EIGHT_EXISTING_OWNER_SCOPED_REQUIREMENTS_PRESERVED",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Validate supported local configuration. Keep the preserved independent/native route denied; do not silently select or fall back to it.",
+      "retainedEssential": "Invalid configuration rejection",
+      "deferredPart": "Production independent-process mode selection",
+      "dependencyResolution": "Published API exposes no protected worker dispatcher; ordinary in-process operation is explicit, not a fallback.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "BOUNDARY"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N02",
+      "priority": "P1",
+      "originalAdoptedWording": "Acknowledgement is independently tied to the expected process before request dispatch",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "The local release dispatches no protected child request, so native process-bound acknowledgement is non-applicable. Preserve ordinary receipt correlation.",
+      "retainedEssential": "Local result/intent correlation under P02/N12",
+      "deferredPart": "Native pre-dispatch acknowledgement",
+      "dependencyResolution": "No child/transport endpoint is exposed through the supported package API.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "CORE_REUSED"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N03",
+      "priority": "P1",
+      "originalAdoptedWording": "Startup consumes original budget and success at or after expiry is rejected",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Where existing APIs advertise a budget, preserve its original start and reject late success; do not add a universal hard-preemption guarantee.",
+      "retainedEssential": "Existing timeout/deadline contracts",
+      "deferredPart": "Protected process startup deadline experiment",
+      "dependencyResolution": "No protected startup is performed by the supported local API; existing timed adapter behavior remains tested.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "BOUNDARY"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N04",
+      "priority": "P1",
+      "originalAdoptedWording": "Decision occurs while operation remains blocked within separately accepted reporting tolerance",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N04",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "No independent blocked-worker reporting-latency certification is claimed or required for the local library.",
+      "retainedEssential": "Existing API timing limitations and truthful outcomes",
+      "deferredPart": "Independent native supervisor reporting benchmark",
+      "dependencyResolution": "The native watchdog route is disabled; synchronous callback limitation is retained.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "OWNER"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N05",
+      "priority": "P1",
+      "originalAdoptedWording": "Pending or late-open writer cannot trigger success or premature release",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N05",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Keep pending writes owned and unaccepted until the existing authority/acknowledgement conditions settle.",
+      "retainedEssential": "Local pending-write exclusion and visibility",
+      "deferredPart": "Separate protected child late-open experiment",
+      "dependencyResolution": "Local WAL/write/retry barriers do not depend on the Windows execution profile.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N06",
+      "priority": "P1",
+      "originalAdoptedWording": "Exact correlated fixed response validates and overflow or malformed output fails closed",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N06",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Reject malformed/oversized local inputs and validate existing correlation/receipt data; do not treat data as authorization.",
+      "retainedEssential": "Existing public codecs and input bounds",
+      "deferredPart": "172/220-byte protected v2 dispatch qualification",
+      "dependencyResolution": "Local data formats and frozen wire schemas stay unchanged; v2 source is preserved but not activated.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "BOUNDARY"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N07",
+      "priority": "P1",
+      "originalAdoptedWording": "Exit is observed independently and does not imply stream or group completion",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N07",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "The process exit versus stream/group completion native experiment is non-applicable to the supported local API. Preserve its code and adverse evidence.",
+      "retainedEssential": "Local IO/resource lifetime under N09/N10",
+      "deferredPart": "Protected process/Job evidence",
+      "dependencyResolution": "The release creates no such protected child or Job through its supported API.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N08",
+      "priority": "P1",
+      "originalAdoptedWording": "All required group observations reconcile before closing job ownership",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N08",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "The owned Job group reconciliation native experiment is non-applicable to the supported local API. Preserve its code and adverse evidence.",
+      "retainedEssential": "Local IO/resource lifetime under N09/N10",
+      "deferredPart": "Protected process/Job evidence",
+      "dependencyResolution": "The release creates no such protected child or Job through its supported API.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N09",
+      "priority": "P1",
+      "originalAdoptedWording": "Each pending operation remains owned until completion is established",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N09",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Keep each issued local IO operation owned until its actual disposition is established; cancellation is not completion.",
+      "retainedEssential": "Pending IO ownership",
+      "deferredPart": "Protected native transport/Job qualification",
+      "dependencyResolution": "Existing local storage handles/authority govern the operation; no production native owner is needed.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N10",
+      "priority": "P1",
+      "originalAdoptedWording": "Every required resource has confirmed disposition and failed close retains unresolved state",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N10",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Preserve correct disposal and truthful uncertainty/error state; do not release local authority on unconfirmed IO disposition.",
+      "retainedEssential": "Resource ownership and cleanup correctness",
+      "deferredPart": "Profile-specific native CloseHandle evidence",
+      "dependencyResolution": "Node storage resource correctness remains required. Preserved native code keeps explicit no-blind-retry semantics when separately used.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N11",
+      "priority": "P1",
+      "originalAdoptedWording": "New attempts denied until reconciliation then a fresh authorized attempt may proceed",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N11",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Preserve exclusion/recovery state and reject incompatible work while local writer authority is uncertain.",
+      "retainedEssential": "Local authority/retry barriers",
+      "deferredPart": "Protected process-attempt admission qualification",
+      "dependencyResolution": "Current durable store/recovery authority is independent of the deferred Windows profile.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N12",
+      "priority": "P0",
+      "originalAdoptedWording": "Consumed identity stays consumed and new run IDs do not create eligibility",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N12",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Same local mutation ID and intent reconciles the original result without a second effect; changed intent cannot gain eligibility from a new run.",
+      "retainedEssential": "Stable local mutation identity, receipts and exact retry",
+      "deferredPart": "Windows installation/experiment/attempt claim consumption experiment",
+      "dependencyResolution": "This is an explicitly amended local requirement, not proof the original I/E/T experiment passed. Historical consumed claims are untouched.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N13",
+      "priority": "P0",
+      "originalAdoptedWording": "Mismatch is diagnosed before claim/dispatch and restoration preserves original claims",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N13",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Reject mismatched local store/user/intent associations without destroying existing committed state or receipts.",
+      "retainedEssential": "Mismatch rejection and existing data preservation",
+      "deferredPart": "Production protected authority-file/installation provisioning experiment",
+      "dependencyResolution": "Existing local store identity/validation remain; no new installation issuer or migration is added.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N14",
+      "priority": "P0",
+      "originalAdoptedWording": "Reconstructed or wrong request/worker/run/permit contexts cannot dispatch",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N14",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Untrusted model/import/context fields cannot grant mutation authority; supported mutation uses existing application-controlled paths and validations.",
+      "retainedEssential": "Application-owned mutation and data-boundary validation",
+      "deferredPart": "Native manager/setup/worker permit dispatch experiment",
+      "dependencyResolution": "No universal authorization retrofit for trusted caller-owned local APIs; production native dispatch remains denied.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "BOUNDARY",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N15",
+      "priority": "P1",
+      "originalAdoptedWording": "Timeout never becomes success and cleanup failure is reported independently",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N15",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Preserve existing timeout and cleanup/error distinctions; no observed late result can become timely success under an advertised timeout contract.",
+      "retainedEssential": "Truthful timing and cleanup results",
+      "deferredPart": "Protected native lifecycle reporting qualification",
+      "dependencyResolution": "No hard preemption of synchronous in-flight calls is claimed.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "BOUNDARY"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-N16",
+      "priority": "P1",
+      "originalAdoptedWording": "No accidental compatibility fallback and no mandatory legacy requirement silently waived",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-N16",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G02; G03; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Keep released/local compatibility and reject implicit independent/native fallback.",
+      "retainedEssential": "Existing APIs, formats and explicit operating modes",
+      "deferredPart": "Production fixed-worker qualification",
+      "dependencyResolution": "The owner explicitly amended scope; no mandatory condition is silently waived.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "OWNER",
+        "BOUNDARY"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-F01",
+      "priority": "P2",
+      "originalAdoptedWording": "Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-F01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this authenticated protected-production evidence obligation; retain original text and failures without claiming PASS: Use the existing authorized coordinator context; reserve before inspection, publish against the same reservation and let the verifier consume that same completed authority.",
+      "retainedEssential": "Ordinary data integrity, receipts, crash recovery and truthful adverse observations remain mandatory.",
+      "deferredPart": "Production native corroboration/signing/independent recovery authority",
+      "dependencyResolution": "No protected execution or independent security-attestation service is shipped. Local durable state does not depend on those keys or principals.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-F02",
+      "priority": "P2",
+      "originalAdoptedWording": "Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-F02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this authenticated protected-production evidence obligation; retain original text and failures without claiming PASS: Reject synthetic, reconstructed, mismatched or unreserved LIVE records; bind manager/launcher/process/token observations to the real acquisition.",
+      "retainedEssential": "Ordinary data integrity, receipts, crash recovery and truthful adverse observations remain mandatory.",
+      "deferredPart": "Production native corroboration/signing/independent recovery authority",
+      "dependencyResolution": "No protected execution or independent security-attestation service is shipped. Local durable state does not depend on those keys or principals.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-F03",
+      "priority": "P2",
+      "originalAdoptedWording": "Authenticate and persist exact pre-cleanup observations before cleanup, reject replay/tampering and independently verify recovery after verifier restart.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-F03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this authenticated protected-production evidence obligation; retain original text and failures without claiming PASS: Authenticate and persist exact pre-cleanup observations before cleanup, reject replay/tampering and independently verify recovery after verifier restart.",
+      "retainedEssential": "Ordinary data integrity, receipts, crash recovery and truthful adverse observations remain mandatory.",
+      "deferredPart": "Production native corroboration/signing/independent recovery authority",
+      "dependencyResolution": "No protected execution or independent security-attestation service is shipped. Local durable state does not depend on those keys or principals.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-F04",
+      "priority": "P2",
+      "originalAdoptedWording": "Retain authenticated durable pre-cleanup security-violation evidence across cleanup exception and verifier restart. Security remains FAIL while cleanup is INCOMPLETE and overall acceptance BLOCKED; later successful cleanup never changes that security fact to PASS.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-F04",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this authenticated protected-production evidence obligation; retain original text and failures without claiming PASS: Retain authenticated durable pre-cleanup security-violation evidence across cleanup exception and verifier restart. Security remains FAIL while cleanup is INCOMPLETE and overall acceptance BLOCKED; later successful cleanup never changes that security fact to PASS.",
+      "retainedEssential": "Ordinary data integrity, receipts, crash recovery and truthful adverse observations remain mandatory.",
+      "deferredPart": "Production native corroboration/signing/independent recovery authority",
+      "dependencyResolution": "No protected execution or independent security-attestation service is shipped. Local durable state does not depend on those keys or principals.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-P01",
+      "priority": "P0",
+      "originalAdoptedWording": "Untrusted model data must not confer actor identity or write authority; approved operations use an application-controlled existing mutation path.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-P01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "originalSources": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "disposition": "RETAINED_LOCAL",
+      "amendedRequirement": "Keep untrusted model data from granting actor/write authority. Supported mutations remain application-controlled; disclosure remains opt-in within existing APIs.",
+      "retainedEssential": "Full applicable local requirement",
+      "deferredPart": "",
+      "dependencyResolution": "No protected token/key/worker is needed for existing local validation and host capabilities.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-P02",
+      "priority": "P0",
+      "originalAdoptedWording": "Preserve approved mutation identity/intent and recorded attribution across uncertain acknowledgements, restart/replay and legacy interfaces; deny forged or changed-intent reuse.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-P02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "originalSources": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "disposition": "RETAINED_LOCAL",
+      "amendedRequirement": "Preserve stable mutation identity/intent and attribution across lost acknowledgements, exact retries, restart and legacy interfaces; reject changed-intent reuse.",
+      "retainedEssential": "Full applicable local requirement",
+      "deferredPart": "",
+      "dependencyResolution": "Existing WAL/receipt/recovery machinery implements it without protected worker activation.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-P03",
+      "priority": "P0",
+      "originalAdoptedWording": "Preserve deterministic local/provider-absent functionality, accepted T1/T2 K12C boundaries and existing released persistence semantics; any incompatible format or security change needs separate review.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-P03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "originalSources": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "disposition": "RETAINED_LOCAL",
+      "amendedRequirement": "Preserve deterministic provider-absent local functionality, accepted T1/T2 K12C compatibility and existing persistence/platform semantics.",
+      "retainedEssential": "Full applicable local requirement",
+      "deferredPart": "",
+      "dependencyResolution": "Existing public code and formats are unchanged. No power-loss or universal runtime claim is added.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-H01",
+      "priority": "P0",
+      "originalAdoptedWording": "Preserve the recorded public-path receipt-integrity hardening objective and legacy compatibility; separate it from an unapproved erased-WAL complete-history guarantee or new persistent anchor.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-H01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "originalSources": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "disposition": "RETAINED_LOCAL",
+      "amendedRequirement": "Preserve the existing public receipt-integrity/local-compatibility objective; do not add an erased-WAL complete-history guarantee or persistent anchor.",
+      "retainedEssential": "Applicable public-path integrity requirement",
+      "deferredPart": "",
+      "dependencyResolution": "Existing receipt/intent/history checks remain. Independent protected-native attestation is not an equivalent prerequisite for these local guarantees.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-U01",
+      "priority": "P1",
+      "originalAdoptedWording": "Adopt only a prospective exact version after explicit owner approval; historical contract closure remains NOT_ESTABLISHED. Do not repeat the bounded historical search without new evidence.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01"
+      },
+      "originalSources": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Record this explicit prospective owner amendment; preserve historical contract NOT_ESTABLISHED and do not repeat the closed historical search.",
+      "retainedEssential": "Explicit scope authority and provenance",
+      "deferredPart": "",
+      "dependencyResolution": "Owner selected Path B; final acceptance remains separate.",
+      "evidenceRefs": [
+        "OWNER",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-U02",
+      "priority": "P1",
+      "originalAdoptedWording": "Preserve the legacy 500 ms RED and historical mandatory status INSUFFICIENT_EVIDENCE. For prospective R8 release scope keep COMPATIBILITY_ONLY_NON_WATCHDOG and prohibit independent-mode fallback; reconcile any future authenticated conflict explicitly.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U02",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G05; G06; G08"
+      },
+      "originalSources": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Preserve legacy 500ms RED/unknown historical status and existing compatibility-only non-watchdog support; no independent-mode fallback.",
+      "retainedEssential": "Legacy compatibility and truthful limits",
+      "deferredPart": "Native/legacy admission authority fixture as a local-release prerequisite",
+      "dependencyResolution": "The absent protected admission fixture is not invoked by supported local APIs; its original failure is preserved, not repaired by relabeling.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-U03",
+      "priority": "P2",
+      "originalAdoptedWording": "Include separate unauthorized delete and rename acceptance cases on approved synthetic fixtures, with original-operation binding, correct preconditions, expected access denial and independently unchanged protected identity/content/security. Each inclusion requires its individual owner decision; original historical inclusion remains unknown.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U03",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LocalFixture.Tests.cs",
+        "scripts/t3-phase-a/PhaseA.FixedOperationCore.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this original protected-operation security outcome, without treating a local probe as its proof: Include separate unauthorized delete and rename acceptance cases on approved synthetic fixtures, with original-operation binding, correct preconditions, expected access denial and independently unchanged protected identity/content/security. Each inclusion requires its individual owner decision; original historical inclusion remains unknown.",
+      "retainedEssential": "Ordinary application-owned operations, content integrity and error reporting remain.",
+      "deferredPart": "Protected unauthorized-operation matrix/independent original-operation witness",
+      "dependencyResolution": "No protected original-operation security claim is part of the amended release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-U04",
+      "priority": "P2",
+      "originalAdoptedWording": "Require approved independent corroboration of the original actor operation for claims about that operation. A separate manager probe supports only its own narrower outcome; handle-open, byte retrieval, write access and mutation remain distinct.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U04",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "disposition": "DEFERRED_PROTECTED_PROFILE",
+      "amendedRequirement": "Defer this original protected-operation security outcome, without treating a local probe as its proof: Require approved independent corroboration of the original actor operation for claims about that operation. A separate manager probe supports only its own narrower outcome; handle-open, byte retrieval, write access and mutation remain distinct.",
+      "retainedEssential": "Ordinary application-owned operations, content integrity and error reporting remain.",
+      "deferredPart": "Protected unauthorized-operation matrix/independent original-operation witness",
+      "dependencyResolution": "No protected original-operation security claim is part of the amended release.",
+      "evidenceRefs": [
+        "OWNER",
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-U05",
+      "priority": "P1",
+      "originalAdoptedWording": "Accept the documented bounded job-closure sequence only within the controlled-supervisor threat model, with correlated close result, independent process waits/exit and confirmed reconciliation. Exclude unsupported global last-handle uniqueness and closure-causation claims.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U05",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.ManagerPreparation.cs",
+        "scripts/t3-phase-a/PhaseA.Atomic.cs",
+        "scripts/t3-phase-a/PhaseA.FixedTransport.cs",
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M1Prelaunch.cs",
+        "scripts/t3-phase-a/PhaseA.M6.ContextLifecycle.cs"
+      ],
+      "disposition": "NOT_APPLICABLE_DISABLED_NATIVE_PATH",
+      "amendedRequirement": "Preserve the bounded controlled-supervisor Job rule and exclusions; no protected Job closure experiment is required of the local library.",
+      "retainedEssential": "No unsupported global handle/causation claim; local resource rules remain",
+      "deferredPart": "Native bounded Job closure qualification",
+      "dependencyResolution": "Supported local API creates no protected Job; original native evidence remains scoped and unchanged.",
+      "evidenceRefs": [
+        "BOUNDARY",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-U06",
+      "priority": "P3",
+      "originalAdoptedWording": "Keep LateAck root cause INSUFFICIENT_EVIDENCE and all failed/passing records. Add no retrospective R8/R10 offline gate solely from the unresolved cause; require the applicable adopted current/native gates and reconcile new authenticated historical requirements.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U06",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01"
+      },
+      "originalSources": [
+        "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "docs/t3/checkpoints/f5d-m8/IMPLEMENTATION-PLAN.md"
+      ],
+      "disposition": "RETAINED_GOVERNANCE",
+      "amendedRequirement": "Keep LateAck root cause INSUFFICIENT_EVIDENCE and all failed/passing records; no new retrospective gate or campaign.",
+      "retainedEssential": "Truthful historical disposition",
+      "deferredPart": "",
+      "dependencyResolution": "P3 removes additional work, not original evidence or applicable local duties.",
+      "evidenceRefs": [
+        "OWNER",
+        "PRESERVATION"
+      ],
+      "evidence": {
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ]
+      },
+      "originalNativeAcceptance": "NO_NEW_NATIVE_CLAIM",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-U07",
+      "priority": "P0",
+      "originalAdoptedWording": "Require individually scoped old-writer exclusion, protected-read authorization, pending-data visibility, delayed-I/O disposition and designated production integration outcomes, with the specific FIX_006 evidence dependencies on which those claims rely. Preserve released/local compatibility; do not adopt HEAD v2 or another architecture by implication.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-U07",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G04; G07; G08"
+      },
+      "originalSources": [
+        "src/core/DurableEtherMemories.ts",
+        "src/core/MemoryRetriever.ts",
+        "src/persistence/StartupRecovery.ts",
+        "src/persistence/receiptLedger.ts",
+        "src/persistence/walReplay.ts",
+        "src/adapters/hostCapabilities.ts",
+        "src/adapters/agentTool.ts"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Retain local writer exclusion, read/disclosure controls, pending-state visibility, delayed-IO ownership and actual public-path integration/receipt integrity. Defer only their distinct-principal protected-native qualification and full production FIX_006 claims.",
+      "retainedEssential": "All five local subdependencies are required and individually explained in the amendment/dependency report.",
+      "deferredPart": "Hostile OS old-writer enforcement, native protected-read witness, cross-process visibility/timing and dormant seam promotion",
+      "dependencyResolution": "Local authority, generation publication, WAL barriers and supported API are independent of the disabled profile; no production integration is inferred from the private seam.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "LOCAL_DEPENDENCIES",
+        "BOUNDARY"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "LOCAL_DEPENDENCIES": [
+          "T3-PATH-B-DEPENDENCIES.md; supported local source/test references"
+        ],
+        "BOUNDARY": [
+          "T3-PATH-B-VERIFICATION.json; pack/build/export/call-path checks"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    },
+    {
+      "requirementId": "R11-C01",
+      "priority": "P1",
+      "originalAdoptedWording": "Keep independent conceptual SECURITY_RESULT, CLEANUP_RESULT and OVERALL_ACCEPTANCE dimensions as specified in D05, without adding wire fields/statuses. Retain authenticated verified security FAIL across cleanup failure/exception/restart; incomplete cleanup blocks GREEN and later cleanup cannot overwrite FAIL.",
+      "originalContract": {
+        "adoption": "docs/t3/checkpoints/f5d-r13/T3-PROSPECTIVE-ACCEPTANCE-v1.0-ADOPTION.md",
+        "normativeCsv": "docs\\t3\\checkpoints\\f5d-r12\\T3-PROSPECTIVE-ACCEPTANCE-v1.0.csv",
+        "row": "R11-C01",
+        "originalMandatoryScope": "MANDATORY_PROSPECTIVE_REQUIREMENT_OR_ADJUDICATION_RULE",
+        "existingGates": "G01; G07; G08"
+      },
+      "originalSources": [
+        "scripts/t3-phase-a/PhaseA.M8.LiveProvenance.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EndToEnd.Manager.cs",
+        "scripts/t3-phase-a/PhaseA.M8.ChildAuthorization.cs",
+        "scripts/t3-phase-a/PhaseA.M7.DurableEvidence.cs",
+        "scripts/t3-phase-a/PhaseA.M7.OfflinePublication.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceFrame.cs",
+        "scripts/t3-phase-a/PhaseA.M8.EvidenceSignature.cs"
+      ],
+      "disposition": "SPLIT_RETAINED_LOCAL_AND_DEFERRED_PROFILE",
+      "amendedRequirement": "Keep operation/security findings, cleanup and acceptance conceptually separate. Cleanup cannot erase a known failure; incomplete essential evidence cannot become PASS.",
+      "retainedEssential": "Truthful result and adverse-state retention",
+      "deferredPart": "Authenticated independent production security-verdict/restart service",
+      "dependencyResolution": "Ordinary durable recovery/error reporting remains required; historical protected verdicts are not relabeled by this scope change.",
+      "evidenceRefs": [
+        "CORE_REUSED",
+        "OWNER",
+        "PRESERVATION",
+        "CONSISTENCY"
+      ],
+      "evidence": {
+        "CORE_REUSED": [
+          "M8-VERIFICATION-RESULTS.json; previous 1260 pass/0 fail/1 skip, exact preserved code inputs"
+        ],
+        "OWNER": [
+          "OWNER-PATH-B-SCOPE-DECISION.txt",
+          "T3-SCOPE-AMENDMENT-PATH-B.md"
+        ],
+        "PRESERVATION": [
+          "T3-PATH-B-VERIFICATION.json; 375 unchanged PhaseA files, original contracts and frozen binaries"
+        ],
+        "CONSISTENCY": [
+          "validate-dossier.py; documentary checks, not native qualification"
+        ]
+      },
+      "originalNativeAcceptance": "DEFERRED_UNQUALIFIED",
+      "finalOwnerAcceptance": "PENDING"
+    }
+  ]
+}

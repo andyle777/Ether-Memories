@@ -1,0 +1,64 @@
+{
+  "recordType": "REVIEW_PROFILE_NOT_RUNTIME_AUTHORITY_SCHEMA",
+  "status": "PENDING_IA_APPROVAL",
+  "deploymentScope": {
+    "value": "SINGLE_HOST_LOCAL_WINDOWS",
+    "classification": "OWNER_PROPOSED"
+  },
+  "hostIdentity": {
+    "value": "NOT_PROVISIONED",
+    "classification": "NOT_PROVISIONED"
+  },
+  "configurationOwner": {
+    "value": "ETHER_MEMORIES_PROJECT_OWNER",
+    "classification": "OWNER_PROPOSED"
+  },
+  "provisionerRole": {
+    "value": "AUTHORIZED_LOCAL_ADMINISTRATOR",
+    "classification": "OWNER_PROPOSED"
+  },
+  "provisionerPrincipal": {
+    "value": "NOT_PROVISIONED",
+    "classification": "NOT_PROVISIONED"
+  },
+  "authorityFile": {
+    "value": "%ProgramData%\\EtherMemories\\T3\\FIX_005\\Authority\\installation-authority.json",
+    "classification": "OWNER_PROPOSED"
+  },
+  "storeRoot": {
+    "value": "%ProgramData%\\EtherMemories\\T3\\FIX_005\\Admission",
+    "classification": "OWNER_PROPOSED"
+  },
+  "existingStoreStatus": {
+    "value": "UNKNOWN",
+    "classification": "NOT_PROVISIONED"
+  },
+  "expectedInstallationId": {
+    "value": "NOT_PROVISIONED",
+    "classification": "NOT_PROVISIONED"
+  },
+  "identityFormat": {
+    "value": "Nonzero lowercase 32-hex; once assigned, persistent and independent of installation.id",
+    "classification": "VERIFIED_EXISTING"
+  },
+  "assignmentProcedure": {
+    "value": "Assign unique nonzero lowercase 32-hex identity once during separately authorized provisioning; stable across restart; no automatic regeneration; explicit transition review",
+    "classification": "OWNER_PROPOSED"
+  },
+  "productionSerialization": {
+    "value": "installation-authority.json requires a separately reviewed closed schema and loader; none implemented",
+    "classification": "PENDING_APPROVAL"
+  },
+  "protectionPolicy": {
+    "value": "Administrator-controlled owner/write authority; approved manager read only; ordinary requests cannot replace; exact SID/ACL and readback rules require IA approval",
+    "classification": "PENDING_APPROVAL"
+  },
+  "actualAuthorityStatus": {
+    "value": "NOT_PROVISIONED",
+    "classification": "NOT_PROVISIONED"
+  },
+  "productionLoader": {
+    "value": "NOT_IMPLEMENTED",
+    "classification": "PENDING_APPROVAL"
+  }
+}

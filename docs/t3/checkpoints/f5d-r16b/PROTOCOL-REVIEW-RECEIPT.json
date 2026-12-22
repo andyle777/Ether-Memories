@@ -1,0 +1,87 @@
+{
+  "status": "REVIEW_PRESENTED_PENDING_OWNER_PROTOCOL_APPROVAL",
+  "baselineCommit": "8143b121ac9a68e770313d62d022493e56322952",
+  "reviewBranch": "dev/v0.8.0-t3-r16b-protocol-review",
+  "specification": {
+    "proposalJsonSha256": "79965CAA93777A8A0D4487B28F40F380DE75B90EF35B3B5DCB487B940EB4B2E6",
+    "publishedCompanionMarkdownSha256": "2BF3316A7E128D5D606529105ADF16BBDA643A0D00A041F6F04EC3275026C414",
+    "frozenOriginalCompanionMarkdownSha256": "2E30C3CFEE8525A190CBD1627122A1E8A793AF949598294EF6D86E6AF9B9D329",
+    "proposal": "f5d-r16a/PRODUCTION-PROTOCOL-v2-PROPOSAL.json",
+    "companion": "f5d-r16a/PRODUCTION-PROTOCOL-COMPATIBILITY.md",
+    "jsonMatchesFrozenOriginalExactly": true,
+    "companionPublishedDifference": "PREVIOUSLY_DISCLOSED_EOF_CR_LF_SUFFIX_ONLY"
+  },
+  "staticDesignChecks": [
+    {
+      "check": "SPECIFICATION_IDENTITIES",
+      "result": "PASS",
+      "details": "JSON exact original R16A bytes and published Git blob; companion differs from frozen original only in the previously disclosed EOF CR/LF suffix"
+    },
+    {
+      "check": "REQUEST_LAYOUT",
+      "result": "PASS",
+      "details": "172 bytes; contiguous offsets, exact payload length and JSON/Markdown fields identical"
+    },
+    {
+      "check": "RESULT_LAYOUT",
+      "result": "PASS",
+      "details": "220 bytes; contiguous offsets, exact payload length and JSON/Markdown fields identical"
+    },
+    {
+      "check": "SCENARIO_AND_REQUIREMENT_MAPPING",
+      "result": "PASS",
+      "details": "All 15 selectors, their order, operations, targets, roles, adopted IDs, expected outcomes and gates match R15; IDs/gates resolve against R13; IDs/order match frozen core"
+    },
+    {
+      "check": "ENUMS_AND_OVERFLOW_DESIGN",
+      "result": "PASS",
+      "details": "14 reason codes, five fact bits; 4096 success cap and 4097 SIZE_LIMIT failure-only probe rule retained"
+    },
+    {
+      "check": "CONTEXT_LAYOUT_ARITHMETIC",
+      "result": "PASS",
+      "details": "Domain-separated SHA-256 input suffix is 261 bytes; this does not verify or implement a context issuer or subordinate binding-digest producers"
+    },
+    {
+      "check": "IMPLEMENTATION_AND_GUARDS_STATIC",
+      "result": "PASS",
+      "details": "201 tracked C#/PowerShell files searched; proposed production types/method absent; v1 sizes and production denial guard retained; no execution performed"
+    },
+    {
+      "check": "CHECKPOINT_4_REMOTE_IDENTITIES",
+      "result": "PASS",
+      "details": "Both exact published heads, both successful standard CI runs and protected main independently refreshed through GitHub API; no acceptance inference"
+    }
+  ],
+  "v2CodecImplementedOrExecuted": false,
+  "productionContextIssuerImplemented": false,
+  "sourceBuildOrTimingCampaignRepeated": false,
+  "standardCIEvidence": [
+    {
+      "id": 46314362994,
+      "branch": "sync/v0.8.0-t3-r16a",
+      "head": "8143b121ac9a68e770313d62d022493e56322952",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/andyle777/Ether-Memories/actions/runs/46314362994"
+    },
+    {
+      "id": 46314363096,
+      "branch": "fix/t3-fix006-cont4-actor-token-evidence",
+      "head": "d3b837fc75754c388586b4f922fab2af6b679223",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/andyle777/Ether-Memories/actions/runs/46314363096"
+    }
+  ],
+  "openIntegrationDependencies": [
+    "Focused protocol approval and separately bounded implementation scope",
+    "Trusted context issuer, fixture/actor-acquisition binding producers and canonicalization/authentication",
+    "Independent machine installation authority and original reservation/permit integration",
+    "Approved worker artifact and suspended child/token/three-handle/Job binding",
+    "Claim-specific original-operation evidence and F01-F04/D05 durable retention; FIX006 remains separate",
+    "WA/IA/PS approval, separately authorized native validation, final acceptance and release"
+  ],
+  "r15WriteDigestReviewNote": "R15 create observation mentions digest of 0x41; v2 write results intentionally carry no observed read digest. Independent content proof remains mandatory; a known payload hash is not post-write readback.",
+  "implementationAuthorization": "NOT_GRANTED_BY_THIS_REVIEW"
+}

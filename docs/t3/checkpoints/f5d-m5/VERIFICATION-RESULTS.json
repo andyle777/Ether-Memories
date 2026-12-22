@@ -1,0 +1,79 @@
+{
+  "disposition": "M5_F01_F02_SOURCE_INTEGRATION_VERIFIED_OFFLINE",
+  "scope": "Executed local offline source/fixture regressions; standard CI publication separate; no genuine native evidence campaign",
+  "componentResults": {
+    "initialGroups": 48,
+    "initialPass": 47,
+    "initialFailures": [
+      {
+        "name": "prep-B2Reservation",
+        "reason": "Obsolete unconditional-abort source literal in newly ported historical test"
+      }
+    ],
+    "finalApplicableGroups": 48,
+    "allApplicablePass": true,
+    "targetedRepair": "27-B2-pending-abort-compatibility.log",
+    "extraUnknownWriteFault": true
+  },
+  "integration": {
+    "groups": 19,
+    "assertions": 165,
+    "failures": 0,
+    "fixedScenarios": 15
+  },
+  "originalCoordinator": {
+    "assertions": 26,
+    "failures": 0,
+    "concurrentThreads": 64,
+    "reducedCompletedCapacity": 8
+  },
+  "finalizer": {
+    "assertions": 22,
+    "failures": 0,
+    "evidenceClass": "TEST_ONLY_COPIED_FINALIZER_WITH_UNTRUSTED_INSPECTOR",
+    "productHashMatches": true
+  },
+  "unknownWrite": {
+    "assertions": 8,
+    "failures": 0,
+    "actualDisposableByteWrite": true,
+    "productSourcesUnchanged": true
+  },
+  "productionDenial": "generic/legacy/copied records, missing coordinator, fake owner and zero handles rejected without native acquisition",
+  "compilation": {
+    "files": 208,
+    "combinedM4M3M2CanonicalAndCoordinatorLoader": true,
+    "dllSha256": "87AE6A80572794F5DB31FC51A550149BD2C52AD0461954875B639FFF462B5CB2",
+    "failures": [],
+    "productFiles": 24,
+    "zeroM5PublicExports": true
+  },
+  "project": {
+    "typecheck": 0,
+    "build": 0,
+    "test": 0,
+    "files": 61,
+    "passed": 1260,
+    "skipped": 1
+  },
+  "initialFailureEvidence": [
+    "01 source absent",
+    "02 original API absent",
+    "04 original reader absent",
+    "09 sandbox authority read denied",
+    "12 prepublication cleanup pending leak",
+    "14 cleanup compatibility regression",
+    "17 wiring missing coordinator argument",
+    "23 third observation dropped",
+    "initial project sandbox ancestor read denied",
+    "private observer field/property lookup error"
+  ],
+  "originalRedRaceModel": "SIMULATED_CAPACITY_OVERSUBSCRIBED_129; unchanged source/RED classification",
+  "limitations": [
+    "No independent reviewer test rerun",
+    "Fake inspector/seeded logical registries in copied finalizer tests do not authenticate native acquisition",
+    "M3 modeled process resources remain modeled",
+    "No full timing campaign rerun or threshold changes",
+    "No F03/F04 durable/restart/D05 acceptance"
+  ]
+}

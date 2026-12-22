@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-04",
+  "baseline": "7c56f38dcd422146371fcbaa91a5abd84feda010",
+  "fix006Reference": "d3b837fc75754c388586b4f922fab2af6b679223",
+  "inputs": [
+    {
+      "path": "docs/t3/checkpoints/f5d-r13/ADOPTED-REQUIREMENT-GATE-MAP.csv",
+      "sha256": "71B9839D224F85744CFB563B8FF0FABA370439DE1B410F991C11C551C5FB1F44",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r13/OWNER-DECISION-RECEIPT.json",
+      "sha256": "D1FD5A7B2874AA54FA343C34C7954A7F7962BCC20A2E9772936184CE47F406EC",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r12/OWNER-DECISION-BALLOT.md",
+      "sha256": "18A5D87D39213C6294F9985A97ADB75B49857322F54A31C504A35F87ABABBB93",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r12/FIX-006-DEPENDENCY-MAP.md",
+      "sha256": "21B852C4D6B992CC967AB0AFFA4B7C9429C06BAD88A729D0A2CEF988C92F8608",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16a/PRODUCTION-PROTOCOL-COMPATIBILITY.md",
+      "sha256": "2BF3316A7E128D5D606529105ADF16BBDA643A0D00A041F6F04EC3275026C414",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r16b/REMAINING-INTEGRATION-GAP-REGISTER.md",
+      "sha256": "6918215F1C2A9163FFC8A9D959872D144192B589F5FAE959C1547C1F2A5ABB2E",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010"
+    },
+    {
+      "path": "docs/t3/checkpoints/f5d-r15/G03-INSTALLATION-AUTHORITY-PROPOSAL.md",
+      "sha256": "6192D8DFBD879F643FBC3EED24D89CAC48B325940953B4A6B8A6FE68B769CE59",
+      "revision": "7c56f38dcd422146371fcbaa91a5abd84feda010"
+    }
+  ]
+}

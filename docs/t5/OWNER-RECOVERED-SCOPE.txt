@@ -1,0 +1,71 @@
+ORION — OWNER APPROVAL OF RECOVERED v0.8.0 TRENCH 5 SCOPE
+
+The intended original scope is recovered from Aether's
+October 27, 2026 architectural roadmap:
+
+T5: Security, failure-injection, recovery, integration,
+concurrency and performance gates.
+
+Acceptance gate:
+All specified acceptance and regression tests pass.
+
+I approve this scope, subject to the accepted Trench 3
+Path B amendment.
+
+T5 is integrated system verification, not another
+Windows-native security implementation campaign.
+
+REQUIRED WORK
+
+1. Integrated compatibility across T1–T4.
+2. Authorization, privacy and disclosure boundaries.
+3. Deterministic local fallback and adaptive routing.
+4. Mutation identity, retry integrity and writer exclusion.
+5. Failure injection, crash recovery and corruption rejection.
+6. Migration fidelity and historical compatibility regression.
+7. Concurrency and resource ownership verification.
+8. Performance and resource-bound measurements against
+   established contracts or explicitly declared baselines.
+9. Exact-candidate regression and acceptance evidence.
+
+EVIDENCE REUSE
+
+Map existing T1–T4 evidence to every applicable requirement.
+Use T4's 1,311 passing tests, four successful CI jobs and
+nine native Windows recovery cases as the starting evidence.
+
+Reuse applicable unchanged-component evidence.
+Add focused tests only for uncovered requirements.
+Run affected suites and final integrated candidate verification.
+
+BOUNDARIES
+
+Do not reopen Trench 3 or protected-execution qualification.
+Do not resurrect M8, CP-06 or native identity provisioning.
+No VM, new Windows privileges, host ACL changes or accounts.
+No persistence redesign or new product features.
+No arbitrary performance thresholds or expanded security
+requirements without evidence and owner approval.
+
+Protected execution remains deferred, disabled and unqualified.
+
+DELIVERY
+
+Use a bounded acceptance matrix:
+Requirement | Existing evidence | Missing evidence |
+Required action | Result.
+
+Repair genuine defects surgically.
+Do not create redundant milestones or approval loops.
+
+T5 closes when the agreed retained-scope integration,
+security, recovery, concurrency and performance gates pass.
+
+T6 remains independent review, exact-candidate cross-platform
+verification, packed-consumer validation and release freeze.
+
+T7 remains final main integration and v0.8.0 release.
+
+Complete T4 closure independently, then proceed with T5.
+
+Production DENIED. Activation HOLD.

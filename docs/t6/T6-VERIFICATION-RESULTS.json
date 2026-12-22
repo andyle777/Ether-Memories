@@ -1,0 +1,197 @@
+{
+  "schema": "ether.t6.verification.v1",
+  "recordedUtc": "2026-12-22T13:30:31.621772+00:00",
+  "status": "LOCAL_CANDIDATE_PREPARED_FINAL_EXACT_SHA_CI_AND_FREEZE_PENDING",
+  "authority": "../t5/OWNER-FINAL-T5-ACCEPTANCE-T6-AUTHORIZATION.txt",
+  "acceptedT5": "2f22a68c5cb877386b43c7e1dc69e9487844ab7b",
+  "T5FinalAcceptance": "RECORDED_OWNER_ACCEPTED_CLOSED",
+  "branch": "dev/v0.8.0-t3-m8-production-candidate",
+  "independentReview": {
+    "record": "INDEPENDENT-REVIEW.md",
+    "integratedReviewedSha": "2f22a68c5cb877386b43c7e1dc69e9487844ab7b",
+    "sourceTree": "8c62a8b1677bdb096063bea1948104b7cb2049ea",
+    "productionSourceUnchanged": true,
+    "unresolvedCritical": 0,
+    "unresolvedImportant": 0,
+    "followup": "Actual Vite pin/lock/floor/tests and prospective release claims reviewed read-only.",
+    "nonblockingObservation": "Local parallel stress ceiling failure, not reproduced isolated; final full exact-SHA CI mandatory."
+  },
+  "repair": {
+    "advisory": "https://github.com/advisories/GHSA-p4f5-76q4-ffq7",
+    "scope": "Network-exposed Vite dev server; no exposure or exploitation asserted.",
+    "dependency": {
+      "from": "vite7.3.7",
+      "to": "vite7.3.8",
+      "otherLockEntriesUnchanged": true,
+      "productionDependenciesUnchanged": true,
+      "resolved": "https://registry.npmjs.org/vite/-/vite-7.3.8.tgz",
+      "integrity": "sha512-3tTi78MAKhVk9h+YZVXMQ8POmneJuE97QUPAWtJghHzhH7BAyiqQOC2KZh1DWOsu/USB2cRXhznPByaabvYXfw=="
+    },
+    "red": {
+      "exitCode": 1,
+      "failed": 2,
+      "passedControls": 2
+    },
+    "green": {
+      "exitCode": 0,
+      "passed": 4,
+      "failed": 0
+    },
+    "fullAuditBefore": {
+      "exitCode": 1,
+      "critical": 1
+    },
+    "fullAuditAfter": {
+      "exitCode": 0,
+      "total": 0
+    },
+    "productionAuditBeforeAndAfter": {
+      "exitCode": 0,
+      "total": 0
+    }
+  },
+  "commands": [
+    {
+      "check": "toolchain",
+      "exitCode": 0,
+      "logSha256": "b1220e9b4c7e665853725e9c94a356ed81f0873564c46c6d8b4cd6e67d464737"
+    },
+    {
+      "check": "typecheck",
+      "exitCode": 0,
+      "logSha256": "c3fb35b7526fec5c3d8b730047c39ecf4cc6211c56ad2f78a16b0ce0e0d4f220"
+    },
+    {
+      "check": "full-project",
+      "exitCode": 1,
+      "logSha256": "f5bb95feef80de50b311c4578ff5d1a37fee27b90f81395fed47fd856d61f527"
+    },
+    {
+      "check": "workers",
+      "exitCode": 0,
+      "logSha256": "6593120d6ba766dd898c6f4f4673b58722511b23aa1a587669dd3319f3c3ab71"
+    },
+    {
+      "check": "build",
+      "exitCode": 0,
+      "logSha256": "2cc40d19531392a8595a0033d4e4951b8e6ce58740502bad406d25309704f16b"
+    },
+    {
+      "check": "pack",
+      "exitCode": 0,
+      "logSha256": "ac189101235eed3879890913be1012cd4db1566d65960b30e84c327eaffc7198"
+    },
+    {
+      "check": "packed-consumer",
+      "exitCode": 0,
+      "logSha256": "3055498eb6dbcc678fabd27a85275c59f4f6667544de6bf2bf6e94628b841c6d"
+    }
+  ],
+  "localFullSuite": {
+    "passed": 1319,
+    "failed": 1,
+    "existingSkip": 1,
+    "files": 65,
+    "skipNames": [
+      "T2 adaptive contract K12B: contains a rejected resolver promise with a poisoned constructor"
+    ],
+    "reportSha256": "8738ab795372c1a34c9fe87a636d63f00b94c959a704f7a365df9afd90ec233a",
+    "adverseCase": "cascade production scale and rotation serialization attacks cascades past every production input-bank slot with exact sorted-set results and zero owned scratch",
+    "durationMs": 300072.4367,
+    "error": "STACK_TRACE_ERROR at unchanged300000ms ceiling; no wrong-result assertion reported"
+  },
+  "isolatedGc": {
+    "passed": 1,
+    "failed": 0,
+    "durationMs": 126194.6185,
+    "exitCode": 0,
+    "workload": 66000,
+    "deadlineMs": 300000,
+    "maxWorkers": 1,
+    "assertionsOrBudgetsChanged": false,
+    "classification": "HOST_PARALLEL_BUDGET_FAILURE_NOT_REPRODUCED_ISOLATED; FINAL_EXACT_SHA_FULL_CI_REQUIRED"
+  },
+  "finalRequiredCi": {
+    "status": "PENDING_FINAL_COMMIT",
+    "matrix": [
+      "Windows Node22",
+      "Windows Node24",
+      "Ubuntu Node22",
+      "Ubuntu Node24"
+    ],
+    "expectedFullCountsPerJob": {
+      "passed": 1320,
+      "failed": 0,
+      "existingSkip": 1,
+      "files": 65
+    },
+    "existingWindowsNativeCasesPerJob": 9,
+    "mustRunDefaultFullSuite": true
+  },
+  "apiPackage": {
+    "runtimeExports": 35,
+    "compiledFiles": 134,
+    "packedFiles": 138,
+    "blockedPrivatePaths": 68,
+    "publicDeclarations": "PASS_INSTALLED_CONSUMER",
+    "installedRuntime": "PASS_EXISTING_CONSUMER_GATE",
+    "compiledByteIdenticalToAcceptedT4T5": true,
+    "localPackage": {
+      "filename": "ether-memories-0.7.0.tgz",
+      "bytes": 171914,
+      "sha256": "d996dfb6a0eb3fa7b7fbd9f87cea418c01fff903e77a76c20f96637d379a1cb8",
+      "identity": "UNRELEASED_LOCAL_CANDIDATE_WITH_0.7.0_METADATA; NOT_PUBLISHED_NPM0.7_OR_VERSIONED_V0.8_RELEASE"
+    }
+  },
+  "identityManifest": {
+    "path": "T6-CANDIDATE-IDENTITIES.json",
+    "workingBytesSha256": "bd1d2935b14b7fdde7f09e75ad9880cee15d893ecbe23f1291c996720d5ae8d1",
+    "committedLfBytesSha256": "1512cf8948b105768e82caa6c14018c468c2a7eedfc6f6b63b3a3ca3b0a7c129"
+  },
+  "reusedEvidence": [
+    {
+      "sha": "2f22a68c5cb877386b43c7e1dc69e9487844ab7b",
+      "ciRun": 51033983526,
+      "jobs": 4,
+      "countsPerJob": "1316/0/1;64files",
+      "scope": "Accepted unchanged integrated production source, fixture fidelity and prior native/consumer behavior; not new Vite lock or new gate tests."
+    }
+  ],
+  "freezeProtocol": "After final commit and all four exact-SHA jobs pass, external T6-FROZEN-CANDIDATE.json binds actual SHA/tree/CI/artifact identities. No self-referential metadata commit.",
+  "fourFrozenArtifacts": [
+    {
+      "filename": "PhaseA.FixedWorker.exe",
+      "bytes": 207360,
+      "sha256": "7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+      "unchanged": true
+    },
+    {
+      "filename": "PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 64000,
+      "sha256": "2c8b97730bc5d59b3589bceb1b468f21fc12a7023eda21d48f29560fef031db8",
+      "unchanged": true
+    },
+    {
+      "filename": "PhaseA.M8.DisposableVerifier.exe",
+      "bytes": 45056,
+      "sha256": "24263df6657285ef2ee6e4a848c13b6a5e6f4ce2dfc028f98f6ee6d2618395c1",
+      "unchanged": true
+    },
+    {
+      "filename": "PhaseA.M8.DisposableFixedWorker.exe",
+      "bytes": 389632,
+      "sha256": "5d5f6edea9fd41e998305baa0c9a68b783e3340711436ad7d7fd526b88baa5fe",
+      "unchanged": true
+    }
+  ],
+  "packageVersion": "0.7.0",
+  "versionChanged": false,
+  "T7Started": false,
+  "mainMerged": false,
+  "tagCreated": false,
+  "npmPublished": false,
+  "githubReleasePublished": false,
+  "protectedExecution": "DEFERRED_DISABLED_UNQUALIFIED",
+  "productionAuthority": "DENIED",
+  "activation": "HOLD"
+}

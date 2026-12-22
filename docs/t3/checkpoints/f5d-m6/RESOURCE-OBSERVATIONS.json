@@ -1,0 +1,73 @@
+{
+  "trials": [
+    {
+      "chargedAfterCleanup": 5283206,
+      "coordinatorActive": 0,
+      "canonicalCopyBytes": 0,
+      "coordinatorPending": 0,
+      "chargedBytes": 5283206,
+      "allocatedBytesDelta": 4253584,
+      "activeAfterCleanup": 0,
+      "trial": 1,
+      "fixtureSnapshotReservationBytes": 4194304,
+      "retainedHeapDeltaBytes": 372240,
+      "acceptedElapsedTicks": 7898304,
+      "seenAfterCleanup": 1,
+      "securityVerdict": "UNVERIFIED",
+      "processPeakWorkingSetBytes": 89083904,
+      "encodedRetainedBytes": 14230,
+      "effectiveDeadlineTicks": 100056507,
+      "originalSourceReservationBytes": 1060442
+    },
+    {
+      "chargedAfterCleanup": 5283206,
+      "coordinatorActive": 0,
+      "canonicalCopyBytes": 0,
+      "coordinatorPending": 0,
+      "chargedBytes": 5283206,
+      "allocatedBytesDelta": 2259856,
+      "activeAfterCleanup": 0,
+      "trial": 2,
+      "fixtureSnapshotReservationBytes": 4194304,
+      "retainedHeapDeltaBytes": 41984,
+      "acceptedElapsedTicks": 950949,
+      "seenAfterCleanup": 1,
+      "securityVerdict": "UNVERIFIED",
+      "processPeakWorkingSetBytes": 89083904,
+      "encodedRetainedBytes": 14230,
+      "effectiveDeadlineTicks": 100000152,
+      "originalSourceReservationBytes": 1060442
+    },
+    {
+      "chargedAfterCleanup": 5283206,
+      "coordinatorActive": 0,
+      "canonicalCopyBytes": 0,
+      "coordinatorPending": 0,
+      "chargedBytes": 5283206,
+      "allocatedBytesDelta": 2018408,
+      "activeAfterCleanup": 0,
+      "trial": 3,
+      "fixtureSnapshotReservationBytes": 4194304,
+      "retainedHeapDeltaBytes": 26808,
+      "acceptedElapsedTicks": 988482,
+      "seenAfterCleanup": 1,
+      "securityVerdict": "UNVERIFIED",
+      "processPeakWorkingSetBytes": 89083904,
+      "encodedRetainedBytes": 14230,
+      "effectiveDeadlineTicks": 100000127,
+      "originalSourceReservationBytes": 1060442
+    }
+  ],
+  "privateResultCopyBytes": 220,
+  "classification": "OFFLINE_M6_RESOURCE_OBSERVATIONS_NOT_PS_APPROVAL",
+  "osVersion": "10.0.26300.0",
+  "countLimits": [
+    32,
+    128,
+    128
+  ],
+  "candidateCapacityBytes": 16777216,
+  "runtime": "4.0.30319.42000",
+  "limits": "Same original M3-M5 ticket and retained source/result envelope; no additional pool. Measurements exclude existing M1-M5 setup and supplied receipt parsing. Fixed result decode copies/immutable fields bounded; aggregate managed heap, caller-held snapshots, native resources, installation-wide enforcement, recovery, concurrency and timing remain PENDING_PS. No eviction/truncation. No authentic native security result.",
+  "individualReceiptCeilingBytes": 1048576
+}

@@ -1,0 +1,14 @@
+{
+  "source": "Exact R8/project file set excluding node_modules and dist",
+  "baseCommit": "2a6ee20fbf1142e06813278916dbcf9ac221596a",
+  "sourceFiles": 442,
+  "sourceDirectories": 52,
+  "phaseAManifestFiles": 234,
+  "generatedObjFiles": 22,
+  "archive": "FIX_005D-R9-tested-source.zip",
+  "archiveSha256": "b953a8c7143cf06f85100eb8a796b5976bb05aef20840a3ef964619cbb4641c0",
+  "archiveBytes": 1052386,
+  "manifestSha256": "097008f0b0b4c561da885601c50861638a617807fccb9e5ba15b9f78ee6012ea",
+  "directoryManifestSha256": "cd9b52a8d5bdc33849655675545d03e7fd429227c218f417ef6174297a5186d9",
+  "productionSourceChangesInR9": 0
+}

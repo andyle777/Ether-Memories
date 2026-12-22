@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-07 Australia/Sydney",
+  "source": "Current owner M2 attachment",
+  "sourceSha256": "7CB09A59775484AEB79D6707201A074C8B5F56654B23A92A081AE7DB5969461E",
+  "baseline": "c639686ba88fa160445cb965efcfbb3c66b3a3a1",
+  "acknowledgedBaseline": "M1_AUTHORITY_ADMISSION_PRELAUNCH_VERIFIED_OFFLINE",
+  "sourceAuthorization": "M2_BOUNDED_OFFLINE_IMPLEMENTATION_AND_REVIEWED_PUBLICATION",
+  "laterScopes": "M3-M8 NOT_AUTHORIZED_BY_M2; FIX006 separate explicit authorization",
+  "resourceCandidates": {
+    "individualEncodedBytes": 1048576,
+    "aggregateEncodedBytes": 16777216,
+    "pairReservationBytes": 2097152,
+    "concurrentParses": 1,
+    "defensiveCopies": "CHARGED_PROPOSAL",
+    "unresolvedEvidenceEviction": "PROHIBITED",
+    "productionActivation": "NOT_AUTHORIZED",
+    "approval": "PENDING_PS_FOR_M3_M5"
+  },
+  "gates": {
+    "WA": "PENDING",
+    "IA": "PENDING",
+    "PS": "PENDING",
+    "PRODUCTION_AUTHORITY": "NOT_PROVISIONED",
+    "AUTHENTIC_RECEIPT_PRODUCERS": "NOT_IMPLEMENTED",
+    "PRODUCTION_CONTEXT_ISSUER": "NOT_IMPLEMENTED",
+    "PRODUCTION_INTEGRATION": "HOLD",
+    "FIX005": "BLOCKED",
+    "FIX006": "INCOMPLETE",
+    "NATIVE_EXECUTION": "HOLD",
+    "LIVE": "UNVERIFIED",
+    "T3_ACCEPTANCE": "HOLD",
+    "RELEASE": "NOT_AUTHORIZED"
+  }
+}

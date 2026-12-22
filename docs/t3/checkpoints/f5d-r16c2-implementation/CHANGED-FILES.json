@@ -1,0 +1,44 @@
+{
+  "baseline": "d598e1c22cfff388a771bd572fcab0854ea40b65",
+  "sourceChanges": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.InstallationAuthorityRecord.cs",
+      "status": "ADDED"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OfflineContextState.cs",
+      "status": "ADDED"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.cs",
+      "status": "ADDED"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.ps1",
+      "status": "ADDED"
+    }
+  ],
+  "existingFileChanges": [],
+  "addedFiles": [
+    "docs/t3/checkpoints/f5d-r16c2-implementation/CHANGED-FILES.json",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/CLAIM-BODY-COMPATIBILITY-PROPOSAL.md",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/COMPATIBILITY-REGRESSION-RESULTS.md",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/COMPONENT-BOUNDARIES.md",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/IMPLEMENTATION-PLAN.md",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/INDEPENDENT-REVIEW.md",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/PRESERVATION.json",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/R16C2-IMPLEMENTATION-REPORT.txt",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/README.md",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/RECEIPT-INTERFACE-DECISIONS.md",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/SHA256-MANIFEST.json",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/UPDATED-DEPENDENCY-REGISTER.json",
+    "docs/t3/checkpoints/f5d-r16c2-implementation/VERIFICATION-RESULTS.json",
+    "docs/t3/checkpoints/lineage/R16C2-authority-context-source-tests.patch",
+    "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.cs",
+    "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.ps1",
+    "scripts/t3-phase-a/PhaseA.InstallationAuthorityRecord.cs",
+    "scripts/t3-phase-a/PhaseA.OfflineContextState.cs"
+  ],
+  "count": 18,
+  "privateEvidence": "Outside the public repository; raw fixture logs, independent review path, compiled DLL and archive not published"
+}

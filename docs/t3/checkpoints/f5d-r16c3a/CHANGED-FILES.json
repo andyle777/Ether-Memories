@@ -1,0 +1,29 @@
+{
+  "baseline": "328b279231f1edf0f36646d53a1d48574b5591f1",
+  "existingFileChanges": [],
+  "sourceTestAdditions": [
+    "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.cs",
+    "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.cs",
+    "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.ps1"
+  ],
+  "addedFiles": [
+    "docs/t3/checkpoints/f5d-r16c3a/CHANGED-FILES.json",
+    "docs/t3/checkpoints/f5d-r16c3a/CLAIM-FORMAT-VERIFICATION.json",
+    "docs/t3/checkpoints/f5d-r16c3a/IMPLEMENTATION-PLAN.md",
+    "docs/t3/checkpoints/f5d-r16c3a/INDEPENDENT-REVIEW.md",
+    "docs/t3/checkpoints/f5d-r16c3a/LEGACY-COMPATIBILITY-ASSESSMENT.md",
+    "docs/t3/checkpoints/f5d-r16c3a/PRESERVATION.json",
+    "docs/t3/checkpoints/f5d-r16c3a/R16C3A-REPORT.txt",
+    "docs/t3/checkpoints/f5d-r16c3a/README.md",
+    "docs/t3/checkpoints/f5d-r16c3a/RECEIPT-CONTRACT-OWNER-REVIEW.md",
+    "docs/t3/checkpoints/f5d-r16c3a/SHA256-MANIFEST.json",
+    "docs/t3/checkpoints/f5d-r16c3a/SOURCE-REFERENCE-HASHES.json",
+    "docs/t3/checkpoints/f5d-r16c3a/UPDATED-DEPENDENCY-REGISTER.json",
+    "docs/t3/checkpoints/lineage/R16C3A-claim-body-source-tests.patch",
+    "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.cs",
+    "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.Tests.ps1",
+    "scripts/t3-phase-a/PhaseA.ClaimBodyFormat.cs"
+  ],
+  "count": 16,
+  "privateEvidence": "Raw logs, fixture paths, compiler DLL, original independent review and archive stay outside the public repository"
+}

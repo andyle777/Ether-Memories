@@ -1,0 +1,303 @@
+diff --git a/scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.cs b/scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.cs
+new file mode 100644
+index 0000000..a5a2257
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.cs
+@@ -0,0 +1,115 @@
++using System;
++using System.IO;
++using System.Linq;
++using System.Text;
++using System.Reflection;
++using EtherMemories.PhaseA.R16B;
++
++namespace EtherMemories.PhaseA.R16C2 {
++ public static class AuthorityContextTests {
++  static int passed,failed,assertions;
++  const string Host="11111111111111111111111111111111",Install="22222222222222222222222222222222",Sid="S-1-5-18";
++  static readonly string Store=Path.Combine(Path.GetTempPath(),"phasea-offline-authority-model");
++  static void Need(bool v,string message){assertions++;if(!v)throw new Exception(message);}
++  static void Test(string n,Action body){try{body();passed++;Console.WriteLine("PASS "+n);}catch(Exception e){failed++;Console.WriteLine("FAIL "+n+": "+e.Message);}}
++  static void Reject(Action body){bool denied=false;try{body();}catch(ArgumentException){denied=true;}Need(denied,"invalid input accepted");}
++  static string Q(string s){return "\""+s.Replace("\\","\\\\").Replace("\"","\\\"")+"\"";}
++  static string Json(string root){return "{\"schema\":\"phasea.installation-authority.v1\",\"deploymentScope\":\"SINGLE_HOST_LOCAL_WINDOWS\",\"hostBindingId\":"+Q(Host)+",\"expectedInstallationId\":"+Q(Install)+",\"storeBinding\":{\"canonicalRoot\":"+Q(root)+",\"volumeSerial\":\"1234abcd\",\"fileIndex\":\"1234567890abcdef\"},\"provisionerSid\":"+Q(Sid)+"}";}
++  static byte[] Bytes(string text){return new UTF8Encoding(false,true).GetBytes(text);}
++  static ParsedAuthorityRecord Parse(string text){return AuthorityRecordParser.Parse(Bytes(text));}
++  static OfflineDeploymentAssociation Profile(string root){return new OfflineDeploymentAssociation(Host,Install,root,"1234abcd","1234567890abcdef",Sid);}
++  static OfflineValidatedAuthorityData Valid(){return AuthorityRecordValidator.Validate(Parse(Json(Store)),Profile(Store));}
++  static OfflineContextBinding Binding(OfflineValidatedAuthorityData authority){return new OfflineContextBinding(authority,new object(),new object(),new object(),new object(),new object(),new object(),new object(),new object(),(Scenario)1,new string('3',32),new string('4',32),new string('5',32),1000,Enumerable.Repeat((byte)7,32).ToArray());}
++  public static void Run(){passed=failed=assertions=0;
++   Test("positive disposable authority bytes, parser then association validation",()=>{
++    string folder=Path.Combine(Path.GetTempPath(),"phasea-record-test-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(folder);
++    try{string file=Path.Combine(folder,"untrusted-record.json");File.WriteAllBytes(file,Bytes(Json(folder)));
++     var p=AuthorityRecordParser.Parse(File.ReadAllBytes(file));var d=AuthorityRecordValidator.Validate(p,Profile(folder));
++     Need(d.ExpectedInstallationId==Install&&d.HostBindingId==Host&&d.CanonicalRoot==folder,"valid record lost");
++     Need(d.EvidenceClass=="OFFLINE_SUPPLIED_DATA_UNTRUSTED"&&!d.AuthorizationVerified&&!d.ProtectionVerified&&!d.ObjectIdentityVerified,"supplied data promoted");
++    }finally{Directory.Delete(folder,true);}
++   });
++   Test("reordered whitespace and escaped member names",()=>{
++    string j=Json(Store).Replace("\"schema\"","\"sch\\u0065ma\"").Replace("{","{\r\n\t ").Replace(",",", ");
++    Need(AuthorityRecordValidator.Validate(Parse(j),Profile(Store)).ExpectedInstallationId==Install,"valid escaped JSON rejected");
++    string body=Json(Store);string first="\"schema\":\"phasea.installation-authority.v1\",";body=body.Replace(first,"");body=body.Substring(0,body.Length-1)+","+first.TrimEnd(',')+"}";
++    Need(Parse(body).Schema=="phasea.installation-authority.v1","member order became policy");
++   });
++   Test("literal and escaped duplicate properties at both levels",()=>{
++    Reject(()=>Parse(Json(Store).Replace("\"schema\":","\"schema\":\"x\",\"schema\":")));
++    Reject(()=>Parse(Json(Store).Replace("\"schema\":","\"sch\\u0065ma\":\"x\",\"schema\":")));
++    Reject(()=>Parse(Json(Store).Replace("\"fileIndex\":","\"fileIndex\":\"x\",\"fileIndex\":")));
++    Reject(()=>Parse(Json(Store).Replace("\"fileIndex\":","\"file\\u0049ndex\":\"x\",\"fileIndex\":")));
++   });
++   Test("unknown missing case-sensitive fields and wrong JSON types",()=>{
++    foreach(string bad in new[]{Json(Store).Replace("\"schema\":","\"Schema\":"),Json(Store).Replace("\"schema\":","\"extra\":\"x\",\"schema\":"),Json(Store).Replace(",\"fileIndex\":\"1234567890abcdef\"",""),Json(Store).Replace("\"1234abcd\"","1234"),Json(Store).Replace("\"1234abcd\"","null"),Json(Store).Replace("\"1234abcd\"","[]"),Json(Store).Replace("\"1234abcd\"","true"),Json(Store).Replace("\"1234abcd\"","{}")})Reject(()=>Parse(bad));
++   });
++   Test("unsupported UTF8 BOM NUL JSON syntax depth and exact byte bound",()=>{
++    Reject(()=>AuthorityRecordParser.Parse(null));Reject(()=>AuthorityRecordParser.Parse(new byte[0]));Reject(()=>AuthorityRecordParser.Parse(new byte[]{0xc0,0xaf}));
++    Reject(()=>AuthorityRecordParser.Parse(new byte[]{0xef,0xbb,0xbf}.Concat(Bytes(Json(Store))).ToArray()));
++    foreach(string s in new[]{Json(Store)+"x",Json(Store)+Json(Store),Json(Store).Replace("{","{/*x*/"),Json(Store).Replace("\"1234abcd\"","\"bad\nline\""),Json(Store).Replace("1234abcd","\\u0000"),Json(Store).Replace("1234abcd","\\uD800"),Json(Store).Replace("1234abcd","\\uDC00"),"{\"x\":"+new string('{',2000)+"}","[{}]","null"})Reject(()=>Parse(s));
++    byte[] valid=Bytes(Json(Store));byte[] max=Enumerable.Repeat((byte)' ',32768).ToArray();Array.Copy(valid,max,valid.Length);Need(AuthorityRecordParser.Parse(max).Schema=="phasea.installation-authority.v1","max-size valid JSON rejected");Reject(()=>AuthorityRecordParser.Parse(max.Concat(new byte[]{32}).ToArray()));
++   });
++   Test("truncations invalid escapes and genuine Unicode strings",()=>{
++    string j=Json(Store);for(int i=0;i<j.Length;i++)Reject(()=>Parse(j.Substring(0,i)));
++    foreach(string value in new[]{"\\q","\\u123","\\u12xy","\\uD800x","\\uD800\\u0041"})Reject(()=>Parse(j.Replace("1234abcd",value)));
++    string unicode=Store+"-\u03bb-\U0001f642";Need(AuthorityRecordValidator.Validate(Parse(Json(unicode)),Profile(unicode)).CanonicalRoot==unicode,"valid Unicode path rejected");
++    Need(Parse(Json(Store).Replace("1234abcd","\\u0031234abcd")).VolumeSerial=="1234abcd","valid string escape rejected");
++   });
++   Test("invalid schema IDs and store numeric identities do not validate",()=>{
++    foreach(string s in new[]{Json(Store).Replace("phasea.installation-authority.v1","phasea-synthetic-authority-v1"),Json(Store).Replace("SINGLE_HOST_LOCAL_WINDOWS","MULTI_HOST"),Json(Store).Replace(Install,new string('0',32)),Json(Store).Replace(Host,"NOT_PROVISIONED"),Json(Store).Replace(Install,new string('A',32)),Json(Store).Replace("1234abcd","1234ABCD"),Json(Store).Replace("1234567890abcdef","1234")})Reject(()=>AuthorityRecordValidator.Validate(Parse(s),Profile(Store)));
++   });
++   Test("unsafe Windows roots ADS aliases device UNC and reserved names",()=>{
++    foreach(string root in new[]{"relative","C:relative","\\\\server\\share","\\\\?\\C:\\root","C:\\","C:\\safe\\..\\store","C:\\safe\\.\\store","C:\\safe\\store.","C:\\safe\\store ","C:\\safe\\a:stream","C:\\safe\\CON","C:\\safe\\NUL.txt","C:\\safe\\COM1","C:\\safe\\LPT9.dat","C:\\safe\\a?b","C:\\safe\\a|b","C:\\safe\\a\tb"})Reject(()=>AuthorityRecordValidator.Validate(Parse(Json(root)),Profile(root)));
++   });
++   Test("SID canonicality and missing/inconsistent deployment associations",()=>{
++    Reject(()=>AuthorityRecordValidator.Validate(Parse(Json(Store)),null));Reject(()=>AuthorityRecordValidator.Validate(null,Profile(Store)));
++    foreach(string sid in new[]{"NOT_PROVISIONED","S-1-05-18","S-1-5-018","s-1-5-18","S-1-5-999999999999999999999"})Reject(()=>AuthorityRecordValidator.Validate(Parse(Json(Store).Replace(Sid,sid)),Profile(Store)));
++    var a=Parse(Json(Store));
++    Reject(()=>AuthorityRecordValidator.Validate(a,new OfflineDeploymentAssociation(new string('6',32),Install,Store,"1234abcd","1234567890abcdef",Sid)));
++    Reject(()=>AuthorityRecordValidator.Validate(a,new OfflineDeploymentAssociation(Host,new string('6',32),Store,"1234abcd","1234567890abcdef",Sid)));
++    Reject(()=>AuthorityRecordValidator.Validate(a,Profile(Store+"-other")));
++    Reject(()=>AuthorityRecordValidator.Validate(a,new OfflineDeploymentAssociation(Host,Install,Store,"00000000","1234567890abcdef",Sid)));
++    Reject(()=>AuthorityRecordValidator.Validate(a,new OfflineDeploymentAssociation(Host,Install,Store,"1234abcd","0000000000000000",Sid)));
++    Reject(()=>AuthorityRecordValidator.Validate(a,new OfflineDeploymentAssociation(Host,Install,Store,"1234abcd","1234567890abcdef","S-1-5-32-544")));
++    Need(AuthorityRecordValidator.Validate(Parse(Json(Store.Replace('\\','/').ToUpperInvariant())),Profile(Store)).ExpectedInstallationId==Install,"Windows case/separator comparison");
++   });
++   Test("immutable parsed and validated data never alias caller bytes",()=>{
++    byte[] b=Bytes(Json(Store));var p=AuthorityRecordParser.Parse(b);b[0]=0;Need(p.RawBytes[0]==123,"parser retained input alias");var raw=p.RawBytes;raw[0]=0;Need(p.RawBytes[0]==123,"parser raw bytes writable");
++    var d=AuthorityRecordValidator.Validate(p,Profile(Store));byte[] copy=d.RawBytes;copy[0]=0;Need(d.RawBytes[0]==123,"validated raw alias");
++    foreach(Type t in new[]{typeof(ParsedAuthorityRecord),typeof(OfflineValidatedAuthorityData),typeof(OfflineDeploymentAssociation)})Need(t.GetFields(BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance).All(f=>f.IsInitOnly),"data field mutable "+t.Name);
++   });
++   Test("positive complete offline context model remains untrusted and non-dispatchable",()=>{
++    var b=Binding(Valid());var s=OfflineContextStateValidator.Start(b);
++    foreach(OfflineContextStage next in new[]{OfflineContextStage.AuthorityAssociated,OfflineContextStage.ClaimRecordedForModel,OfflineContextStage.SuspendedSetupForModel,OfflineContextStage.EvidenceReservedForModel,OfflineContextStage.AcquisitionAssociatedForModel,OfflineContextStage.FinalContextModeled,OfflineContextStage.TerminalRetained,OfflineContextStage.ReconciledForModel})s=OfflineContextStateValidator.Advance(s,next,b);
++    Need(s.Stage==OfflineContextStage.ReconciledForModel&&s.ConsumedForModel&&!s.OwnershipRetainedForModel,"model sequence invalid");Need(!s.CanDispatch&&!s.AuthorizationVerified&&s.EvidenceClass=="OFFLINE_CONTEXT_MODEL_UNTRUSTED","model capability fabricated");
++    Need(OfflineContextStateValidator.ProductionDisposition=="PRODUCTION_CONTEXT_ISSUER_NOT_IMPLEMENTED","production issuer enabled");Need(OfflineContextStateValidator.MissingAuthenticDependencies.Contains("F01")&&OfflineContextStateValidator.MissingAuthenticDependencies.Contains("F02"),"missing authentic dependency omitted");
++   });
++   Test("context stage skip replay reconstruction and wrong originals reject",()=>{
++    var b=Binding(Valid());var s=OfflineContextStateValidator.Start(b);
++    Reject(()=>OfflineContextStateValidator.Advance(s,OfflineContextStage.SuspendedSetupForModel,b));Reject(()=>OfflineContextStateValidator.Advance(s,OfflineContextStage.Reserved,b));Reject(()=>OfflineContextStateValidator.Advance(s,(OfflineContextStage)255,b));Reject(()=>OfflineContextStateValidator.Advance(s,OfflineContextStage.AuthorityAssociated,Binding(Valid())));
++    s=OfflineContextStateValidator.Advance(s,OfflineContextStage.AuthorityAssociated,b);s=OfflineContextStateValidator.Advance(s,OfflineContextStage.ClaimRecordedForModel,b);var terminal=OfflineContextStateValidator.Advance(s,OfflineContextStage.TerminalRetained,b);
++    Need(terminal.ConsumedForModel&&terminal.OwnershipRetainedForModel,"failure refunded consumed model");Reject(()=>OfflineContextStateValidator.Advance(terminal,OfflineContextStage.FinalContextModeled,b));var reconciled=OfflineContextStateValidator.Advance(terminal,OfflineContextStage.ReconciledForModel,b);Need(reconciled.ConsumedForModel,"reconciliation refunded claim");Reject(()=>OfflineContextStateValidator.Advance(reconciled,OfflineContextStage.Reserved,b));
++   });
++   Test("inconsistent supplied predecessor states cannot masquerade as validated progression",()=>{
++    var b=Binding(Valid());
++    Reject(()=>OfflineContextStateValidator.Advance(new OfflineContextState(b,(OfflineContextStage)(-1),false,false),OfflineContextStage.Reserved,b));
++    Reject(()=>OfflineContextStateValidator.Advance(new OfflineContextState(b,OfflineContextStage.AuthorityAssociated,true,false),OfflineContextStage.ClaimRecordedForModel,b));
++    Reject(()=>OfflineContextStateValidator.Advance(new OfflineContextState(b,OfflineContextStage.ClaimRecordedForModel,false,false),OfflineContextStage.TerminalRetained,b));
++    Reject(()=>OfflineContextStateValidator.Advance(new OfflineContextState(b,OfflineContextStage.SuspendedSetupForModel,true,false),OfflineContextStage.EvidenceReservedForModel,b));
++    Reject(()=>OfflineContextStateValidator.Advance(new OfflineContextState(b,OfflineContextStage.TerminalRetained,true,false),OfflineContextStage.ReconciledForModel,b));
++   });
++   Test("context missing associations identifiers scenario budget nonce and copies",()=>{
++    Reject(()=>OfflineContextStateValidator.Start(null));var data=Valid();object m=new object();
++    Reject(()=>new OfflineContextBinding(data,null,m,m,m,m,m,m,m,(Scenario)1,new string('3',32),new string('4',32),new string('5',32),1000,new byte[32]));
++    foreach(int index in Enumerable.Range(0,8)){object[] refs=Enumerable.Range(0,8).Select(x=>new object()).ToArray();refs[index]=null;Reject(()=>new OfflineContextBinding(data,refs[0],refs[1],refs[2],refs[3],refs[4],refs[5],refs[6],refs[7],(Scenario)1,new string('3',32),new string('4',32),new string('5',32),1000,Enumerable.Repeat((byte)1,32).ToArray()));}
++    foreach(uint budget in new uint[]{0,60001})Reject(()=>new OfflineContextBinding(data,m,m,m,m,m,m,m,m,(Scenario)1,new string('3',32),new string('4',32),new string('5',32),budget,Enumerable.Repeat((byte)1,32).ToArray()));
++    Reject(()=>new OfflineContextBinding(data,m,m,m,m,m,m,m,m,(Scenario)0,new string('3',32),new string('4',32),new string('5',32),1000,Enumerable.Repeat((byte)1,32).ToArray()));
++    Reject(()=>new OfflineContextBinding(data,m,m,m,m,m,m,m,m,(Scenario)1,new string('0',32),new string('4',32),new string('5',32),1000,Enumerable.Repeat((byte)1,32).ToArray()));
++    byte[] inputNonce=Enumerable.Repeat((byte)7,32).ToArray();var b=new OfflineContextBinding(data,m,m,m,m,m,m,m,m,(Scenario)1,new string('3',32),new string('4',32),new string('5',32),1000,inputNonce);inputNonce[0]=0;Need(b.ReservationNonce[0]==7,"nonce input alias");byte[] nonce=b.ReservationNonce;nonce[0]=0;Need(b.ReservationNonce[0]==7,"nonce output alias");
++    foreach(byte[] invalid in new byte[][]{null,new byte[31],new byte[32],new byte[33]})Reject(()=>new OfflineContextBinding(data,m,m,m,m,m,m,m,m,(Scenario)1,new string('3',32),new string('4',32),new string('5',32),1000,invalid));
++   });
++   Console.WriteLine("AUTHORITY_CONTEXT_GROUPS_PASSED="+passed+" FAILED="+failed+" ASSERTIONS="+assertions);if(failed!=0)throw new Exception("AUTHORITY_CONTEXT_OFFLINE_TEST_FAILURE");
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.ps1 b/scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.ps1
+new file mode 100644
+index 0000000..702bbee
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.ps1
+@@ -0,0 +1,7 @@
++$ErrorActionPreference='Stop'
++$components=@('PhaseA.InstallationAuthorityRecord.cs','PhaseA.OfflineContextState.cs')
++$missing=@($components | Where-Object {!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $_))})
++if($missing.Count -gt 0){foreach($name in $missing){"FAIL APPROVED_OFFLINE_COMPONENT_NOT_IMPLEMENTED: $name"};exit 1}
++$paths=@('PhaseA.OperationProtocolV2.cs','PhaseA.InstallationAuthorityRecord.cs','PhaseA.OfflineContextState.cs','PhaseA.AuthorityContext.Tests.cs') | ForEach-Object {Join-Path $PSScriptRoot $_}
++Add-Type -Path $paths -ErrorAction Stop
++[EtherMemories.PhaseA.R16C2.AuthorityContextTests]::Run()
+diff --git a/scripts/t3-phase-a/PhaseA.InstallationAuthorityRecord.cs b/scripts/t3-phase-a/PhaseA.InstallationAuthorityRecord.cs
+new file mode 100644
+index 0000000..0348746
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.InstallationAuthorityRecord.cs
+@@ -0,0 +1,103 @@
++using System;
++using System.IO;
++using System.Text;
++using System.Collections.Generic;
++using System.Security.Principal;
++
++// Isolated supplied-data parsing/validation only. No filesystem loader, authority
++// lease, ACL read/write, claim writer, trusted bootstrap, issuer or dispatch API.
++namespace EtherMemories.PhaseA.R16C2 {
++ internal sealed class ParsedAuthorityRecord {
++  internal readonly string Schema,DeploymentScope,HostBindingId,ExpectedInstallationId,CanonicalRoot,VolumeSerial,FileIndex,ProvisionerSid;
++  readonly byte[] raw;
++  internal byte[] RawBytes {get{return (byte[])raw.Clone();}}
++  internal ParsedAuthorityRecord(string schema,string scope,string host,string installation,string root,string volume,string index,string sid,byte[] bytes){Schema=schema;DeploymentScope=scope;HostBindingId=host;ExpectedInstallationId=installation;CanonicalRoot=root;VolumeSerial=volume;FileIndex=index;ProvisionerSid=sid;raw=(byte[])bytes.Clone();}
++ }
++ internal static class AuthorityRecordParser {
++  internal const int MaxBytes=32768;
++  internal static ParsedAuthorityRecord Parse(byte[] input){
++   if(input==null||input.Length==0||input.Length>MaxBytes)throw new ArgumentException("AUTHORITY_RECORD_SIZE_INVALID");
++   byte[] bytes=(byte[])input.Clone();
++   if(bytes.Length>=3&&bytes[0]==0xef&&bytes[1]==0xbb&&bytes[2]==0xbf)throw new ArgumentException("AUTHORITY_RECORD_BOM");
++   string text;try{text=new UTF8Encoding(false,true).GetString(bytes);}catch(DecoderFallbackException){throw new ArgumentException("AUTHORITY_RECORD_UTF8_INVALID");}
++   if(text.IndexOf('\0')>=0)throw new ArgumentException("AUTHORITY_RECORD_NUL");
++   var reader=new Reader(text);var top=reader.Object(0);reader.Finish();
++   Fields(top,new string[]{"schema","deploymentScope","hostBindingId","expectedInstallationId","storeBinding","provisionerSid"});
++   object store;top.TryGetValue("storeBinding",out store);var binding=store as Dictionary<string,object>;
++   Fields(binding,new string[]{"canonicalRoot","volumeSerial","fileIndex"});
++   return new ParsedAuthorityRecord(Str(top,"schema"),Str(top,"deploymentScope"),Str(top,"hostBindingId"),Str(top,"expectedInstallationId"),Str(binding,"canonicalRoot"),Str(binding,"volumeSerial"),Str(binding,"fileIndex"),Str(top,"provisionerSid"),bytes);
++  }
++  static void Fields(Dictionary<string,object> value,string[] names){if(value==null||value.Count!=names.Length)throw new ArgumentException("AUTHORITY_RECORD_FIELDS_INVALID");foreach(string name in names)if(!value.ContainsKey(name))throw new ArgumentException("AUTHORITY_RECORD_FIELDS_INVALID");}
++  static string Str(Dictionary<string,object> value,string key){string s=value[key] as string;if(s==null)throw new ArgumentException("AUTHORITY_RECORD_TYPE_INVALID");return s;}
++  // Only JSON objects and strings are in the closed schema. Unsupported values
++  // reject rather than being coerced by a general-purpose JSON converter.
++  sealed class Reader {
++   readonly string text;int at;
++   internal Reader(string value){text=value;}
++   void Space(){while(at<text.Length&&(text[at]==' '||text[at]=='\t'||text[at]=='\r'||text[at]=='\n'))at++;}
++   bool Take(char c){Space();if(at<text.Length&&text[at]==c){at++;return true;}return false;}
++   void Require(char c){if(!Take(c))throw new ArgumentException("AUTHORITY_RECORD_SYNTAX_INVALID");}
++   internal void Finish(){Space();if(at!=text.Length)throw new ArgumentException("AUTHORITY_RECORD_TRAILING_DATA");}
++   internal Dictionary<string,object> Object(int depth){
++    if(depth>1)throw new ArgumentException("AUTHORITY_RECORD_DEPTH_INVALID");Require('{');var result=new Dictionary<string,object>(StringComparer.Ordinal);
++    if(Take('}'))return result;
++    while(true){string key=String();if(result.ContainsKey(key))throw new ArgumentException("AUTHORITY_RECORD_DUPLICATE");Require(':');Space();
++     object value;if(at<text.Length&&text[at]=='{')value=Object(depth+1);else value=String();
++     result.Add(key,value);if(Take('}'))return result;Require(',');
++    }
++   }
++   char Unit(){if(at+4>text.Length)throw new ArgumentException("AUTHORITY_RECORD_ESCAPE_INVALID");int n=0;for(int i=0;i<4;i++){char c=text[at++];int d=c>='0'&&c<='9'?c-'0':c>='a'&&c<='f'?c-'a'+10:c>='A'&&c<='F'?c-'A'+10:-1;if(d<0)throw new ArgumentException("AUTHORITY_RECORD_ESCAPE_INVALID");n=n*16+d;}return (char)n;}
++   string String(){
++    Require('"');var result=new StringBuilder();bool closed=false;
++    while(at<text.Length){char c=text[at++];if(c=='"'){closed=true;break;}if(c<32)throw new ArgumentException("AUTHORITY_RECORD_CONTROL_CHARACTER");
++     if(c=='\\'){
++      if(at==text.Length)throw new ArgumentException("AUTHORITY_RECORD_ESCAPE_INVALID");char e=text[at++];
++      switch(e){case '"':c='"';break;case '\\':c='\\';break;case '/':c='/';break;case 'b':c='\b';break;case 'f':c='\f';break;case 'n':c='\n';break;case 'r':c='\r';break;case 't':c='\t';break;case 'u':c=Unit();break;default:throw new ArgumentException("AUTHORITY_RECORD_ESCAPE_INVALID");}
++     }
++     if(c=='\0')throw new ArgumentException("AUTHORITY_RECORD_NUL");result.Append(c);
++    }
++    if(!closed)throw new ArgumentException("AUTHORITY_RECORD_STRING_UNTERMINATED");
++    string value=result.ToString();for(int i=0;i<value.Length;i++){char c=value[i];if(Char.IsHighSurrogate(c)){if(i+1>=value.Length||!Char.IsLowSurrogate(value[++i]))throw new ArgumentException("AUTHORITY_RECORD_SURROGATE_INVALID");}else if(Char.IsLowSurrogate(c))throw new ArgumentException("AUTHORITY_RECORD_SURROGATE_INVALID");}
++    return value;
++   }
++  }
++ }
++ // Deliberately caller-supplied offline associations. This is NOT the approved
++ // protected deployment profile or an OS-proven host/store/provisioner identity.
++ internal sealed class OfflineDeploymentAssociation {
++  internal readonly string HostBindingId,ExpectedInstallationId,CanonicalRoot,VolumeSerial,FileIndex,ProvisionerSid;
++  internal OfflineDeploymentAssociation(string host,string installation,string root,string volume,string index,string sid){HostBindingId=host;ExpectedInstallationId=installation;CanonicalRoot=root;VolumeSerial=volume;FileIndex=index;ProvisionerSid=sid;}
++ }
++ internal sealed class OfflineValidatedAuthorityData {
++  internal readonly string EvidenceClass="OFFLINE_SUPPLIED_DATA_UNTRUSTED";
++  internal readonly bool AuthorizationVerified=false,ProtectionVerified=false,ObjectIdentityVerified=false;
++  internal readonly string HostBindingId,ExpectedInstallationId,CanonicalRoot,VolumeSerial,FileIndex,ProvisionerSid;
++  readonly byte[] raw;
++  internal byte[] RawBytes {get{return (byte[])raw.Clone();}}
++  internal OfflineValidatedAuthorityData(ParsedAuthorityRecord record,string root){HostBindingId=record.HostBindingId;ExpectedInstallationId=record.ExpectedInstallationId;CanonicalRoot=root;VolumeSerial=record.VolumeSerial;FileIndex=record.FileIndex;ProvisionerSid=record.ProvisionerSid;raw=record.RawBytes;}
++ }
++ internal static class AuthorityRecordValidator {
++  static void Hex(string value,int length,bool nonzero){if(value==null||value.Length!=length)throw new ArgumentException("AUTHORITY_IDENTIFIER_INVALID");bool any=false;foreach(char c in value){if(!((c>='0'&&c<='9')||(c>='a'&&c<='f')))throw new ArgumentException("AUTHORITY_IDENTIFIER_INVALID");if(c!='0')any=true;}if(nonzero&&!any)throw new ArgumentException("AUTHORITY_IDENTIFIER_ZERO");}
++  static void Sid(string value){try{if(String.IsNullOrEmpty(value)||new SecurityIdentifier(value).Value!=value)throw new ArgumentException();}catch(ArgumentException){throw new ArgumentException("AUTHORITY_PROVISIONER_SID_INVALID");}}
++  internal static string NormalizeRoot(string path){
++   if(String.IsNullOrEmpty(path))throw new ArgumentException("AUTHORITY_ROOT_INVALID");string root=path.Replace('/','\\');
++   if(root.Length<4||!((root[0]>='a'&&root[0]<='z')||(root[0]>='A'&&root[0]<='Z'))||root[1]!=':'||root[2]!='\\'||root[root.Length-1]=='\\')throw new ArgumentException("AUTHORITY_ROOT_INVALID");
++   foreach(char c in root)if(c<32||c=='"'||c=='<'||c=='>'||c=='|'||c=='?'||c=='*')throw new ArgumentException("AUTHORITY_ROOT_INVALID");
++   string[] parts=root.Substring(3).Split('\\');foreach(string part in parts){
++    if(part.Length==0||part=="."||part==".."||part.IndexOf(':')>=0||part[part.Length-1]=='.'||part[part.Length-1]==' ')throw new ArgumentException("AUTHORITY_ROOT_INVALID");
++    string stem=part.Split('.')[0].ToUpperInvariant();if(stem=="CON"||stem=="PRN"||stem=="AUX"||stem=="NUL"||stem=="CLOCK$"||((stem.StartsWith("COM",StringComparison.Ordinal)||stem.StartsWith("LPT",StringComparison.Ordinal))&&stem.Length==4&&((stem[3]>='1'&&stem[3]<='9')||stem[3]=='\u00b9'||stem[3]=='\u00b2'||stem[3]=='\u00b3')))throw new ArgumentException("AUTHORITY_ROOT_RESERVED_NAME");
++   }
++   string full;try{full=Path.GetFullPath(root);}catch(Exception e){if(!(e is ArgumentException||e is NotSupportedException||e is PathTooLongException))throw;throw new ArgumentException("AUTHORITY_ROOT_INVALID");}
++   if(!String.Equals(root,full,StringComparison.OrdinalIgnoreCase))throw new ArgumentException("AUTHORITY_ROOT_ALIAS");return full;
++  }
++  internal static OfflineValidatedAuthorityData Validate(ParsedAuthorityRecord record,OfflineDeploymentAssociation association){
++   if(record==null||association==null)throw new ArgumentException("DEPLOYMENT_ASSOCIATION_MISSING");
++   if(record.Schema!="phasea.installation-authority.v1"||record.DeploymentScope!="SINGLE_HOST_LOCAL_WINDOWS")throw new ArgumentException("AUTHORITY_SCHEMA_UNSUPPORTED");
++   Hex(record.HostBindingId,32,true);Hex(record.ExpectedInstallationId,32,true);Hex(record.VolumeSerial,8,false);Hex(record.FileIndex,16,false);Sid(record.ProvisionerSid);
++   Hex(association.HostBindingId,32,true);Hex(association.ExpectedInstallationId,32,true);Hex(association.VolumeSerial,8,false);Hex(association.FileIndex,16,false);Sid(association.ProvisionerSid);
++   string root=NormalizeRoot(record.CanonicalRoot),expectedRoot=NormalizeRoot(association.CanonicalRoot);
++   if(record.HostBindingId!=association.HostBindingId||record.ExpectedInstallationId!=association.ExpectedInstallationId||record.VolumeSerial!=association.VolumeSerial||record.FileIndex!=association.FileIndex||record.ProvisionerSid!=association.ProvisionerSid||!String.Equals(root,expectedRoot,StringComparison.OrdinalIgnoreCase))throw new ArgumentException("DEPLOYMENT_ASSOCIATION_MISMATCH");
++   return new OfflineValidatedAuthorityData(record,root);
++  }
++ }
++}
+diff --git a/scripts/t3-phase-a/PhaseA.OfflineContextState.cs b/scripts/t3-phase-a/PhaseA.OfflineContextState.cs
+new file mode 100644
+index 0000000..9fdae29
+--- /dev/null
++++ b/scripts/t3-phase-a/PhaseA.OfflineContextState.cs
+@@ -0,0 +1,54 @@
++using System;
++using EtherMemories.PhaseA.R16B;
++
++// Pure validation of supplied offline model states. No state here describes a
++// real acquisition, held lease, claim write, authentic evidence or dispatch.
++namespace EtherMemories.PhaseA.R16C2 {
++ internal enum OfflineContextStage {Reserved,AuthorityAssociated,ClaimRecordedForModel,SuspendedSetupForModel,EvidenceReservedForModel,AcquisitionAssociatedForModel,FinalContextModeled,TerminalRetained,ReconciledForModel}
++ internal sealed class OfflineContextBinding {
++  internal readonly OfflineValidatedAuthorityData AuthorityData;
++  internal readonly object Manager,Session,Request,Reservation,Worker,Permit,FixtureModel,AcquisitionModel;
++  internal readonly Scenario Scenario;
++  internal readonly string Experiment,Attempt,Run;
++  internal readonly uint BudgetMs;
++  readonly byte[] nonce;
++  internal byte[] ReservationNonce {get{return (byte[])nonce.Clone();}}
++  internal OfflineContextBinding(OfflineValidatedAuthorityData data,object manager,object session,object request,object reservation,object worker,object permit,object fixtureModel,object acquisitionModel,Scenario scenario,string experiment,string attempt,string run,uint budget,byte[] reservationNonce){
++   if(data==null||manager==null||session==null||request==null||reservation==null||worker==null||permit==null||fixtureModel==null||acquisitionModel==null)throw new ArgumentException("OFFLINE_ASSOCIATION_MISSING");
++   OperationProtocolV2.ValidateIdentity(scenario,data.ExpectedInstallationId,experiment,attempt,run,budget);
++   nonce=OperationProtocolV2.CopyDigest(reservationNonce,true);
++   AuthorityData=data;Manager=manager;Session=session;Request=request;Reservation=reservation;Worker=worker;Permit=permit;FixtureModel=fixtureModel;AcquisitionModel=acquisitionModel;Scenario=scenario;Experiment=experiment;Attempt=attempt;Run=run;BudgetMs=budget;
++  }
++ }
++ internal sealed class OfflineContextState {
++  internal readonly string EvidenceClass="OFFLINE_CONTEXT_MODEL_UNTRUSTED";
++  internal readonly bool CanDispatch=false,AuthorizationVerified=false;
++  internal readonly OfflineContextStage Stage;
++  internal readonly OfflineContextBinding Binding;
++  internal readonly bool ConsumedForModel,OwnershipRetainedForModel;
++  internal OfflineContextState(OfflineContextBinding binding,OfflineContextStage stage,bool consumed,bool retained){Binding=binding;Stage=stage;ConsumedForModel=consumed;OwnershipRetainedForModel=retained;}
++ }
++ internal static class OfflineContextStateValidator {
++  internal static string ProductionDisposition {get{return "PRODUCTION_CONTEXT_ISSUER_NOT_IMPLEMENTED";}}
++  internal static string MissingAuthenticDependencies {get{return "Protected authority/bootstrap/lease and claim-body compatibility; authentic fixture receipt and F01/F02 original acquisition producer/publication/reader; approved typed production consumers";}}
++  internal static OfflineContextState Start(OfflineContextBinding binding){if(binding==null)throw new ArgumentException("OFFLINE_ASSOCIATION_MISSING");return new OfflineContextState(binding,OfflineContextStage.Reserved,false,false);}
++  // Re-evaluating the same immutable values is permitted for analysis; this is
++  // not a one-shot capability registry. Actual replay denial remains admission's
++  // responsibility and cannot be established by an offline state validator.
++  internal static OfflineContextState Advance(OfflineContextState previous,OfflineContextStage next,OfflineContextBinding original){
++   if(previous==null||original==null||!Object.ReferenceEquals(previous.Binding,original))throw new ArgumentException("OFFLINE_ORIGINAL_CONTEXT_MISMATCH");
++   if(previous.Stage<OfflineContextStage.Reserved||previous.Stage>OfflineContextStage.ReconciledForModel)throw new ArgumentException("OFFLINE_PREDECESSOR_INVALID");
++   bool beforeClaim=previous.Stage<=OfflineContextStage.AuthorityAssociated;
++   bool activeConsumed=previous.Stage>=OfflineContextStage.ClaimRecordedForModel&&previous.Stage<=OfflineContextStage.FinalContextModeled;
++   bool mustRetain=previous.Stage>=OfflineContextStage.SuspendedSetupForModel&&previous.Stage<=OfflineContextStage.TerminalRetained;
++   if((beforeClaim&&previous.ConsumedForModel)||(activeConsumed&&!previous.ConsumedForModel)||previous.OwnershipRetainedForModel!=mustRetain)throw new ArgumentException("OFFLINE_PREDECESSOR_INCONSISTENT");
++   bool terminal=next==OfflineContextStage.TerminalRetained;
++   if(terminal){if(previous.Stage==OfflineContextStage.TerminalRetained||previous.Stage==OfflineContextStage.ReconciledForModel)throw new ArgumentException("OFFLINE_TERMINAL_REPLAY");return new OfflineContextState(original,next,previous.ConsumedForModel,true);}
++   if((int)next!=(int)previous.Stage+1||next==OfflineContextStage.Reserved||next>OfflineContextStage.ReconciledForModel)throw new ArgumentException("OFFLINE_STATE_ORDER_INVALID");
++   bool consumed=previous.ConsumedForModel||next==OfflineContextStage.ClaimRecordedForModel;
++   if(next>=OfflineContextStage.SuspendedSetupForModel&&next<=OfflineContextStage.FinalContextModeled&&!consumed)throw new ArgumentException("OFFLINE_ATTEMPT_NOT_CONSUMED");
++   bool retained=next>=OfflineContextStage.SuspendedSetupForModel&&next!=OfflineContextStage.ReconciledForModel;
++   return new OfflineContextState(original,next,consumed,retained);
++  }
++ }
++}

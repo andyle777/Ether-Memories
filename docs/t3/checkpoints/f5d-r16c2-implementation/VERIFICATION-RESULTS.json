@@ -1,0 +1,120 @@
+{
+  "baseline": "d598e1c22cfff388a771bd572fcab0854ea40b65",
+  "classification": "AUTHORITY_CONTEXT_COMPONENTS_VERIFIED_OFFLINE",
+  "authorityParserAndContextState": {
+    "groups": 14,
+    "assertions": 513,
+    "failed": 0,
+    "independentRerun": "14 groups / 513 assertions PASS",
+    "evidenceClass": "OFFLINE_SUPPLIED_DATA_UNTRUSTED / OFFLINE_CONTEXT_MODEL_UNTRUSTED",
+    "productionIssuer": "NOT_IMPLEMENTED"
+  },
+  "existingRegressions": {
+    "coreCases": 30,
+    "v2Groups": 34,
+    "v2Assertions": 2304,
+    "v1Checks": 16,
+    "adapterGroups": 24,
+    "adapterAssertions": 171,
+    "controlledObservationFaults": 12,
+    "canonicalLoader": "PASS",
+    "releaseMode": "PASS",
+    "releaseConfigurationAndNativeFactoryDenial": "PASS; zero launches",
+    "isolatedAdmissionGroups": [
+      {
+        "name": "unprovisioned",
+        "exitCode": 0
+      },
+      {
+        "name": "provision",
+        "exitCode": 0
+      },
+      {
+        "name": "Store",
+        "exitCode": 0
+      },
+      {
+        "name": "Permit",
+        "exitCode": 0
+      },
+      {
+        "name": "CrossProcess",
+        "exitCode": 0
+      },
+      {
+        "name": "Race",
+        "exitCode": 0
+      },
+      {
+        "name": "Corrupt",
+        "exitCode": 0
+      },
+      {
+        "name": "Adapter",
+        "exitCode": 0
+      },
+      {
+        "name": "production-guards",
+        "exitCode": 0
+      },
+      {
+        "name": "authority-faults",
+        "exitCode": 0
+      }
+    ]
+  },
+  "project": {
+    "typecheckExit": 0,
+    "buildExit": 0,
+    "testExit": 0,
+    "filesPassed": 61,
+    "testsPassed": 1260,
+    "testsSkipped": 1,
+    "durationSeconds": 438.73,
+    "assertionsTimeoutsBudgetsUnchanged": true,
+    "initialAttempt": "esbuild startup access denied in restricted sandbox; no project tests executed; original log retained"
+  },
+  "compilationAndParse": {
+    "standalone": "PASS; zero exported public types",
+    "powershellFiles": 166,
+    "parseFailures": 0
+  },
+  "patchReplay": {
+    "patch": "docs/t3/checkpoints/lineage/R16C2-authority-context-source-tests.patch",
+    "sha256": "2411C01F17649467F88C8112878AC898D493E12E49EA1720AB7F83AA3341867D",
+    "paths": [
+      "scripts/t3-phase-a/PhaseA.InstallationAuthorityRecord.cs",
+      "scripts/t3-phase-a/PhaseA.OfflineContextState.cs",
+      "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.cs",
+      "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.ps1"
+    ],
+    "replayedFiles": 4,
+    "byteExact": true,
+    "baseline": "d598e1c22cfff388a771bd572fcab0854ea40b65",
+    "scope": "Four additive source/test files only; no old source edits"
+  },
+  "sourceArtifacts": [
+    {
+      "path": "scripts/t3-phase-a/PhaseA.InstallationAuthorityRecord.cs",
+      "bytes": 10353,
+      "sha256": "1199E69D43D28826A6DCB32D08131E7C96E0C904948A3B038711322E1FD2B86C"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.OfflineContextState.cs",
+      "bytes": 5300,
+      "sha256": "63BC92BBDE2FBE5143118ACE3EE8B0E13E26CE78840AF514DD1524348E2ABD92"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.cs",
+      "bytes": 14994,
+      "sha256": "B4A3A6AD5D4F8384DA8A97329BF76663C52241D8BF873009B4B5C79FD01FAF2B"
+    },
+    {
+      "path": "scripts/t3-phase-a/PhaseA.AuthorityContext.Tests.ps1",
+      "bytes": 624,
+      "sha256": "1B5C3FA8F85D145C40F4BFC0F579FB78CB4045B5F7AFA10C7DE2BCEFC80D3290"
+    }
+  ],
+  "historicalTimingCampaign": "NOT_REPEATED; failures/thresholds/pins preserved",
+  "rawEvidence": "LOCAL_ONLY_OUTSIDE_PUBLIC_REPOSITORY"
+}

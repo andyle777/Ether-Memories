@@ -33,6 +33,19 @@ jobs:
       - name: Verify test workers exited
         run: npm run verify:workers
       - run: npm run build
+      - name: Reject missing Windows native proof
+        if: runner.os == 'Windows'
+        run: node scripts/t5-windows-proof-negative-controls.mjs
+      - name: Verify Windows process recovery and standalone migration interruption
+        if: runner.os == 'Windows'
+        run: node scripts/round11-windows-crash-probe.mjs
+      - name: Preserve Windows process-recovery evidence
+        if: always() && runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: t4-windows-node-${{ matrix.node }}-${{ github.sha }}
+          path: round11-report-crash-*.json
+          if-no-files-found: warn
       - run: npm pack
       - name: Verify packed consumer
         run: npm run verify:packed

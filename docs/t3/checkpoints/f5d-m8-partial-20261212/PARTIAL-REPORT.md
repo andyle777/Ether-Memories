@@ -1,0 +1,9 @@
+# M8 untrusted parsing and signature diagnostic partial
+
+Status: M8_PRODUCTION_CANDIDATE_PARTIAL. The protected production bootstrap and original M1 production authority lease remain NOT_IMPLEMENTED. The existing M1 loader accepts only registered offline fixtures and production authority remains denied. No production capability is issued by these additions.
+
+Four untrusted-only components provide profile envelope, partial profile schema checks, evidence framing and caller-key CNG RSA-PSS verification diagnostics. Key material supplied to the diagnostic has no authority or provenance. The full production payload, public-authority binding, recovery and source integration remain absent. Shared resource accounting is not integrated. Profile checks need further field/boundary verification and cannot certify protected filesystem objects, actual principals, effective access or deployment identity.
+
+Verification: profile envelope rejects eight invalid cases; profile schema accepts fictional/large syntactic version values, rejects eighteen invalid variants and preserves immutable ownership; evidence frame rejects six malformed cases; disposable CNG PSS tests accept salt32 and reject salt20/48, tampering, PKCS1 and bad exponent. Behavioral RED/GREEN records include fixture/admission conflict, control characters and version-component overflow. Missing-class REDs indicate missing components only. 31-source final compile and strict M7 loader pass. Existing disposable M1 authority regression passed 13 groups/145 assertions when rerun outside the sandbox; the initial sandbox run failed directory access and is retained privately. No native production validation was performed.
+
+Approved profile and evidence contract bytes, M1-M7 source and prior evidence are unchanged. WA/IA/PS pending; production authority not provisioned, production integration and native execution held, FIX005 blocked, FIX006 incomplete, T3 acceptance held and release unauthorized.

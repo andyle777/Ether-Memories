@@ -1,0 +1,85 @@
+{
+  "classification": "REVIEW_BYTES_ONLY_NOT_NEW_PRODUCTION_CODEC_OR_TRUST",
+  "existingCanonicalPrimitiveChecks": {
+    "scope": "EXISTING_GENERIC_CANONICAL_WRITER_ONLY_NOT_NEW_CONTRACT_IMPLEMENTATION",
+    "examples": [
+      {
+        "genericCanonicalRoundtrip": true,
+        "productionTrustOrSemanticsVerified": false,
+        "file": "current-0.payload.json",
+        "bytes": 428,
+        "nodes": 10
+      },
+      {
+        "genericCanonicalRoundtrip": true,
+        "productionTrustOrSemanticsVerified": false,
+        "file": "inventory-0.payload.json",
+        "bytes": 747,
+        "nodes": 19
+      },
+      {
+        "genericCanonicalRoundtrip": true,
+        "productionTrustOrSemanticsVerified": false,
+        "file": "machine-profile.payload.json",
+        "bytes": 4535,
+        "nodes": 113
+      },
+      {
+        "genericCanonicalRoundtrip": true,
+        "productionTrustOrSemanticsVerified": false,
+        "file": "post-final-hold.payload.json",
+        "bytes": 266,
+        "nodes": 5
+      },
+      {
+        "genericCanonicalRoundtrip": true,
+        "productionTrustOrSemanticsVerified": false,
+        "file": "production-0.payload.json",
+        "bytes": 2140,
+        "nodes": 61
+      },
+      {
+        "genericCanonicalRoundtrip": true,
+        "productionTrustOrSemanticsVerified": false,
+        "file": "production-1.payload.json",
+        "bytes": 1852,
+        "nodes": 46
+      },
+      {
+        "genericCanonicalRoundtrip": true,
+        "productionTrustOrSemanticsVerified": false,
+        "file": "verification-final.INCOMPLETE.payload.json",
+        "bytes": 2439,
+        "nodes": 71
+      },
+      {
+        "genericCanonicalRoundtrip": true,
+        "productionTrustOrSemanticsVerified": false,
+        "file": "verification-required.payload.json",
+        "bytes": 282,
+        "nodes": 5
+      },
+      {
+        "genericCanonicalRoundtrip": true,
+        "productionTrustOrSemanticsVerified": false,
+        "file": "verified-fail.UNSUPPORTED-ASSERTION.payload.json",
+        "bytes": 2556,
+        "nodes": 76
+      }
+    ],
+    "trustedContextIssued": false,
+    "newProductionParserImplemented": false
+  },
+  "headerBytes": 32,
+  "lengthBytes": 4,
+  "signatureBytes": 384,
+  "maximumArtifactBytes": 1048576,
+  "maximumPayloadBytes": 1048156,
+  "keyFingerprintPreimageBytes": 422,
+  "signatureVectors": "384 zero bytes; mathematically invalid PSS for any proper RSA key; not production artifacts",
+  "framingAndChainReviewChecks": "PASS",
+  "profileReviewExampleInternalWorkerHashAgreement": "PASS",
+  "approvedM7DocumentGitBytesUnchanged": true,
+  "newTrustContractImplemented": false,
+  "actualDeploymentValues": "NOT_PROVISIONED"
+}
