@@ -1,45 +1,40 @@
-# Ether Memories v0.7.0
+# Ether Memories v0.8.0
 
 Canonical project name: **Ether Memories**; package and repository: `ether-memories`.
 
 ## Release status
 
-[GitHub v0.7.0](https://github.com/andyle777/ether-memories/releases/tag/v0.7.0)
-is released, and [ether-memories@0.7.0](https://www.npmjs.com/package/ether-memories/v/0.7.0)
-is published on npm.
+Release source: **v0.8.0 — Adaptive Continuity**, authorized for final T7
+integration and publication. The [release manifest](RELEASE-MANIFEST.md) describes
+the source candidate; the final GitHub release receipt records actual publication
+and exact artifact identities. Authorization alone is not publication evidence.
+
+- [GitHub v0.8.0](https://github.com/andyle777/Ether-Memories/releases/tag/v0.8.0)
+- [npm ether-memories@0.8.0](https://www.npmjs.com/package/ether-memories/v/0.8.0)
 
 ```bash
-npm install ether-memories@0.7.0
+npm install ether-memories@0.8.0
 ```
 
 **Civilian-grade, local-first memory infrastructure for humans and AI systems.**
 
-The v0.8.0 development scope follows the owner's
-[Trench 3 Path B amendment](docs/t3/checkpoints/f5d-m8/T3-SCOPE-AMENDMENT-PATH-B.md):
-local memory persistence, retrieval and recovery. The protected Windows
-production-execution and additional high-assurance evidence profile is deferred
-and disabled; production dispatch remains denied. This development scope does
-not claim privileged worker isolation, independent signed security attestation
-or tamper/rollback-resistant recovery against a writer with equivalent rights.
-Existing local durability and compatibility guarantees remain unchanged. The
-owner has [accepted and closed Trench 3 within Path B](docs/t3/checkpoints/f5d-m8/T3-G08-CLOSURE.md).
-Release publication remains unauthorized under this decision; the published
-release remains v0.7.0. Historical native evidence below describes that frozen
-release, not qualification of the deferred M8 profile.
+## v0.8.0 — Adaptive Continuity
 
-The v0.8 development candidate adds explicit
-[standalone snapshot migration](docs/t4/T4-MIGRATION.md) into a new durable store.
-This API is not included in the published v0.7.0 package.
+Explicit host-capability summaries and adaptive routing provide
+permission-controlled disclosure and deterministic local fallback. Canonical
+standalone snapshot migration creates an honest new durable lineage while
+preserving the source. Historical durable stores retain their formats and retry
+identities. See the [release guide](docs/releases/v0.8.0.md),
+[migration contract](docs/t4/T4-MIGRATION.md) and [changelog](CHANGELOG.md).
 
-### Unreleased v0.8 development candidate
-
-The development checkout also exports `summarizeWithHost` and
-`summarizeAdaptive`: explicit host capabilities, permission-controlled disclosure
-and deterministic local fallback. These APIs and standalone migration require
-the development candidate; installing the published 0.7.0 artifact does not add
-them. Package/library metadata remains 0.7.0 until the authorized T7 version step.
-See the [candidate capabilities, package usage and limitations](docs/t6/V080-RELEASE-CANDIDATE.md)
-and [unreleased changelog](CHANGELOG.md). This is not a v0.8 release announcement.
+The owner's [Trench 3 Path B amendment](docs/t3/checkpoints/f5d-m8/T3-SCOPE-AMENDMENT-PATH-B.md)
+limits this release to local memory persistence, retrieval and recovery.
+Protected Windows production execution and the additional high-assurance
+evidence profile remain **DEFERRED / DISABLED / UNQUALIFIED**. Protected-execution
+production authority remains **DENIED**; activation remains **HOLD**. This release
+does not promise privileged worker isolation, independent signed security
+attestation or tamper/rollback-resistant recovery against an equivalent-rights
+writer. Host applications retain authentication, authorization and redaction.
 
 Ether Memories has three foundations:
 
@@ -49,7 +44,7 @@ Ether Memories has three foundations:
 
 Condensation is a **processing layer**, not a fourth foundation.
 
-## v0.7.0 — Explainability, Dream Cycle & Windows Recoverability
+## Retained v0.7 features — Explainability, Dream Cycle & Windows Recoverability
 
 Core and the durable facade expose `explainMemory`, `inspectMemoryHealth`,
 `previewDreamCycle` and `runDreamCycle`. Inspection reports bounded, detached,
@@ -59,7 +54,7 @@ or persists proposals. **Dreams propose. Memory remains authoritative.**
 
 Windows process recoverability is explicitly opt-in through
 `durabilityGuarantee: "recoverable"`; strict remains the default. Release identity
-is 0.7.0; persistence formats and Dream v1 identity remain unchanged.
+is 0.8.0; persistence formats and Dream v1 identity remain unchanged.
 
 ### Dream Plan preview
 
@@ -125,7 +120,7 @@ for exact tested boundaries and path/identity protections.
 
 ### Compatibility
 
-v0.7.0 preserves the persisted schema contracts:
+v0.8.0 preserves the persisted schema contracts:
 
 - Store: `ether.memory_store.v0.3`
 - MemoryContext: `ether.memory_context.v1`
@@ -136,7 +131,7 @@ WAL, receipts, HEAD and checkpoints remain version1. Dream remains
 
 The durable store persists the same canonical snapshot payload; its on-disk layout (HEAD, checkpoints, WAL, receipts) is an internal implementation detail, not a public path contract. Legacy snapshot persistence (`EtherMemoriesCore` with a `StoragePort`/`storagePath`) is unchanged.
 
-### Release verification
+### Historical v0.7 release verification
 
 The frozen v0.7.0 release passed fresh clean Node22/24 local typecheck, full tests,
 worker-exit, build, pack and isolated packed-consumer gates, plus full and
@@ -151,7 +146,7 @@ convergence. After separate owner approval, PR #31 was merged normally, preservi
 the frozen SHA as an ancestor of the release-integration commit. All four standard
 CI jobs passed on that integration commit, which the released tag identifies.
 The published npm tarball is byte-for-byte identical to the audited candidate;
-a clean registry consumer install/import passed. See [the release manifest](RELEASE-MANIFEST.md)
+a clean registry consumer install/import passed. See [the historical release manifest](docs/releases/v0.7.0-RELEASE-MANIFEST.md)
 for the distinct frozen code-lineage and release-integration identities.
 
 The following v0.6.0 record is historical provenance, not v0.7.0 release-gate evidence.

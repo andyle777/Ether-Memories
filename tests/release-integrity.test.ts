@@ -23,7 +23,7 @@ const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.m
   .replace(/\r\n/g, "\n");
 const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 
-describe("v0.7.0 release metadata consistency", () => {
+describe("v0.8.0 release metadata consistency", () => {
   const pinned: Record<string, string> = {
     "persistence-wire-v1.json": "ecc0d9b2276c9569bec4a3a139fb0ea3da12186459330c292dfb9c04255524af",
     "portable-record-v1.json": "97626d9819a977b0d73687ee9a57ba7dfbc046c14476afad1ecc0faeeb951e5b",
@@ -33,9 +33,9 @@ describe("v0.7.0 release metadata consistency", () => {
   };
 
   it("pins the library release version in source and package metadata", () => {
-    expect(LIBRARY_VERSION).toBe("0.7.0");
+    expect(LIBRARY_VERSION).toBe("0.8.0");
     const pkg = JSON.parse(read("../package.json"));
-    expect(pkg.version).toBe("0.7.0");
+    expect(pkg.version).toBe("0.8.0");
     expect(pkg.version).toBe(LIBRARY_VERSION);
   });
 
@@ -155,13 +155,13 @@ describe("v0.7.0 release metadata consistency", () => {
   });
 });
 
-describe("v0.7.0 durable release-integrity smoke", () => {
+describe("v0.8.0 durable release-integrity smoke", () => {
   const cleanup: string[] = [];
   afterEach(async () => {
     for (const path of cleanup.splice(0)) await fs.rm(path, { recursive: true, force: true });
   });
 
-  it("persists and exports the frozen store schema under release 0.7.0", async () => {
+  it("persists and exports the frozen store schema under release 0.8.0", async () => {
     const store = await bootstrap();
     cleanup.push(store.parent);
     const runtime = value(await openDurableEtherMemoriesInternal(
@@ -183,7 +183,7 @@ describe("v0.7.0 durable release-integrity smoke", () => {
   });
 });
 
-describe("v0.7.0 release documentation integrity", { timeout: 120_000 }, () => {
+describe("v0.8.0 release documentation integrity", { timeout: 120_000 }, () => {
   it("resolves every local link in the release README", () => {
     const readme = read("../README.md");
     const links = [...readme.matchAll(/\]\(([^)]+)\)/g)].map(match => match[1])

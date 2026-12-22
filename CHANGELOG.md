@@ -1,9 +1,9 @@
 # Changelog
 
-## Unreleased — v0.8.0 development candidate
+## 0.8.0 — Adaptive Continuity
 
-This section describes the development lineage, not a published package.
-Package/library metadata remains 0.7.0 until the authorized T7 version update.
+Release-source version 0.8.0, authorized for T7 integration and publication.
+The final release receipt records the observed main/tag/package identities.
 
 - Added explicit host-capability summaries and adaptive routing with disclosure
   permission, deterministic local fallback, bounded selected evidence and honest
@@ -23,13 +23,13 @@ Package/library metadata remains 0.7.0 until the authorized T7 version update.
 - Protected Windows execution remains deferred, disabled and unqualified under
   accepted Path B. Production authority DENIED; activation HOLD.
 
-See the [prospective candidate guide](docs/t6/V080-RELEASE-CANDIDATE.md).
+See the [release guide](docs/releases/v0.8.0.md).
 
 ## 0.7.0 — Explainability, Dream Cycle & Windows Recoverability
 
 Released as [GitHub v0.7.0](https://github.com/andyle777/ether-memories/releases/tag/v0.7.0)
 and published as [ether-memories@0.7.0](https://www.npmjs.com/package/ether-memories/v/0.7.0).
-See [the release manifest](RELEASE-MANIFEST.md) for frozen code-lineage,
+See [the historical release manifest](docs/releases/v0.7.0-RELEASE-MANIFEST.md) for frozen code-lineage,
 release-integration and published tarball identities.
 
 - Added bounded, detached, read-only `explainMemory` and `inspectMemoryHealth`

@@ -1,29 +1,24 @@
-# Ether Memories v0.7.0 Release Manifest
+# Ether Memories v0.8.0 Release Manifest
 
-Version: 0.7.0
-Tag: v0.7.0
+Version: 0.8.0
+Tag: v0.8.0
 
-- Lineage: released v0.6.0 → canonical T1–T5 → frozen T6 → v0.7.0 release
-- Status: merged into main, tagged, released on GitHub and published on npm
-- Canonical T5 parent: `f4c6a94927cb9226252a55adb4ae7cca123c4a1b`
-- Frozen T6/code-lineage SHA: `64fb0198f70f4e3bace22e5c6f1f19eeba263676`
-- Released integration/tag SHA: `17a452ab7356092aa3b84edb1708f8a6688effa6`
-- npm publication: `ether-memories@0.7.0`; publisher `andyle777`; `latest = 0.7.0`
-- Published tarball SHA-256: `aa9d978e97d0fdbe68d7f79d9d430d91009ba5a98f09be753e32e1107f3a89e4`
+Release: **Adaptive Continuity**. Scope: owner-accepted local-first T1–T6,
+with final T7 integration/publication authorized on 2026-12-23.
+This is the release-source manifest, not proof of completed publication.
 
-The reviewed frozen T6 SHA remains the canonical code-lineage identity.
-The separately authorized normal merge of [PR #31](https://github.com/andyle777/ether-memories/pull/31)
-preserved it as an ancestor of the release-integration commit; `v0.7.0` points to
-that integration commit. These are distinct identities, not interchangeable SHAs.
-The [GitHub Release](https://github.com/andyle777/ether-memories/releases/tag/v0.7.0)
-and [npm package](https://www.npmjs.com/package/ether-memories/v/0.7.0) are published.
-The registry tarball is byte-for-byte identical to the audited candidate, and a
-clean registry consumer install/import passed. This post-release documentation
-reconciliation does not alter the frozen tag or published artifact.
-Prior release provenance is preserved in
-[v0.6.0 integration lineage](docs/v0.6.0-integration.md).
+- Frozen accepted engineering candidate: `621644103a285a3515364b67929be0ce87db9a46`.
+- Engineering tree: `531275b20261f19094f39c66803871aa44616791`.
+- Accepted final engineering CI: [51072258760](https://github.com/andyle777/Ether-Memories/actions/runs/51072258760).
+- [Final T6 acceptance](docs/t6/T6-FINAL-CLOSURE.md).
+- [Release guide and limitations](docs/releases/v0.8.0.md).
+- [Historical v0.7 manifest](docs/releases/v0.7.0-RELEASE-MANIFEST.md) preserves its original bytes; its links use the original repository-root context at the frozen T6 commit.
+- Final main/tag SHA, required exact-main CI, tarball SHA-256/SHA-512 integrity,
+  registry publication and independent download checks belong to the final
+  `RELEASE-RECEIPT.json` GitHub release asset. A pending or failed publication
+  must remain explicit in that receipt.
 
-## Frozen protocol identities
+## Preserved identities and verification
 
 Store schema: ether.memory_store.v0.3
 WAL version: 1
@@ -34,94 +29,29 @@ MemoryContext schema: ether.memory_context.v1
 Portable Record schema: ether.portable_record.v1
 Dream algorithm: ether.dream.v1
 
-Release identity is separate from persistence and Dream identity. The five frozen
-fixtures, protocol bytes and dependency/plan/proposal identities remain unchanged
-from canonical T5. T6 includes one owning persistence correction: the inherited
-durable-runtime directory-binding repair captures an absolute store directory
-before asynchronous open and shares it across inspection, bootstrap, recovery,
-WAL operations and maintenance. A cwd change therefore cannot redirect the runtime
-to another store. All other persistence implementation remains unchanged from T5.
-No migration, new WAL/receipt format, activation journal or persisted durability
-history is introduced.
+Store `ether.memory_store.v0.3`; WAL/receipt/HEAD/checkpoint v1;
+MemoryContext/Portable Record v1; Dream `ether.dream.v1`. No format conversion.
+Release changes affect package/lock/library version and current documentation,
+not persistent schemas, native ownership, trusted-host boundaries or dependencies.
+The four accepted native binaries remain frozen and excluded from the npm package.
 
-## Public release surface
+Required verification: typecheck, build, focused metadata/schema/fixture gates,
+installed tarball consumer/declarations/private-export denial, fresh dependency
+audit, and four required Windows/Ubuntu Node22/24 checks for the release and main.
+Existing CI includes native process recovery and migration interruption on Windows;
+it does not qualify the deferred protected-execution profile.
 
-- Memory Notes, Diary and Mind Graph remain the three foundations.
-- Condensation remains a processor.
-- Deterministic retrieval, bounded MemoryContext and provider-neutral transport remain.
-- Core and Durable expose explainMemory(id), inspectMemoryHealth(),
-  previewDreamCycle(selector, options?) and runDreamCycle(plan).
-- Inspection is bounded logical-state observation, detached and read-only;
-  health findings do not repair persistence or produce a global score.
-- Dream v1 is deterministic, local, bounded and ephemeral. An explicit selector
-  bounds sources; selected-selected relationships only. Run validates the plan
-  against the same captured analysis snapshot and proposes detached suggestions.
-  **Dreams propose. Memory remains authoritative.**
-- Dream uses no LLM, embeddings or RAG, creates no canonical candidate, performs
-  no commit/condense, mutation, scheduler, automatic acceptance or proposal persistence.
-- Durable-open option: durabilityGuarantee?: "strict" | "recoverable".
-- Root runtime exports remain32; internal Dream/persistence/Windows helpers stay private.
+## Retained limitations
 
-## Durable behavior and Windows boundary
+Strict durability remains default. Windows recoverable mode is explicit process
+failure coverage, not power-loss/kernel-failure certification. A
+repairable incomplete final WAL tail may be repaired under writer authority; complete or
+structural authoritative corruption always fails closed. Locks are not auto-broken.
+Historical v0.6 evidence is owner-approved SOURCE_BUILT_V060, not npm-produced.
+The existing K12B diagnostic skip and historical T6 local parallel stress-budget
+failure remain recorded; passing final CI does not erase that failed observation.
+Performance measurements are baselines, not new SLAs. Host calls already in flight
+cannot be synchronously preempted or disclosure retracted.
 
-- Caller-supplied mutation IDs reconcile lost acknowledgements without duplicate effects.
-- A repairable incomplete final WAL tail is synchronized/truncated under writer
-  authority and rescanned; authoritative complete/structural corruption always fails closed.
-- Explicit rotation preserves cumulative historical receipts and authoritative
-  lineage before retired-WAL reclamation. Explicit GC collects only provably
-  orphaned payload objects; committed objects remain permanent roots.
-- Explicit maintenance preserves failure precedence and committed rotation;
-  no automatic thresholds or background operations are introduced.
-- Strict remains the default. It fails closed with DURABILITY_UNAVAILABLE on
-  Windows where strict directory/activation barriers cannot be established.
-  Supported POSIX backends may exceed a requested recoverable guarantee.
-- Explicit recoverable mode covers tested application/Node-process termination
-  with OS/filesystem still operating in local Windows conditions, including
-  Windows Server2025 native Node22/24 evidence. Filesystem type is not detected.
-  No universal Windows filesystem, mapped/network/cloud, power-loss, kernel/
-  machine-crash, reset, controller/cache/media failure or corruption guarantee.
-- One backend capability/operations capture serves every durable path. Regular-file
-  sync is mandatory. Weak internal acknowledgement/activation is process-recoverable,
-  never confirmed/atomic. Historical durability remains unknown in receipt ledgerv1.
-- Unsafe path aliases, junctions and hardlinks fail closed; bounded Windows reads
-  use exact bigint identity and nanosecond timestamps. Ordinary Unicode/spaces work.
-- Writer locks are never automatically broken, guessed stale by PID or taken over
-  after a timeout. State recovery does not reacquire writer authority.
-
-See [Windows process recoverability](docs/t5-windows-recoverability.md),
-[inspection](docs/memory-inspection.md), [Dream preview](docs/dream-plan.md)
-and [Dream analysis](docs/dream-analysis.md).
-
-## Release gates
-
-Coverage: 1036 inherited cases + 2 release-integrity regressions + 1 durable-runtime
-directory-binding regression = 1039 active cases across41files. The regression
-checks original-store recovery and tip, write/retry, rotation/GC/maintenance,
-untouched other-store contents and cwd changes during pending open. The exact-SHA
-freeze evidence recorded all 1,039 tests passing, with zero failures/skips/todos
-and zero worker leaks.
-Fresh clean Node22/24 gates passed npmci, toolchain, typecheck, full tests,
-worker exit, build, npm pack, isolated packed consumer and full/production
-audit JSON with all four vulnerability totals0.
-
-All four standard Ubuntu/Windows × Node22/24 jobs passed at the frozen T6 SHA.
-The existing Windows2025 workflow freshly passed both Node jobs, all production/
-integration cases, required negative controls, filesystem assertions and six
-semantic-marker termination scenarios with stable exactly-once retry convergence.
-Native JSON identifies the frozen SHA/runtime/clean checkout and is preserved.
-After the normal merge, all four standard CI jobs also passed at the released
-integration SHA.
-
-Generated declarations, 32 root runtime exports, 64 blocked internal paths,
-130 intended tarball files, five exact fixture identities and all documentation claims
-were audited before fresh independent hostile review with no unresolved material
-finding. Archive-byte reproducibility across OSes is not claimed.
-
-## Completed release actions and excluded scope
-
-The freeze itself did not authorize release actions. After the freeze, the owner
-separately authorized the normal merge into main, the `v0.7.0` tag, the GitHub
-Release and npm publication. Those actions are complete; the frozen code-lineage,
-released integration/tag identity and published npm artifact remain unchanged.
-No T7. Post-v0.7 work includes migrations, backup/restore, distributed writers
-and broader storage guarantees; none is part of this release.
+Protected Windows execution remains DEFERRED / DISABLED / UNQUALIFIED.
+Protected-execution production authority DENIED; activation HOLD.
