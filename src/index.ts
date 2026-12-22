@@ -7,6 +7,7 @@ export * from "./core/EtherMemories.js";
 export { openDurableEtherMemories, createMutationId, type DurableEtherMemoriesOptions,
   type DurableRuntimeState, type DurableEtherMemories, type DurableRecoveryReceipt,
   type DurableRotationSummary, type DurableGcSummary, type DurableMaintenanceReceipt } from "./core/DurableEtherMemories.js";
+export { migrateStandaloneSnapshot, type SnapshotMigrationOptions, type SnapshotMigrationReceipt } from "./core/snapshotMigration.js";
 export * from "./core/MemoryNotes.js";
 export * from "./core/DiarySystem.js";
 export * from "./core/MindGraph.js";

@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import * as fs from "node:fs/promises";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
 import { openDurableEtherMemoriesInternal, openDurableEtherMemories } from "../dist/core/DurableEtherMemories.js";
+import { migrateStandaloneSnapshot, migrateStandaloneSnapshotInternal } from "../dist/core/snapshotMigration.js";
+import { EtherMemoriesCore } from "../dist/core/EtherMemories.js";
 import { windowsRecoverableDirectoryIO } from "../dist/persistence/directoryIO.js";
 import { nodeWalIO } from "../dist/persistence/walIO.js";
 import { ProductionWalStore } from "../dist/persistence/productionOperations.js";
@@ -55,6 +58,7 @@ async function childMode() {
   const directory = process.env.ROUND11_DIRECTORY;
   const phase = process.env.ROUND11_PHASE;
   assert.ok(directory && phase);
+  if (phase.startsWith("migration-")) return migrationChildMode(directory, phase);
   const crash = makeCrashFiles(phase);
   const io = { ...windowsRecoverableDirectoryIO,
     activateFile: async (candidate, destination) => {
@@ -107,6 +111,68 @@ async function removeStaleAuthority(directory) {
   const text = await fs.readFile(lock, "utf8");
   assert.match(text, /storeId/);
   await fs.unlink(lock);
+}
+
+async function migrationChildMode(directory, phase) {
+  const io = { ...windowsRecoverableDirectoryIO,
+    activateFile: async (candidate, destination) => {
+      if (phase === "migration-before-head") await signalAndBlock(phase);
+      const result = await windowsRecoverableDirectoryIO.activateFile(candidate, destination);
+      if (phase === "migration-after-head") await signalAndBlock(phase);
+      return result;
+    },
+    removeOwnedFile: async path => {
+      await windowsRecoverableDirectoryIO.removeOwnedFile(path);
+      if (phase === "migration-after-lock-release" && path.endsWith("writer.lock")) await signalAndBlock(phase);
+    }
+  };
+  const result = await migrateStandaloneSnapshotInternal({ userId: "t4-native", directory,
+    sourcePath: join(dirname(directory), "standalone.json"), durabilityGuarantee: "recoverable" }, { io });
+  process.stdout.write(`ROUND11_COMPLETED:${JSON.stringify(result)}\n`);
+  process.exit(result.ok ? 0 : 2);
+}
+
+async function verifyMigrationCrash(parent, phase) {
+  const root = join(parent, phase); await fs.mkdir(root);
+  const directory = join(root, "store"), sourcePath = join(root, "standalone.json");
+  const core = new EtherMemoriesCore({ userId: "t4-native", displayName: "Native migration" });
+  value(core.addMemory({ content: "Original standalone source", provenance: { kind: "imported", detail: "No durable transaction history" }, metadata: { unchanged: true } }));
+  const expected = JSON.parse(JSON.stringify(core.exportData()));
+  const source = Buffer.from(JSON.stringify(expected, null, 2)); await fs.writeFile(sourcePath, source);
+  const killed = await waitForMarkerAndKill(directory, phase);
+  assert.ok(killed.signal || killed.exitCode !== 0, "original initialization child must terminate at its marker");
+  const config = { userId: "t4-native", directory, sourcePath, durabilityGuarantee: "recoverable" };
+  if (phase !== "migration-after-lock-release") {
+    const busy = await openDurableEtherMemories({ ...config, openMode: "existing" });
+    assert.equal(busy.ok, false); assert.equal(busy.error.code, "WRITER_BUSY");
+    // Existing test-only stale-lock procedure, only after this original child
+    // is observed terminated. No automatic stale-lock repair is introduced.
+    await removeStaleAuthority(directory);
+  }
+  const opened = await openDurableEtherMemories({ ...config, openMode: "existing" });
+  if (phase === "migration-before-head") {
+    assert.equal(opened.ok, false); assert.equal(opened.error.code, "RECOVERY_REQUIRED");
+    assert.equal((await migrateStandaloneSnapshot(config)).ok, false);
+  } else {
+    const runtime = value(opened);
+    try {
+      assert.deepEqual(JSON.parse(JSON.stringify(value(runtime.exportData()))), expected);
+      assert.equal(value(runtime.tip).digest, "0".repeat(64));
+      const head = await fs.readFile(join(directory, "HEAD"));
+      assert.equal((await migrateStandaloneSnapshot(config)).ok, false);
+      assert.deepEqual(await fs.readFile(join(directory, "HEAD")), head);
+      const added = value(await runtime.addMemory({ content: "First genuine durable mutation" }, "t4-native-first"));
+      value(await runtime.rotate());
+      assert.deepEqual(value(await runtime.addMemory({ content: "First genuine durable mutation" }, "t4-native-first")), added);
+    } finally { value(await runtime.close()); }
+  }
+  assert.deepEqual(await fs.readFile(sourcePath), source);
+  return { phase, crashExit: { code: killed.exitCode, signal: killed.signal },
+    originalChildTerminationObserved: true, staleWriterLockRefused: phase !== "migration-after-lock-release",
+    sourceSha256: createHash("sha256").update(source).digest("hex"), sourceUnchanged: true,
+    recoveredCompleteSnapshot: phase !== "migration-before-head", incompleteDestinationRefused: phase === "migration-before-head",
+    reinitializationRefused: true, importedReceiptsManufactured: false,
+    evidence: "NATIVE_WINDOWS_PROCESS_TERMINATION; process-recoverable only, no power-loss claim" };
 }
 
 const openExisting = directory => openDurableEtherMemories(options(directory));
@@ -200,6 +266,10 @@ async function parentMode() {
 
     for (const phase of ["partial-wal-write", "after-wal-write", "after-wal-sync", "after-ack", "before-head-rename", "after-head-rename"]) {
       report.scenarios.push(await verifyCrashScenario(directory, phase));
+    }
+    report.migrationScenarios = [];
+    for (const phase of ["migration-before-head", "migration-after-head", "migration-after-lock-release"]) {
+      report.migrationScenarios.push(await verifyMigrationCrash(parent, phase));
     }
     report.ok = true;
     console.log(JSON.stringify(report, null, 2));

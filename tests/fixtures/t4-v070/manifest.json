@@ -1,0 +1,281 @@
+{
+  "schema": "ether.t4.historical-fixture.v1",
+  "version": "0.7.0",
+  "release": {
+    "classification": "NPM_PRODUCED_V070",
+    "npmProduced": true,
+    "version": "0.7.0",
+    "archiveSha256": "aa9d978e97d0fdbe68d7f79d9d430d91009ba5a98f09be753e32e1107f3a89e4",
+    "npmIntegrity": "sha512-oKKkfsWYoV4vrBbWxVuQYyJ/gl4ClSQZtF5oj0HIO+JID4AkzXjsonTMAk3ubukoZ84Eozqv+7ShqnOStNc1Fg==",
+    "tarball": "https://registry.npmjs.org/ether-memories/-/ether-memories-0.7.0.tgz",
+    "dependencies": {
+      "graphology": "0.26.0",
+      "graphology-types": "^0.24.8"
+    },
+    "artifactIdentities": [
+      {
+        "path": "dist/index.js",
+        "bytes": 810,
+        "sha256": "594658017e6d92bd76b82c2eed899756b92de3716212f052667e6d13af2fa449"
+      },
+      {
+        "path": "dist/core/DurableEtherMemories.js",
+        "bytes": 61023,
+        "sha256": "4155c1678473627ea8d33b4c10e03e772686efdab18d4b52bfaf83cbd1047250"
+      },
+      {
+        "path": "dist/persistence/snapshotPayload.js",
+        "bytes": 8637,
+        "sha256": "433bbd9ff18c8bb87e261ab8eb4f282a09a73093d15f0ad625ebab4e14900782"
+      },
+      {
+        "path": "dist/persistence/FsDurableStore.js",
+        "bytes": 11234,
+        "sha256": "4dd5944ded74aaca0f09f93745fefe4ebf7d55c823f36dd72928047e57499d43"
+      }
+    ]
+  },
+  "generatedUtc": "2026-12-21T11:18:14.645Z",
+  "generatorNode": "v24.19.0",
+  "generatorPlatform": "win32",
+  "execution": "RELEASE_PUBLIC_FACTORY_NATIVE_FILESYSTEM",
+  "immutableMaster": true,
+  "testPolicy": "Verify master hashes; run only disposable copies. Recreate missing empty .private only in the disposable copy.",
+  "userId": "t4-historical-user",
+  "operations": [
+    {
+      "method": "addDiaryEntry",
+      "args": [
+        {
+          "content": "Historical diary source",
+          "tags": [
+            "journal"
+          ],
+          "metadata": {
+            "original": true
+          }
+        }
+      ],
+      "mutationId": "t4-diary",
+      "result": {
+        "content": "Historical diary source",
+        "createdAt": "2026-12-21T11:18:12.957Z",
+        "id": "diary_37857c16-edd0-48bb-a129-c9af5424ca31",
+        "metadata": {
+          "original": true
+        },
+        "tags": [
+          "journal"
+        ],
+        "updatedAt": "2026-12-21T11:18:12.957Z"
+      }
+    },
+    {
+      "method": "addMemory",
+      "args": [
+        {
+          "content": "Historical source note Café",
+          "summary": "Original summary",
+          "category": "project",
+          "tags": [
+            "historic",
+            "測試"
+          ],
+          "source": "diary",
+          "provenance": {
+            "kind": "diary_extract",
+            "parentDiaryId": "diary_37857c16-edd0-48bb-a129-c9af5424ca31",
+            "detail": "Original provenance",
+            "lastEditKind": "import"
+          },
+          "importance": 0.2,
+          "confidence": 0.9,
+          "pinned": true,
+          "status": "active",
+          "expiresAt": "2035-01-01T00:00:00.000Z",
+          "metadata": {
+            "nested": {
+              "nil": null,
+              "keep": false
+            },
+            "count": 0
+          }
+        }
+      ],
+      "mutationId": "t4-note",
+      "result": {
+        "category": "project",
+        "confidence": 0.9,
+        "content": "Historical source note Café",
+        "createdAt": "2026-12-21T11:18:13.092Z",
+        "expiresAt": "2035-01-01T00:00:00.000Z",
+        "id": "mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9",
+        "importance": 0.2,
+        "metadata": {
+          "count": 0,
+          "nested": {
+            "keep": false,
+            "nil": null
+          }
+        },
+        "pinned": true,
+        "provenance": {
+          "detail": "Original provenance",
+          "kind": "diary_extract",
+          "lastEditKind": "import",
+          "parentDiaryId": "diary_37857c16-edd0-48bb-a129-c9af5424ca31"
+        },
+        "source": "diary",
+        "status": "active",
+        "summary": "Original summary",
+        "tags": [
+          "historic",
+          "測試"
+        ],
+        "updatedAt": "2026-12-21T11:18:13.092Z"
+      }
+    },
+    {
+      "method": "addMemory",
+      "args": [
+        {
+          "content": "Second historical note",
+          "tags": [
+            "historic"
+          ],
+          "metadata": {
+            "original": [
+              1,
+              "two"
+            ]
+          }
+        }
+      ],
+      "mutationId": "t4-other",
+      "result": {
+        "confidence": 0.75,
+        "content": "Second historical note",
+        "createdAt": "2026-12-21T11:18:13.284Z",
+        "id": "mem_ab183336-152c-4675-a92e-e9a6543b8584",
+        "importance": 0.5,
+        "metadata": {
+          "original": [
+            1,
+            "two"
+          ]
+        },
+        "pinned": false,
+        "provenance": {
+          "kind": "user_explicit",
+          "lastEditKind": "user"
+        },
+        "source": "user",
+        "status": "active",
+        "tags": [
+          "historic"
+        ],
+        "updatedAt": "2026-12-21T11:18:13.284Z"
+      }
+    },
+    {
+      "method": "addGraphEdge",
+      "args": [
+        "t4-edge",
+        "memory:mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9",
+        "memory:mem_ab183336-152c-4675-a92e-e9a6543b8584",
+        "supports",
+        {
+          "weight": 0,
+          "rawRelation": "source-owned"
+        }
+      ],
+      "mutationId": "t4-edge-mutation",
+      "result": {
+        "data": {
+          "rawRelation": "source-owned",
+          "weight": 0
+        },
+        "id": "t4-edge",
+        "relationship": "supports",
+        "source": "memory:mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9",
+        "target": "memory:mem_ab183336-152c-4675-a92e-e9a6543b8584"
+      }
+    },
+    {
+      "method": "updateMemory",
+      "args": [
+        "mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9",
+        {
+          "summary": "Updated after rotation"
+        }
+      ],
+      "mutationId": "t4-active-update",
+      "result": {
+        "category": "project",
+        "confidence": 0.9,
+        "content": "Historical source note Café",
+        "createdAt": "2026-12-21T11:18:13.092Z",
+        "expiresAt": "2035-01-01T00:00:00.000Z",
+        "id": "mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9",
+        "importance": 0.2,
+        "metadata": {
+          "count": 0,
+          "nested": {
+            "keep": false,
+            "nil": null
+          }
+        },
+        "pinned": true,
+        "provenance": {
+          "detail": "Original provenance",
+          "kind": "diary_extract",
+          "lastEditKind": "user",
+          "parentDiaryId": "diary_37857c16-edd0-48bb-a129-c9af5424ca31"
+        },
+        "source": "diary",
+        "status": "active",
+        "summary": "Updated after rotation",
+        "tags": [
+          "historic",
+          "測試"
+        ],
+        "updatedAt": "2026-12-21T11:18:13.964Z"
+      }
+    }
+  ],
+  "rotation": {
+    "newCheckpointId": "7dd1c3a184cea625a15fe828e8269e7d98bd4903251a2980ddef1c84fcf94a6e",
+    "newCheckpointDigest": "1d7637e2a8793c363f08053e10799377d1a92f713355196e7871129d0de43b83",
+    "ledgerDigest": "7dd1c3a184cea625a15fe828e8269e7d98bd4903251a2980ddef1c84fcf94a6e",
+    "retiredWalBytes": 6284,
+    "receiptCount": 4
+  },
+  "tip": {
+    "epochId": "epoch_984dc345-ec32-4647-b905-5661b562fb93",
+    "txId": "9007199254740998",
+    "digest": "1d375be1ae27dbc867c40c286f298c2d5723ba0ba5638109344d8691a5fafda8"
+  },
+  "expectedSnapshotSha256": "ae78ca1c0a1ac4c4786d8ce8a537f6b35c5f04a68bc7a9c4a26d9bc24746e525",
+  "files": [
+    {
+      "path": "checkpoints/checkpoint-7dd1c3a184cea625a15fe828e8269e7d98bd4903251a2980ddef1c84fcf94a6e.bin",
+      "bytes": 2803,
+      "sha256": "1d7637e2a8793c363f08053e10799377d1a92f713355196e7871129d0de43b83"
+    },
+    {
+      "path": "HEAD",
+      "bytes": 609,
+      "sha256": "cb4ac0aaf63dc6d18fa994d784df3104a01bca8059cfede34768530460e33e18"
+    },
+    {
+      "path": "receipts/receipts-7dd1c3a184cea625a15fe828e8269e7d98bd4903251a2980ddef1c84fcf94a6e.bin",
+      "bytes": 5409,
+      "sha256": "7dd1c3a184cea625a15fe828e8269e7d98bd4903251a2980ddef1c84fcf94a6e"
+    },
+    {
+      "path": "wal/wal-1d7637e2a8793c363f08053e10799377d1a92f713355196e7871129d0de43b83.bin",
+      "bytes": 1878,
+      "sha256": "fc51f8a161c888d4c72142e7474099d7b577bd32eecaf45e528466d0b045eb4c"
+    }
+  ]
+}

@@ -1,0 +1,428 @@
+{
+  "schema": "ether.t4.verification.v1",
+  "recordedUtc": "2026-12-22T01:09:33.882350+00:00",
+  "status": "LOCAL_WINDOWS_VERIFIED_READY_FOR_OWNER_CHECKPOINT_REVIEW",
+  "ownerAcceptance": "PENDING",
+  "baselineCommit": "ae0bc72bfd929d2cc87d8b3ab7579d0bf0617f6c",
+  "branch": "dev/v0.8.0-t3-m8-production-candidate",
+  "worktreeChangesNotYetCommitted": true,
+  "T4A": "PASS_LOCAL_WITH_OWNER_APPROVED_SOURCE_BUILT_V060_SUBSTITUTION",
+  "T4B": "PASS_LOCAL_AND_NATIVE_WINDOWS_PROCESS_RECOVERY",
+  "fullCandidateSuite": {
+    "command": "npm test -- --reporter=json --outputFile=LOCAL_EVIDENCE/full-project-corrected.json",
+    "exitCode": 0,
+    "passed": 1311,
+    "failed": 0,
+    "pending": 1,
+    "files": 63,
+    "skipped": [
+      {
+        "file": "adaptive-routing.test.ts",
+        "test": "T2 adaptive contract K12B: contains a rejected resolver promise with a poisoned constructor"
+      }
+    ],
+    "newSkippedTests": 0
+  },
+  "focusedT4": {
+    "passed": 51,
+    "failed": 0,
+    "historicalCases": 12,
+    "migrationCases": 39,
+    "exitCode": 0
+  },
+  "commands": [
+    {
+      "check": "typecheck-focused",
+      "exitCode": 0,
+      "logSha256": "c3fb35b7526fec5c3d8b730047c39ecf4cc6211c56ad2f78a16b0ce0e0d4f220"
+    },
+    {
+      "check": "t4-focused",
+      "exitCode": 0,
+      "logSha256": "1d01db81c2b26ea5b0a33e67fe62a3e4ecfc615eb3672e971fd87c004d11c539"
+    },
+    {
+      "check": "build-focused",
+      "exitCode": 0,
+      "logSha256": "2cc40d19531392a8595a0033d4e4951b8e6ce58740502bad406d25309704f16b"
+    },
+    {
+      "check": "native-crash",
+      "exitCode": 0,
+      "logSha256": "1ccf4a78b45ca35aa53abf07598f5a1c90ff68fd28e71f22e5d9e67988e6d1dc"
+    },
+    {
+      "check": "native-negative-controls",
+      "exitCode": 0,
+      "logSha256": "3a6a57cac8050f5c32991f43a3f277040f69ed718f31d05e166109e620060159"
+    },
+    {
+      "check": "toolchain",
+      "exitCode": 0,
+      "logSha256": "111ce775576c36f47517c4bb31a0da13b07b19675d5ccd863b89d372283bff72"
+    },
+    {
+      "check": "full-project-corrected",
+      "exitCode": 0,
+      "logSha256": "ecc815c1dff47f5bbe0a3ad3c986f0fef055fcf8c3fbf20e28ac30d391b395c8"
+    },
+    {
+      "check": "worker-exit",
+      "exitCode": 0,
+      "logSha256": "6593120d6ba766dd898c6f4f4673b58722511b23aa1a587669dd3319f3c3ab71"
+    },
+    {
+      "check": "npm-pack",
+      "exitCode": 0,
+      "logSha256": "03f80f16fc5a0f62e954d1c542795f3715b4d7f1f25cb21afc53a03767ed07f4"
+    },
+    {
+      "check": "packed-consumer",
+      "exitCode": 0,
+      "logSha256": "9966fdcf843b628b8b90d4170f36f20b2194f662093499091b335f3bb4474240"
+    }
+  ],
+  "nativeWindows": {
+    "exitCode": 0,
+    "platform": "win32",
+    "node": "v24.19.0",
+    "uv": "1.52.1",
+    "filesystem": {
+      "drive": "C:",
+      "fileSystem": "NTFS"
+    },
+    "existingCrashCases": 6,
+    "migrationCrashCases": 3,
+    "scenarios": [
+      {
+        "phase": "partial-wal-write",
+        "crashExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "staleLockRefused": true,
+        "presentImmediatelyAfterRecovery": false,
+        "mutationId": "round11-partial-wal-write",
+        "effectId": "mem_b987b78d-fb21-42a5-8020-1053549f396d",
+        "receiptStatus": "already-committed",
+        "acknowledgment": "process-recoverable",
+        "stableRetryConvergedExactlyOnce": true,
+        "secondReopenConverged": true
+      },
+      {
+        "phase": "after-wal-write",
+        "crashExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "staleLockRefused": true,
+        "presentImmediatelyAfterRecovery": true,
+        "mutationId": "round11-after-wal-write",
+        "effectId": "mem_1e427862-69be-4de4-9ce2-c4fee4e05bc8",
+        "receiptStatus": "already-committed",
+        "acknowledgment": "process-recoverable",
+        "stableRetryConvergedExactlyOnce": true,
+        "secondReopenConverged": true
+      },
+      {
+        "phase": "after-wal-sync",
+        "crashExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "staleLockRefused": true,
+        "presentImmediatelyAfterRecovery": true,
+        "mutationId": "round11-after-wal-sync",
+        "effectId": "mem_83c181c0-11bd-4cc8-8e64-564f85657b82",
+        "receiptStatus": "already-committed",
+        "acknowledgment": "process-recoverable",
+        "stableRetryConvergedExactlyOnce": true,
+        "secondReopenConverged": true
+      },
+      {
+        "phase": "after-ack",
+        "crashExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "staleLockRefused": false,
+        "presentImmediatelyAfterRecovery": true,
+        "mutationId": "round11-after-ack",
+        "effectId": "mem_2a232208-095d-42bf-a138-e014c1549f53",
+        "receiptStatus": "already-committed",
+        "acknowledgment": "process-recoverable",
+        "stableRetryConvergedExactlyOnce": true,
+        "secondReopenConverged": true
+      },
+      {
+        "phase": "before-head-rename",
+        "crashExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "staleLockRefused": true,
+        "presentImmediatelyAfterRecovery": true,
+        "mutationId": "round11-before-head-rename",
+        "effectId": "mem_65e8d5ef-4bb5-4d73-8d6a-6c0931159dea",
+        "receiptStatus": "already-committed",
+        "acknowledgment": "process-recoverable",
+        "stableRetryConvergedExactlyOnce": true,
+        "secondReopenConverged": true
+      },
+      {
+        "phase": "after-head-rename",
+        "crashExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "staleLockRefused": true,
+        "presentImmediatelyAfterRecovery": true,
+        "mutationId": "round11-after-head-rename",
+        "effectId": "mem_35436208-91fc-4155-b0d2-3bdd90f64768",
+        "receiptStatus": "already-committed",
+        "acknowledgment": "process-recoverable",
+        "stableRetryConvergedExactlyOnce": true,
+        "secondReopenConverged": true
+      }
+    ],
+    "migrationScenarios": [
+      {
+        "phase": "migration-before-head",
+        "crashExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "originalChildTerminationObserved": true,
+        "staleWriterLockRefused": true,
+        "sourceSha256": "2a3dd9df7264b9ec7c50dd06b53b6b964b7fff374978123c8cd612a5c98fc78b",
+        "sourceUnchanged": true,
+        "recoveredCompleteSnapshot": false,
+        "incompleteDestinationRefused": true,
+        "reinitializationRefused": true,
+        "importedReceiptsManufactured": false,
+        "evidence": "NATIVE_WINDOWS_PROCESS_TERMINATION; process-recoverable only, no power-loss claim"
+      },
+      {
+        "phase": "migration-after-head",
+        "crashExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "originalChildTerminationObserved": true,
+        "staleWriterLockRefused": true,
+        "sourceSha256": "d6a417b7fd65615e536f44533d59e9d73ff1e33cca932de80ccbeab0f0267531",
+        "sourceUnchanged": true,
+        "recoveredCompleteSnapshot": true,
+        "incompleteDestinationRefused": false,
+        "reinitializationRefused": true,
+        "importedReceiptsManufactured": false,
+        "evidence": "NATIVE_WINDOWS_PROCESS_TERMINATION; process-recoverable only, no power-loss claim"
+      },
+      {
+        "phase": "migration-after-lock-release",
+        "crashExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "originalChildTerminationObserved": true,
+        "staleWriterLockRefused": false,
+        "sourceSha256": "073bd692e32f46dd338555e353bd02246c71e8da153bc5c230715900429c6585",
+        "sourceUnchanged": true,
+        "recoveredCompleteSnapshot": true,
+        "incompleteDestinationRefused": false,
+        "reinitializationRefused": true,
+        "importedReceiptsManufactured": false,
+        "evidence": "NATIVE_WINDOWS_PROCESS_TERMINATION; process-recoverable only, no power-loss claim"
+      }
+    ],
+    "negativeControlsExitCode": 0,
+    "evidenceBasis": "Baseline HEAD plus the uncommitted T4 source/build identities in the checkpoint manifest; not a clean baseline-only run.",
+    "rawReportSha256": "6ffe42fa696f5535460e01b8723423df72e1c1cdfba32f38471df19b7fdab980",
+    "noPowerLossOrHardNativeDeadlineClaim": true
+  },
+  "historicalMasters": [
+    {
+      "path": "tests/fixtures/t4-v060",
+      "classification": "SOURCE_BUILT_V060",
+      "manifestSha256": "70cceae627ee75420c325818f8ba2ffa1fbfcdc150446379e5e5ac77601ba8bb",
+      "sourceStoreFiles": 4,
+      "unchanged": true
+    },
+    {
+      "path": "tests/fixtures/t4-v070",
+      "classification": "NPM_PRODUCED_V070",
+      "manifestSha256": "3c942dbee8216b61947e799b7917e1bd929115dea9135b3979837c4fe73858be",
+      "sourceStoreFiles": 4,
+      "unchanged": true
+    }
+  ],
+  "buildProvenance": "T4-BUILD-PROVENANCE.json",
+  "originalV060SourceUnmodified": true,
+  "originalV060SourceFilesVerified": 122,
+  "originalV060BuildArtifactsVerified": 100,
+  "npmV070FilesVerified": 130,
+  "package": {
+    "package": "ether-memories@0.7.0",
+    "files": 138,
+    "namedExports": 35,
+    "blockedModules": 68,
+    "snapshot": "passed",
+    "migration": "source unchanged/new lineage/reopen/reinitialization refusal passed",
+    "durable": "strict fails closed: DURABILITY_UNAVAILABLE",
+    "recoverable": "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4 passed",
+    "declarations": "passed",
+    "artifactRetention": "LOCAL_ONLY_NOT_PUBLISHED",
+    "artifactFilename": "ether-memories-0.7.0.tgz",
+    "artifactBytes": 171691,
+    "artifactSha256": "2222658b189942ac2ba7fbc3a33b421a639a3bf985951ad15d19504973241f47",
+    "versionChanged": false,
+    "originalRuntimeExportsPreserved": 34,
+    "intentionalNewRuntimeExport": "migrateStandaloneSnapshot"
+  },
+  "redGreen": {
+    "missingMigrationApi": {
+      "redExit": 1,
+      "greenExit": 0
+    },
+    "nullExpiryLosslessness": {
+      "redExit": 1,
+      "failedPredicate": "Migration accepted null expiry and omitted it",
+      "repair": "Migration-only n.expiresAt === null rejection",
+      "greenExit": 0
+    }
+  },
+  "adverseEvidence": [
+    {
+      "stage": "oversized assertion",
+      "exitCode": 1,
+      "disposition": "Test Buffer deep-comparison timeout; replaced with native byte equality. Same bytes, bounds and timeout."
+    },
+    {
+      "stage": "fixture generation",
+      "exitCode": 1,
+      "disposition": "Original v060 rejected live Date in its plain-data command; recipe corrected to ISO string only. Original source untouched; failed partial fixture retained locally."
+    },
+    {
+      "stage": "historical test expectation",
+      "exitCode": 1,
+      "disposition": "Two tests compared unwrapped durable arrays with Core Result wrappers; compare both actual values."
+    },
+    {
+      "stage": "initial full suite",
+      "exitCode": 1,
+      "tests": 2001,
+      "passed": 1997,
+      "failed": 3,
+      "pending": 1,
+      "failures": [
+        {
+          "file": "durable-runtime.test.ts",
+          "historicalSourceCopy": false,
+          "test": "durable runtime lifecycle binds a relative store directory before async open and retains it after cwd changes",
+          "durationMs": 21736427.022800002
+        },
+        {
+          "file": "snapshot-profile.test.ts",
+          "historicalSourceCopy": false,
+          "test": "snapshot payload profile versioning recovers the exact 8,388,608-byte historical v0.3 checkpoint within the production bound",
+          "durationMs": 21866156.3411
+        },
+        {
+          "file": "durable-rotation.test.ts",
+          "historicalSourceCopy": true,
+          "test": "Tranche 7 Copilot AMBER repairs ENOSPC during ledger construction fails pre-activation with the old lineage authoritative (Finding 2)",
+          "durationMs": 21730195.3951
+        }
+      ],
+      "fileHandleGcWarningsObserved": true,
+      "disposition": "689 copied historical archive tests were discovered. Only private evidence excluded using default excludes plus **/.local-checkpoint-evidence/**. Candidate discovery63, zero copied-source files; corrected full run1311 PASS/0 FAIL/1 existing skip."
+    }
+  ],
+  "foundationPreservation": {
+    "unchangedPaths": [
+      "scripts/t3-phase-a",
+      "docs/t3",
+      "src/persistence/FsDurableStore.ts",
+      "src/persistence/FsWalStore.ts",
+      "src/persistence/codecs.ts",
+      "src/persistence/snapshotPayload.ts",
+      "src/persistence/stateRoot.ts",
+      "src/persistence/directoryIO.ts",
+      "src/persistence/checkpointRotation.ts",
+      "src/persistence/receiptLedger.ts",
+      "src/core/snapshotPreparation.ts",
+      "src/version.ts",
+      "package.json",
+      "package-lock.json"
+    ],
+    "M1ThroughM7ClosuresUnchanged": true,
+    "all69T3DispositionsUnchanged": true,
+    "M8_AL_CP_SourceUnchanged": true,
+    "formatOrWalSchemaChanges": false,
+    "frozenArtifacts": [
+      {
+        "filename": "PhaseA.FixedWorker.exe",
+        "bytes": 207360,
+        "sha256": "7987d2ed64d71732a9341400605c37ec6081a87adf8bf52e6ad2523481dfbcce",
+        "unchanged": true,
+        "rebuilt": false
+      },
+      {
+        "filename": "PhaseA.M8.DisposableFixedWorker.exe",
+        "bytes": 64000,
+        "sha256": "2c8b97730bc5d59b3589bceb1b468f21fc12a7023eda21d48f29560fef031db8",
+        "unchanged": true,
+        "rebuilt": false
+      },
+      {
+        "filename": "PhaseA.M8.DisposableVerifier.exe",
+        "bytes": 45056,
+        "sha256": "24263df6657285ef2ee6e4a848c13b6a5e6f4ce2dfc028f98f6ee6d2618395c1",
+        "unchanged": true,
+        "rebuilt": false
+      },
+      {
+        "filename": "PhaseA.M8.DisposableFixedWorker.exe",
+        "bytes": 389632,
+        "sha256": "5d5f6edea9fd41e998305baa0c9a68b783e3340711436ad7d7fd526b88baa5fe",
+        "unchanged": true,
+        "rebuilt": false
+      }
+    ]
+  },
+  "ci": {
+    "workflow": ".github/workflows/ci.yml",
+    "matrix": [
+      "Ubuntu Node22",
+      "Ubuntu Node24",
+      "Windows Node22",
+      "Windows Node24"
+    ],
+    "nativeSteps": "Existing negative proof controls and six existing plus three migration crash cases on both Windows rows",
+    "configuredForCandidate": true,
+    "candidateRemoteRuns": "NOT_RUN_UNCOMMITTED; await owner-authorized checkpoint publication",
+    "noRemotePassClaimed": true
+  },
+  "remainingEngineeringBlockers": [],
+  "remainingOwnerActions": [
+    "Review/accept T4 checkpoint and authorize publication on existing development lineage.",
+    "Observe existing four-job CI for exact published candidate; remote results not established by local Windows evidence."
+  ],
+  "limitations": [
+    "v060 fixture SOURCE_BUILT_V060 is owner-approved; historical npm artifact unavailable, not a blocker.",
+    "v060 Windows producer directory barriers modeled; no native Windows strict qualification.",
+    "Native current evidence is Windows NTFS Node24.19.0; remote Ubuntu/Windows Node22/24 pending candidate publication.",
+    "Only canonical standalone v0.3 JSON is migrated; unsupported/unrepresentable data rejected.",
+    "Migration creates new lineage, never historical transactions/receipts, and does not overwrite existing destinations.",
+    "Existing local durability/OS-permission and in-flight native call limitations remain."
+  ],
+  "productionAuthority": "DENIED",
+  "protectedExecution": "DEFERRED_DISABLED_UNQUALIFIED",
+  "activation": "HOLD",
+  "gitCommitCreated": false,
+  "gitPushPerformed": false,
+  "mainMerged": false,
+  "releaseOrTagCreated": false,
+  "packageVersion": "0.7.0",
+  "sourceIdentityManifest": "T4-CHECKPOINT-MANIFEST.json"
+}

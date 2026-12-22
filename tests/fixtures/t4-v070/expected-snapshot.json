@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "ether.memory_store.v0.3",
+  "identity": {
+    "userId": "t4-historical-user",
+    "displayName": "Historical fixture",
+    "createdAt": "2026-12-21T11:18:12.671Z",
+    "lastActive": "2026-12-21T11:18:13.964Z",
+    "preferences": {
+      "exact": [
+        false,
+        null,
+        "Café 測試"
+      ]
+    }
+  },
+  "memoryNotes": [
+    {
+      "id": "mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9",
+      "content": "Historical source note Café",
+      "summary": "Updated after rotation",
+      "category": "project",
+      "tags": [
+        "historic",
+        "測試"
+      ],
+      "source": "diary",
+      "provenance": {
+        "detail": "Original provenance",
+        "kind": "diary_extract",
+        "lastEditKind": "user",
+        "parentDiaryId": "diary_37857c16-edd0-48bb-a129-c9af5424ca31"
+      },
+      "importance": 0.2,
+      "confidence": 0.9,
+      "pinned": true,
+      "status": "active",
+      "expiresAt": "2035-01-01T00:00:00.000Z",
+      "createdAt": "2026-12-21T11:18:13.092Z",
+      "updatedAt": "2026-12-21T11:18:13.964Z",
+      "metadata": {
+        "count": 0,
+        "nested": {
+          "keep": false,
+          "nil": null
+        }
+      }
+    },
+    {
+      "id": "mem_ab183336-152c-4675-a92e-e9a6543b8584",
+      "content": "Second historical note",
+      "tags": [
+        "historic"
+      ],
+      "source": "user",
+      "provenance": {
+        "kind": "user_explicit",
+        "lastEditKind": "user"
+      },
+      "importance": 0.5,
+      "confidence": 0.75,
+      "pinned": false,
+      "status": "active",
+      "createdAt": "2026-12-21T11:18:13.284Z",
+      "updatedAt": "2026-12-21T11:18:13.284Z",
+      "metadata": {
+        "original": [
+          1,
+          "two"
+        ]
+      }
+    }
+  ],
+  "diary": [
+    {
+      "id": "diary_37857c16-edd0-48bb-a129-c9af5424ca31",
+      "content": "Historical diary source",
+      "createdAt": "2026-12-21T11:18:12.957Z",
+      "updatedAt": "2026-12-21T11:18:12.957Z",
+      "tags": [
+        "journal"
+      ],
+      "metadata": {
+        "original": true
+      }
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "diary:diary_37857c16-edd0-48bb-a129-c9af5424ca31",
+        "type": "diary",
+        "label": "Historical diary source",
+        "data": {}
+      },
+      {
+        "id": "memory:mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9",
+        "type": "memory",
+        "label": "Updated after rotation",
+        "data": {
+          "status": "active"
+        }
+      },
+      {
+        "id": "memory:mem_ab183336-152c-4675-a92e-e9a6543b8584",
+        "type": "memory",
+        "label": "Second historical note",
+        "data": {
+          "status": "active"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge_2220b49c-e7c3-4a8e-87d6-2742bbbe497a",
+        "source": "memory:mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9",
+        "target": "diary:diary_37857c16-edd0-48bb-a129-c9af5424ca31",
+        "relationship": "derived_from",
+        "data": {
+          "origin": "foundation_linker",
+          "cause": {
+            "type": "note_created",
+            "noteId": "mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9"
+          },
+          "provenanceKind": "diary_extract"
+        }
+      },
+      {
+        "id": "t4-edge",
+        "source": "memory:mem_4d3ef66d-b497-47b1-b904-ba1c57f797b9",
+        "target": "memory:mem_ab183336-152c-4675-a92e-e9a6543b8584",
+        "relationship": "supports",
+        "data": {
+          "rawRelation": "source-owned",
+          "weight": 0
+        }
+      }
+    ]
+  }
+}

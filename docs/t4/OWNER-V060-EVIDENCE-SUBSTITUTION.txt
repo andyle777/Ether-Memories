@@ -1,0 +1,17 @@
+OWNER APPROVAL — T4A SOURCE-BUILT COMPATIBILITY FIXTURES
+
+Normalized record of the owner's decision in the current T4 session.
+This is a documentary record, not a runtime authority or independent signature.
+
+Generate v0.6.0 compatibility fixtures from exact released source commit:
+493c7b69813e71af749e34bbf950803eb8ee589b
+
+Verify the release commit identity. Build the original source without functional
+modifications. Record compiler, Node, dependencies, commands and artifact SHA-256
+identities. Label fixtures SOURCE_BUILT_V060, never NPM_PRODUCED. Preserve immutable
+masters and test disposable copies. Record the unavailable historical npm artifact
+as an evidence limitation, not an engineering blocker.
+
+This evidence substitution is owner-approved for T4A. Equivalent non-security-sensitive
+fixture-generation decisions do not require another approval cycle. Continue v0.7.0
+compatibility and T4B migration. Preserve Trench 3 closure and Path B restrictions.

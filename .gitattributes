@@ -12,3 +12,5 @@ scripts/b24-producer.mjs -text
 scripts/prepare-b24-fixtures.mjs -text
 tests/b24-*.test.ts -text
 vitest.config.ts -text
+tests/fixtures/t4-v060/** -text
+tests/fixtures/t4-v070/** -text

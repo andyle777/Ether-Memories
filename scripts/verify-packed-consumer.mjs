@@ -43,9 +43,10 @@ try {
   const internalModules = dist.filter(name => name.endsWith(".js")).map(name => `${pkg.name}/${name}`);
   await fs.writeFile(join(work, "consumer.mjs"), `
     import assert from "node:assert/strict";
+    import * as fs from "node:fs/promises";
     import { join } from "node:path";
     import * as api from "ether-memories";
-    import { EtherMemoriesCore, openDurableEtherMemories, createMutationId } from "ether-memories";
+    import { EtherMemoriesCore, openDurableEtherMemories, createMutationId, migrateStandaloneSnapshot } from "ether-memories";
     const summary = await api.summarizeWithHost({ text: "abcdef", maxChars: 3, allowHostDisclosure: false });
     assert.deepEqual(summary, { ok: true, value: { text: "abc", source: "local" } });
     const adaptive = await api.summarizeAdaptive({ operation: "local_excerpt", text: "abcdef", maxChars: 3 });
@@ -87,6 +88,19 @@ try {
     assert.ok((await loaded.load()).ok);
     // Legacy JSON snapshots omit undefined optional fields by design.
     assert.deepEqual(JSON.parse(JSON.stringify(loaded.exportData())), JSON.parse(JSON.stringify(core.exportData())));
+    const sourceBytes = await fs.readFile(snapshotPath);
+    const migrationOptions = { userId: "packed-consumer", sourcePath: snapshotPath,
+      directory: join(process.cwd(), "migrated-store"), durabilityGuarantee: "recoverable" };
+    const migrated = await migrateStandaloneSnapshot(migrationOptions);
+    assert.equal(migrated.ok, true, JSON.stringify(migrated));
+    assert.equal(migrated.value.history, "snapshot-only");
+    const migratedRuntime = await openDurableEtherMemories({ ...migrationOptions, openMode: "existing" });
+    assert.equal(migratedRuntime.ok, true, JSON.stringify(migratedRuntime));
+    try {
+      assert.deepEqual(JSON.parse(JSON.stringify(migratedRuntime.value.exportData().value)), JSON.parse(JSON.stringify(core.exportData())));
+      assert.equal((await migrateStandaloneSnapshot(migrationOptions)).ok, false);
+      assert.deepEqual(await fs.readFile(snapshotPath), sourceBytes);
+    } finally { assert.equal((await migratedRuntime.value.close()).ok, true); }
     const options = { userId: "packed-consumer", directory: join(process.cwd(), "durable-store") };
     const opened = await openDurableEtherMemories(options);
     let durable;
@@ -148,12 +162,14 @@ try {
       assert.deepEqual(recoverableReopen.value.runDreamCycle(plan.value), logical.runDreamCycle(plan.value));
       assert.deepEqual(recoverableReopen.value.exportData(), snapshot); assert.deepEqual(recoverableReopen.value.tip, tip);
     } finally { assert.ok((await recoverableReopen.value.close()).ok); }
-    for (const name of ["captureDirectoryIO", "assertWindowsRecoverablePath", "acknowledgmentFor", "activationMatches", "windowsRecoverableDirectoryIO"]) assert.equal(api[name], undefined, name);
+    for (const name of ["captureDirectoryIO", "assertWindowsRecoverablePath", "acknowledgmentFor", "activationMatches", "windowsRecoverableDirectoryIO",
+      "migrateStandaloneSnapshotInternal", "initializeSnapshot", "selectDirectoryIO"]) assert.equal(api[name], undefined, name);
     for (const name of ${JSON.stringify([...internalModules, `${pkg.name}/src/index.ts`])}) {
       assert.throws(() => import.meta.resolve(name), { code: "ERR_PACKAGE_PATH_NOT_EXPORTED" }, name);
     }
     assert.ok(import.meta.resolve("ether-memories/package.json"));
-    console.log(JSON.stringify({ exports: Object.keys(api).sort(), durable, recoverable: "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4 passed" }));
+    console.log(JSON.stringify({ exports: Object.keys(api).sort(), durable, migration: "source unchanged/new lineage/reopen/reinitialization refusal passed",
+      recoverable: "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4 passed" }));
   `);
   const runtime = JSON.parse(run(["consumer.mjs"]).trim());
   const reference = await import(pathToFileURL(join(root, "dist", "index.js")).href);
@@ -161,9 +177,9 @@ try {
   assert.deepEqual(runtime.exports, ["CONDENSATION_RULE_VERSION", "CondensationEngine", "DEFAULT_BUDGET", "DEFAULT_PORTABLE_IMPORT_LIMITS",
     "DiarySystem", "EtherMemoriesCore", "FoundationLinker", "FsJsonStorage", "LIBRARY_VERSION", "MEMORY_CONTEXT_SCHEMA_VERSION",
     "MemoryContextBuilder", "MemoryNotes", "MemoryRetriever", "MindGraphManager", "PORTABLE_RECORD_SCHEMA_VERSION", "RETRIEVAL_CLASS_WEIGHTS",
-    "STARTER_RELATIONS", "STORE_SCHEMA_VERSION", "createMutationId", "err", "getDurableOperations", "hydrateDate", "ok",
+    "STARTER_RELATIONS", "STORE_SCHEMA_VERSION", "createMutationId", "err", "getDurableOperations", "hydrateDate", "migrateStandaloneSnapshot", "ok",
     "openDurableEtherMemories", "parseTransactionSequenceId", "preflightPortableRecords", "preparePortableImport", "sameCommittedTip",
-    "summarizeAdaptive", "summarizeWithHost", "toAgentToolResult", "toPlainJson", "toPortableRecords", "toRlmEnv"], "T2 must preserve the frozen 34 runtime exports.");
+    "summarizeAdaptive", "summarizeWithHost", "toAgentToolResult", "toPlainJson", "toPortableRecords", "toRlmEnv"], "Preserve the frozen 34 runtime exports and add only the T4 migration entry point.");
   await fs.writeFile(join(work, "consumer.mts"), `
     import { EtherMemoriesCore, openDurableEtherMemories, createMutationId, type DurableEtherMemories, type DurableEtherMemoriesOptions,
       type MemoryExplanation, type MemoryHealthReport, type MemoryInspectionOptions,
@@ -173,6 +189,14 @@ try {
       type MemoryHealthSuggestion, type Result } from "ether-memories";
     import { summarizeWithHost, type HostCapabilities, type HostSummaryRequest, type HostSummaryResult } from "ether-memories";
     import { summarizeAdaptive, type AdaptiveSummaryRequest, type AdaptiveSummary, type AdaptiveDependencies, type AdaptiveCapabilities, type AdaptiveEvidenceTrace, type EvidenceLookup, type EvidenceResolver, type AdaptiveOperation, type AdaptiveRoute, type AdaptiveResultKind, type AdaptiveReason } from "ether-memories";
+    import { migrateStandaloneSnapshot, type SnapshotMigrationOptions, type SnapshotMigrationReceipt } from "ether-memories";
+    const migrationOptions: SnapshotMigrationOptions = { userId: "types", sourcePath: "./snapshot.json", directory: "./migrated", durabilityGuarantee: "recoverable" };
+    const migrated: Result<SnapshotMigrationReceipt> = await migrateStandaloneSnapshot(migrationOptions);
+    if (migrated.ok) { const history: "snapshot-only" = migrated.value.history; const store: string = migrated.value.storeId; }
+    // @ts-expect-error Migration has no public dependency-injection parameter.
+    await migrateStandaloneSnapshot(migrationOptions, { io: {} });
+    // @ts-expect-error Migration initialization/capability helpers remain internal.
+    import { migrateStandaloneSnapshotInternal, initializeSnapshot, selectDirectoryIO } from "ether-memories";
     const adaptiveRequest: AdaptiveSummaryRequest = { operation: "local_excerpt", text: "example", maxChars: 3 };
     const adaptiveResult: Result<AdaptiveSummary> = await summarizeAdaptive(adaptiveRequest);
     if (adaptiveResult.ok) { const route: AdaptiveRoute = adaptiveResult.value.route; }
@@ -255,7 +279,7 @@ try {
     "--typeRoots", join(root, "node_modules", "@types"), "consumer.mts"]);
   console.log(JSON.stringify({ package: `${pkg.name}@${pkg.version}`, files: expected.length,
     namedExports: runtime.exports.length, blockedModules: internalModules.length + 1,
-    snapshot: "passed", durable: runtime.durable, recoverable: runtime.recoverable, declarations: "passed" }));
+    snapshot: "passed", migration: runtime.migration, durable: runtime.durable, recoverable: runtime.recoverable, declarations: "passed" }));
 } finally {
   await fs.rm(work, { recursive: true, force: true });
 }

@@ -27,6 +27,10 @@ Release publication remains unauthorized under this decision; the published
 release remains v0.7.0. Historical native evidence below describes that frozen
 release, not qualification of the deferred M8 profile.
 
+The v0.8 development candidate adds explicit
+[standalone snapshot migration](docs/t4/T4-MIGRATION.md) into a new durable store.
+This API is not included in the published v0.7.0 package.
+
 Ether Memories has three foundations:
 
 1. **Memory Notes** — durable explicit facts, preferences, and project knowledge.

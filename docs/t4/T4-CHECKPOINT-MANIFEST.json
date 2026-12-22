@@ -1,0 +1,165 @@
+{
+  "schema": "ether.t4.checkpoint.manifest.v1",
+  "recordedUtc": "2026-12-22T01:09:34.210792+00:00",
+  "baselineCommit": "ae0bc72bfd929d2cc87d8b3ab7579d0bf0617f6c",
+  "branch": "dev/v0.8.0-t3-m8-production-candidate",
+  "state": "PREPARED_FOR_OWNER_ACCEPTANCE_NOT_COMMITTED_OR_PUSHED",
+  "fileCountIncludingThisManifest": 31,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 618,
+      "sha256": "8f7d102abe074d2536a2dcde020ca7729f7a1efeeb5d3d2ba32f77846308f66b"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 1564,
+      "sha256": "739310d503ae3c7e2012fb4ca0d6390063c9dd7b29665733892d2c61de523350"
+    },
+    {
+      "path": "README.md",
+      "bytes": 15480,
+      "sha256": "36ea9871b8a8b96480f56f365c78dea4736eed0937fe17ef2a0b805449f5162e"
+    },
+    {
+      "path": "docs/t4/OWNER-V060-EVIDENCE-SUBSTITUTION.txt",
+      "bytes": 969,
+      "sha256": "40d4cedf023f31032fdb90b47be96dd4741f92f609f346f7534552c1e8a8f1fe"
+    },
+    {
+      "path": "docs/t4/T4-BUILD-PROVENANCE.json",
+      "bytes": 25494,
+      "sha256": "9679de0c04d0c4a7e5c64e2b4b24da09a5dc95b8be93c070d63b4ca071a698e4"
+    },
+    {
+      "path": "docs/t4/T4-CLOSURE-DOSSIER.md",
+      "bytes": 9061,
+      "sha256": "f7e81c4fa262b59cd54ea62791889d3bf06a2834ef9e2126980b2aeb65f9af55"
+    },
+    {
+      "path": "docs/t4/T4-MIGRATION.md",
+      "bytes": 6296,
+      "sha256": "d82103a21dc850346d16e99da9f3a40c864f20e9a7d832acc18d0f6edba5300c"
+    },
+    {
+      "path": "docs/t4/T4-VERIFICATION-RESULTS.json",
+      "bytes": 16029,
+      "sha256": "2ae72ee1768f87385b8d68ead2a6ef0209b4e8b13965d666943b1d300cf929e6"
+    },
+    {
+      "path": "scripts/round11-windows-crash-probe.mjs",
+      "bytes": 15110,
+      "sha256": "016378b71707a35ca64eed81be655541adc9253a67dcd8176765a884cfaaf5c9"
+    },
+    {
+      "path": "scripts/t4-generate-fixture.mjs",
+      "bytes": 7768,
+      "sha256": "e6444f22fc4e39d09901d8c66af99c3c5500406d1b7293ad03cde5393c56a5eb"
+    },
+    {
+      "path": "scripts/verify-packed-consumer.mjs",
+      "bytes": 23052,
+      "sha256": "a01f01790ea355cd02db97077a1d285e036e8cefdf6a38f43be1557448b633cc"
+    },
+    {
+      "path": "src/core/DurableEtherMemories.ts",
+      "bytes": 67830,
+      "sha256": "c1cdf9cb9d33b5094fc9597a21d5cd55802777993e78ca777ad316334783b0dd"
+    },
+    {
+      "path": "src/core/snapshotMigration.ts",
+      "bytes": 8290,
+      "sha256": "67accd49e40bae37923a23e3836b5281bc32d82812d5569e2817f6276855bd71"
+    },
+    {
+      "path": "src/index.ts",
+      "bytes": 1268,
+      "sha256": "d6fe8ed49c3aa10b05b3fe16267c6f8cc9309f652f202b239dcac496eab5c122"
+    },
+    {
+      "path": "src/persistence/initializeSnapshot.ts",
+      "bytes": 1752,
+      "sha256": "89267afa6d602b4049d9c503440f682637aa553c44d6e72edb88399b70f70a45"
+    },
+    {
+      "path": "tests/fixtures/t4-v060/expected-snapshot.json",
+      "bytes": 3549,
+      "sha256": "437c2116b60197b76ab6b1b1e6dffd28e94d3fc03e85ed2bf94b3d61bcdeddf7"
+    },
+    {
+      "path": "tests/fixtures/t4-v060/manifest.json",
+      "bytes": 25958,
+      "sha256": "70cceae627ee75420c325818f8ba2ffa1fbfcdc150446379e5e5ac77601ba8bb"
+    },
+    {
+      "path": "tests/fixtures/t4-v060/store/HEAD",
+      "bytes": 609,
+      "sha256": "5c7f4bcd70987b0280f4b342548c5b5e12c39e27ee4375f743a7764b2d874adb"
+    },
+    {
+      "path": "tests/fixtures/t4-v060/store/checkpoints/checkpoint-4dc14780917d80d96013000479d5246b8cb698ac641b82b794f6f6b45313e8bc.bin",
+      "bytes": 2803,
+      "sha256": "dba27dd3d31c1e6b7dd7e463c35da06004427c1aafe955a431df99936daa5f34"
+    },
+    {
+      "path": "tests/fixtures/t4-v060/store/receipts/receipts-4dc14780917d80d96013000479d5246b8cb698ac641b82b794f6f6b45313e8bc.bin",
+      "bytes": 5409,
+      "sha256": "4dc14780917d80d96013000479d5246b8cb698ac641b82b794f6f6b45313e8bc"
+    },
+    {
+      "path": "tests/fixtures/t4-v060/store/wal/wal-dba27dd3d31c1e6b7dd7e463c35da06004427c1aafe955a431df99936daa5f34.bin",
+      "bytes": 1878,
+      "sha256": "9a970b98a23697fc86f3729f356e78b6c182010aeede0b10e717c7317f321870"
+    },
+    {
+      "path": "tests/fixtures/t4-v070/expected-snapshot.json",
+      "bytes": 3549,
+      "sha256": "ae78ca1c0a1ac4c4786d8ce8a537f6b35c5f04a68bc7a9c4a26d9bc24746e525"
+    },
+    {
+      "path": "tests/fixtures/t4-v070/manifest.json",
+      "bytes": 8338,
+      "sha256": "3c942dbee8216b61947e799b7917e1bd929115dea9135b3979837c4fe73858be"
+    },
+    {
+      "path": "tests/fixtures/t4-v070/store/HEAD",
+      "bytes": 609,
+      "sha256": "cb4ac0aaf63dc6d18fa994d784df3104a01bca8059cfede34768530460e33e18"
+    },
+    {
+      "path": "tests/fixtures/t4-v070/store/checkpoints/checkpoint-7dd1c3a184cea625a15fe828e8269e7d98bd4903251a2980ddef1c84fcf94a6e.bin",
+      "bytes": 2803,
+      "sha256": "1d7637e2a8793c363f08053e10799377d1a92f713355196e7871129d0de43b83"
+    },
+    {
+      "path": "tests/fixtures/t4-v070/store/receipts/receipts-7dd1c3a184cea625a15fe828e8269e7d98bd4903251a2980ddef1c84fcf94a6e.bin",
+      "bytes": 5409,
+      "sha256": "7dd1c3a184cea625a15fe828e8269e7d98bd4903251a2980ddef1c84fcf94a6e"
+    },
+    {
+      "path": "tests/fixtures/t4-v070/store/wal/wal-1d7637e2a8793c363f08053e10799377d1a92f713355196e7871129d0de43b83.bin",
+      "bytes": 1878,
+      "sha256": "fc51f8a161c888d4c72142e7474099d7b577bd32eecaf45e528466d0b045eb4c"
+    },
+    {
+      "path": "tests/historical-durable-compatibility.test.ts",
+      "bytes": 7697,
+      "sha256": "792e06c48498a8e7a057d38603b393d2c97e1530810b0e1b5e29aaa24aeba752"
+    },
+    {
+      "path": "tests/snapshot-migration.test.ts",
+      "bytes": 16763,
+      "sha256": "fcee92d5b42ac86e403c978eae9428fc44d83be59bf73e1b05aeafa553d20381"
+    },
+    {
+      "path": "vitest.config.ts",
+      "bytes": 353,
+      "sha256": "7451adb9023ad107bc324ba599e40aadf040f909d93f07e9cf9e9779acfe5059"
+    }
+  ],
+  "selfIdentity": "This manifest excludes its own byte hash; final receipt retains it.",
+  "secretPatternFindings": 0,
+  "artifactPolicy": "Only data fixtures, source/scripts/tests and curated evidence. No executables, archives, private data or disposable outputs.",
+  "productionAuthority": "DENIED",
+  "activation": "HOLD"
+}

@@ -53,7 +53,7 @@ import { StartupRecovery } from "../persistence/StartupRecovery.js";
 import { ProductionWalStore, productionRegistry, type SemanticOperation } from "../persistence/productionOperations.js";
 import type { ProductionMutationCommand } from "../persistence/mutationPreparation.js";
 import { attachTip, type StateRoot } from "../persistence/stateRoot.js";
-import { encodeSnapshotPayload } from "../persistence/snapshotPayload.js";
+import { initializeSnapshot } from "../persistence/initializeSnapshot.js";
 import { DEFAULT_MAX_INDEX_BYTES } from "../persistence/recoveryMutationIndex.js";
 import { rotateDurableStore, MAX_ACTIVE_WAL_BYTES } from "../persistence/checkpointRotation.js";
 import { WAL_LIMITS } from "../persistence/wal.js";
@@ -69,7 +69,6 @@ import { openAuthoritativeReceiptLedger } from "../persistence/receiptLedger.js"
 import { sameCommittedTip } from "../utils/durablePersistence.js";
 import { assertWindowsRecoverablePath, captureDirectoryIO, DirectoryIoError, nodeDirectoryIO, windowsRecoverableDirectoryIO, type DirectoryIO } from "../persistence/directoryIO.js";
 import { nodeWalIO, type WalIO } from "../persistence/walIO.js";
-import { DIGEST_ALGORITHM, HEAD_FORMAT, HEAD_VERSION, encodeCheckpoint, type PersistedStoreHead } from "../persistence/codecs.js";
 import { parseTransactionSequenceId } from "../utils/durablePersistence.js";
 
 export interface DurableEtherMemoriesOptions {
@@ -264,8 +263,6 @@ export const gcFailureRequiresRecovery = (failure: { code: string; details?: unk
   return failure.code === "PERSISTENCE_CORRUPTION" || failure.code === "RECOVERY_REQUIRED"
     || failure.code === "STALE_TRANSACTION_BASE";
 };
-const INITIAL_ANCHOR_TX = "9007199254740993";
-const INITIAL_ANCHOR_DIGEST = "0".repeat(64);
 
 /** Deterministic result reconstruction from the exact committed effect set. */
 function selectNoteEffect(effects: readonly SemanticOperation[], expectedId?: string): Result<MemoryNote> {
@@ -712,7 +709,7 @@ class DurableRuntime implements DurableEtherMemories {
     const inspected = await new FsDurableStore({ directory }, io).inspect();
     if (!inspected.ok) return inspected;
     if (inspected.value.state === "legacy-json") {
-      return err("PERSISTENCE_CORRUPTION", "Durable mode never converts or overwrites a legacy store; migration is a future tranche.");
+      return err("PERSISTENCE_CORRUPTION", "Durable mode never converts or overwrites a legacy store; use explicit snapshot migration into an absent destination.");
     }
     if (inspected.value.state !== "missing" && openMode === "create") {
       return err("INVALID_INPUT", "openMode \"create\" requires a missing durable store.");
@@ -740,21 +737,7 @@ class DurableRuntime implements DurableEtherMemories {
         preferences: cloneValue(options.preferences ?? {}) },
       memoryNotes: [], diary: [], graph: { nodes: [], edges: [] }
     };
-    const payload = encodeSnapshotPayload(snapshot);
-    if (!payload.ok) return payload;
-    const anchorTx = parseTransactionSequenceId(INITIAL_ANCHOR_TX);
-    if (!anchorTx.ok) return anchorTx;
-    const storeId = createId("store");
-    const anchor = { epochId: createId("epoch"), txId: anchorTx.value, digest: INITIAL_ANCHOR_DIGEST };
-    const checkpoint = encodeCheckpoint({ storeId, checkpointId: "checkpoint-initial", tip: anchor }, payload.value);
-    if (!checkpoint.ok) return checkpoint;
-    const head: PersistedStoreHead = {
-      format: HEAD_FORMAT, version: HEAD_VERSION, storeId, epochId: anchor.epochId,
-      schemaVersion: STORE_SCHEMA_VERSION, digestAlgorithm: DIGEST_ALGORITHM,
-      checkpoint: checkpoint.value.identity, walFormat: { format: "ether.wal", version: "1" }
-    };
-    const initialized = await new FsDurableStore({ directory }, io)
-      .initialize({ head, checkpointBytes: checkpoint.value.bytes });
+    const initialized = await initializeSnapshot(directory, snapshot, io);
     return initialized.ok ? ok(undefined) : initialized;
   }
 
@@ -1242,7 +1225,8 @@ export const openDurableEtherMemoriesInternal = (options: DurableEtherMemoriesOp
     dependencies.gcInstrumentation ?? { at: async () => undefined }));
 };
 
-function selectDirectoryIO(options: DurableEtherMemoriesOptions, injected?: DirectoryIO): Result<DirectoryIO> {
+/** Internal shared capability selection; not exported from the package root. */
+export function selectDirectoryIO(options: DurableEtherMemoriesOptions, injected?: DirectoryIO): Result<DirectoryIO> {
   if (!record(options)) return err("INVALID_INPUT", "Durable runtime options are required.");
   const requested = options.durabilityGuarantee ?? "strict";
   if (requested !== "strict" && requested !== "recoverable") return err("INVALID_INPUT", "Invalid durability guarantee.");
