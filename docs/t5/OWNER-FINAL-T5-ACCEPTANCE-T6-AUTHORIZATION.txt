@@ -1,0 +1,60 @@
+ORION — FINAL T5 ACCEPTANCE AND T6 AUTHORIZATION
+
+I formally accept Trench 5 as GREEN.
+
+Accepted checkpoint:
+2f22a68c5cb877386b43c7e1dc69e9487844ab7b
+
+Accepted CI run:
+51033983526
+
+Record and synchronize T5 closure.
+
+TRENCH 6 — RELEASE CANDIDATE VERIFICATION AND FREEZE
+
+I approve the recovered original v0.8.0 T6 scope:
+Independent review, Windows/Ubuntu verification,
+packed-consumer validation and release freeze.
+
+REQUIRED WORK
+
+1. Independently review the integrated T1–T5 candidate.
+2. Reuse applicable exact-candidate verification evidence.
+3. Verify public API, declarations and package contents.
+4. Verify installed-package consumer compatibility.
+5. Verify release documentation, changelog and compatibility claims.
+6. Verify source, dependency, build and artifact identities.
+7. Investigate genuine unresolved release-blocking defects only.
+8. Run final Windows/Ubuntu Node 22/24 verification
+   against the exact frozen release candidate.
+9. Produce the T6 closure dossier and T7 release handoff.
+
+ANTI-LOOP RULES
+
+Do not create additional engineering campaigns.
+Do not reopen accepted T1–T5 requirements.
+Do not repeat unchanged protected-execution tests.
+Do not redesign WAL, schemas or runtime architecture.
+Do not introduce arbitrary performance thresholds.
+Reuse unchanged-component evidence where applicable.
+
+Repair only demonstrated defects within the approved scope.
+
+T6 EXIT CONDITION
+
+Independent review complete.
+No unresolved release-blocking findings.
+Required verification passes.
+Release candidate frozen and synchronized.
+Owner acceptance package ready.
+
+T7 remains the final main integration, version update,
+v0.8.0 tag and authorized release.
+
+Do not publish or merge during T6.
+
+Protected execution remains deferred, disabled and unqualified.
+Production authority DENIED.
+Activation HOLD.
+
+Proceed directly without unnecessary approval cycles.

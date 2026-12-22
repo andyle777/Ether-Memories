@@ -31,6 +31,16 @@ The v0.8 development candidate adds explicit
 [standalone snapshot migration](docs/t4/T4-MIGRATION.md) into a new durable store.
 This API is not included in the published v0.7.0 package.
 
+### Unreleased v0.8 development candidate
+
+The development checkout also exports `summarizeWithHost` and
+`summarizeAdaptive`: explicit host capabilities, permission-controlled disclosure
+and deterministic local fallback. These APIs and standalone migration require
+the development candidate; installing the published 0.7.0 artifact does not add
+them. Package/library metadata remains 0.7.0 until the authorized T7 version step.
+See the [candidate capabilities, package usage and limitations](docs/t6/V080-RELEASE-CANDIDATE.md)
+and [unreleased changelog](CHANGELOG.md). This is not a v0.8 release announcement.
+
 Ether Memories has three foundations:
 
 1. **Memory Notes** — durable explicit facts, preferences, and project knowledge.

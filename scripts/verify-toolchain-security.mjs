@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 // Offline floors for the known advisories; fresh npm audits remain freeze gates.
 const floors = new Map([
-  ["vite", [7, 3, 7]], ["vitest", [4, 1, 12]], ["@vitest/mocker", [4, 1, 12]],
+  ["vite", [7, 3, 8]], ["vitest", [4, 1, 12]], ["@vitest/mocker", [4, 1, 12]],
   ["tinypool", [2, 1, 2]], ["source-map-js", [1, 2, 2]]
 ]);
 const lock = JSON.parse(readFileSync(process.argv[2] ?? new URL("../package-lock.json", import.meta.url), "utf8"));

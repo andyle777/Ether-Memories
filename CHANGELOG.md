@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased — v0.8.0 development candidate
+
+This section describes the development lineage, not a published package.
+Package/library metadata remains 0.7.0 until the authorized T7 version update.
+
+- Added explicit host-capability summaries and adaptive routing with disclosure
+  permission, deterministic local fallback, bounded selected evidence and honest
+  pending-host/deadline reporting. The trusted application retains authorization.
+- Corrected fresh candidate promotion and graph relation preservation while
+  preserving verified historical mutation retries and existing durable formats.
+- Added explicit canonical standalone snapshot migration into an absent durable
+  destination, preserving source bytes and representable Notes/Diary/graph fields
+  in a new lineage without invented historical transactions or receipts.
+- Verified released-source v0.6 and npm-produced v0.7 durable compatibility under
+  the recorded T4 evidence substitution and limitations.
+- Completed retained-scope T5 integration/security/recovery/concurrency gates and
+  observational resource/performance baselines; no new performance SLA.
+- Patched the Vite development dependency from 7.3.7 to 7.3.8 for
+  [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7),
+  with direct/nested version-gate regressions. Production dependencies unchanged.
+- Protected Windows execution remains deferred, disabled and unqualified under
+  accepted Path B. Production authority DENIED; activation HOLD.
+
+See the [prospective candidate guide](docs/t6/V080-RELEASE-CANDIDATE.md).
+
 ## 0.7.0 — Explainability, Dream Cycle & Windows Recoverability
 
 Released as [GitHub v0.7.0](https://github.com/andyle777/ether-memories/releases/tag/v0.7.0)
