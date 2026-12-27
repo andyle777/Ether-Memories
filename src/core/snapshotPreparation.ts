@@ -5,8 +5,47 @@
 
 import type { UserIdentity, EtherSnapshot, MemoryNote, DiaryEntry, MindGraphNode, MindGraphEdge } from "../types/index.js";
 import { err, ok, type Result } from "../utils/result.js";
-import { STORE_SCHEMA_VERSION } from "../version.js";
+import { STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04, isSupportedStoreSchema, type StoreSchemaVersion } from "../version.js";
 import { cloneValue } from "../utils/clone.js";
+
+/** T1 max semantic revisions per note (provisional cap, D3); enforced before commit. */
+export const MAX_NOTE_REVISIONS = 32;
+
+export interface PrepareSnapshotOptions {
+  /** Durable v0.9 decode paths allow v0.4; the legacy Core import path does not. */
+  readonly allowV04?: boolean;
+}
+
+const isHexDigest = (v: unknown): v is string => typeof v === "string" && v.length === 64 && !/[^a-f0-9]/.test(v);
+
+const LINEAGE_KINDS = ["created", "v0.3-schema-upgrade"];
+
+const isLineageOrigin = (v: unknown): v is Record<string, unknown> =>
+  isRecord(v) && LINEAGE_KINDS.includes(String(v.kind));
+
+/** Structural + chain validation of one v0.4 note's revision history. */
+function validateRevisions(note: Record<string, any>, lineageOrigin: Record<string, unknown>): Result<void> {
+  if (note.revisions === undefined) note.revisions = [];
+  if (!Array.isArray(note.revisions)) return err("INVALID_INPUT", "Invalid note revisions.");
+  if (note.revisions.length > MAX_NOTE_REVISIONS) return err("INVALID_INPUT", "Note revision history exceeds its capacity.");
+  const seen = new Set<string>();
+  for (let i = 0; i < note.revisions.length; i++) {
+    const r = note.revisions[i];
+    if (!isRecord(r) || !isHexDigest(r.revisionId) || typeof r.content !== "string") return err("INVALID_INPUT", "Invalid revision record.");
+    if (r.createdAt === undefined || !validDate(r.createdAt)) return err("INVALID_INPUT", "Invalid revision timestamp.");
+    const parentOk = typeof r.parent === "string" ? isHexDigest(r.parent)
+      : isRecord(r.parent) && isLineageOrigin(r.parent);
+    if (!parentOk) return err("INVALID_INPUT", "Invalid revision parent reference.");
+    if (seen.has(r.revisionId)) return err("INVALID_INPUT", "Duplicate revision identity.");
+    seen.add(r.revisionId);
+    const expectedParent = i === 0 ? lineageOrigin : note.revisions[i - 1].revisionId;
+    const same = typeof r.parent === "string"
+      ? r.parent === expectedParent
+      : isRecord(expectedParent) && JSON.stringify({ ...r.parent }) === JSON.stringify({ ...expectedParent });
+    if (!same) return err("INVALID_INPUT", "Broken revision chain linkage.");
+  }
+  return ok(undefined);
+}
 
 const isRecord = (x: unknown): x is Record<string, any> => !!x && typeof x === "object" && !Array.isArray(x);
 const hydrateTimestamp = (value: unknown): Date => {
@@ -26,6 +65,10 @@ export const hydrateNote = (n: any): MemoryNote => ({
   confidence: typeof n.confidence === "number" ? n.confidence : 0.75,
   pinned: !!n.pinned,
   metadata: isRecord(n.metadata) ? n.metadata : {},
+  revisions: Array.isArray(n.revisions)
+    ? n.revisions.map((r: any) => ({ ...r, parent: cloneValue(r.parent), createdAt: hydrateTimestamp(r.createdAt) }))
+    : undefined,
+  lineageOrigin: isRecord(n.lineageOrigin) ? { ...n.lineageOrigin } : undefined,
   createdAt: hydrateTimestamp(n.createdAt),
   updatedAt: hydrateTimestamp(n.updatedAt),
   expiresAt: n.expiresAt ? hydrateTimestamp(n.expiresAt) : undefined
@@ -51,9 +94,17 @@ const validDate = (v: unknown): Date | undefined => {
  * Internal snapshot preparation function.
  * DO NOT export this from the package root.
  */
-export const prepareSnapshot = (raw: unknown, userId: string): Result<PreparedSnapshot> => {
+export const prepareSnapshot = (raw: unknown, userId: string, options?: PrepareSnapshotOptions): Result<PreparedSnapshot> => {
   if (!isRecord(raw)) return err("INVALID_INPUT", "Invalid Ether Memories snapshot.");
-  if (raw.schemaVersion !== STORE_SCHEMA_VERSION) return err(typeof raw.schemaVersion === "string" ? "UNSUPPORTED_SCHEMA" : "INVALID_INPUT", `Unsupported snapshot schema: ${String(raw.schemaVersion)}.`);
+  // T1 reader matrix: v0.3 always readable; v0.4 only where explicitly allowed
+  // (durable v0.9 decode paths). The legacy Core import path keeps v0.3-only.
+  if (!isSupportedStoreSchema(raw.schemaVersion)) {
+    return err(typeof raw.schemaVersion === "string" ? "UNSUPPORTED_SCHEMA" : "INVALID_INPUT", `Unsupported snapshot schema: ${String(raw.schemaVersion)}.`);
+  }
+  if (raw.schemaVersion === STORE_SCHEMA_VERSION_V04 && options?.allowV04 !== true) {
+    return err("UNSUPPORTED_SCHEMA", `Unsupported snapshot schema: ${String(raw.schemaVersion)}.`);
+  }
+  const schemaVersion: StoreSchemaVersion = raw.schemaVersion;
   if (!isRecord(raw.identity) || !Array.isArray(raw.memoryNotes) || !Array.isArray(raw.diary)) return err("INVALID_INPUT", "Invalid Ether Memories snapshot.");
   if (raw.identity.userId !== userId) return err("USER_ID_MISMATCH", `Snapshot belongs to ${String(raw.identity.userId)}, not ${userId}.`);
   const createdAt = validDate(raw.identity.createdAt), lastActive = validDate(raw.identity.lastActive);
@@ -84,6 +135,14 @@ export const prepareSnapshot = (raw: unknown, userId: string): Result<PreparedSn
     if (n.provenance !== undefined && !isRecord(n.provenance)) return err("INVALID_INPUT", "Invalid note provenance.");
     const c = validDate(n.createdAt), u = validDate(n.updatedAt); if (!c || !u) return err("INVALID_INPUT", "Invalid note date.");
     const ex = n.expiresAt == null ? undefined : validDate(n.expiresAt); if (n.expiresAt != null && !ex) return err("INVALID_INPUT", "Invalid note expiry date.");
+    if (schemaVersion === STORE_SCHEMA_VERSION) {
+      // Strict matrix: v0.3 notes carry no revision fields; absence = unavailable.
+      if (n.revisions !== undefined || n.lineageOrigin !== undefined) return err("INVALID_INPUT", "Revision fields are not valid on a v0.3 snapshot.");
+    } else {
+      if (!isLineageOrigin(n.lineageOrigin)) return err("INVALID_INPUT", "v0.4 notes require a lineage origin.");
+      const revCheck = validateRevisions(n as Record<string, any>, n.lineageOrigin as Record<string, unknown>);
+      if (!revCheck.ok) return revCheck;
+    }
     notes.push(hydrateNote({ ...n, createdAt: c, updatedAt: u, expiresAt: ex }));
   }
   const diary: DiaryEntry[] = [];

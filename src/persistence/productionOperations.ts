@@ -6,8 +6,13 @@ import { intentDigest, matchesCommittedIntent, prepareCoreMutation, validatedCom
 import { err, ok, type Result } from "../utils/result.js";
 import { ETHER_DATA_PROFILE, encodeEtherData, decodeEtherData } from "./etherData.js";
 import { referenceFor, validateReference, digestBytes, PayloadObjects, OBJECT_REFERENCE } from "./payloadObjects.js";
-import { createReplayRegistry } from "./walOperations.js";
+import { createReplayRegistry, REPLAY_STATE_BOUNDS } from "./walOperations.js";
 import { canonicalJson, type JsonObject } from "./walJson.js";
+
+import { createHash } from "node:crypto";
+
+import { MAX_NOTE_REVISIONS } from "../core/snapshotPreparation.js";
+import { STORE_SCHEMA_VERSION_V04 } from "../version.js";
 import { WAL_LIMITS, encodeWalFrame } from "./wal.js";
 import { FsWalStore, commitUnderRecoveryAuthority, type InternalCommitResult } from "./FsWalStore.js";
 import { withRecoveryAuthority, required, type RecoveryAuthority } from "./recoveryAuthority.js";
@@ -24,7 +29,7 @@ import { MutationHistoryVerifier } from "./mutationHistoryVerification.js";
 import type { ReceiptEntry } from "./receiptLedger.js";
 import type { WalTransaction } from "./wal.js";
 
-export const PRODUCTION_OPERATIONS = ["ether.note.put", "ether.note.remove", "ether.diary.put", "ether.diary.remove",
+export const PRODUCTION_OPERATIONS = ["ether.note.put", "ether.note.remove", "ether.note.revise", "ether.diary.put", "ether.diary.remove",
   "ether.graph-node.put", "ether.graph-node.remove", "ether.graph-edge.put", "ether.graph-edge.remove", "ether.identity.put"] as const;
 export type ProductionOperationType = typeof PRODUCTION_OPERATIONS[number];
 export interface SemanticOperation { readonly type: ProductionOperationType; readonly version: "1"; readonly payload: unknown }
@@ -55,7 +60,7 @@ async function runAuthorityHeldAdmission(input: { directory: string; io: Directo
   if (!intent.ok) return intent;
   const snapshotDataValue = snapshotData(input.snapshot);
   if (!snapshotDataValue.ok) return snapshotDataValue;
-  const snapshot = hydrateSnapshot(snapshotDataValue.value, input.snapshot.identity.userId);
+  const snapshot = hydrateSnapshot(snapshotDataValue.value, input.snapshot.identity.userId, { allowV04: true });
   if (!snapshot.ok) return snapshot;
   const base = { ...input.base }, mutationId = input.mutationId, directory = input.directory, io = input.io;
   if (!parseTransactionSequenceId(base.txId).ok) return err("INVALID_INPUT", "Invalid exact transaction base.");
@@ -67,7 +72,7 @@ async function runAuthorityHeldAdmission(input: { directory: string; io: Directo
     required(verifyCheckpoint(checkpoint, head));
     const separator = Buffer.from(checkpoint).indexOf(10);
     if (separator < 0) return err("PERSISTENCE_CORRUPTION", "Checkpoint header is truncated.");
-    const selectedSnapshot = required(decodeCheckpointSnapshotPayload(checkpoint.subarray(separator + 1), snapshot.value.identity.userId));
+    const selectedSnapshot = required(decodeCheckpointSnapshotPayload(checkpoint.subarray(separator + 1), snapshot.value.identity.userId, { allowV04: true }));
     let selectedState = required(snapshotData(selectedSnapshot)) as JsonObject;
     const ledger = required(await openAuthoritativeReceiptLedger(authority.directory, head.storeId, head.epochId, head.checkpoint.checkpointId, files));
     let historical: ReceiptEntry | undefined;
@@ -222,10 +227,39 @@ function planTransport(captured: readonly SemanticOperation[]): Result<{
   }
   return ok({ inline, references, inlinePossible });
 }
+/** T1 revision identity: sha256(canonicalJson({ noteId, parent, content })). */
+export function computeRevisionId(noteId: string, parent: unknown, content: string): Result<string> {
+  const canonical = canonicalJson({ noteId, parent, content }, REPLAY_STATE_BOUNDS);
+  return canonical.ok ? ok(createHash("sha256").update(canonical.value).digest("hex")) : canonical;
+}
+
+const isHex64 = (v: unknown): v is string => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
+
+function validateRevisePayload(payload: Record<string, any>): Result<void> {
+  if (Object.keys(payload).sort().join(",") !== "note,noteId,revision") return err("INVALID_INPUT", "Invalid revision effect shape.");
+  if (typeof payload.noteId !== "string" || !payload.noteId) return err("INVALID_INPUT", "Missing revision target id.");
+  const revision = payload.revision;
+  if (!record(revision) || Object.keys(revision).sort().join(",") !== "content,createdAt,parent,revisionId") {
+    return err("INVALID_INPUT", "Invalid revision record.");
+  }
+  if (!isHex64(revision.revisionId)) return err("INVALID_INPUT", "Invalid revision identity.");
+  if (typeof revision.content !== "string") return err("INVALID_INPUT", "Invalid revision content.");
+  if (typeof revision.createdAt !== "string") return err("INVALID_INPUT", "Invalid revision timestamp.");
+  const parentOk = isHex64(revision.parent)
+    || (record(revision.parent) && (revision.parent.kind === "created" || revision.parent.kind === "v0.3-schema-upgrade"));
+  if (!parentOk) return err("INVALID_INPUT", "Invalid revision parent reference.");
+  if (!record(payload.note) || payload.note.id !== payload.noteId) return err("INVALID_INPUT", "Revision postimage target mismatch.");
+  const expected = computeRevisionId(payload.noteId, revision.parent, revision.content);
+  if (!expected.ok) return expected;
+  if (expected.value !== revision.revisionId) return err("INVALID_INPUT", "Revision identity does not match its content address.");
+  return ok(undefined);
+}
+
 export function validateSemantic(type: string, payload: unknown): Result<void> {
   if (!PRODUCTION_OPERATIONS.includes(type as ProductionOperationType)) return err("UNSUPPORTED_PERSISTENCE_FORMAT", "Unknown production operation.");
   if (!record(payload)) return err("INVALID_INPUT", "Semantic operation body must be an object.");
   if (type === "ether.identity.put") return typeof payload.userId === "string" ? ok(undefined) : err("INVALID_INPUT", "Missing identity user.");
+  if (type === "ether.note.revise") return validateRevisePayload(payload);
   if (typeof payload.id !== "string" || !payload.id) return err("INVALID_INPUT", "Missing semantic object id.");
   if (type.endsWith(".remove") && Object.keys(payload).length !== 1) return err("INVALID_INPUT", "Removal requires only id.");
   return ok(undefined);
@@ -247,12 +281,20 @@ export function reduceProduction(state: JsonObject, type: string, payload: unkno
   const body = payload as Record<string, any>;
   const current = state as Record<string, any>;
   if (type === "ether.identity.put") return ok({ ...state, identity: body });
+  if (type === "ether.note.revise") return reduceNoteRevise(state, body);
   const collection = type.startsWith("ether.note.") ? "memoryNotes" : type.startsWith("ether.diary.") ? "diary"
     : type.startsWith("ether.graph-node.") ? "nodes" : "edges";
   const graph = collection === "nodes" || collection === "edges";
   const items = (graph ? current.graph?.[collection] : current[collection]) as Record<string, any>[];
   if (!Array.isArray(items)) return err("INVALID_INPUT", "Invalid candidate collection.");
   const index = items.findIndex(x => x.id === body.id);
+  // T1 fail-closed guard: on a v0.4 store a v1 note.put may never alter the semantic
+  // content or revision history of an existing note, and a new note must carry an
+  // honest lineage origin with empty history.
+  if (type === "ether.note.put" && current.schemaVersion === STORE_SCHEMA_VERSION_V04) {
+    const guard = guardV04NotePut(items, index, body);
+    if (!guard.ok) return guard;
+  }
   let next: Record<string, any>[];
   if (type.endsWith(".remove")) {
     if (index < 0) return err("NOT_FOUND", "Replay removal target is absent.");
@@ -281,6 +323,68 @@ export function reduceProduction(state: JsonObject, type: string, payload: unkno
 
 function normalizeGraphRelationship(relationship: string): string {
   return STARTER_RELATIONS.includes(relationship as never) ? relationship : "related_to";
+}
+
+const canonicalEqual = (a: unknown, b: unknown): boolean => {
+  const x = canonicalJson(a, REPLAY_STATE_BOUNDS), y = canonicalJson(b, REPLAY_STATE_BOUNDS);
+  return x.ok && y.ok && Buffer.from(x.value).equals(Buffer.from(y.value));
+};
+
+function guardV04NotePut(items: Record<string, any>[], index: number, body: Record<string, any>): Result<void> {
+  if (index >= 0) {
+    const existing = items[index];
+    if (body.content !== existing.content) {
+      return err("PERSISTENCE_CORRUPTION", "A v1 note.put cannot alter the semantic content of an existing v0.4 note; use ether.note.revise.");
+    }
+    if (!canonicalEqual(body.revisions ?? [], existing.revisions ?? [])) {
+      return err("PERSISTENCE_CORRUPTION", "A v1 note.put cannot alter the revision history of an existing v0.4 note.");
+    }
+    if (!canonicalEqual(body.lineageOrigin ?? null, existing.lineageOrigin ?? null)) {
+      return err("PERSISTENCE_CORRUPTION", "A v1 note.put cannot alter the lineage origin of an existing v0.4 note.");
+    }
+    return ok(undefined);
+  }
+  const validOrigin = record(body.lineageOrigin) && (body.lineageOrigin.kind === "created" || body.lineageOrigin.kind === "v0.3-schema-upgrade");
+  if (!validOrigin || !Array.isArray(body.revisions) || body.revisions.length !== 0) {
+    return err("PERSISTENCE_CORRUPTION", "A new v0.4 note must carry a lineage origin and an empty revision history.");
+  }
+  return ok(undefined);
+}
+
+/** T1 reducer for ether.note.revise: chain-linked, content-addressed, capacity-bounded. */
+function reduceNoteRevise(state: JsonObject, body: Record<string, any>): Result<JsonObject> {
+  const current = state as Record<string, any>;
+  if (current.schemaVersion !== STORE_SCHEMA_VERSION_V04) {
+    return err("PERSISTENCE_CORRUPTION", "Revision operations require a v0.4 store.");
+  }
+  const items = current.memoryNotes as Record<string, any>[];
+  if (!Array.isArray(items)) return err("INVALID_INPUT", "Invalid candidate collection.");
+  const index = items.findIndex(x => x.id === body.noteId);
+  if (index < 0) return err("PERSISTENCE_CORRUPTION", "Replay revision target is absent.");
+  const existing = items[index];
+  const revisions = Array.isArray(existing.revisions) ? existing.revisions : [];
+  if (revisions.length >= MAX_NOTE_REVISIONS) {
+    return err("PERSISTENCE_CORRUPTION", "Revision capacity exceeded at replay.");
+  }
+  const revision = body.revision;
+  if (revisions.some((r: any) => r.revisionId === revision.revisionId)) {
+    return err("PERSISTENCE_CORRUPTION", "Duplicate revision identity at replay.");
+  }
+  const parent = revisions.length ? revisions[revisions.length - 1].revisionId : existing.lineageOrigin;
+  // Missing parents and cycles both fail here: the parent must be exactly the chain head.
+  if (!canonicalEqual(revision.parent, parent)) {
+    return err("PERSISTENCE_CORRUPTION", "Revision parent does not match the chain head (missing parent or cycle).");
+  }
+  const note = body.note;
+  if (note.content !== revision.content) {
+    return err("PERSISTENCE_CORRUPTION", "Revision postimage content mismatch.");
+  }
+  if (!canonicalEqual(note.revisions, [...revisions, revision])) {
+    return err("PERSISTENCE_CORRUPTION", "Revision postimage history mismatch.");
+  }
+  const next = [...items];
+  next[index] = note;
+  return ok({ ...state, memoryNotes: next });
 }
 export const productionRegistry = required(createReplayRegistry(PRODUCTION_OPERATIONS.map(type => ({
   type, version: "1",
@@ -594,7 +698,7 @@ export class ProductionWalStore {
 }
 
 export function validateCandidate(state: JsonObject, userId: string): Result<EtherSnapshot> {
-  const snapshot = hydrateSnapshot(state, userId);
+  const snapshot = hydrateSnapshot(state, userId, { allowV04: true });
   if (!snapshot.ok) return snapshot;
   const canonical = snapshotData(snapshot.value);
   return canonical.ok ? snapshot : canonical;

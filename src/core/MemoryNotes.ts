@@ -23,6 +23,15 @@ export interface UpdateNoteInput extends Partial<AddNoteInput> {
   allowPinnedEdit?: boolean;
 }
 
+/** T1 (v0.9.0): semantic content revision request for a v0.4 store. */
+export interface ReviseNoteInput {
+  /** New semantic content; a trimmed no-op of the current content creates no revision. */
+  content: string;
+  /** Optimistic-concurrency guard: must equal the current head revisionId when set. */
+  expectedRevisionId?: string;
+  allowPinnedEdit?: boolean;
+}
+
 export class MemoryNotes {
   private readonly notes = new Map<string, MemoryNote>();
   private mutationRevision = 0;
@@ -144,6 +153,8 @@ const cloneNote = (n: MemoryNote): MemoryNote => ({
   tags: [...n.tags],
   provenance: cloneValue(n.provenance),
   metadata: cloneValue(n.metadata),
+  revisions: n.revisions ? n.revisions.map(r => ({ ...r, parent: cloneValue(r.parent), createdAt: new Date(r.createdAt) })) : undefined,
+  lineageOrigin: n.lineageOrigin ? { ...n.lineageOrigin } : undefined,
   createdAt: new Date(n.createdAt),
   updatedAt: new Date(n.updatedAt),
   expiresAt: n.expiresAt ? new Date(n.expiresAt) : undefined

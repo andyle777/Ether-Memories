@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { err, ok, type Result } from "../utils/result.js";
-import { STORE_SCHEMA_VERSION } from "../version.js";
+import { STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04, isSupportedStoreSchema, type StoreSchemaVersion } from "../version.js";
 import { FsDurableStore } from "../persistence/FsDurableStore.js";
 import { PERSISTENCE_LIMITS } from "../persistence/codecs.js";
 import { DirectoryIoError, type DirectoryIO } from "../persistence/directoryIO.js";
@@ -14,6 +14,8 @@ import { selectDirectoryIO, type DurableEtherMemoriesOptions } from "./DurableEt
 export interface SnapshotMigrationOptions extends Pick<DurableEtherMemoriesOptions, "userId" | "directory" | "durabilityGuarantee"> {
   /** Canonical standalone v0.3 JSON file. Read only; never converted in place. */
   readonly sourcePath: string;
+  /** T1 (v0.9.0): explicit target schema for the NEW destination store. Absent = v0.3. */
+  readonly schemaVersion?: StoreSchemaVersion;
 }
 export type SnapshotMigrationReceipt = {
   readonly sourceSha256: string;
@@ -23,6 +25,8 @@ export type SnapshotMigrationReceipt = {
   readonly storeId: string;
   readonly epochId: string;
   readonly checkpointDigest: string;
+  /** T1: schema stamped into the NEW destination store (source is always v0.3). */
+  readonly targetSchemaVersion: StoreSchemaVersion;
   readonly history: "snapshot-only";
 } & ({ readonly activation: "atomic"; readonly durability: "confirmed" }
   | { readonly activation: "process-recoverable"; readonly acknowledgment: "process-recoverable" });
@@ -96,6 +100,8 @@ export async function migrateStandaloneSnapshotInternal(options: SnapshotMigrati
     if (!record(options) || typeof options.userId !== "string" || !options.userId.trim()
       || typeof options.directory !== "string" || !options.directory.trim()
       || typeof options.sourcePath !== "string" || !options.sourcePath.trim()) return err("INVALID_INPUT", "Migration requires a user, source file and absent destination.");
+    const targetSchema = options.schemaVersion ?? STORE_SCHEMA_VERSION;
+    if (!isSupportedStoreSchema(targetSchema)) return err("INVALID_INPUT", "Unsupported target store schema.");
     // Bind all caller-selected paths/identity/capability before the first await.
     const bound = { userId: options.userId, sourcePath: resolve(options.sourcePath), directory: resolve(options.directory), durabilityGuarantee: options.durabilityGuarantee };
     const selected = selectDirectoryIO(bound, dependencies.io);
@@ -113,6 +119,12 @@ export async function migrateStandaloneSnapshotInternal(options: SnapshotMigrati
     }
     const snapshot = hydrateSnapshot(decoded.value, bound.userId);
     if (!snapshot.ok) return snapshot;
+    // T1: explicit target schema. A v0.4 destination stamps every legacy note with an
+    // honest lineage origin and EMPTY revisions - no pre-upgrade history is fabricated.
+    if (targetSchema === STORE_SCHEMA_VERSION_V04) {
+      snapshot.value = { ...snapshot.value, schemaVersion: STORE_SCHEMA_VERSION_V04,
+        memoryNotes: snapshot.value.memoryNotes.map(n => ({ ...n, revisions: [], lineageOrigin: { kind: "v0.3-schema-upgrade" } })) };
+    }
     // Require the same deterministic generation construction that recovery uses.
     const root = validateStateRoot(snapshot.value);
     if (!root.ok) return root;
@@ -127,7 +139,7 @@ export async function migrateStandaloneSnapshotInternal(options: SnapshotMigrati
     const { head, ...acknowledgment } = initialized.value;
     return ok({ sourceSha256: createHash("sha256").update(bytes).digest("hex"), sourceBytes: bytes.byteLength,
       sourceSchema: STORE_SCHEMA_VERSION, directory: bound.directory, storeId: head.storeId, epochId: head.epochId,
-      checkpointDigest: head.checkpoint.digest, history: "snapshot-only", ...acknowledgment });
+      checkpointDigest: head.checkpoint.digest, targetSchemaVersion: targetSchema, history: "snapshot-only", ...acknowledgment });
   } catch (error) {
     const native = (error as NodeJS.ErrnoException | null)?.code;
     return err(error instanceof DirectoryIoError ? error.code

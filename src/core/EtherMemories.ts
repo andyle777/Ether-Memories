@@ -228,7 +228,7 @@ const cloneIdentity = (i: UserIdentity): UserIdentity => ({
   lastActive: new Date(i.lastActive),
   preferences: cloneValue(i.preferences)
 });
-const cloneNote = (n: MemoryNote): MemoryNote => ({ ...n, tags: [...n.tags], provenance: cloneValue(n.provenance), metadata: cloneValue(n.metadata), createdAt: new Date(n.createdAt), updatedAt: new Date(n.updatedAt), expiresAt: n.expiresAt ? new Date(n.expiresAt) : undefined });
+const cloneNote = (n: MemoryNote): MemoryNote => ({ ...n, tags: [...n.tags], provenance: cloneValue(n.provenance), metadata: cloneValue(n.metadata), revisions: n.revisions ? n.revisions.map(r => ({ ...r, parent: cloneValue(r.parent), createdAt: new Date(r.createdAt) })) : undefined, lineageOrigin: n.lineageOrigin ? { ...n.lineageOrigin } : undefined, createdAt: new Date(n.createdAt), updatedAt: new Date(n.updatedAt), expiresAt: n.expiresAt ? new Date(n.expiresAt) : undefined });
 const cloneDiary = (d: DiaryEntry): DiaryEntry => ({ ...d, tags: [...d.tags], metadata: cloneValue(d.metadata), createdAt: new Date(d.createdAt), updatedAt: new Date(d.updatedAt) });
 const cloneRetrievalEvidence = (e: import("../types/index.js").RetrievalEvidence): import("../types/index.js").RetrievalEvidence => ({
   ...e,

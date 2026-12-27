@@ -628,7 +628,7 @@ describe("durable runtime runtime-enforced encapsulation (final RED)", { timeout
     // The facade owns exactly the approved public surface - nothing else.
     // T4 adds only runDreamCycle to the approved T3 surface; retain every gate.
     const approved = ["explainMemory", "inspectMemoryHealth", "state", "tip", "queryMemories", "queryMemoriesDetailed", "buildMemoryContext",
-      "getSystemState", "exportData", "previewDreamCycle", "runDreamCycle", "addMemory", "updateMemory", "promoteCandidate", "deleteMemory",
+      "getSystemState", "exportData", "previewDreamCycle", "runDreamCycle", "addMemory", "updateMemory", "getMemory", "reviseMemory", "promoteCandidate", "deleteMemory",
       "addDiaryEntry", "updateDiary", "deleteDiary", "addGraphEdge", "rotate", "collectGarbage", "runMaintenance", "recover", "close"].sort();
     expect(Object.getOwnPropertyNames(runtime).sort()).toEqual(approved);
     expect(Object.keys(runtime).sort()).toEqual(approved);

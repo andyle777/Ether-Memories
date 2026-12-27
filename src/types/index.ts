@@ -1,4 +1,4 @@
-import type { MEMORY_CONTEXT_SCHEMA_VERSION, PORTABLE_RECORD_SCHEMA_VERSION, STORE_SCHEMA_VERSION } from "../version.js";
+import type { MEMORY_CONTEXT_SCHEMA_VERSION, PORTABLE_RECORD_SCHEMA_VERSION, StoreSchemaVersion } from "../version.js";
 import type { DurableStorageOperations, PersistenceErrorCode } from "./persistence.js";
 export * from "./persistence.js";
 export type { DreamSelector, DreamBudgets, DreamCyclePreviewOptions, DreamPlan } from "./dreamPlan.js";
@@ -32,6 +32,24 @@ export interface MemoryProvenance {
 
 export type MemoryStatus = "candidate" | "active" | "archived" | "rejected";
 
+/** T1 (v0.9.0, store schema v0.4): one semantic content revision in a note's chain. */
+export interface NoteRevision {
+  /** sha256(canonicalJson({ noteId, parent, content })). Content-addressed, chain-linked. */
+  readonly revisionId: string;
+  /** Parent revisionId, or the note's lineage origin for the first revision. */
+  readonly parent: string | NoteLineageOrigin;
+  /** Canonical postimage of the semantic content at this revision. */
+  readonly content: string;
+  /** Revision time; distinct from event time and recorded time. */
+  readonly createdAt: Date;
+}
+
+/** Honest provenance of a note's revision chain. Never fabricates pre-store history. */
+export interface NoteLineageOrigin {
+  readonly kind: "created" | "v0.3-schema-upgrade";
+  readonly detail?: string;
+}
+
 export interface MemoryNote {
   id: string;
   content: string;
@@ -48,6 +66,10 @@ export interface MemoryNote {
   createdAt: Date;
   updatedAt: Date;
   metadata: Record<string, unknown>;
+  /** v0.4 stores only: ordered semantic revision history. Absent on v0.3 = unavailable. */
+  revisions?: NoteRevision[];
+  /** v0.4 stores only: origin of the revision chain. */
+  lineageOrigin?: NoteLineageOrigin;
 }
 
 export interface DiaryEntry {
@@ -268,8 +290,16 @@ export interface BuildMemoryContextInput {
   };
 }
 
+/** T1 result of a successful reviseMemory: the appended revision plus the postimage note. */
+export interface ReviseMemoryResult {
+  readonly noteId: string;
+  readonly revisionId: string;
+  readonly revision: NoteRevision;
+  readonly note: MemoryNote;
+}
+
 export interface EtherSnapshot {
-  schemaVersion: typeof STORE_SCHEMA_VERSION;
+  schemaVersion: StoreSchemaVersion;
   identity: UserIdentity;
   memoryNotes: MemoryNote[];
   diary: DiaryEntry[];

@@ -77,7 +77,7 @@ export class StartupRecovery {
     // Physical integrity always precedes semantic decode or normalization.
     required(verifyCheckpoint(checkpointBytes, head));
     const separator = checkpointBytes.subarray(0, PERSISTENCE_LIMITS.checkpointHeaderBytes + 1).indexOf(10);
-    const checkpoint = required(decodeCheckpointSnapshotPayload(checkpointBytes.subarray(separator + 1), this.userId));
+    const checkpoint = required(decodeCheckpointSnapshotPayload(checkpointBytes.subarray(separator + 1), this.userId, { allowV04: true }));
     await this.phase("checkpoint");
     const path = join(authority.directory, "wal", "wal-" + head.checkpoint.digest + ".bin");
     const objects = new PayloadObjects(this.io, this.files);
