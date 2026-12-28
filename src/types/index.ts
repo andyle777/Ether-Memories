@@ -519,3 +519,200 @@ export interface PortableImportReceipt {
 }
 export type { MemoryInspectionOptions, InspectionCoverage, MemoryRelationshipEvidence,
   MemoryExplanation, MemoryHealthFinding, MemoryHealthSuggestion, MemoryHealthReport } from "./memoryInspection.js";
+
+/**
+ * T4 (v0.9.0): Retrieval Fusion v2 — additive, opt-in, deterministic LOCAL
+ * projection over one consistent generation. Type-only additions: no new
+ * runtime root exports, no change to MEMORY_CONTEXT_SCHEMA_VERSION (v1),
+ * persisted store schema, checkpoint, WAL or portable versions.
+ *
+ * Honesty contract: provenance and scores are descriptive, never proof of
+ * facts; confidence/importance never authorize disclosure; graph evidence
+ * digests establish local data consistency only and are never emitted.
+ */
+
+/** T4: fixed schema literal of the v2 projection (distinct from the v1 context schema). */
+export type MemoryContextV2SchemaVersion = "ether.memory_context.v2";
+
+/** T4: v2 query budgets. Zero disables the corresponding pillar/budget. */
+export interface MemoryContextV2Budget {
+  readonly maxNotes: number;
+  readonly maxDiary: number;
+  readonly maxItems: number;
+  readonly maxNodes: number;
+  readonly maxEdges: number;
+  readonly maxChars: number;
+  readonly maxEvidenceRefs: number;
+}
+
+/** T4: note-pillar filters (deliberately distinct from diary filtering). */
+export interface MemoryContextV2Filters {
+  readonly tags?: readonly string[];
+  readonly categories?: readonly string[];
+  readonly pinnedOnly?: boolean;
+}
+
+/** T4: explicit opt-in graph expansion config (default disabled). */
+export interface MemoryContextV2GraphConfig {
+  readonly enabled?: boolean;
+  readonly direction?: "in" | "out" | "both";
+  readonly depth?: number;
+  readonly relations?: readonly string[];
+}
+
+/**
+ * T4: v2 fusion input. asOf is a REQUIRED strict RFC3339 instant with explicit
+ * offset (the evaluation clock; no hidden Date.now). historyAt is an optional
+ * strict RFC3339 revision cutoff <= asOf. eventRange uses T2 half-open [from,to)
+ * rules over known claimed event instants only.
+ */
+export interface BuildMemoryContextV2Input {
+  readonly asOf: string;
+  readonly text?: string;
+  readonly noteIds?: readonly string[];
+  readonly diaryIds?: readonly string[];
+  readonly historyAt?: string;
+  readonly eventRange?: { readonly from: string; readonly to: string };
+  readonly filters?: MemoryContextV2Filters;
+  readonly graph?: MemoryContextV2GraphConfig;
+  readonly includeDiaryEventTimeClaims?: boolean;
+  readonly budget?: Partial<MemoryContextV2Budget>;
+}
+
+/** T4: descriptive note provenance selector (never proof, never arbitrary metadata). */
+export interface MemoryContextV2Provenance {
+  readonly kind: ProvenanceKind;
+  readonly parentNoteId?: string;
+  readonly parentDiaryId?: string;
+  readonly lastEditKind?: "user" | "system" | "import";
+}
+
+/** T4: one admitted link reference to another EMITTED item (no dangling IDs). */
+export interface MemoryContextV2Link {
+  readonly kind: "provenance" | "verified_temporal";
+  readonly target: string;
+}
+
+/** T4: caller-claimed diary event instant, emitted only with explicit opt-in. */
+export interface MemoryContextV2EventTimeClaim {
+  readonly eventAt: string;
+  readonly provenance: "caller_claimed";
+}
+
+/** T4: one fused result item with typed identity and bounded excerpt. */
+export interface MemoryContextV2Item {
+  readonly kind: "note" | "diary";
+  readonly id: string;
+  /** Present exactly for historical revision selections (note ID + revision ID identity). */
+  readonly revisionId?: string;
+  readonly history: "current" | "historical_revision";
+  readonly excerpt: string;
+  readonly retrievalClass: RetrievalMatchClass;
+  /** One-based source-local rank within (class, pillar). */
+  readonly classRank: number;
+  /** Source-local score descriptor; never a cross-pillar comparable measure. */
+  readonly score: number;
+  readonly provenance?: MemoryContextV2Provenance;
+  readonly pinned?: boolean;
+  readonly eventTimeClaim?: MemoryContextV2EventTimeClaim;
+  readonly links: readonly MemoryContextV2Link[];
+  readonly cite: string;
+}
+
+/** T4: restricted graph node descriptor (ID/type only — never labels or data). */
+export interface MemoryContextV2GraphNode {
+  readonly id: string;
+  readonly type: string;
+}
+
+/** T4: restricted graph edge descriptor (no data, no raw temporal annotation). */
+export interface MemoryContextV2GraphEdge {
+  readonly id: string;
+  readonly source: string;
+  readonly target: string;
+  readonly relationship: string;
+}
+
+/**
+ * T4: one emitted eligible graph evidence descriptor. Bounded typed identity
+ * and stance only — never raw digests or content. Presence never implies an
+ * independent supporting fact.
+ */
+export interface MemoryContextV2EvidenceRef {
+  readonly kind: GraphEvidenceKind;
+  readonly sourceId: string;
+  readonly revisionId?: string;
+  readonly stance: GraphEvidenceStance;
+  readonly cite: string;
+}
+
+/** T4: one textual conflict group over EMITTED items (descriptive, not truth). */
+export interface MemoryContextV2Conflict {
+  readonly claimKey: string;
+  readonly memberCites: readonly string[];
+  readonly pinnedShieldCites: readonly string[];
+  readonly omittedAlternatives: number;
+}
+
+/** T4: controlled trace — enum/count fields and stable citations only. */
+export interface MemoryContextV2Trace {
+  readonly mode: "query" | "ids" | "hybrid" | "empty" | "history";
+  readonly ranking: "deterministic_v2";
+  readonly emittedClassCounts: {
+    readonly explicitId: number;
+    readonly exactPhrase: number;
+    readonly fullTokenMatch: number;
+    readonly partialTokenMatch: number;
+    readonly tagMetadataMatch: number;
+    readonly graphOnly: number;
+  };
+  readonly evaluated: { readonly notes: number; readonly diary: number };
+  readonly shortlistExhausted: { readonly notes: boolean; readonly diary: boolean };
+  readonly graph: {
+    readonly enabled: boolean;
+    readonly seeds: number;
+    readonly candidatesEvaluated: number;
+    readonly candidatesExhausted: boolean;
+    readonly supportedEdges: number;
+    readonly disputedEdges: number;
+    readonly unavailableEdges: number;
+    readonly inactiveEdges: number;
+    readonly unknownEdges: number;
+    readonly unverifiedEdges: number;
+    readonly excludedPathsIneligible: number;
+    readonly omittedPathsBudgetLimited: number;
+    readonly historyExpansionRefused: boolean;
+  };
+  readonly historyUnavailable: number;
+  readonly conflicts: readonly MemoryContextV2Conflict[];
+  readonly linksOmitted: number;
+}
+
+/** T4: truthful budget accounting (item omissions vs truncated chars are distinct). */
+export interface MemoryContextV2Truncation {
+  readonly notesOmitted: number;
+  readonly diaryOmitted: number;
+  readonly itemsOmitted: number;
+  readonly nodesOmitted: number;
+  readonly edgesOmitted: number;
+  readonly evidenceRefsOmitted: number;
+  readonly charsOmitted: number;
+  readonly hitBudget: boolean;
+}
+
+/** T4: detached deterministic v2 fusion result over one canonical generation. */
+export interface MemoryContextV2 {
+  readonly schemaVersion: MemoryContextV2SchemaVersion;
+  readonly asOf: string;
+  readonly historyAt?: string;
+  readonly items: readonly MemoryContextV2Item[];
+  readonly graph: {
+    readonly nodes: readonly MemoryContextV2GraphNode[];
+    readonly edges: readonly MemoryContextV2GraphEdge[];
+    readonly policy: "none" | "supported_paths";
+  };
+  readonly evidenceRefs: readonly MemoryContextV2EvidenceRef[];
+  readonly citations: readonly string[];
+  readonly trace: MemoryContextV2Trace;
+  readonly truncation: MemoryContextV2Truncation;
+}

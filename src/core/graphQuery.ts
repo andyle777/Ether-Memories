@@ -12,8 +12,18 @@
  *   code-unit comparison (same policy as the existing recall traversal).
  * - Cycles, root revisitation and expansion through non-supported edges are
  *   prevented; only "supported" edges participate in accepted paths.
- * - Budgets are applied deterministically at the end and truncation is
- *   reported truthfully. The query never mutates any state.
+ * - T4 P0 repair (owner-authorized, dossier §3): budgets are applied by
+ *   PATH-CLOSED ATOMIC ADMISSION over the accepted paths in deterministic
+ *   shortest-depth then edge-ID sequence then destination-ID order. Each path
+ *   reserves ALL of its not-yet-admitted nodes/edges atomically; shared
+ *   prefixes are reused; orphan nodes and dangling citations are never
+ *   emitted. Omitted counts are measured over the actually evaluated
+ *   supported path set, never a fabricated full traversal. The query never
+ *   mutates any state.
+ *
+ * The ordered path representation (traverseGraphPaths) is shared with the T4
+ * retrieval-fusion consumer; queryGraphAtTime projects it to the frozen T3
+ * public result shape.
  */
 
 import type {
@@ -39,6 +49,46 @@ export interface GraphQueryState {
   readonly resolver: GraphEvidenceResolver;
 }
 
+/** One accepted root->target path over supported edges, in traversal order. */
+export interface OrderedGraphPath {
+  readonly root: string;
+  readonly target: string;
+  readonly edges: readonly MindGraphEdge[];
+}
+
+/** Internal validated query shape shared by the T3 projection and T4 fusion. */
+export interface ParsedGraphQuery {
+  readonly root: string;
+  readonly asOfMs: number;
+  readonly depth: number;
+  readonly direction: "in" | "out" | "both";
+  readonly relations: readonly string[] | undefined;
+  readonly maxNodes: number;
+  readonly maxEdges: number;
+}
+
+/** Result of the bounded traversal, before any output-budget admission. */
+export interface GraphPathTraversal {
+  readonly root: string;
+  readonly asOfMs: number;
+  /** Accepted paths in deterministic admission order (see module contract). */
+  readonly paths: readonly OrderedGraphPath[];
+  readonly diagnostics: readonly GraphAtTimeDiagnostic[];
+  readonly candidatesEvaluated: number;
+  readonly candidatesExhausted: boolean;
+}
+
+/** Outcome of path-closed atomic admission over one traversal. */
+export interface PathAdmission {
+  /** Admitted node identities (includes any caller pre-seeded roots). */
+  readonly admittedNodeIds: ReadonlySet<string>;
+  readonly admittedEdges: ReadonlyMap<string, MindGraphEdge>;
+  readonly admittedPaths: readonly OrderedGraphPath[];
+  /** Evaluated-but-not-admitted counts over the supported path set. */
+  readonly nodesOmitted: number;
+  readonly edgesOmitted: number;
+}
+
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -52,6 +102,9 @@ const comparePathIds = (a: readonly MindGraphEdge[], b: readonly MindGraphEdge[]
   }
   return a.length - b.length;
 };
+
+/** Code-unit edge-ID sequence comparison shared by T3 projection and T4 fusion. */
+export const compareGraphPathIds = comparePathIds;
 
 const cloneNode = (node: MindGraphNode): MindGraphNode => ({
   id: node.id, type: node.type, label: node.label, data: cloneValue(node.data)
@@ -67,11 +120,11 @@ const cloneEdge = (edge: MindGraphEdge): MindGraphEdge => {
 };
 
 /**
- * Bounded deterministic as-of traversal. Invalid inputs return typed
- * INVALID_INPUT (never widened or clamped); an absent root returns NOT_FOUND.
- * Returned nodes/edges/citations/diagnostics are fully detached.
+ * Validate one temporal graph query input. Invalid inputs return typed
+ * INVALID_INPUT (never widened or clamped). Validation is identical for the
+ * T3 public projection and internal consumers.
  */
-export function queryGraphAtTime(state: GraphQueryState, input: unknown): Result<GraphAtTimeResult> {
+export function parseGraphQueryInput(input: unknown): Result<ParsedGraphQuery> {
   if (!isRecord(input)) return invalid("Temporal graph query must be an object.");
   const keys = Object.keys(input);
   if (keys.some(k => !["root", "asOf", "depth", "direction", "relations", "maxNodes", "maxEdges"].includes(k))) {
@@ -121,26 +174,35 @@ export function queryGraphAtTime(state: GraphQueryState, input: unknown): Result
     }
     maxEdges = input.maxEdges;
   }
+  return ok({ root, asOfMs: asOf.value, depth, direction, relations, maxNodes, maxEdges });
+}
 
+/**
+ * Bounded deterministic as-of traversal over one consistent state view.
+ * Returns the accepted supported paths in deterministic admission order plus
+ * bounded diagnostics; applies NO output budgets (callers admit paths against
+ * their own budgets through admitPathsPathClosed). An absent root returns
+ * NOT_FOUND. Read-only: never mutates state.
+ */
+export function traverseGraphPaths(state: GraphQueryState, query: ParsedGraphQuery): Result<GraphPathTraversal> {
   const nodeById = new Map(state.nodes.map(n => [n.id, n]));
-  if (!nodeById.has(root)) return err("NOT_FOUND", `Root graph node not found: ${root}`);
+  if (!nodeById.has(query.root)) return err("NOT_FOUND", `Root graph node not found: ${query.root}`);
 
-  const asOfMs = asOf.value;
+  const asOfMs = query.asOfMs;
   const edgeList = [...state.edges].sort((a, b) => codeUnitCompare(a.id, b.id));
-  const visited = new Set<string>([root]);
   const paths = new Map<string, MindGraphEdge[]>();
   const diagnostics = new Map<string, { classification: TemporalClassification; reasons: readonly string[] }>();
-  let frontier: string[] = [root];
+  let frontier: string[] = [query.root];
   let candidatesEvaluated = 0;
   let candidatesExhausted = false;
 
-  for (let level = 0; level < depth && frontier.length > 0 && !candidatesExhausted; level++) {
+  for (let level = 0; level < query.depth && frontier.length > 0 && !candidatesExhausted; level++) {
     const next: string[] = [];
     for (const current of [...frontier].sort(codeUnitCompare)) {
       const candidates = edgeList.filter(edge => {
-        if (relations && !relations.includes(edge.relationship)) return false;
-        if ((direction === "out" || direction === "both") && edge.source === current) return true;
-        if ((direction === "in" || direction === "both") && edge.target === current) return true;
+        if (query.relations && !query.relations.includes(edge.relationship)) return false;
+        if ((query.direction === "out" || query.direction === "both") && edge.source === current) return true;
+        if ((query.direction === "in" || query.direction === "both") && edge.target === current) return true;
         return false;
       });
       for (const edge of candidates) {
@@ -153,7 +215,7 @@ export function queryGraphAtTime(state: GraphQueryState, input: unknown): Result
           continue;
         }
         const neighbor = edge.source === current ? edge.target : edge.source;
-        if (neighbor === root) continue; // root revisitation is prevented
+        if (neighbor === query.root) continue; // root revisitation is prevented
         const candidatePath = [...(paths.get(current) ?? []), edge];
         const existingPath = paths.get(neighbor);
         if (existingPath) {
@@ -164,7 +226,6 @@ export function queryGraphAtTime(state: GraphQueryState, input: unknown): Result
           }
           continue;
         }
-        visited.add(neighbor);
         next.push(neighbor);
         paths.set(neighbor, candidatePath);
       }
@@ -173,43 +234,169 @@ export function queryGraphAtTime(state: GraphQueryState, input: unknown): Result
     frontier = next;
   }
 
-  // Accepted edges are DERIVED from the final shortest paths (never accumulated
-  // incrementally), so a superseded path's edges cannot linger and the result
-  // is independent of frontier processing order.
-  const acceptedEdges = new Map<string, MindGraphEdge>();
-  for (const path of paths.values()) {
-    for (const edge of path) acceptedEdges.set(edge.id, edge);
-  }
+  // Deterministic admission order: shortest depth, then edge-ID sequence,
+  // then destination node identity. Never depends on insertion order.
+  const orderedPaths: OrderedGraphPath[] = [...paths.entries()]
+    .map(([target, edges]) => ({ root: query.root, target, edges }))
+    .sort((a, b) =>
+      a.edges.length - b.edges.length
+      || comparePathIds(a.edges, b.edges)
+      || codeUnitCompare(a.target, b.target));
 
-  // Deterministic budget application at the end, with truthful truncation.
-  const acceptedNodeIds = [...visited].filter(id => id !== root).sort(codeUnitCompare);
-  const returnedNodeIds = acceptedNodeIds.slice(0, maxNodes);
-  const nodesOmitted = acceptedNodeIds.length - returnedNodeIds.length;
-  const returnedSet = new Set<string>([root, ...returnedNodeIds]);
-  const eligibleEdges = [...acceptedEdges.values()]
-    .filter(edge => returnedSet.has(edge.source) && returnedSet.has(edge.target))
-    .sort((a, b) => codeUnitCompare(a.id, b.id));
-  const returnedEdges = eligibleEdges.slice(0, maxEdges);
-  const edgesOmitted = eligibleEdges.length - returnedEdges.length;
-
-  const nodes = returnedNodeIds.map(id => cloneNode(nodeById.get(id)!));
-  const edges = returnedEdges.map(cloneEdge);
-  const citations: string[] = [
-    `node:${root}`,
-    ...returnedNodeIds.map(id => `node:${id}`),
-    ...returnedEdges.map(edge => `edge:${edge.id}`)
-  ];
   const diagnosticList: GraphAtTimeDiagnostic[] = [...diagnostics.entries()]
     .sort((a, b) => codeUnitCompare(a[0], b[0]))
     .map(([edgeId, entry]) => ({ edgeId, classification: entry.classification, reasons: [...entry.reasons] }));
 
   return ok({
-    asOf: new Date(asOfMs).toISOString(),
-    root,
+    root: query.root,
+    asOfMs,
+    paths: orderedPaths,
+    diagnostics: diagnosticList,
+    candidatesEvaluated,
+    candidatesExhausted
+  });
+}
+
+/**
+ * Walk one accepted path from its root and collect the resources it would
+ * newly require: every node on the path (INCLUDING the root when the caller
+ * has not already admitted it) not already admitted, in walk order, and every
+ * edge not already admitted. Returns undefined for a non-contiguous path
+ * (never produced by traverseGraphPaths; treated as non-admissible
+ * defensively so no fabricated structure is ever admitted).
+ */
+export function pathMissingResources(
+  path: OrderedGraphPath,
+  admittedNodes: ReadonlySet<string>,
+  admittedEdges: ReadonlyMap<string, MindGraphEdge>
+): { readonly nodes: readonly string[]; readonly edges: readonly MindGraphEdge[] } | undefined {
+  const nodes: string[] = [];
+  const edges: MindGraphEdge[] = [];
+  if (!admittedNodes.has(path.root)) nodes.push(path.root);
+  let current = path.root;
+  for (const edge of path.edges) {
+    if (edge.source !== current && edge.target !== current) return undefined;
+    if (!admittedEdges.has(edge.id) && !edges.some(e => e.id === edge.id)) edges.push(edge);
+    const next = edge.source === current ? edge.target : edge.source;
+    if (!admittedNodes.has(next) && !nodes.includes(next)) nodes.push(next);
+    current = next;
+  }
+  return { nodes, edges };
+}
+
+/**
+ * T4 P0 path-closed atomic admission. Paths are considered in their
+ * deterministic order; each path atomically reserves ALL of its missing
+ * nodes/edges before being admitted — shared prefixes are reused, and a path
+ * that cannot fit is omitted whole (never leaving orphan nodes or dangling
+ * citations). Omitted counts are computed AFTER the pass over the actually
+ * evaluated supported path set, so they are truthful regardless of order.
+ *
+ * countRoot selects the node-budget semantics: false bills only non-root
+ * nodes (T3 public semantics — callers pre-seed the root into admittedNodes
+ * and maxNodes excludes it); true bills every admitted node including roots
+ * (T4 fusion semantics — callers seed an empty set and roots count inside
+ * maxNodes). canAdmit optionally vetoes a path atomically (e.g. evidence-ref
+ * or item budgets) without reserving anything.
+ */
+export function admitPathsPathClosed(
+  paths: readonly OrderedGraphPath[],
+  options: {
+    readonly maxNodes: number;
+    readonly maxEdges: number;
+    readonly countRoot?: boolean;
+    readonly admittedNodes?: Set<string>;
+    readonly admittedEdges?: Map<string, MindGraphEdge>;
+    readonly canAdmit?: (path: OrderedGraphPath, missing: { readonly nodes: readonly string[]; readonly edges: readonly MindGraphEdge[] }) => boolean;
+  }
+): PathAdmission {
+  const countRoot = options.countRoot === true;
+  const admittedNodes = options.admittedNodes ?? new Set<string>();
+  const admittedEdges = options.admittedEdges ?? new Map<string, MindGraphEdge>();
+  const admittedPaths: OrderedGraphPath[] = [];
+  // Billable usage is tracked incrementally: every admission adds its
+  // billable missing nodes. When countRoot is false the caller pre-seeds any
+  // free roots BEFORE calling, so usage starts at zero either way; when
+  // countRoot is true pre-seeded nodes are already billable.
+  let used = countRoot ? admittedNodes.size : 0;
+  for (const path of paths) {
+    const missing = pathMissingResources(path, admittedNodes, admittedEdges);
+    if (!missing) continue;
+    const billable = countRoot ? missing.nodes : missing.nodes.filter(id => id !== path.root);
+    if (used + billable.length > options.maxNodes) continue;
+    if (admittedEdges.size + missing.edges.length > options.maxEdges) continue;
+    if (options.canAdmit && !options.canAdmit(path, missing)) continue;
+    for (const id of missing.nodes) admittedNodes.add(id);
+    for (const edge of missing.edges) admittedEdges.set(edge.id, edge);
+    used += billable.length;
+    admittedPaths.push(path);
+  }
+  // Truthful omission counts over the actually evaluated supported path set.
+  const evaluatedNodes = new Set<string>();
+  const evaluatedEdges = new Set<string>();
+  for (const path of paths) {
+    evaluatedNodes.add(path.root);
+    let current = path.root;
+    for (const edge of path.edges) {
+      evaluatedEdges.add(edge.id);
+      const next = edge.source === current ? edge.target : edge.source;
+      evaluatedNodes.add(next);
+      current = next;
+    }
+  }
+  let nodesOmitted = 0;
+  for (const id of evaluatedNodes) if (!admittedNodes.has(id)) nodesOmitted++;
+  let edgesOmitted = 0;
+  for (const id of evaluatedEdges) if (!admittedEdges.has(id)) edgesOmitted++;
+  return { admittedNodeIds: admittedNodes, admittedEdges, admittedPaths, nodesOmitted, edgesOmitted };
+}
+
+/**
+ * Bounded deterministic as-of traversal. Invalid inputs return typed
+ * INVALID_INPUT (never widened or clamped); an absent root returns NOT_FOUND.
+ * Returned nodes/edges/citations/diagnostics are fully detached. Budgets are
+ * applied by path-closed atomic admission (T4 P0 repair): maxNodes excludes
+ * the pre-seeded root, maxEdges caps admitted edges, and truncation is
+ * reported truthfully over the evaluated supported path set.
+ */
+export function queryGraphAtTime(state: GraphQueryState, input: unknown): Result<GraphAtTimeResult> {
+  const parsed = parseGraphQueryInput(input);
+  if (!parsed.ok) return parsed;
+  const traversal = traverseGraphPaths(state, parsed.value);
+  if (!traversal.ok) return traversal;
+
+  const nodeById = new Map(state.nodes.map(n => [n.id, n]));
+  const admission = admitPathsPathClosed(traversal.value.paths, {
+    maxNodes: parsed.value.maxNodes,
+    maxEdges: parsed.value.maxEdges,
+    admittedNodes: new Set<string>([parsed.value.root])
+  });
+
+  const returnedNodeIds = [...admission.admittedNodeIds]
+    .filter(id => id !== parsed.value.root)
+    .sort(codeUnitCompare);
+  const returnedEdges = [...admission.admittedEdges.values()]
+    .sort((a, b) => codeUnitCompare(a.id, b.id));
+
+  const nodes = returnedNodeIds.map(id => cloneNode(nodeById.get(id)!));
+  const edges = returnedEdges.map(cloneEdge);
+  const citations: string[] = [
+    `node:${parsed.value.root}`,
+    ...returnedNodeIds.map(id => `node:${id}`),
+    ...returnedEdges.map(edge => `edge:${edge.id}`)
+  ];
+
+  return ok({
+    asOf: new Date(traversal.value.asOfMs).toISOString(),
+    root: parsed.value.root,
     nodes,
     edges,
     citations,
-    diagnostics: diagnosticList,
-    truncation: { nodesOmitted, edgesOmitted, candidatesExhausted }
+    diagnostics: traversal.value.diagnostics,
+    truncation: {
+      nodesOmitted: admission.nodesOmitted,
+      edgesOmitted: admission.edgesOmitted,
+      candidatesExhausted: traversal.value.candidatesExhausted
+    }
   });
 }

@@ -55,18 +55,19 @@ const committedWalBytes = async (store: Awaited<ReturnType<typeof bootstrap>>, c
 };
 
 describe("Tranche 10 maintenance orchestration", { timeout: 300_000 }, () => {
-  it("exposes exactly the 30-member facade after T3: T1 getMemory/reviseMemory, T2 queryDiaryByEventTime plus approved T3 setGraphEdgeTemporal/queryGraphAtTime/buildGraphEvidenceRef, maintenanceStatus absent", async () => {
+  it("exposes exactly the 31-member facade after T4: T1 getMemory/reviseMemory, T2 queryDiaryByEventTime plus approved T3 setGraphEdgeTemporal/queryGraphAtTime/buildGraphEvidenceRef and T4 buildMemoryContextV2, maintenanceStatus absent", async () => {
     const s = await setup();
     const runtime = await openRuntime(s);
     // Preserve every inherited member; T1 added only getMemory/reviseMemory,
-    // T2 added only the owner-approved additive queryDiaryByEventTime method and
-    // T3 adds only the owner-approved additive temporal graph methods.
-    const approved = ["explainMemory", "inspectMemoryHealth", "state", "tip", "queryMemories", "queryMemoriesDetailed", "buildMemoryContext",
+    // T2 added only the owner-approved additive queryDiaryByEventTime method,
+    // T3 adds only the owner-approved additive temporal graph methods and
+    // T4 adds only the owner-approved additive buildMemoryContextV2 method.
+    const approved = ["explainMemory", "inspectMemoryHealth", "state", "tip", "queryMemories", "queryMemoriesDetailed", "buildMemoryContext", "buildMemoryContextV2",
       "getSystemState", "exportData", "previewDreamCycle", "runDreamCycle", "addMemory", "updateMemory", "getMemory", "reviseMemory", "promoteCandidate", "deleteMemory",
       "addDiaryEntry", "updateDiary", "deleteDiary", "queryDiaryByEventTime", "addGraphEdge", "setGraphEdgeTemporal", "queryGraphAtTime", "buildGraphEvidenceRef",
       "rotate", "collectGarbage",
       "runMaintenance", "recover", "close"].sort();
-    expect(approved.length).toBe(30);
+    expect(approved.length).toBe(31);
     expect(Object.getOwnPropertyNames(runtime).sort()).toEqual(approved);
     expect("maintenanceStatus" in runtime).toBe(false);
     expect((publicApi as Record<string, unknown>).maintenanceStatus).toBeUndefined();

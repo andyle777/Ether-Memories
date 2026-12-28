@@ -278,6 +278,66 @@ try {
         "reopened store must preserve the temporal annotation");
       assert.equal(stored.temporal.intervals[0].evidence[0].digest, t3Digest);
     } finally { assert.ok((await t3Reopen.value.close()).ok); }
+    // T4 Retrieval Fusion v2 installed-package consumption proof (additive).
+    // Facade method plus type-only exports: the frozen 36 root runtime exports
+    // are unchanged and asserted below.
+    const t4Options = { userId: "packed-consumer", directory: join(process.cwd(), "t4-store"), durabilityGuarantee: "recoverable", schemaVersion: api.STORE_SCHEMA_VERSION_V04 };
+    const t4 = await openDurableEtherMemories(t4Options);
+    assert.ok(t4.ok, JSON.stringify(t4));
+    let t4AsOf = "", t4CtxJson = "";
+    try {
+      const note = await t4.value.addMemory({ content: "packed t4 alpha content" }, createMutationId());
+      assert.ok(note.ok, JSON.stringify(note));
+      const entry = await t4.value.addDiaryEntry({ content: "diary beta entry" }, createMutationId());
+      assert.ok(entry.ok, JSON.stringify(entry));
+      const edge = await t4.value.addGraphEdge("packed-edge-t4", "memory:" + note.value.id, "diary:" + entry.value.id,
+        "supports", {}, createMutationId(),
+        { intervals: [{ from: "2026-01-01T00:00:00Z", to: null, evidence: [{ kind: "note", sourceId: note.value.id, stance: "supports" }] }] });
+      assert.ok(edge.ok, JSON.stringify(edge));
+      const exported = t4.value.exportData();
+      assert.ok(exported.ok, JSON.stringify(exported));
+      const times = [...exported.value.memoryNotes.map(n => new Date(n.updatedAt).getTime()),
+        ...exported.value.diary.map(d => new Date(d.updatedAt).getTime())];
+      t4AsOf = new Date(Math.max(...times) + 1000).toISOString();
+      const ctx = t4.value.buildMemoryContextV2({ asOf: t4AsOf, text: "packed t4", graph: { enabled: true, depth: 1 } });
+      assert.ok(ctx.ok, JSON.stringify(ctx));
+      assert.equal(ctx.value.schemaVersion, "ether.memory_context.v2");
+      // Exact expected fusion: note matches lexically; diary is recalled via the supported path.
+      assert.deepEqual(ctx.value.items.map(i => i.kind + ":" + i.retrievalClass),
+        ["note:exact_phrase", "diary:graph_only"]);
+      assert.deepEqual(ctx.value.graph.edges.map(e => e.id), ["packed-edge-t4"]);
+      assert.equal(/[a-f0-9]{64}/.test(JSON.stringify(ctx.value)), false, "v2 must not emit digests");
+      t4CtxJson = JSON.stringify(ctx.value);
+      // v1 defaults are unchanged alongside v2.
+      const v1 = t4.value.buildMemoryContext({ purpose: "debug", query: { text: "packed t4" } });
+      assert.ok(v1.ok, JSON.stringify(v1));
+      assert.equal(v1.value.schemaVersion, "ether.memory_context.v1");
+      // Typed invalid input through the installed package.
+      const bad = t4.value.buildMemoryContextV2({ asOf: "2026-06-01" });
+      assert.equal(bad.ok, false);
+      assert.equal(bad.error.code, "INVALID_INPUT");
+    } finally { assert.ok((await t4.value.close()).ok); }
+    const t4Reopen = await openDurableEtherMemories({ ...t4Options, openMode: "existing" });
+    assert.ok(t4Reopen.ok, JSON.stringify(t4Reopen));
+    try {
+      // Reopen: the deterministic v2 result is byte-identical after normalization.
+      const again = t4Reopen.value.buildMemoryContextV2({ asOf: t4AsOf, text: "packed t4", graph: { enabled: true, depth: 1 } });
+      assert.ok(again.ok, JSON.stringify(again));
+      assert.equal(JSON.stringify(again.value), t4CtxJson);
+    } finally { assert.ok((await t4Reopen.value.close()).ok); }
+    // Standalone Core v2 method through the package root (any schema; v0.3 state
+    // simply has no revisions or temporal annotations).
+    const coreV2 = new EtherMemoriesCore({ userId: "packed-consumer" });
+    const coreNote = coreV2.addMemory({ content: "core v2 probe" });
+    assert.ok(coreNote.ok, JSON.stringify(coreNote));
+    const coreCtx = coreV2.buildMemoryContextV2({ asOf: new Date(Date.now() + 1000).toISOString(), noteIds: [coreNote.value.id] });
+    assert.ok(coreCtx.ok, JSON.stringify(coreCtx));
+    assert.equal(coreCtx.value.schemaVersion, "ether.memory_context.v2");
+    assert.equal(coreCtx.value.items.length, 1);
+    assert.equal(coreCtx.value.items[0].retrievalClass, "explicit_id");
+    for (const name of ["buildMemoryContextV2", "traverseGraphPaths", "admitPathsPathClosed", "pathMissingResources",
+      "parseGraphQueryInput", "classifyLexical", "documentForNote", "documentForDiary", "containsPhrase"])
+      assert.equal(api[name], undefined, name);
     for (const name of ["captureDirectoryIO", "assertWindowsRecoverablePath", "acknowledgmentFor", "activationMatches", "windowsRecoverableDirectoryIO",
       "migrateStandaloneSnapshotInternal", "initializeSnapshot", "selectDirectoryIO"]) assert.equal(api[name], undefined, name);
     for (const name of ${JSON.stringify([...internalModules, `${pkg.name}/src/index.ts`])}) {
@@ -299,6 +359,7 @@ try {
   await fs.writeFile(join(work, "consumer.mts"), `
     import { EtherMemoriesCore, openDurableEtherMemories, createMutationId, type DurableEtherMemories, type DurableEtherMemoriesOptions,
       type MemoryExplanation, type MemoryHealthReport, type MemoryInspectionOptions,
+      type BuildMemoryContextV2Input, type MemoryContextV2, type MemoryContextV2Budget, type MemoryContextV2Item,
       type DiaryEntry, type DiaryEventTimeQuery, type DiaryEntryPatch,
       type GraphEdgeTemporalInput, type GraphAtTimeQuery, type GraphAtTimeResult,
       type GraphEvidenceRef, type GraphEvidenceRefInput, type TemporalClassification,
@@ -373,6 +434,17 @@ try {
       const t3RefInput: GraphEvidenceRefInput = { kind: "diary", sourceId: "diary", stance: "disputes" };
       const t3Ref: Result<GraphEvidenceRef> = runtime.buildGraphEvidenceRef(t3RefInput);
       if (t3Ref.ok) { const digest: string = t3Ref.value.digest; const stance: "supports" | "disputes" = t3Ref.value.stance; }
+      // T4 fusion v2 API type consumption: facade method, input/result/budget/item types.
+      const t4Input: BuildMemoryContextV2Input = { asOf: "2026-06-01T00:00:00Z", text: "typed", budget: { maxNotes: 12 } };
+      const t4Result: Result<MemoryContextV2> = runtime.buildMemoryContextV2(t4Input);
+      if (t4Result.ok) {
+        const schema: "ether.memory_context.v2" = t4Result.value.schemaVersion;
+        const items: readonly MemoryContextV2Item[] = t4Result.value.items;
+        const asOf: string = t4Result.value.asOf;
+      }
+      const t4Budget: MemoryContextV2Budget = { maxNotes: 12, maxDiary: 4, maxItems: 16, maxNodes: 24, maxEdges: 32, maxChars: 12000, maxEvidenceRefs: 32 };
+      const coreT4 = new EtherMemoriesCore({ userId: "types" });
+      const coreT4Result: Result<MemoryContextV2> = coreT4.buildMemoryContextV2({ asOf: "2026-06-01T00:00:00Z" });
       await runtime.addGraphEdge("edge", "a", "b", "supports", {}, createMutationId(), t3Temporal);
       const e: Result<MemoryExplanation> = runtime.explainMemory("note", inspect);
       const h: Result<MemoryHealthReport> = runtime.inspectMemoryHealth(inspect);
@@ -418,6 +490,10 @@ try {
     import { normalizeTemporalInput, validateStoredTemporal, computeEvidenceDigest, classifyEdgeTemporal, verifyTemporalAgainstPrecedingState, resolveEvidenceRef } from "ether-memories";
     // @ts-expect-error T3 internal query implementation is not a public root export.
     import { queryGraphAtTime } from "ether-memories";
+    // @ts-expect-error T4 internal fusion implementation is not a public root export.
+    import { buildMemoryContextV2 } from "ether-memories";
+    // @ts-expect-error T4 internal traversal, admission and lexical helpers are not public root exports.
+    import { traverseGraphPaths, admitPathsPathClosed, pathMissingResources, classifyLexical, documentForNote } from "ether-memories";
     // @ts-expect-error T1/T2 internal schema helpers are not public root symbols (T6 carry-forward negative declarations, now proven).
     import { SUPPORTED_STORE_SCHEMAS, isSupportedStoreSchema, computeRevisionId } from "ether-memories";
     // @ts-expect-error T1 internal revision planning types are not public.

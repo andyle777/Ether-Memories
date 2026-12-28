@@ -35,7 +35,7 @@ import { previewDreamCycle } from "./dreamPlan.js";
 import type { DreamCycleResult } from "../types/dreamAnalysis.js";
 import { runDreamCycle } from "./dreamExecution.js";
 import type {
-  BuildMemoryContextInput, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryNote, MindGraphEdge, RetrievalMatch, ReviseMemoryResult, UserIdentity,
+  BuildMemoryContextInput, BuildMemoryContextV2Input, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryContextV2, MemoryNote, MindGraphEdge, RetrievalMatch, ReviseMemoryResult, UserIdentity,
   GraphAtTimeQuery, GraphAtTimeResult, GraphEdgeTemporalInput, GraphEvidenceRef, GraphEvidenceRefInput
 } from "../types/index.js";
 import type { CommittedTip, MutationId, PersistenceErrorCode } from "../types/persistence.js";
@@ -49,6 +49,7 @@ import type { AddDiaryInput, DiaryEntryPatch } from "./DiarySystem.js";
 import { queryDiaryEntriesByEventTime } from "./diaryEventTime.js";
 import { resolveEvidenceRef, type GraphEvidenceResolver } from "./graphTemporal.js";
 import { queryGraphAtTime as runTemporalGraphQuery } from "./graphQuery.js";
+import { buildMemoryContextV2 as runFusionV2 } from "./contextFusionV2.js";
 import type { QueryOptions } from "./MemoryRetriever.js";
 import { MemoryContextBuilder } from "./MemoryContext.js";
 import { hydrateNote, hydrateDiary } from "./snapshotPreparation.js";
@@ -175,6 +176,8 @@ export interface DurableEtherMemories {
   queryMemories(text: string, options?: QueryOptions): Result<MemoryNote[]>;
   queryMemoriesDetailed(text: string, options?: QueryOptions): Result<RetrievalMatch[]>;
   buildMemoryContext(input: BuildMemoryContextInput): Result<MemoryContext>;
+  /** T4: additive opt-in deterministic retrieval fusion v2 over the committed generation (read-only). */
+  buildMemoryContextV2(input: BuildMemoryContextV2Input): Result<MemoryContextV2>;
   getSystemState(): Result<UserIdentity>;
   exportData(): Result<EtherSnapshot>;
   explainMemory(id: string, options?: MemoryInspectionOptions): Result<MemoryExplanation>;
@@ -872,6 +875,23 @@ class DurableRuntime implements DurableEtherMemories {
     }
   }
 
+  /**
+   * T4: additive opt-in deterministic retrieval fusion v2 over exactly ONE
+   * committed generation (the same #readable gate as the other reads; closed
+   * and recovery-required errors are preserved). Read-only: no WAL, receipts,
+   * storage or host calls; no hidden Date.now.
+   */
+  buildMemoryContextV2(input: BuildMemoryContextV2Input): Result<MemoryContextV2> {
+    const generation = this.#readable();
+    if (!generation.ok) return generation;
+    return runFusionV2({
+      notes: generation.value.notes.valuesUnsafe(),
+      diary: generation.value.diary.valuesUnsafe(),
+      nodes: generation.value.graph.getAllNodes(),
+      edges: generation.value.graph.getAllEdges()
+    }, input);
+  }
+
   getSystemState(): Result<UserIdentity> {
     const generation = this.#readable();
     if (!generation.ok) return generation;
@@ -1286,6 +1306,7 @@ const createFacade = (implementation: DurableRuntime): DurableEtherMemories => O
   queryMemories: (text: string, options?: QueryOptions): Result<MemoryNote[]> => implementation.queryMemories(text, options),
   queryMemoriesDetailed: (text: string, options?: QueryOptions): Result<RetrievalMatch[]> => implementation.queryMemoriesDetailed(text, options),
   buildMemoryContext: (input: BuildMemoryContextInput): Result<MemoryContext> => implementation.buildMemoryContext(input),
+  buildMemoryContextV2: (input: BuildMemoryContextV2Input): Result<MemoryContextV2> => implementation.buildMemoryContextV2(input),
   getSystemState: (): Result<UserIdentity> => implementation.getSystemState(),
   exportData: (): Result<EtherSnapshot> => implementation.exportData(),
   explainMemory: (id: string, options?: MemoryInspectionOptions): Result<MemoryExplanation> => implementation.explainMemory(id, options),

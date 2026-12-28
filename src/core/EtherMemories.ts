@@ -1,5 +1,5 @@
 import type {
-  BuildMemoryContextInput, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryNote,
+  BuildMemoryContextInput, BuildMemoryContextV2Input, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryContextV2, MemoryNote,
   UserIdentity, MindGraphNode, MindGraphEdge, GraphAtTimeQuery, GraphAtTimeResult,
   GraphEdgeTemporalInput, GraphEvidenceRef, GraphEvidenceRefInput
 } from "../types/index.js";
@@ -27,6 +27,7 @@ import type { DreamCycleResult } from "../types/dreamAnalysis.js";
 import { runDreamCycle } from "./dreamExecution.js";
 import { normalizeTemporalInput, resolveEvidenceRef, type GraphEvidenceResolver } from "./graphTemporal.js";
 import { queryGraphAtTime as runTemporalGraphQuery } from "./graphQuery.js";
+import { buildMemoryContextV2 as runFusionV2 } from "./contextFusionV2.js";
 
 type EtherMemoriesBaseOptions = {
   userId: string;
@@ -258,6 +259,21 @@ export class EtherMemoriesCore {
     } catch (e) {
       return err("INVALID_INPUT", e instanceof Error ? e.message : "Unable to build memory context.");
     }
+  }
+
+  /**
+   * T4: additive opt-in deterministic retrieval fusion v2 over ONE synchronous
+   * consistent view of the current state. Read-only: no WAL, storage, identity
+   * touch or host calls; no hidden Date.now (asOf is required). The v1 context
+   * builder and all v1 behavior are unchanged.
+   */
+  buildMemoryContextV2(input: BuildMemoryContextV2Input): Result<MemoryContextV2> {
+    return runFusionV2({
+      notes: this.notes.valuesUnsafe(),
+      diary: this.diary.valuesUnsafe(),
+      nodes: this.graph.getAllNodes(),
+      edges: this.graph.getAllEdges()
+    }, input);
   }
 
   getSystemState(): UserIdentity { return cloneIdentity(this.identity); }
