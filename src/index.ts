@@ -1,5 +1,6 @@
 export * from "./types/index.js";
-export * from "./version.js";
+export { LIBRARY_VERSION, STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04,
+  MEMORY_CONTEXT_SCHEMA_VERSION, PORTABLE_RECORD_SCHEMA_VERSION, type StoreSchemaVersion } from "./version.js";
 export * from "./utils/result.js";
 export * from "./utils/persistence.js";
 export * from "./utils/durablePersistence.js";

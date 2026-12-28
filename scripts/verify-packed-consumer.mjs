@@ -177,9 +177,9 @@ try {
   assert.deepEqual(runtime.exports, ["CONDENSATION_RULE_VERSION", "CondensationEngine", "DEFAULT_BUDGET", "DEFAULT_PORTABLE_IMPORT_LIMITS",
     "DiarySystem", "EtherMemoriesCore", "FoundationLinker", "FsJsonStorage", "LIBRARY_VERSION", "MEMORY_CONTEXT_SCHEMA_VERSION",
     "MemoryContextBuilder", "MemoryNotes", "MemoryRetriever", "MindGraphManager", "PORTABLE_RECORD_SCHEMA_VERSION", "RETRIEVAL_CLASS_WEIGHTS",
-    "STARTER_RELATIONS", "STORE_SCHEMA_VERSION", "createMutationId", "err", "getDurableOperations", "hydrateDate", "migrateStandaloneSnapshot", "ok",
+    "STARTER_RELATIONS", "STORE_SCHEMA_VERSION", "STORE_SCHEMA_VERSION_V04", "createMutationId", "err", "getDurableOperations", "hydrateDate", "migrateStandaloneSnapshot", "ok",
     "openDurableEtherMemories", "parseTransactionSequenceId", "preflightPortableRecords", "preparePortableImport", "sameCommittedTip",
-    "summarizeAdaptive", "summarizeWithHost", "toAgentToolResult", "toPlainJson", "toPortableRecords", "toRlmEnv"], "Preserve the frozen 34 runtime exports and add only the T4 migration entry point.");
+    "summarizeAdaptive", "summarizeWithHost", "toAgentToolResult", "toPlainJson", "toPortableRecords", "toRlmEnv"], "Preserve the frozen 35 runtime exports and add only the T1 v0.4 schema constant (36 total).");
   await fs.writeFile(join(work, "consumer.mts"), `
     import { EtherMemoriesCore, openDurableEtherMemories, createMutationId, type DurableEtherMemories, type DurableEtherMemoriesOptions,
       type MemoryExplanation, type MemoryHealthReport, type MemoryInspectionOptions,
