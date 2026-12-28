@@ -8,9 +8,20 @@ import { err, ok, type Result } from "../utils/result.js";
 import { STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04, isSupportedStoreSchema, type StoreSchemaVersion } from "../version.js";
 import { cloneValue } from "../utils/clone.js";
 import { isEventTimeProvenance, validateDiaryEventFields } from "./diaryEventTime.js";
+import { validateStoredTemporal } from "./graphTemporal.js";
 
 /** T1 max semantic revisions per note (provisional cap, D3); enforced before commit. */
 export const MAX_NOTE_REVISIONS = 32;
+
+/**
+ * Internal marker (never a package-root export): set on the ephemeral detached
+ * Core that durable mutation preparation constructs to execute an already-
+ * validated command. Direct caller use of a v0.4 Core remains fail-closed on
+ * semantic content changes; the detached executor has already passed the
+ * durable precommit guards (including revision planning) and must be able to
+ * apply the planned postimage through the real Core mutation methods.
+ */
+export const DETACHED_PREPARATION_CORE = Symbol("ether.detachedPreparationCore");
 
 export interface PrepareSnapshotOptions {
   /** Durable v0.9 decode paths allow v0.4; the legacy Core import path does not. */
@@ -44,6 +55,11 @@ function validateRevisions(note: Record<string, any>, lineageOrigin: Record<stri
       ? r.parent === expectedParent
       : isRecord(expectedParent) && JSON.stringify({ ...r.parent }) === JSON.stringify({ ...expectedParent });
     if (!same) return err("INVALID_INPUT", "Broken revision chain linkage.");
+  }
+  // T3 adjacent-guard repair (owner-authorized): the current content must agree
+  // with the revision chain head; a contradictory postimage is dishonest state.
+  if (note.revisions.length > 0 && note.content !== note.revisions[note.revisions.length - 1].content) {
+    return err("INVALID_INPUT", "Note content does not match its revision chain head.");
   }
   return ok(undefined);
 }
@@ -190,7 +206,22 @@ export const prepareSnapshot = (raw: unknown, userId: string, options?: PrepareS
     const endpoint = `${e.source}\u0000${e.target}`;
     if (endpoints.has(endpoint)) return err("INVALID_INPUT", "Duplicate directed graph edge endpoints.");
     endpoints.add(endpoint);
-    cleanEdges.push({ id: e.id, source: e.source, target: e.target, relationship: typeof e.relationship === "string" ? e.relationship : "related_to", data: isRecord(e.data) ? { ...e.data } : {} });
+    // T3 schema-aware temporal gate, mirroring the diary event-field matrix:
+    // v0.3 never carries authoritative temporal annotations (fail closed);
+    // v0.4 validates the persisted annotation STRUCTURALLY (canonical form,
+    // ordering, capacities) without re-verifying digests against live sources.
+    if (schemaVersion === STORE_SCHEMA_VERSION) {
+      if (e.temporal !== undefined) {
+        return err("INVALID_INPUT", "Graph temporal annotations are not valid on a v0.3 snapshot.");
+      }
+    } else if (e.temporal !== undefined) {
+      const temporalCheck = validateStoredTemporal(e.temporal);
+      if (!temporalCheck.ok) return temporalCheck;
+    }
+    const cleanEdge: MindGraphEdge = { id: e.id, source: e.source, target: e.target, relationship: typeof e.relationship === "string" ? e.relationship : "related_to", data: isRecord(e.data) ? { ...e.data } : {} };
+    // Absence stays absence: the temporal key is never created with undefined.
+    if (e.temporal !== undefined) cleanEdge.temporal = cloneValue(e.temporal);
+    cleanEdges.push(cleanEdge);
   }
   return ok({ identity: { userId, displayName: typeof raw.identity.displayName === "string" ? raw.identity.displayName : undefined, createdAt, lastActive,   preferences: isRecord(raw.identity.preferences) ? cloneValue(raw.identity.preferences) : {} }, notes, diary, nodes: cleanNodes, edges: cleanEdges });
 };
@@ -198,6 +229,6 @@ export const prepareSnapshot = (raw: unknown, userId: string, options?: PrepareS
 export const commitSnapshot = (core: any, prepared: PreparedSnapshot): void => {
   core.notes.replaceAll(prepared.notes); core.diary.replaceAll(prepared.diary); core.graph.clear();
   for (const n of prepared.nodes) core.graph.addNode(n);
-  for (const e of prepared.edges) { const r = core.graph.restoreEdgeWithId(e.id, e.source, e.target, e.relationship, e.data); if (!r.ok) throw new Error(r.error.message); }
+  for (const e of prepared.edges) { const r = core.graph.restoreEdgeWithId(e.id, e.source, e.target, e.relationship, e.data, e.temporal); if (!r.ok) throw new Error(r.error.message); }
   core.identity.createdAt = new Date(prepared.identity.createdAt); core.identity.lastActive = new Date(prepared.identity.lastActive); core.identity.displayName = prepared.identity.displayName;   core.identity.preferences = cloneValue(prepared.identity.preferences);
 };

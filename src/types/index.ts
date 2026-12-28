@@ -134,6 +134,125 @@ export interface MindGraphEdge {
   target: string;
   relationship: string;
   data: Record<string, unknown>;
+  /**
+   * T3 (v0.9.0): optional temporal annotation, permitted only in explicit v0.4
+   * state. Absence means the edge's temporal validity is UNKNOWN — never a
+   * synthesized observation. Legacy and FoundationLinker edges stay undated.
+   */
+  temporal?: GraphEdgeTemporal;
+}
+
+/** T3: explicit stance of one local evidence reference. */
+export type GraphEvidenceStance = "supports" | "disputes";
+
+/** T3: typed local evidence source kinds (no external or invented sources). */
+export type GraphEvidenceKind = "note" | "diary" | "note_revision" | "graph_edge";
+
+/**
+ * T3: one local evidence reference. digest is the SHA-256 of the deterministic
+ * domain-separated canonical projection of the resolved local source; it
+ * establishes data consistency, not external truth or authenticity.
+ */
+export interface GraphEvidenceRef {
+  readonly kind: GraphEvidenceKind;
+  readonly sourceId: string;
+  /** Present exactly when kind is "note_revision"; bound to the owning note. */
+  readonly revisionId?: string;
+  readonly digest: string;
+  readonly stance: GraphEvidenceStance;
+}
+
+/**
+ * T3: one half-open [from, to) interval. from/to are canonical UTC ISO
+ * millisecond strings; to: null is an open interval (exclusive upper bound
+ * absent). evidence holds zero to eight verified local references.
+ */
+export interface GraphTemporalInterval {
+  readonly from: string;
+  readonly to: string | null;
+  readonly evidence: readonly GraphEvidenceRef[];
+}
+
+/** T3: bounded temporal annotation on one directed edge (one to eight intervals). */
+export interface GraphEdgeTemporal {
+  readonly intervals: readonly GraphTemporalInterval[];
+}
+
+/** T3: deterministic evidence visibility classification at an explicit as-of instant. */
+export type TemporalClassification =
+  | "unknown"
+  | "inactive"
+  | "unverified"
+  | "unavailable"
+  | "disputed"
+  | "supported";
+
+/**
+ * T3: bounded as-of temporal graph query. root must exist; asOf is a strict
+ * RFC3339 instant with explicit timezone; depth 0..2 (default 1); direction
+ * in|out|both (default both); relations is an optional allowlist; maxNodes
+ * 1..32 (default 8, excluding the root); maxEdges 1..64 (default 16).
+ */
+export interface GraphAtTimeQuery {
+  readonly root: string;
+  readonly asOf: string;
+  readonly depth?: number;
+  readonly direction?: "in" | "out" | "both";
+  readonly relations?: readonly string[];
+  readonly maxNodes?: number;
+  readonly maxEdges?: number;
+}
+
+/** T3: one bounded diagnostic entry for an evaluated non-supported edge. */
+export interface GraphAtTimeDiagnostic {
+  readonly edgeId: string;
+  readonly classification: TemporalClassification;
+  readonly reasons: readonly string[];
+}
+
+/** T3: truthful truncation accounting when query budgets are exhausted. */
+export interface GraphAtTimeTruncation {
+  readonly nodesOmitted: number;
+  readonly edgesOmitted: number;
+  readonly candidatesExhausted: boolean;
+}
+
+/** T3: detached deterministic as-of query result over one canonical generation. */
+export interface GraphAtTimeResult {
+  readonly asOf: string;
+  readonly root: string;
+  readonly nodes: MindGraphNode[];
+  readonly edges: MindGraphEdge[];
+  readonly citations: readonly string[];
+  readonly diagnostics: readonly GraphAtTimeDiagnostic[];
+  readonly truncation: GraphAtTimeTruncation;
+}
+
+/**
+ * T3 input form of an evidence reference. digest is optional: when present it
+ * must equal the recomputed digest of the resolved local source (substituted
+ * digests are rejected); when absent the library computes it. Callers never
+ * need to reproduce internal hashing logic manually.
+ */
+export interface GraphEvidenceRefInput {
+  readonly kind: GraphEvidenceKind;
+  readonly sourceId: string;
+  readonly revisionId?: string;
+  readonly stance: GraphEvidenceStance;
+  readonly digest?: string;
+}
+
+/** T3 input form of one interval: strict RFC3339 instants, normalized to canonical UTC. */
+export interface GraphTemporalIntervalInput {
+  readonly from: string;
+  /** Exclusive upper bound; explicit null means an open interval. Required. */
+  readonly to: string | null;
+  readonly evidence?: readonly GraphEvidenceRefInput[];
+}
+
+/** T3 input form of a complete edge temporal annotation (replaces the whole annotation). */
+export interface GraphEdgeTemporalInput {
+  readonly intervals: readonly GraphTemporalIntervalInput[];
 }
 
 export interface UserIdentity {

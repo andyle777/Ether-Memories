@@ -14,6 +14,7 @@ import { createHash } from "node:crypto";
 import { MAX_NOTE_REVISIONS } from "../core/snapshotPreparation.js";
 import { STORE_SCHEMA_VERSION_V04 } from "../version.js";
 import { validateDiaryEventFields } from "../core/diaryEventTime.js";
+import { validateStoredTemporal, verifyTemporalAgainstPrecedingState } from "../core/graphTemporal.js";
 import { WAL_LIMITS, encodeWalFrame } from "./wal.js";
 import { FsWalStore, commitUnderRecoveryAuthority, type InternalCommitResult } from "./FsWalStore.js";
 import { withRecoveryAuthority, required, type RecoveryAuthority } from "./recoveryAuthority.js";
@@ -266,6 +267,12 @@ export function validateSemantic(type: string, payload: unknown): Result<void> {
   // T2: diary postimages carrying event-time claims must be well-formed
   // (claim and provenance travel together, canonical instant, honest kind).
   if (type === "ether.diary.put") return validateDiaryEventFields(payload);
+  // T3: graph-edge postimages carrying a temporal annotation must be
+  // structurally well-formed (canonical instants, ordering, capacities).
+  // Digest binding against the preceding state is verified in reduceProduction.
+  if (type === "ether.graph-edge.put" && payload.temporal !== undefined) {
+    return validateStoredTemporal(payload.temporal);
+  }
   return ok(undefined);
 }
 export function decodeInline(payload: unknown) {
@@ -305,6 +312,17 @@ export function reduceProduction(state: JsonObject, type: string, payload: unkno
   if (type === "ether.diary.put" && current.schemaVersion !== STORE_SCHEMA_VERSION_V04
     && (body.eventAt !== undefined || body.eventTimeProvenance !== undefined)) {
     return err("PERSISTENCE_CORRUPTION", "A v0.3 store cannot carry diary event-time fields.");
+  }
+  // T3 fail-closed guard: a v0.3 store can never carry temporal graph
+  // annotations, and a v0.4 temporal postimage is re-verified against its
+  // ORIGINAL preceding replay state (existence + digest binding, in operation
+  // order). Structural well-formedness was enforced by validateSemantic above.
+  if (type === "ether.graph-edge.put" && body.temporal !== undefined) {
+    if (current.schemaVersion !== STORE_SCHEMA_VERSION_V04) {
+      return err("PERSISTENCE_CORRUPTION", "A v0.3 store cannot carry graph temporal annotations.");
+    }
+    const verified = verifyTemporalAgainstPrecedingState(body.id, body.temporal, current);
+    if (!verified.ok) return verified;
   }
   let next: Record<string, any>[];
   if (type.endsWith(".remove")) {

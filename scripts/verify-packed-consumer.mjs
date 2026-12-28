@@ -183,6 +183,101 @@ try {
       assert.ok(ctx.ok, JSON.stringify(ctx));
       assert.equal(JSON.stringify(ctx.value).includes("eventAt"), false, "default context must not disclose event claims");
     } finally { assert.ok((await t2.value.close()).ok); }
+    // T1 carry-forward (XP-03 optional, completed within budget): installed-package
+    // v0.4 revision/reopen/retry smoke proof.
+    const t1Options = { userId: "packed-consumer", directory: join(process.cwd(), "t1-store"), durabilityGuarantee: "recoverable", schemaVersion: api.STORE_SCHEMA_VERSION_V04 };
+    const t1 = await openDurableEtherMemories(t1Options);
+    assert.ok(t1.ok, JSON.stringify(t1));
+    let t1NoteId = "", t1RevisionId = "", t1ReviseMutation = "";
+    try {
+      const added = await t1.value.addMemory({ content: "packed t1 v1" }, createMutationId());
+      assert.ok(added.ok, JSON.stringify(added));
+      t1NoteId = added.value.id;
+      t1ReviseMutation = createMutationId();
+      const revised = await t1.value.reviseMemory(t1NoteId, { content: "packed t1 v2" }, t1ReviseMutation);
+      assert.ok(revised.ok, JSON.stringify(revised));
+      t1RevisionId = revised.value.revisionId;
+      const got = t1.value.getMemory(t1NoteId);
+      assert.ok(got.ok && got.value.content === "packed t1 v2", JSON.stringify(got));
+      assert.deepEqual(got.value.revisions.map(r => r.revisionId), [t1RevisionId]);
+    } finally { assert.ok((await t1.value.close()).ok); }
+    const t1Reopen = await openDurableEtherMemories({ ...t1Options, openMode: "existing" });
+    assert.ok(t1Reopen.ok, JSON.stringify(t1Reopen));
+    try {
+      // Exact retry after reopen returns the original committed revision result.
+      const retry = await t1Reopen.value.reviseMemory(t1NoteId, { content: "packed t1 v2" }, t1ReviseMutation);
+      assert.ok(retry.ok, JSON.stringify(retry));
+      assert.equal(retry.value.revisionId, t1RevisionId);
+      const got = t1Reopen.value.getMemory(t1NoteId);
+      assert.ok(got.ok && got.value.content === "packed t1 v2", JSON.stringify(got));
+      assert.deepEqual(got.value.revisions.map(r => r.revisionId), [t1RevisionId]);
+      // Changed intent with the same identity fails closed.
+      const changed = await t1Reopen.value.reviseMemory(t1NoteId, { content: "packed t1 v3" }, t1ReviseMutation);
+      assert.equal(changed.ok, false);
+    } finally { assert.ok((await t1Reopen.value.close()).ok); }
+    // T3 Temporal Mind Graph installed-package consumption proof (additive).
+    // Facade methods plus type-only exports: the frozen 36 root runtime exports
+    // are unchanged and asserted below.
+    const t3Options = { userId: "packed-consumer", directory: join(process.cwd(), "t3-store"), durabilityGuarantee: "recoverable", schemaVersion: api.STORE_SCHEMA_VERSION_V04 };
+    const t3 = await openDurableEtherMemories(t3Options);
+    assert.ok(t3.ok, JSON.stringify(t3));
+    let t3Root = "", t3Digest = "";
+    try {
+      const note = await t3.value.addMemory({ content: "packed t3 evidence" }, createMutationId());
+      assert.ok(note.ok, JSON.stringify(note));
+      const diary = await t3.value.addDiaryEntry({ content: "packed t3 entry" }, createMutationId());
+      assert.ok(diary.ok, JSON.stringify(diary));
+      t3Root = "memory:" + note.value.id;
+      const mutationId = createMutationId();
+      const temporal = { intervals: [{ from: "2026-01-01T00:00:00Z", to: null,
+        evidence: [{ kind: "note", sourceId: note.value.id, stance: "supports" }] }] };
+      const edge = await t3.value.addGraphEdge("packed-edge-t3", "memory:" + note.value.id, "diary:" + diary.value.id,
+        "supports", {}, mutationId, temporal);
+      assert.ok(edge.ok, JSON.stringify(edge));
+      assert.equal(edge.value.temporal.intervals[0].from, "2026-01-01T00:00:00.000Z");
+      assert.match(edge.value.temporal.intervals[0].evidence[0].digest, /^[a-f0-9]{64}$/);
+      t3Digest = edge.value.temporal.intervals[0].evidence[0].digest;
+      // Explicit as-of query: hit inside the open interval, miss before it.
+      const hit = t3.value.queryGraphAtTime({ root: t3Root, asOf: "2026-06-01T00:00:00Z" });
+      assert.ok(hit.ok, JSON.stringify(hit));
+      assert.deepEqual(hit.value.edges.map(e => e.id), ["packed-edge-t3"]);
+      const miss = t3.value.queryGraphAtTime({ root: t3Root, asOf: "2025-01-01T00:00:00Z" });
+      assert.ok(miss.ok && miss.value.edges.length === 0, JSON.stringify(miss));
+      assert.equal(miss.value.diagnostics.find(d => d.edgeId === "packed-edge-t3").classification, "inactive");
+      // Typed local evidence-reference construction helper.
+      const ref = t3.value.buildGraphEvidenceRef({ kind: "note", sourceId: note.value.id, stance: "supports" });
+      assert.ok(ref.ok && ref.value.digest === t3Digest, JSON.stringify(ref));
+      // Correction replaces the complete annotation; exact retry of the original
+      // create+annotate mutation returns the ORIGINAL committed result.
+      const corrected = await t3.value.setGraphEdgeTemporal("packed-edge-t3",
+        { intervals: [{ from: "2027-01-01T00:00:00Z", to: null, evidence: [{ kind: "note", sourceId: note.value.id, stance: "supports" }] }] },
+        createMutationId());
+      assert.ok(corrected.ok, JSON.stringify(corrected));
+      assert.equal(corrected.value.temporal.intervals[0].from, "2027-01-01T00:00:00.000Z");
+      const retry = await t3.value.addGraphEdge("packed-edge-t3", "memory:" + note.value.id, "diary:" + diary.value.id,
+        "supports", {}, mutationId, temporal);
+      assert.deepEqual(JSON.parse(JSON.stringify(retry)), JSON.parse(JSON.stringify(edge)));
+      // Default context must not leak temporal claims, edge ids or digests.
+      const ctx = t3.value.buildMemoryContext({ purpose: "debug", query: { text: "packed t3 evidence" } });
+      assert.ok(ctx.ok, JSON.stringify(ctx));
+      const ctxText = JSON.stringify(ctx.value);
+      assert.equal(ctxText.includes("packed-edge-t3"), false, "default context must not disclose temporal edges");
+      assert.equal(ctxText.includes(t3Digest), false, "default context must not disclose evidence digests");
+      assert.equal(ctxText.includes("temporal"), false);
+    } finally { assert.ok((await t3.value.close()).ok); }
+    const t3Reopen = await openDurableEtherMemories({ ...t3Options, openMode: "existing" });
+    assert.ok(t3Reopen.ok, JSON.stringify(t3Reopen));
+    try {
+      // Reopen: the corrected annotation and deterministic query results persist.
+      const hit = t3Reopen.value.queryGraphAtTime({ root: t3Root, asOf: "2027-06-01T00:00:00Z" });
+      assert.ok(hit.ok && hit.value.edges.map(e => e.id).includes("packed-edge-t3"), JSON.stringify(hit));
+      const exported = t3Reopen.value.exportData();
+      assert.ok(exported.ok, JSON.stringify(exported));
+      const stored = exported.value.graph.edges.find(e => e.id === "packed-edge-t3");
+      assert.ok(stored && stored.temporal && stored.temporal.intervals[0].from === "2027-01-01T00:00:00.000Z",
+        "reopened store must preserve the temporal annotation");
+      assert.equal(stored.temporal.intervals[0].evidence[0].digest, t3Digest);
+    } finally { assert.ok((await t3Reopen.value.close()).ok); }
     for (const name of ["captureDirectoryIO", "assertWindowsRecoverablePath", "acknowledgmentFor", "activationMatches", "windowsRecoverableDirectoryIO",
       "migrateStandaloneSnapshotInternal", "initializeSnapshot", "selectDirectoryIO"]) assert.equal(api[name], undefined, name);
     for (const name of ${JSON.stringify([...internalModules, `${pkg.name}/src/index.ts`])}) {
@@ -205,6 +300,8 @@ try {
     import { EtherMemoriesCore, openDurableEtherMemories, createMutationId, type DurableEtherMemories, type DurableEtherMemoriesOptions,
       type MemoryExplanation, type MemoryHealthReport, type MemoryInspectionOptions,
       type DiaryEntry, type DiaryEventTimeQuery, type DiaryEntryPatch,
+      type GraphEdgeTemporalInput, type GraphAtTimeQuery, type GraphAtTimeResult,
+      type GraphEvidenceRef, type GraphEvidenceRefInput, type TemporalClassification,
       type DreamSelector, type DreamBudgets, type DreamCyclePreviewOptions, type DreamPlan,
       type DreamCycleResult, type DreamProposal, type DreamProposalEvidence,
       type InspectionCoverage, type MemoryRelationshipEvidence, type MemoryHealthFinding,
@@ -260,6 +357,23 @@ try {
       const t2Result = runtime.queryDiaryByEventTime(t2Query);
       if (t2Result.ok) { const entries: DiaryEntry[] = t2Result.value; }
       const t2Patch: DiaryEntryPatch = { content: "typed", eventAt: null };
+      // T3 temporal graph API type consumption: facade methods and input/result types.
+      const t3Temporal: GraphEdgeTemporalInput = { intervals: [{ from: "2026-01-01T00:00:00Z", to: null,
+        evidence: [{ kind: "note", sourceId: "note", stance: "supports" }] }] };
+      const t3Edge = await runtime.setGraphEdgeTemporal("edge", t3Temporal, createMutationId());
+      if (t3Edge.ok) { const intervals = t3Edge.value.temporal?.intervals; const from: string | undefined = intervals?.[0]?.from; }
+      const t3Cleared = await runtime.setGraphEdgeTemporal("edge", null, createMutationId());
+      const t3Query: GraphAtTimeQuery = { root: "node", asOf: "2026-06-01T00:00:00Z", depth: 1, direction: "both", relations: ["supports"], maxNodes: 8, maxEdges: 16 };
+      const t3Result: Result<GraphAtTimeResult> = runtime.queryGraphAtTime(t3Query);
+      if (t3Result.ok) {
+        const citations: readonly string[] = t3Result.value.citations;
+        const classification: TemporalClassification | undefined = t3Result.value.diagnostics[0]?.classification;
+        const omitted: number = t3Result.value.truncation.nodesOmitted;
+      }
+      const t3RefInput: GraphEvidenceRefInput = { kind: "diary", sourceId: "diary", stance: "disputes" };
+      const t3Ref: Result<GraphEvidenceRef> = runtime.buildGraphEvidenceRef(t3RefInput);
+      if (t3Ref.ok) { const digest: string = t3Ref.value.digest; const stance: "supports" | "disputes" = t3Ref.value.stance; }
+      await runtime.addGraphEdge("edge", "a", "b", "supports", {}, createMutationId(), t3Temporal);
       const e: Result<MemoryExplanation> = runtime.explainMemory("note", inspect);
       const h: Result<MemoryHealthReport> = runtime.inspectMemoryHealth(inspect);
       const p: Result<DreamPlan> = runtime.previewDreamCycle(selector, dreamOptions);
@@ -300,6 +414,14 @@ try {
     import { analyzeHealth, analyzeExplanation } from "ether-memories";
     // @ts-expect-error Package exports block internal declarations too.
     import type { DirectoryIO } from "ether-memories/dist/persistence/directoryIO.js";
+    // @ts-expect-error T3 internal temporal policy helpers are not public root symbols.
+    import { normalizeTemporalInput, validateStoredTemporal, computeEvidenceDigest, classifyEdgeTemporal, verifyTemporalAgainstPrecedingState, resolveEvidenceRef } from "ether-memories";
+    // @ts-expect-error T3 internal query implementation is not a public root export.
+    import { queryGraphAtTime } from "ether-memories";
+    // @ts-expect-error T1/T2 internal schema helpers are not public root symbols (T6 carry-forward negative declarations, now proven).
+    import { SUPPORTED_STORE_SCHEMAS, isSupportedStoreSchema, computeRevisionId } from "ether-memories";
+    // @ts-expect-error T1 internal revision planning types are not public.
+    type RevisionPlan = import("ether-memories").RevisionPlan;
   `);
   run([join(root, "node_modules", "typescript", "lib", "tsc.js"), "--noEmit", "--strict",
     "--module", "nodenext", "--moduleResolution", "nodenext", "--target", "es2022",

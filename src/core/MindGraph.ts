@@ -4,7 +4,7 @@ const require = createRequire(import.meta.url);
 type GraphInstance = AbstractGraph<Attributes, Attributes, Attributes>;
 type GraphConstructor = new (options?: Record<string, unknown>) => GraphInstance;
 const Graph = require("graphology") as GraphConstructor;
-import type { GraphRelation, MindGraphEdge, MindGraphNode } from "../types/index.js";
+import type { GraphRelation, GraphEdgeTemporal, MindGraphEdge, MindGraphNode } from "../types/index.js";
 import { createId } from "../utils/ids.js";
 import { err, ok, type Result } from "../utils/result.js";
 import { cloneValue } from "../utils/clone.js";
@@ -35,24 +35,49 @@ export class MindGraphManager {
     return this.addNode(node);
   }
 
-  addEdgeWithId(id: string, source: string, target: string, relationship = "related_to", data: Record<string, unknown> = {}): Result<MindGraphEdge> {
+  addEdgeWithId(id: string, source: string, target: string, relationship = "related_to", data: Record<string, unknown> = {}, temporal?: GraphEdgeTemporal): Result<MindGraphEdge> {
     if (!this.graph.hasNode(source) || !this.graph.hasNode(target)) return err("NOT_FOUND", "Both graph endpoints must exist.");
     if (this.graph.hasEdge(id)) return err("CONFLICT", `Graph edge already exists: ${id}`);
     try {
       const normalizedData = { ...data, ...(!STARTER_RELATIONS.includes(relationship as GraphRelation) ? { rawRelation: relationship } : {}) };
-      return this.restoreEdgeWithId(id, source, target, relationship, normalizedData);
+      return this.restoreEdgeWithId(id, source, target, relationship, normalizedData, temporal);
     } catch (cause) { return err("CONFLICT", "A directed edge already exists between these graph endpoints.", cause); }
   }
 
   /** Reconstruct accepted historical data without inventing lost rawRelation metadata. */
-  restoreEdgeWithId(id: string, source: string, target: string, relationship = "related_to", data: Record<string, unknown> = {}): Result<MindGraphEdge> {
+  restoreEdgeWithId(id: string, source: string, target: string, relationship = "related_to", data: Record<string, unknown> = {}, temporal?: GraphEdgeTemporal): Result<MindGraphEdge> {
     if (!this.graph.hasNode(source) || !this.graph.hasNode(target)) return err("NOT_FOUND", "Both graph endpoints must exist.");
     if (this.graph.hasEdge(id)) return err("CONFLICT", `Graph edge already exists: ${id}`);
     const normalized = STARTER_RELATIONS.includes(relationship as GraphRelation) ? relationship : "related_to";
     try {
-      this.graph.addEdgeWithKey(id, source, target, { relationship: normalized, data: cloneValue(data) });
-      return ok({ id, source, target, relationship: normalized, data: cloneValue(data) });
+      this.graph.addEdgeWithKey(id, source, target, {
+        relationship: normalized,
+        data: cloneValue(data),
+        ...(temporal !== undefined ? { temporal: cloneValue(temporal) } : {})
+      });
+      const edge: MindGraphEdge = { id, source, target, relationship: normalized, data: cloneValue(data) };
+      if (temporal !== undefined) edge.temporal = cloneValue(temporal);
+      return ok(edge);
     } catch (cause) { return err("CONFLICT", "A directed edge already exists between these graph endpoints.", cause); }
+  }
+
+  /**
+   * T3: replace the complete temporal annotation of one existing edge, or clear
+   * it back to unknown with null. Edge identity, endpoints, relationship and
+   * data are untouched; no replacement or parallel edge is ever created.
+   * Callers must validate the annotation through the shared temporal policy
+   * before this storage-level mutation.
+   */
+  setEdgeTemporal(id: string, temporal: GraphEdgeTemporal | null): Result<MindGraphEdge> {
+    if (!this.graph.hasEdge(id)) return err("NOT_FOUND", `Graph edge not found: ${id}`);
+    if (temporal === null) {
+      const removable = this.graph as unknown as { removeEdgeAttribute?: (edge: string, name: string) => void };
+      if (typeof removable.removeEdgeAttribute === "function") removable.removeEdgeAttribute(id, "temporal");
+      else this.graph.setEdgeAttribute(id, "temporal", undefined);
+    } else {
+      this.graph.setEdgeAttribute(id, "temporal", cloneValue(temporal));
+    }
+    return ok(this.readEdge(id)!);
   }
 
   addEdge(source: string, target: string, relationship: string = "related_to", data: Record<string, unknown> = {}): Result<MindGraphEdge> {
@@ -71,6 +96,10 @@ export class MindGraphManager {
       const next = new Set<string>();
       for (const n of [...frontier].sort()) {
         const visit = (_edgeKey: string, attrs: any, source: string, target: string) => {
+          // T3 privacy choke point: temporally annotated claims are excluded
+          // from DEFAULT traversal/context until an explicit temporal consumer
+          // opt-in exists. Legacy undated edges are unaffected.
+          if (attrs.temporal !== undefined) return;
           const relationship = String(attrs.relationship ?? "related_to");
           if (relationAllowlist && !relationAllowlist.includes(relationship)) return;
           const neighbor = source === n ? target : source;
@@ -110,6 +139,9 @@ export class MindGraphManager {
       for (const current of frontier.sort()) {
         const candidates: MindGraphEdge[] = [];
         const collect = (key: string, attrs: any, source: string, target: string) => {
+          // T3 privacy choke point: annotated temporal claims never participate
+          // in ordinary recall traversal (same exclusion as getNeighbors).
+          if (attrs.temporal !== undefined) return;
           const relationship = String(attrs.relationship ?? "related_to");
           if (!relationAllowlist || relationAllowlist.includes(relationship)) {
             candidates.push({ id: key, source, target, relationship, data: cloneValue((attrs.data ?? {}) as Record<string, unknown>) });
@@ -156,11 +188,21 @@ export class MindGraphManager {
   }
 
   getAllEdges(): MindGraphEdge[] {
-    return this.graph.edges().map(id => {
-      const a = this.graph.getEdgeAttributes(id) as any;
-      const [source, target] = this.graph.extremities(id);
-      return { id, source, target, relationship: String(a.relationship ?? "related_to"), data: cloneValue((a.data ?? {}) as Record<string, unknown>) };
-    });
+    return this.graph.edges().map(id => this.readEdge(id)!);
+  }
+
+  /** Reconstruct one edge with its optional T3 temporal annotation detached. */
+  private readEdge(id: string): MindGraphEdge | undefined {
+    if (!this.graph.hasEdge(id)) return undefined;
+    const a = this.graph.getEdgeAttributes(id) as any;
+    const [source, target] = this.graph.extremities(id);
+    const edge: MindGraphEdge = {
+      id, source, target,
+      relationship: String(a.relationship ?? "related_to"),
+      data: cloneValue((a.data ?? {}) as Record<string, unknown>)
+    };
+    if (a.temporal !== undefined) edge.temporal = cloneValue(a.temporal);
+    return edge;
   }
 
   removeNode(id: string): void {

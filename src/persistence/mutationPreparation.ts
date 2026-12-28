@@ -28,12 +28,12 @@
  * The transaction digest continues to bind the exact prepared effects.
  */
 
-import type { EtherSnapshot, MemoryNote, NoteLineageOrigin } from "../types/index.js";
+import type { EtherSnapshot, MemoryNote, NoteLineageOrigin, GraphEdgeTemporalInput } from "../types/index.js";
 import type { SemanticOperation } from "./productionOperations.js";
 import { err, ok, type Result } from "../utils/result.js";
 import { EtherMemoriesCore } from "../core/EtherMemories.js";
 
-import { prepareSnapshot, commitSnapshot } from "../core/snapshotPreparation.js";
+import { prepareSnapshot, commitSnapshot, DETACHED_PREPARATION_CORE } from "../core/snapshotPreparation.js";
 import type { AddNoteInput, ReviseNoteInput, UpdateNoteInput } from "../core/MemoryNotes.js";
 import type { AddDiaryInput, DiaryEntryPatch } from "../core/DiarySystem.js";
 import { encodeEtherData, decodeEtherData } from "./etherData.js";
@@ -54,7 +54,12 @@ export type ProductionMutationCommand =
   | { readonly kind: "diary.update"; readonly id: string; readonly patch: DiaryEntryPatch }
   | { readonly kind: "diary.remove"; readonly id: string }
   | { readonly kind: "graph-edge.put"; readonly id: string; readonly source: string; readonly target: string;
-    readonly relationship: string; readonly data: Record<string, unknown> };
+    readonly relationship: string; readonly data: Record<string, unknown>;
+    /** T3: optional atomic create+annotate; validated in detached execution. */
+    readonly temporal?: GraphEdgeTemporalInput }
+  | { readonly kind: "graph-edge.temporal"; readonly id: string;
+    /** T3: complete replacement annotation, or explicit null to clear to unknown. */
+    readonly temporal: GraphEdgeTemporalInput | null };
 
 export interface PreparedMutation {
   readonly operations: readonly SemanticOperation[];
@@ -178,7 +183,15 @@ function executeCommand(core: EtherMemoriesCore, command: ProductionMutationComm
     case "diary.put": return core.addDiaryEntry(command.input);
     case "diary.update": return core.updateDiary(command.id, command.patch);
     case "diary.remove": return core.deleteDiary(command.id);
-    case "graph-edge.put": return core.graph.addEdgeWithId(command.id, command.source, command.target, command.relationship, command.data);
+    case "graph-edge.put": {
+      // T3: atomic create+annotate in ONE detached execution. If annotation
+      // validation fails, preparation aborts and NOTHING is committed.
+      const added = core.graph.addEdgeWithId(command.id, command.source, command.target, command.relationship, command.data);
+      if (!added.ok) return added;
+      if (command.temporal !== undefined) return core.setGraphEdgeTemporal(command.id, command.temporal);
+      return added;
+    }
+    case "graph-edge.temporal": return core.setGraphEdgeTemporal(command.id, command.temporal);
   }
 }
 
@@ -256,12 +269,24 @@ export function prepareCoreMutation(base: EtherSnapshot, command: ProductionMuta
       return err("INVALID_INPUT", "Diary event-time semantics require a v0.4 store; this store is v0.3 legacy mode.");
     }
   }
+  // T3 pre-commit gate: temporal graph semantics are never persisted into a
+  // v0.3 store, mirroring the diary event-time matrix. Annotation commands and
+  // create+annotate puts are rejected before any Core execution.
+  if (!isV04 && stableCommand.kind === "graph-edge.temporal") {
+    return err("INVALID_INPUT", "Temporal graph semantics require a v0.4 store; this store is v0.3 legacy mode.");
+  }
+  if (!isV04 && stableCommand.kind === "graph-edge.put" && stableCommand.temporal !== undefined) {
+    return err("INVALID_INPUT", "Temporal graph semantics require a v0.4 store; this store is v0.3 legacy mode.");
+  }
   const revisionPlan = stableCommand.kind === "note.revise" ? planRevision(base, stableCommand) : undefined;
   if (revisionPlan && !revisionPlan.ok) return revisionPlan;
   // Fresh ephemeral detached Core: no storagePath/storage, no callbacks.
   // T2: the base store's schema is threaded explicitly so the real Core
   // mutation executes under the same schema permission as the durable path.
+  // T3: the internal marker exempts this already-guard-validated executor from
+  // the direct-caller v0.4 content gate (revision planning happened above).
   const core = new EtherMemoriesCore({ userId: base.identity.userId, schemaVersion: base.schemaVersion });
+  (core as unknown as Record<symbol, unknown>)[DETACHED_PREPARATION_CORE] = true;
   const prepared = prepareSnapshot(base, base.identity.userId, { allowV04: isV04 });
   if (!prepared.ok) return prepared;
   commitSnapshot(core, prepared.value);

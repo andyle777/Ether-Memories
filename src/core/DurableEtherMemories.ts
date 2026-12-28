@@ -35,7 +35,8 @@ import { previewDreamCycle } from "./dreamPlan.js";
 import type { DreamCycleResult } from "../types/dreamAnalysis.js";
 import { runDreamCycle } from "./dreamExecution.js";
 import type {
-  BuildMemoryContextInput, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryNote, MindGraphEdge, RetrievalMatch, ReviseMemoryResult, UserIdentity
+  BuildMemoryContextInput, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryNote, MindGraphEdge, RetrievalMatch, ReviseMemoryResult, UserIdentity,
+  GraphAtTimeQuery, GraphAtTimeResult, GraphEdgeTemporalInput, GraphEvidenceRef, GraphEvidenceRefInput
 } from "../types/index.js";
 import type { CommittedTip, MutationId, PersistenceErrorCode } from "../types/persistence.js";
 import { err, ok, type Result } from "../utils/result.js";
@@ -46,6 +47,8 @@ import { LIBRARY_VERSION, STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04, isSupp
 import type { AddNoteInput, ReviseNoteInput, UpdateNoteInput } from "./MemoryNotes.js";
 import type { AddDiaryInput, DiaryEntryPatch } from "./DiarySystem.js";
 import { queryDiaryEntriesByEventTime } from "./diaryEventTime.js";
+import { resolveEvidenceRef, type GraphEvidenceResolver } from "./graphTemporal.js";
+import { queryGraphAtTime as runTemporalGraphQuery } from "./graphQuery.js";
 import type { QueryOptions } from "./MemoryRetriever.js";
 import { MemoryContextBuilder } from "./MemoryContext.js";
 import { hydrateNote, hydrateDiary } from "./snapshotPreparation.js";
@@ -192,7 +195,13 @@ export interface DurableEtherMemories {
   /** T2: bounded half-open [from, to) event-time range query over known claims (v0.4 stores). */
   queryDiaryByEventTime(query: DiaryEventTimeQuery): Result<DiaryEntry[]>;
   addGraphEdge(id: string, source: string, target: string, relationship: string,
-    data: Record<string, unknown>, mutationId: string): Promise<Result<MindGraphEdge>>;
+    data: Record<string, unknown>, mutationId: string, temporal?: GraphEdgeTemporalInput): Promise<Result<MindGraphEdge>>;
+  /** T3: replace one edge's complete temporal annotation, or clear it to unknown with null (v0.4 stores). */
+  setGraphEdgeTemporal(edgeId: string, temporal: GraphEdgeTemporalInput | null, mutationId: string): Promise<Result<MindGraphEdge>>;
+  /** T3: bounded deterministic as-of temporal traversal over the committed generation (read-only). */
+  queryGraphAtTime(input: GraphAtTimeQuery): Result<GraphAtTimeResult>;
+  /** T3: construct one typed local evidence reference against the current committed state. */
+  buildGraphEvidenceRef(input: GraphEvidenceRefInput): Result<GraphEvidenceRef>;
   rotate(): Promise<Result<DurableRotationSummary>>;
   collectGarbage(): Promise<Result<DurableGcSummary>>;
   runMaintenance(): Promise<Result<DurableMaintenanceReceipt>>;
@@ -921,9 +930,43 @@ class DurableRuntime implements DurableEtherMemories {
   }
 
   async addGraphEdge(id: string, source: string, target: string, relationship: string,
-    data: Record<string, unknown>, mutationId: string): Promise<Result<MindGraphEdge>> {
-    return this.runMutation(mutationId, { kind: "graph-edge.put", id, source, target, relationship, data },
+    data: Record<string, unknown>, mutationId: string, temporal?: GraphEdgeTemporalInput): Promise<Result<MindGraphEdge>> {
+    // T3: the trailing temporal argument makes creation+annotation ONE atomic
+    // commit; without it the edge is created undated exactly as before.
+    return this.runMutation(mutationId,
+      { kind: "graph-edge.put", id, source, target, relationship, data, ...(temporal !== undefined ? { temporal } : {}) },
       effects => selectEdgeEffect(effects, id));
+  }
+
+  async setGraphEdgeTemporal(edgeId: string, temporal: GraphEdgeTemporalInput | null,
+    mutationId: string): Promise<Result<MindGraphEdge>> {
+    return this.runMutation(mutationId, { kind: "graph-edge.temporal", id: edgeId, temporal },
+      effects => selectEdgeEffect(effects, edgeId));
+  }
+
+  /** T3: read-only resolution of local evidence sources over one committed generation. */
+  private evidenceResolver(generation: StateRoot): GraphEvidenceResolver {
+    return {
+      resolveNote: id => generation.notes.valuesUnsafe().find(n => n.id === id),
+      resolveDiary: id => generation.diary.valuesUnsafe().find(d => d.id === id),
+      resolveEdge: id => generation.graph.getAllEdges().find(e => e.id === id)
+    };
+  }
+
+  queryGraphAtTime(input: GraphAtTimeQuery): Result<GraphAtTimeResult> {
+    const generation = this.#readable();
+    if (!generation.ok) return generation;
+    return runTemporalGraphQuery({
+      nodes: generation.value.graph.getAllNodes(),
+      edges: generation.value.graph.getAllEdges(),
+      resolver: this.evidenceResolver(generation.value)
+    }, input);
+  }
+
+  buildGraphEvidenceRef(input: GraphEvidenceRefInput): Result<GraphEvidenceRef> {
+    const generation = this.#readable();
+    if (!generation.ok) return generation;
+    return resolveEvidenceRef(input, this.evidenceResolver(generation.value));
   }
 
   /**
@@ -1260,8 +1303,13 @@ const createFacade = (implementation: DurableRuntime): DurableEtherMemories => O
   deleteDiary: (id: string, mutationId: string): Promise<Result<void>> => implementation.deleteDiary(id, mutationId),
   queryDiaryByEventTime: (query: DiaryEventTimeQuery): Result<DiaryEntry[]> => implementation.queryDiaryByEventTime(query),
   addGraphEdge: (id: string, source: string, target: string, relationship: string,
-    data: Record<string, unknown>, mutationId: string): Promise<Result<MindGraphEdge>> =>
-    implementation.addGraphEdge(id, source, target, relationship, data, mutationId),
+    data: Record<string, unknown>, mutationId: string, temporal?: GraphEdgeTemporalInput): Promise<Result<MindGraphEdge>> =>
+    implementation.addGraphEdge(id, source, target, relationship, data, mutationId, temporal),
+  setGraphEdgeTemporal: (edgeId: string, temporal: GraphEdgeTemporalInput | null,
+    mutationId: string): Promise<Result<MindGraphEdge>> =>
+    implementation.setGraphEdgeTemporal(edgeId, temporal, mutationId),
+  queryGraphAtTime: (input: GraphAtTimeQuery): Result<GraphAtTimeResult> => implementation.queryGraphAtTime(input),
+  buildGraphEvidenceRef: (input: GraphEvidenceRefInput): Result<GraphEvidenceRef> => implementation.buildGraphEvidenceRef(input),
   rotate: (): Promise<Result<DurableRotationSummary>> => implementation.rotate(),
   collectGarbage: (): Promise<Result<DurableGcSummary>> => implementation.collectGarbage(),
   runMaintenance: (): Promise<Result<DurableMaintenanceReceipt>> => implementation.runMaintenance(),
