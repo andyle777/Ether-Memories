@@ -35,7 +35,7 @@ import { previewDreamCycle } from "./dreamPlan.js";
 import type { DreamCycleResult } from "../types/dreamAnalysis.js";
 import { runDreamCycle } from "./dreamExecution.js";
 import type {
-  BuildMemoryContextInput, DiaryEntry, EtherSnapshot, MemoryContext, MemoryNote, MindGraphEdge, RetrievalMatch, ReviseMemoryResult, UserIdentity
+  BuildMemoryContextInput, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryNote, MindGraphEdge, RetrievalMatch, ReviseMemoryResult, UserIdentity
 } from "../types/index.js";
 import type { CommittedTip, MutationId, PersistenceErrorCode } from "../types/persistence.js";
 import { err, ok, type Result } from "../utils/result.js";
@@ -44,7 +44,8 @@ import { join, resolve } from "node:path";
 import { createId } from "../utils/ids.js";
 import { LIBRARY_VERSION, STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04, isSupportedStoreSchema, type StoreSchemaVersion } from "../version.js";
 import type { AddNoteInput, ReviseNoteInput, UpdateNoteInput } from "./MemoryNotes.js";
-import type { AddDiaryInput } from "./DiarySystem.js";
+import type { AddDiaryInput, DiaryEntryPatch } from "./DiarySystem.js";
+import { queryDiaryEntriesByEventTime } from "./diaryEventTime.js";
 import type { QueryOptions } from "./MemoryRetriever.js";
 import { MemoryContextBuilder } from "./MemoryContext.js";
 import { hydrateNote, hydrateDiary } from "./snapshotPreparation.js";
@@ -186,8 +187,10 @@ export interface DurableEtherMemories {
   promoteCandidate(id: string, mutationId: string): Promise<Result<MemoryNote>>;
   deleteMemory(id: string, mutationId: string): Promise<Result<void>>;
   addDiaryEntry(input: AddDiaryInput, mutationId: string): Promise<Result<DiaryEntry>>;
-  updateDiary(id: string, patch: Partial<Omit<DiaryEntry, "id" | "createdAt" | "updatedAt">>, mutationId: string): Promise<Result<DiaryEntry>>;
+  updateDiary(id: string, patch: DiaryEntryPatch, mutationId: string): Promise<Result<DiaryEntry>>;
   deleteDiary(id: string, mutationId: string): Promise<Result<void>>;
+  /** T2: bounded half-open [from, to) event-time range query over known claims (v0.4 stores). */
+  queryDiaryByEventTime(query: DiaryEventTimeQuery): Result<DiaryEntry[]>;
   addGraphEdge(id: string, source: string, target: string, relationship: string,
     data: Record<string, unknown>, mutationId: string): Promise<Result<MindGraphEdge>>;
   rotate(): Promise<Result<DurableRotationSummary>>;
@@ -903,8 +906,14 @@ class DurableRuntime implements DurableEtherMemories {
     return this.runMutation(mutationId, { kind: "diary.put", input }, effects => selectDiaryEffect(effects));
   }
 
-  async updateDiary(id: string, patch: Partial<Omit<DiaryEntry, "id" | "createdAt" | "updatedAt">>, mutationId: string): Promise<Result<DiaryEntry>> {
+  async updateDiary(id: string, patch: DiaryEntryPatch, mutationId: string): Promise<Result<DiaryEntry>> {
     return this.runMutation(mutationId, { kind: "diary.update", id, patch }, effects => selectDiaryEffect(effects, id));
+  }
+
+  queryDiaryByEventTime(query: DiaryEventTimeQuery): Result<DiaryEntry[]> {
+    const generation = this.#readable();
+    if (!generation.ok) return generation;
+    return queryDiaryEntriesByEventTime(generation.value.diary.valuesUnsafe(), query);
   }
 
   async deleteDiary(id: string, mutationId: string): Promise<Result<void>> {
@@ -1247,8 +1256,9 @@ const createFacade = (implementation: DurableRuntime): DurableEtherMemories => O
   promoteCandidate: (id: string, mutationId: string): Promise<Result<MemoryNote>> => implementation.promoteCandidate(id, mutationId),
   deleteMemory: (id: string, mutationId: string): Promise<Result<void>> => implementation.deleteMemory(id, mutationId),
   addDiaryEntry: (input: AddDiaryInput, mutationId: string): Promise<Result<DiaryEntry>> => implementation.addDiaryEntry(input, mutationId),
-  updateDiary: (id: string, patch: Partial<Omit<DiaryEntry, "id" | "createdAt" | "updatedAt">>, mutationId: string): Promise<Result<DiaryEntry>> => implementation.updateDiary(id, patch, mutationId),
+  updateDiary: (id: string, patch: DiaryEntryPatch, mutationId: string): Promise<Result<DiaryEntry>> => implementation.updateDiary(id, patch, mutationId),
   deleteDiary: (id: string, mutationId: string): Promise<Result<void>> => implementation.deleteDiary(id, mutationId),
+  queryDiaryByEventTime: (query: DiaryEventTimeQuery): Result<DiaryEntry[]> => implementation.queryDiaryByEventTime(query),
   addGraphEdge: (id: string, source: string, target: string, relationship: string,
     data: Record<string, unknown>, mutationId: string): Promise<Result<MindGraphEdge>> =>
     implementation.addGraphEdge(id, source, target, relationship, data, mutationId),

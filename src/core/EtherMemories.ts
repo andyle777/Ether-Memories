@@ -1,18 +1,19 @@
 import type {
-  BuildMemoryContextInput, DiaryEntry, EtherSnapshot, MemoryContext, MemoryNote,
+  BuildMemoryContextInput, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryNote,
   UserIdentity, MindGraphNode, MindGraphEdge
 } from "../types/index.js";
 import { err, ok, type Result } from "../utils/result.js";
 import { FsJsonStorage } from "../utils/persistence.js";
 import { MemoryNotes, type AddNoteInput } from "./MemoryNotes.js";
-import { DiarySystem, type AddDiaryInput } from "./DiarySystem.js";
+import { DiarySystem, type AddDiaryInput, type DiaryEntryPatch } from "./DiarySystem.js";
+import { cloneDiaryEntry, queryDiaryEntriesByEventTime } from "./diaryEventTime.js";
 import { MindGraphManager } from "./MindGraph.js";
 import { MemoryRetriever } from "./MemoryRetriever.js";
 import { FoundationLinker } from "./FoundationLinker.js";
 import { CondensationEngine } from "./CondensationEngine.js";
 import { MemoryContextBuilder } from "./MemoryContext.js";
 import type { StoragePort } from "../types/index.js";
-import { LIBRARY_VERSION, STORE_SCHEMA_VERSION } from "../version.js";
+import { LIBRARY_VERSION, STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04, isSupportedStoreSchema, type StoreSchemaVersion } from "../version.js";
 import { cloneValue } from "../utils/clone.js";
 import { preparePortableImport, type PortableImportInput, type PortableImportLimits } from "../adapters/portableImport.js";
 import type { PortableImportReceipt } from "../types/index.js";
@@ -28,6 +29,14 @@ type EtherMemoriesBaseOptions = {
   userId: string;
   displayName?: string;
   preferences?: Record<string, unknown>;
+  /**
+   * T2 (v0.9.0): EXPLICIT store schema for standalone Core use. Absent means
+   * v0.3 legacy mode (unchanged protected default; exportData keeps emitting
+   * v0.3 and the legacy import path stays v0.3-only per the T0 reader matrix).
+   * Diary event-time semantics are rejected on v0.3 before write and require
+   * this explicit v0.4 opt-in. This never converts an existing store in place.
+   */
+  schemaVersion?: StoreSchemaVersion;
 };
 export type EtherMemoriesOptions = EtherMemoriesBaseOptions & (
   | { storage?: StoragePort; storagePath?: never }
@@ -44,8 +53,13 @@ export class EtherMemoriesCore {
   readonly linker: FoundationLinker;
   readonly condensation: CondensationEngine;
   readonly storage?: StoragePort;
+  /** T2: explicit store schema (default v0.3 legacy, protected). */
+  readonly schemaVersion: StoreSchemaVersion;
 
   constructor(private readonly options: EtherMemoriesOptions) {
+    const schemaVersion = options.schemaVersion ?? STORE_SCHEMA_VERSION;
+    if (!isSupportedStoreSchema(schemaVersion)) throw new TypeError("Unsupported store schema.");
+    this.schemaVersion = schemaVersion;
     this.identity = {
       userId: options.userId,
       displayName: options.displayName,
@@ -94,6 +108,11 @@ export class EtherMemoriesCore {
   }
 
   addDiaryEntry(input: AddDiaryInput): Result<DiaryEntry> {
+    // T2 fail-closed gate: new event semantics are never persisted into a
+    // v0.3 store; they require the explicit v0.4 opt-in.
+    if (input.eventAt !== undefined && this.schemaVersion !== STORE_SCHEMA_VERSION_V04) {
+      return err("INVALID_INPUT", "Diary event-time semantics require an explicit v0.4 store; this Core is in v0.3 legacy mode.");
+    }
     const result = this.diary.add(input);
     if (result.ok) { this.linker.linkDiary(result.value); this.touch(); }
     return result;
@@ -126,10 +145,18 @@ export class EtherMemoriesCore {
     return ids.length;
   }
 
-  updateDiary(id: string, patch: Partial<Omit<DiaryEntry, "id" | "createdAt" | "updatedAt">>): Result<DiaryEntry> {
+  updateDiary(id: string, patch: DiaryEntryPatch): Result<DiaryEntry> {
+    if (patch.eventAt !== undefined && this.schemaVersion !== STORE_SCHEMA_VERSION_V04) {
+      return err("INVALID_INPUT", "Diary event-time semantics require an explicit v0.4 store; this Core is in v0.3 legacy mode.");
+    }
     const result = this.diary.update(id, patch);
     if (result.ok) { this.linker.linkDiary(result.value); this.touch(); }
     return result;
+  }
+
+  /** T2: bounded half-open [from, to) event-time range query over known claims. */
+  queryDiaryByEventTime(query: DiaryEventTimeQuery): Result<DiaryEntry[]> {
+    return queryDiaryEntriesByEventTime(this.diary.valuesUnsafe(), query);
   }
 
   deleteDiary(id: string): Result<void> {
@@ -166,11 +193,17 @@ export class EtherMemoriesCore {
   getSystemState(): UserIdentity { return cloneIdentity(this.identity); }
 
   exportData(): EtherSnapshot {
+    const notes = this.notes.valuesUnsafe().map(cloneNote);
     return {
-      schemaVersion: STORE_SCHEMA_VERSION,
+      schemaVersion: this.schemaVersion,
       identity: cloneIdentity(this.identity),
-      memoryNotes: this.notes.valuesUnsafe().map(cloneNote),
-      diary: this.diary.valuesUnsafe().map(cloneDiary),
+      // T2: an explicit v0.4 Core stamps honest lineage on notes that lack it
+      // (mirror of the durable preparation stamping) so the export satisfies
+      // the v0.4 snapshot gate; the v0.3 default export is byte-unchanged.
+      memoryNotes: this.schemaVersion === STORE_SCHEMA_VERSION_V04
+        ? notes.map(n => n.lineageOrigin ? n : { ...n, revisions: n.revisions ?? [], lineageOrigin: { kind: "created" as const } })
+        : notes,
+      diary: this.diary.valuesUnsafe().map(cloneDiaryEntry),
       graph: { nodes: this.graph.getAllNodes(), edges: this.graph.getAllEdges() }
     };
   }
@@ -229,7 +262,6 @@ const cloneIdentity = (i: UserIdentity): UserIdentity => ({
   preferences: cloneValue(i.preferences)
 });
 const cloneNote = (n: MemoryNote): MemoryNote => ({ ...n, tags: [...n.tags], provenance: cloneValue(n.provenance), metadata: cloneValue(n.metadata), revisions: n.revisions ? n.revisions.map(r => ({ ...r, parent: cloneValue(r.parent), createdAt: new Date(r.createdAt) })) : undefined, lineageOrigin: n.lineageOrigin ? { ...n.lineageOrigin } : undefined, createdAt: new Date(n.createdAt), updatedAt: new Date(n.updatedAt), expiresAt: n.expiresAt ? new Date(n.expiresAt) : undefined });
-const cloneDiary = (d: DiaryEntry): DiaryEntry => ({ ...d, tags: [...d.tags], metadata: cloneValue(d.metadata), createdAt: new Date(d.createdAt), updatedAt: new Date(d.updatedAt) });
 const cloneRetrievalEvidence = (e: import("../types/index.js").RetrievalEvidence): import("../types/index.js").RetrievalEvidence => ({
   ...e,
   matchedTokens: [...e.matchedTokens],

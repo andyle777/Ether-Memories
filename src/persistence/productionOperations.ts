@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 
 import { MAX_NOTE_REVISIONS } from "../core/snapshotPreparation.js";
 import { STORE_SCHEMA_VERSION_V04 } from "../version.js";
+import { validateDiaryEventFields } from "../core/diaryEventTime.js";
 import { WAL_LIMITS, encodeWalFrame } from "./wal.js";
 import { FsWalStore, commitUnderRecoveryAuthority, type InternalCommitResult } from "./FsWalStore.js";
 import { withRecoveryAuthority, required, type RecoveryAuthority } from "./recoveryAuthority.js";
@@ -262,6 +263,9 @@ export function validateSemantic(type: string, payload: unknown): Result<void> {
   if (type === "ether.note.revise") return validateRevisePayload(payload);
   if (typeof payload.id !== "string" || !payload.id) return err("INVALID_INPUT", "Missing semantic object id.");
   if (type.endsWith(".remove") && Object.keys(payload).length !== 1) return err("INVALID_INPUT", "Removal requires only id.");
+  // T2: diary postimages carrying event-time claims must be well-formed
+  // (claim and provenance travel together, canonical instant, honest kind).
+  if (type === "ether.diary.put") return validateDiaryEventFields(payload);
   return ok(undefined);
 }
 export function decodeInline(payload: unknown) {
@@ -294,6 +298,13 @@ export function reduceProduction(state: JsonObject, type: string, payload: unkno
   if (type === "ether.note.put" && current.schemaVersion === STORE_SCHEMA_VERSION_V04) {
     const guard = guardV04NotePut(items, index, body);
     if (!guard.ok) return guard;
+  }
+  // T2 fail-closed guard: a v0.3 store can never carry diary event-time fields.
+  // (Well-formedness of the fields themselves was already enforced by
+  // validateSemantic above; this is the schema-matrix refusal.)
+  if (type === "ether.diary.put" && current.schemaVersion !== STORE_SCHEMA_VERSION_V04
+    && (body.eventAt !== undefined || body.eventTimeProvenance !== undefined)) {
+    return err("PERSISTENCE_CORRUPTION", "A v0.3 store cannot carry diary event-time fields.");
   }
   let next: Record<string, any>[];
   if (type.endsWith(".remove")) {

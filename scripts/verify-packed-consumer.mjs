@@ -162,6 +162,27 @@ try {
       assert.deepEqual(recoverableReopen.value.runDreamCycle(plan.value), logical.runDreamCycle(plan.value));
       assert.deepEqual(recoverableReopen.value.exportData(), snapshot); assert.deepEqual(recoverableReopen.value.tip, tip);
     } finally { assert.ok((await recoverableReopen.value.close()).ok); }
+    // T2 Diary v2 installed-package consumption proof (additive). The temporal
+    // API is a facade method plus type-only exports: the frozen 36 root runtime
+    // exports are unchanged and asserted below.
+    const t2Options = { userId: "packed-consumer", directory: join(process.cwd(), "t2-store"), durabilityGuarantee: "recoverable", schemaVersion: api.STORE_SCHEMA_VERSION_V04 };
+    const t2 = await openDurableEtherMemories(t2Options);
+    assert.ok(t2.ok, JSON.stringify(t2));
+    try {
+      const added = await t2.value.addDiaryEntry({ content: "packed t2 temporal", eventAt: "2026-12-10T00:00:00+10:00" }, createMutationId());
+      assert.ok(added.ok, JSON.stringify(added));
+      assert.equal(added.value.eventAt.toISOString(), "2026-12-09T14:00:00.000Z");
+      assert.deepEqual(added.value.eventTimeProvenance, { kind: "caller_claimed" });
+      const hit = t2.value.queryDiaryByEventTime({ from: "2026-12-09T00:00:00Z", to: "2026-12-10T00:00:00Z" });
+      assert.ok(hit.ok && hit.value.length === 1 && hit.value[0].id === added.value.id, JSON.stringify(hit));
+      const miss = t2.value.queryDiaryByEventTime({ from: "2026-12-10T00:00:00Z", to: "2026-12-11T00:00:00Z" });
+      assert.ok(miss.ok && miss.value.length === 0, JSON.stringify(miss));
+      const invalid = await t2.value.addDiaryEntry({ content: "bad instant", eventAt: "2026-02-30T00:00:00Z" }, createMutationId());
+      assert.equal(invalid.ok, false);
+      const ctx = t2.value.buildMemoryContext({ purpose: "debug", query: { diaryIds: [added.value.id] } });
+      assert.ok(ctx.ok, JSON.stringify(ctx));
+      assert.equal(JSON.stringify(ctx.value).includes("eventAt"), false, "default context must not disclose event claims");
+    } finally { assert.ok((await t2.value.close()).ok); }
     for (const name of ["captureDirectoryIO", "assertWindowsRecoverablePath", "acknowledgmentFor", "activationMatches", "windowsRecoverableDirectoryIO",
       "migrateStandaloneSnapshotInternal", "initializeSnapshot", "selectDirectoryIO"]) assert.equal(api[name], undefined, name);
     for (const name of ${JSON.stringify([...internalModules, `${pkg.name}/src/index.ts`])}) {
@@ -183,6 +204,7 @@ try {
   await fs.writeFile(join(work, "consumer.mts"), `
     import { EtherMemoriesCore, openDurableEtherMemories, createMutationId, type DurableEtherMemories, type DurableEtherMemoriesOptions,
       type MemoryExplanation, type MemoryHealthReport, type MemoryInspectionOptions,
+      type DiaryEntry, type DiaryEventTimeQuery, type DiaryEntryPatch,
       type DreamSelector, type DreamBudgets, type DreamCyclePreviewOptions, type DreamPlan,
       type DreamCycleResult, type DreamProposal, type DreamProposalEvidence,
       type InspectionCoverage, type MemoryRelationshipEvidence, type MemoryHealthFinding,
@@ -233,6 +255,11 @@ try {
     if (opened.ok) {
       const runtime: DurableEtherMemories = opened.value;
       await runtime.addMemory({ content: "typed durable consumer" }, createMutationId());
+      // T2 temporal API type consumption: facade method, query and patch types.
+      const t2Query: DiaryEventTimeQuery = { from: "2026-01-01T00:00:00Z", to: "2026-01-02T00:00:00Z", limit: 20 };
+      const t2Result = runtime.queryDiaryByEventTime(t2Query);
+      if (t2Result.ok) { const entries: DiaryEntry[] = t2Result.value; }
+      const t2Patch: DiaryEntryPatch = { content: "typed", eventAt: null };
       const e: Result<MemoryExplanation> = runtime.explainMemory("note", inspect);
       const h: Result<MemoryHealthReport> = runtime.inspectMemoryHealth(inspect);
       const p: Result<DreamPlan> = runtime.previewDreamCycle(selector, dreamOptions);

@@ -7,6 +7,7 @@ import type { UserIdentity, EtherSnapshot, MemoryNote, DiaryEntry, MindGraphNode
 import { err, ok, type Result } from "../utils/result.js";
 import { STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04, isSupportedStoreSchema, type StoreSchemaVersion } from "../version.js";
 import { cloneValue } from "../utils/clone.js";
+import { isEventTimeProvenance, validateDiaryEventFields } from "./diaryEventTime.js";
 
 /** T1 max semantic revisions per note (provisional cap, D3); enforced before commit. */
 export const MAX_NOTE_REVISIONS = 32;
@@ -74,13 +75,26 @@ export const hydrateNote = (n: any): MemoryNote => ({
   expiresAt: n.expiresAt ? hydrateTimestamp(n.expiresAt) : undefined
 });
 
-export const hydrateDiary = (d: any): DiaryEntry => ({
-  ...d,
-  tags: Array.isArray(d.tags) ? d.tags : [],
-  metadata: isRecord(d.metadata) ? d.metadata : {},
-  createdAt: hydrateTimestamp(d.createdAt),
-  updatedAt: hydrateTimestamp(d.updatedAt)
-});
+export const hydrateDiary = (d: any): DiaryEntry => {
+  const { eventAt, eventTimeProvenance, ...rest } = d;
+  const entry: DiaryEntry = {
+    ...rest,
+    tags: Array.isArray(d.tags) ? d.tags : [],
+    metadata: isRecord(d.metadata) ? d.metadata : {},
+    createdAt: hydrateTimestamp(d.createdAt),
+    updatedAt: hydrateTimestamp(d.updatedAt)
+  };
+  // T2: hydrate a known event claim; absence stays absent (unknown), and no
+  // synthetic value is ever manufactured for legacy data. Strict validation
+  // gates every persisted path before this hydration runs.
+  if (eventAt !== undefined && eventAt !== null) entry.eventAt = hydrateTimestamp(eventAt);
+  if (isEventTimeProvenance(eventTimeProvenance)) {
+    entry.eventTimeProvenance = eventTimeProvenance.detail !== undefined
+      ? { kind: "caller_claimed", detail: eventTimeProvenance.detail }
+      : { kind: "caller_claimed" };
+  }
+  return entry;
+};
 
 type PreparedSnapshot = { identity: UserIdentity; notes: MemoryNote[]; diary: DiaryEntry[]; nodes: MindGraphNode[]; edges: MindGraphEdge[] };
 const validDate = (v: unknown): Date | undefined => {
@@ -151,6 +165,19 @@ export const prepareSnapshot = (raw: unknown, userId: string, options?: PrepareS
     if (d.tags !== undefined && (!Array.isArray(d.tags) || d.tags.some(x => typeof x !== "string"))) return err("INVALID_INPUT", "Invalid diary tags.");
     if (d.metadata !== undefined && !isRecord(d.metadata)) return err("INVALID_INPUT", "Invalid diary metadata.");
     const c = validDate(d.createdAt), u = validDate(d.updatedAt); if (!c || !u) return err("INVALID_INPUT", "Invalid diary date.");
+    // T2 schema-aware event-field validation. v0.3 never carries the new
+    // authoritative fields (fail closed); v0.4 requires the claim and its
+    // provenance to travel together in canonical form. A live Date instance is
+    // accepted here because preparation also runs over hydrated in-memory
+    // base snapshots; decoded persisted data always carries canonical strings.
+    if (schemaVersion === STORE_SCHEMA_VERSION) {
+      if (d.eventAt !== undefined || d.eventTimeProvenance !== undefined) {
+        return err("INVALID_INPUT", "Diary event-time fields are not valid on a v0.3 snapshot.");
+      }
+    } else {
+      const eventCheck = validateDiaryEventFields(d, { allowDateInstance: true });
+      if (!eventCheck.ok) return eventCheck;
+    }
     diary.push(hydrateDiary({ ...d, createdAt: c, updatedAt: u }));
   }
   const cleanNodes: MindGraphNode[] = [];

@@ -55,15 +55,16 @@ const committedWalBytes = async (store: Awaited<ReturnType<typeof bootstrap>>, c
 };
 
 describe("Tranche 10 maintenance orchestration", { timeout: 300_000 }, () => {
-  it("exposes exactly the 26-member facade after T1: getMemory/reviseMemory present, maintenanceStatus absent", async () => {
+  it("exposes exactly the 27-member facade after T2: T1 getMemory/reviseMemory plus approved T2 queryDiaryByEventTime, maintenanceStatus absent", async () => {
     const s = await setup();
     const runtime = await openRuntime(s);
-    // Preserve every inherited member; T1 adds only getMemory/reviseMemory to the approved surface.
+    // Preserve every inherited member; T1 added only getMemory/reviseMemory and
+    // T2 adds only the owner-approved additive queryDiaryByEventTime method.
     const approved = ["explainMemory", "inspectMemoryHealth", "state", "tip", "queryMemories", "queryMemoriesDetailed", "buildMemoryContext",
       "getSystemState", "exportData", "previewDreamCycle", "runDreamCycle", "addMemory", "updateMemory", "getMemory", "reviseMemory", "promoteCandidate", "deleteMemory",
-      "addDiaryEntry", "updateDiary", "deleteDiary", "addGraphEdge", "rotate", "collectGarbage",
+      "addDiaryEntry", "updateDiary", "deleteDiary", "queryDiaryByEventTime", "addGraphEdge", "rotate", "collectGarbage",
       "runMaintenance", "recover", "close"].sort();
-    expect(approved.length).toBe(26);
+    expect(approved.length).toBe(27);
     expect(Object.getOwnPropertyNames(runtime).sort()).toEqual(approved);
     expect("maintenanceStatus" in runtime).toBe(false);
     expect((publicApi as Record<string, unknown>).maintenanceStatus).toBeUndefined();

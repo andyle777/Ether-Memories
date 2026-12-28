@@ -72,6 +72,16 @@ export interface MemoryNote {
   lineageOrigin?: NoteLineageOrigin;
 }
 
+/**
+ * T2 (v0.9.0, store schema v0.4): honest provenance of a diary event-time claim.
+ * Descriptive metadata only — never a fake identity, authenticated source,
+ * confidence score or proof of occurrence. Associated only with a known eventAt.
+ */
+export interface DiaryEventTimeProvenance {
+  readonly kind: "caller_claimed";
+  readonly detail?: string;
+}
+
 export interface DiaryEntry {
   id: string;
   content: string;
@@ -79,6 +89,26 @@ export interface DiaryEntry {
   updatedAt: Date;
   tags: string[];
   metadata: Record<string, unknown>;
+  /**
+   * T2 (v0.4 stores only): caller-claimed instant of the described event,
+   * distinct from createdAt/updatedAt record times. Absent means UNKNOWN —
+   * never an epoch, current-time or creation-time fallback. Hydrated reads
+   * detach this Date on every return.
+   */
+  eventAt?: Date;
+  /** T2 (v0.4 stores only): descriptive provenance of the event claim. */
+  eventTimeProvenance?: DiaryEventTimeProvenance;
+}
+
+/**
+ * T2: bounded half-open [from, to) event-time range query over known claims.
+ * from/to are strict RFC3339 instant strings with explicit timezone; limit
+ * defaults to 20 and must be an integer between 1 and 100.
+ */
+export interface DiaryEventTimeQuery {
+  readonly from: string;
+  readonly to: string;
+  readonly limit?: number;
 }
 
 export interface MindGraphNode {
@@ -288,6 +318,13 @@ export interface BuildMemoryContextInput {
   query?: Omit<MemoryContextQuery, "budget"> & {
     budget?: Partial<MemoryContextBudget>;
   };
+  /**
+   * T2: explicit trusted-caller LOCAL opt-in to include diary event-time
+   * claims (eventAt + provenance) in context diary projections. Default false:
+   * the v1 context shape never discloses event claims. This is not external
+   * consent and does not change any host disclosure gate.
+   */
+  includeDiaryEventTimeClaims?: boolean;
 }
 
 /** T1 result of a successful reviseMemory: the appended revision plus the postimage note. */

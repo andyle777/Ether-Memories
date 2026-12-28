@@ -28,14 +28,14 @@
  * The transaction digest continues to bind the exact prepared effects.
  */
 
-import type { DiaryEntry, EtherSnapshot, MemoryNote, NoteLineageOrigin } from "../types/index.js";
+import type { EtherSnapshot, MemoryNote, NoteLineageOrigin } from "../types/index.js";
 import type { SemanticOperation } from "./productionOperations.js";
 import { err, ok, type Result } from "../utils/result.js";
 import { EtherMemoriesCore } from "../core/EtherMemories.js";
 
 import { prepareSnapshot, commitSnapshot } from "../core/snapshotPreparation.js";
 import type { AddNoteInput, ReviseNoteInput, UpdateNoteInput } from "../core/MemoryNotes.js";
-import type { AddDiaryInput } from "../core/DiarySystem.js";
+import type { AddDiaryInput, DiaryEntryPatch } from "../core/DiarySystem.js";
 import { encodeEtherData, decodeEtherData } from "./etherData.js";
 import { digestBytes } from "./payloadObjects.js";
 
@@ -51,7 +51,7 @@ export type ProductionMutationCommand =
   | { readonly kind: "note.promote"; readonly id: string }
   | { readonly kind: "note.remove"; readonly id: string }
   | { readonly kind: "diary.put"; readonly input: AddDiaryInput }
-  | { readonly kind: "diary.update"; readonly id: string; readonly patch: Partial<Omit<DiaryEntry, "id" | "createdAt" | "updatedAt">> }
+  | { readonly kind: "diary.update"; readonly id: string; readonly patch: DiaryEntryPatch }
   | { readonly kind: "diary.remove"; readonly id: string }
   | { readonly kind: "graph-edge.put"; readonly id: string; readonly source: string; readonly target: string;
     readonly relationship: string; readonly data: Record<string, unknown> };
@@ -245,10 +245,23 @@ export function prepareCoreMutation(base: EtherSnapshot, command: ProductionMuta
       return err("CONFLICT", "Altering the semantic content of an existing v0.4 note requires note.revise; v1 note.put is fail-closed here.");
     }
   }
+  // T2 pre-commit gate: diary event-time semantics are never persisted into a
+  // v0.3 store. Any presence of the eventAt key (instant string or explicit
+  // null clear) is rejected before Core execution; omitted stays omitted.
+  if (!isV04 && (stableCommand.kind === "diary.put" || stableCommand.kind === "diary.update")) {
+    const carriesEventSemantics = stableCommand.kind === "diary.put"
+      ? stableCommand.input.eventAt !== undefined
+      : stableCommand.patch.eventAt !== undefined;
+    if (carriesEventSemantics) {
+      return err("INVALID_INPUT", "Diary event-time semantics require a v0.4 store; this store is v0.3 legacy mode.");
+    }
+  }
   const revisionPlan = stableCommand.kind === "note.revise" ? planRevision(base, stableCommand) : undefined;
   if (revisionPlan && !revisionPlan.ok) return revisionPlan;
   // Fresh ephemeral detached Core: no storagePath/storage, no callbacks.
-  const core = new EtherMemoriesCore({ userId: base.identity.userId });
+  // T2: the base store's schema is threaded explicitly so the real Core
+  // mutation executes under the same schema permission as the durable path.
+  const core = new EtherMemoriesCore({ userId: base.identity.userId, schemaVersion: base.schemaVersion });
   const prepared = prepareSnapshot(base, base.identity.userId, { allowV04: isV04 });
   if (!prepared.ok) return prepared;
   commitSnapshot(core, prepared.value);

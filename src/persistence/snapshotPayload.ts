@@ -92,7 +92,10 @@ export function persistedSnapshot(snapshot: EtherSnapshot): unknown {
   return { schemaVersion: snapshot.schemaVersion,
     identity: identityFields,
     memoryNotes: snapshot.memoryNotes.map(n => canonicalNoteFields(n, ["createdAt", "updatedAt", "expiresAt"])),
-    diary: snapshot.diary.map(d => canonicalDiaryFields(d, ["createdAt", "updatedAt"])),
+    // T2: eventAt projects like the other schema-owned Dates (ISO milliseconds);
+    // absent stays absent (fields drops undefined) so legacy golden bytes and
+    // unknown claims are preserved exactly. Provenance travels as plain data.
+    diary: snapshot.diary.map(d => canonicalDiaryFields(d, ["createdAt", "updatedAt", "eventAt"])),
     graph: { nodes: snapshot.graph.nodes.map(n => fields(n, [])), edges: snapshot.graph.edges.map(e => fields(e, [])) } };
 }
 export function hydrateSnapshot(raw: unknown, userId: string, options?: PrepareSnapshotOptions): Result<EtherSnapshot> {
