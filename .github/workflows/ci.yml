@@ -30,6 +30,11 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - name: Record temporary-path basis (observe-only diagnostic)
+        run: node scripts/diagnose-temp-path.mjs
+      - name: Canonicalize macOS test temporary namespace
+        if: runner.os == 'macOS'
+        run: node scripts/canonicalize-test-tmpdir.mjs
       - name: Verify known-advisory toolchain baseline
         run: npm run verify:toolchain
       - run: npm run typecheck

@@ -14,7 +14,11 @@ if (!process.argv[2]) assert.deepEqual(candidates, [`${pkg.name}-${pkg.version}.
 const tarball = process.argv[2] ? resolve(process.argv[2]) : join(root, candidates[0]);
 assert.ok(existsSync(tarball), `Missing tarball: ${tarball}`);
 assert.ok(process.env.npm_execpath, "Run this gate through npm run verify:packed.");
-const work = await fs.mkdtemp(join(tmpdir(), "ether-packed-consumer-"));
+// Trusted test-owned allocation on an explicit canonical basis: realpath of the
+// OS temporary BASE (never of a caller-supplied store path), so OS alias
+// temporary paths (e.g. macOS /var -> /private/var) cannot fail durable-store
+// ancestor admission. Cleanup below targets exactly this allocated child.
+const work = await fs.mkdtemp(join(await fs.realpath(tmpdir()), "ether-packed-consumer-"));
 const run = (args) => {
   const result = spawnSync(process.execPath, args, { cwd: work, encoding: "utf8" });
   assert.equal(result.status, 0, `${args.join(" ")}\n${result.error ?? ""}\n${result.stdout}\n${result.stderr}`);

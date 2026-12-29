@@ -115,20 +115,64 @@ explicit callback; the same consent gates apply equally. Named vendors in the
 dossier are documentation examples only — no live vendor connection is claimed
 or certified by this library.
 
-## 5. Worker-exit verification (Darwin added)
+## 5. Worker-exit verification (Darwin added; R2 identity repair)
 
-`scripts/verify-test-worker-exit.mjs` now observes macOS via `ps` (explicit
-columns) and `lsof` cwd, argument-array `execFile` only, excluding the checker
-and its ancestors, skipping exited-process races, and reporting tool/permission
-absence honestly as unavailable (never a false empty list). Windows and Linux
-branches are unchanged. `tests/t5/worker-exit-negative.test.ts` is the
-disposable-child negative control: it launches one test-owned Node child with
-the checkout as cwd/identifying path, asserts the verifier reports it,
-terminates only that child, and asserts a clean pass again.
+`scripts/verify-test-worker-exit.mjs` observes macOS via one bounded `ps`
+snapshot (`pid=,ppid=,comm=`) plus `lsof` cwd, argument-array `execFile` only.
+Process identity comes from the executable (Linux `/proc/PID/exe`, Darwin ps
+executable column — a full path on macOS), never from the display name
+(`comm`) or argv alone; the documented `" (deleted)"` suffix is accepted only
+when the remaining basename is a genuine Node executable (`node`/`nodejs`).
+Ownership is proven by canonical containment: `realpath` of the existing
+checkout root, then a separator-bounded `path.relative` check (exact root or
+actual descendant) with platform case semantics — never a substring, so
+sibling-prefix lookalikes are rejected. Known relevant candidates whose
+identity or cwd cannot be observed fail verification explicitly instead of
+passing silently; exited-process races are confirmed by a subsequent bounded
+PID observation. The scanner remains observe-only (no signals, no kills). The
+Windows CIM branch is unchanged. `tests/t5/worker-exit-negative.test.ts` is
+the disposable-child negative control: explicit bounded stdout readiness,
+listeners installed before signaling, termination of only that child handle
+with bounded escalation, and real close/exit verified (a timeout is never
+proof of cleanup). `tests/t5/worker-exit-identity.test.ts` holds the pure
+fixture-injection regressions (full paths, spaces, comm variation, foreign
+executables, sibling prefixes, canonical-vs-lexical roots, honesty failures).
 
 ## 6. CI matrix
 
 `.github/workflows/ci.yml` now runs six jobs: Ubuntu + Windows + macOS × Node
 22/24 (`fail-fast: false`). Windows-only native proof/recovery steps keep their
-`runner.os == 'Windows'` guards. macOS qualification is pending actual CI
-execution — no local "Mac passed" claim is made from a Windows machine.
+`runner.os == 'Windows'` guards. Every job first runs the observe-only
+`scripts/diagnose-temp-path.mjs` (raw vs canonical temporary-path basis,
+ancestor lstat kinds — diagnostic only, never a gate). macOS jobs then run
+`scripts/canonicalize-test-tmpdir.mjs`, which resolves the runner-owned
+temporary base with `realpath`, creates one fresh `mkdtemp` child, verifies
+separator-bounded containment, and exports it as `TMPDIR` via `GITHUB_ENV` for
+all subsequent test/package processes. macOS qualification is pending actual
+CI execution — no local "Mac passed" claim is made from a Windows machine.
+
+## 7. Canonical temporary-namespace contract (R1)
+
+Durable-store admission (`FsDurableStore.pathChain` + `nodeDirectoryIO.kind`)
+requires every ancestor of the store parent to lstat as a real directory and
+stays fail-closed: a chain containing a symlink/junction alias is rejected
+with `RECOVERY_REQUIRED` (activation not-attempted) and no writes. Some OSes
+expose temporary directories through alias paths (macOS `/var` →
+`/private/var`), so test fixtures created from a raw `os.tmpdir()` can fail
+that admission even though the intended real directory is trustworthy.
+
+Contract for callers and test harnesses: **select an explicit verified
+canonical trusted base before planning or opening** — take a trusted existing
+base (runner-owned temp, or the OS temp directory), resolve THAT base with
+`realpath`, create one fresh owned child (`mkdtemp`), verify containment, and
+use the child's canonical path. Never call `realpath` on a hostile or
+caller-supplied store leaf and treat the result as authorized; the planner
+(`planLocalMemoryStore`) performs no filesystem canonicalization and remains a
+pure lexical planner — authority is decided only by the fail-closed open.
+`scripts/canonicalize-test-tmpdir.mjs` implements this basis for CI (and
+prints an `export TMPDIR=...` instruction for local macOS runs);
+`scripts/verify-packed-consumer.mjs` allocates its trusted work directory the
+same way. `tests/t5/temp-path-canonical.test.ts` demonstrates both directions
+natively on every runner: alias-chain/leaf/parent rejection with zero writes,
+and the full open/write/exact-retry/reopen/rotate flow on a canonical parent.
+This is fixture portability, not support for arbitrary symlinked stores.
