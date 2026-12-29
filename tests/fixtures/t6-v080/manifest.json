@@ -1,0 +1,326 @@
+{
+  "schema": "ether.t4.historical-fixture.v1",
+  "version": "0.8.0",
+  "release": {
+    "classification": "NPM_PRODUCED_V080",
+    "npmProduced": true,
+    "version": "0.8.0",
+    "archiveSha256": "653d3a1fb347baa0b3c742c4f8aa0240fd8025c29cff32f11ba4f6b21907f214",
+    "npmIntegrity": "sha512-kLsCJOZ/fOT4lcXNTHN8Rn6aKp+YBBzSTgLrlexim7zOPTuHyocEqgsEYOX3A+9DCpMPDBcsoWXAVYcnXlRA2Q==",
+    "npmShasum": "56812faeef880855b187d05ac86346e903ddbbff",
+    "tarball": "https://registry.npmjs.org/ether-memories/-/ether-memories-0.8.0.tgz",
+    "releaseReceipt": {
+      "url": "https://github.com/andyle777/Ether-Memories/releases/download/v0.8.0/RELEASE-RECEIPT.json",
+      "tag": "v0.8.0",
+      "tagObjectSha": "ef566e84beb1198a37cd83c0f7aac37d764226f5",
+      "peeledCommit": "1916df4dfd137c47ae5f31e46012eeef16b9311b",
+      "npmDistShasumMatch": true,
+      "npmDistIntegrityMatch": true
+    },
+    "dependencies": {
+      "graphology": "0.26.0",
+      "graphology-types": "^0.24.8"
+    },
+    "resolvedDependencies": {
+      "ether-memories": "0.8.0",
+      "events": "3.3.0",
+      "graphology": "0.26.0",
+      "graphology-types": "0.24.8"
+    },
+    "artifactIdentities": [
+      {
+        "path": "dist/index.js",
+        "bytes": 978,
+        "sha256": "fb5b1dabe4b1c1334a70fa898ebc16849d34c44afa5a8b3d7cd1bcc6a3a85551"
+      },
+      {
+        "path": "dist/core/DurableEtherMemories.js",
+        "bytes": 59968,
+        "sha256": "977a4fdf0afb06a3548f5bae215bf92f31e0ddd81aea7e548ed8da4b4174558f"
+      },
+      {
+        "path": "dist/persistence/FsDurableStore.js",
+        "bytes": 11234,
+        "sha256": "4dd5944ded74aaca0f09f93745fefe4ebf7d55c823f36dd72928047e57499d43"
+      },
+      {
+        "path": "dist/persistence/snapshotPayload.js",
+        "bytes": 8637,
+        "sha256": "433bbd9ff18c8bb87e261ab8eb4f282a09a73093d15f0ad625ebab4e14900782"
+      }
+    ],
+    "install": {
+      "command": "npm install --ignore-scripts --no-audit --no-fund ether-memories-0.8.0.tgz",
+      "scriptsDisabled": true,
+      "installDirVerified": true
+    }
+  },
+  "generatedUtc": "2026-12-29T06:59:08.088Z",
+  "generatorNode": "v24.19.0",
+  "generatorPlatform": "win32",
+  "execution": "RELEASE_PUBLIC_FACTORY_NATIVE_FILESYSTEM",
+  "immutableMaster": true,
+  "testPolicy": "Verify master hashes; run only disposable copies. Recreate missing empty .private only in the disposable copy.",
+  "producer": {
+    "script": "scripts/t6-produce-v080-fixture.mjs",
+    "scriptSha256": "5511e5533f9385b4875c5e2ba85e80028006de973b9a384b1154495c89c64f5e",
+    "guarantee": "recoverable",
+    "canonicalTempBase": true,
+    "producerReopenVerified": true
+  },
+  "userId": "t6-historical-user",
+  "operations": [
+    {
+      "method": "addDiaryEntry",
+      "args": [
+        {
+          "content": "T6 historical diary source Café 測試",
+          "tags": [
+            "journal"
+          ],
+          "metadata": {
+            "original": true
+          }
+        }
+      ],
+      "mutationId": "t6-v080-diary",
+      "result": {
+        "content": "T6 historical diary source Café 測試",
+        "createdAt": "2026-12-29T06:58:58.506Z",
+        "id": "diary_2410160e-710b-41d0-b539-800a36828568",
+        "metadata": {
+          "original": true
+        },
+        "tags": [
+          "journal"
+        ],
+        "updatedAt": "2026-12-29T06:58:58.506Z"
+      }
+    },
+    {
+      "method": "addMemory",
+      "args": [
+        {
+          "content": "T6 historical source note Café 測試",
+          "summary": "Original summary",
+          "category": "project",
+          "tags": [
+            "historic",
+            "測試"
+          ],
+          "source": "diary",
+          "provenance": {
+            "kind": "diary_extract",
+            "parentDiaryId": "diary_2410160e-710b-41d0-b539-800a36828568",
+            "detail": "Original provenance",
+            "lastEditKind": "import"
+          },
+          "importance": 0.2,
+          "confidence": 0.9,
+          "pinned": true,
+          "status": "active",
+          "expiresAt": "2035-01-01T00:00:00.000Z",
+          "metadata": {
+            "nested": {
+              "nil": null,
+              "keep": false
+            },
+            "count": 0
+          }
+        }
+      ],
+      "mutationId": "t6-v080-note-a",
+      "result": {
+        "category": "project",
+        "confidence": 0.9,
+        "content": "T6 historical source note Café 測試",
+        "createdAt": "2026-12-29T06:58:59.280Z",
+        "expiresAt": "2035-01-01T00:00:00.000Z",
+        "id": "mem_5c3827a9-549c-4ace-adb0-dd0a072b9e06",
+        "importance": 0.2,
+        "metadata": {
+          "count": 0,
+          "nested": {
+            "keep": false,
+            "nil": null
+          }
+        },
+        "pinned": true,
+        "provenance": {
+          "detail": "Original provenance",
+          "kind": "diary_extract",
+          "lastEditKind": "import",
+          "parentDiaryId": "diary_2410160e-710b-41d0-b539-800a36828568"
+        },
+        "source": "diary",
+        "status": "active",
+        "summary": "Original summary",
+        "tags": [
+          "historic",
+          "測試"
+        ],
+        "updatedAt": "2026-12-29T06:58:59.280Z"
+      }
+    },
+    {
+      "method": "addMemory",
+      "args": [
+        {
+          "content": "T6 historical second note",
+          "tags": [
+            "other"
+          ],
+          "importance": 0.5,
+          "confidence": 0.5
+        }
+      ],
+      "mutationId": "t6-v080-note-b",
+      "result": {
+        "confidence": 0.5,
+        "content": "T6 historical second note",
+        "createdAt": "2026-12-29T06:58:59.868Z",
+        "id": "mem_d02d4e87-e477-4da1-a41a-fbc34371f31a",
+        "importance": 0.5,
+        "metadata": {},
+        "pinned": false,
+        "provenance": {
+          "kind": "user_explicit",
+          "lastEditKind": "user"
+        },
+        "source": "user",
+        "status": "active",
+        "tags": [
+          "other"
+        ],
+        "updatedAt": "2026-12-29T06:58:59.868Z"
+      }
+    },
+    {
+      "method": "addGraphEdge",
+      "args": [
+        "t6-v080-edge",
+        "memory:mem_5c3827a9-549c-4ace-adb0-dd0a072b9e06",
+        "memory:mem_d02d4e87-e477-4da1-a41a-fbc34371f31a",
+        "supports",
+        {
+          "weight": 0,
+          "rawRelation": "source-owned"
+        }
+      ],
+      "mutationId": "t6-v080-edge-mutation",
+      "result": {
+        "data": {
+          "rawRelation": "source-owned",
+          "weight": 0
+        },
+        "id": "t6-v080-edge",
+        "relationship": "supports",
+        "source": "memory:mem_5c3827a9-549c-4ace-adb0-dd0a072b9e06",
+        "target": "memory:mem_d02d4e87-e477-4da1-a41a-fbc34371f31a"
+      }
+    },
+    {
+      "method": "updateMemory",
+      "args": [
+        "mem_d02d4e87-e477-4da1-a41a-fbc34371f31a",
+        {
+          "summary": "T6 updated summary",
+          "tags": [
+            "other",
+            "updated"
+          ]
+        }
+      ],
+      "mutationId": "t6-v080-update-b",
+      "result": {
+        "confidence": 0.5,
+        "content": "T6 historical second note",
+        "createdAt": "2026-12-29T06:58:59.868Z",
+        "id": "mem_d02d4e87-e477-4da1-a41a-fbc34371f31a",
+        "importance": 0.5,
+        "metadata": {},
+        "pinned": false,
+        "provenance": {
+          "kind": "user_explicit",
+          "lastEditKind": "user"
+        },
+        "source": "user",
+        "status": "active",
+        "summary": "T6 updated summary",
+        "tags": [
+          "other",
+          "updated"
+        ],
+        "updatedAt": "2026-12-29T06:59:01.437Z"
+      }
+    },
+    {
+      "method": "addMemory",
+      "args": [
+        {
+          "content": "T6 post-rotation active note (lost-ACK simulation)",
+          "tags": [
+            "active"
+          ]
+        }
+      ],
+      "mutationId": "t6-v080-note-c",
+      "result": {
+        "confidence": 0.75,
+        "content": "T6 post-rotation active note (lost-ACK simulation)",
+        "createdAt": "2026-12-29T06:59:06.647Z",
+        "id": "mem_d6f6ad01-4930-4cfb-8de3-a56096c46046",
+        "importance": 0.5,
+        "metadata": {},
+        "pinned": false,
+        "provenance": {
+          "kind": "user_explicit",
+          "lastEditKind": "user"
+        },
+        "source": "user",
+        "status": "active",
+        "tags": [
+          "active"
+        ],
+        "updatedAt": "2026-12-29T06:59:06.647Z"
+      },
+      "lostAckSimulation": true,
+      "lostAckNote": "Producer observed the committed result; the simulated caller discarded the ACK. Retry must return this exact original result. Not a native interruption claim."
+    }
+  ],
+  "rotation": {
+    "newCheckpointId": "d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1",
+    "newCheckpointDigest": "e43a35f516d9b76eee8a90e01408e31c82d0c761d45095ff6f4a01a00f5842e4",
+    "ledgerDigest": "d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1",
+    "retiredWalBytes": 8009,
+    "receiptCount": 5
+  },
+  "tip": {
+    "epochId": "epoch_73fc485b-748a-44ae-9557-0a071b3de13c",
+    "txId": "9007199254740999",
+    "digest": "6fb76c9cbcfbfd3055193a30c8660f748ee078092181cb564a51d1d17a5366b3"
+  },
+  "expectedSnapshotSha256": "08386cbebe559803bc1060ddd21336065658e08e7a90c91878e668a214be0459",
+  "files": [
+    {
+      "path": "HEAD",
+      "bytes": 609,
+      "sha256": "a23973d04a6f224c78623c295c2544a92437f677e2b74541d30b4f3f9f5aedd0"
+    },
+    {
+      "path": "checkpoints/checkpoint-d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1.bin",
+      "bytes": 2878,
+      "sha256": "e43a35f516d9b76eee8a90e01408e31c82d0c761d45095ff6f4a01a00f5842e4"
+    },
+    {
+      "path": "receipts/receipts-d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1.bin",
+      "bytes": 6822,
+      "sha256": "d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1"
+    },
+    {
+      "path": "wal/wal-e43a35f516d9b76eee8a90e01408e31c82d0c761d45095ff6f4a01a00f5842e4.bin",
+      "bytes": 1663,
+      "sha256": "d69cb027f194f5497e05a819d9f5f5a341a4ce87b6e39667bbaee9473a2858bd"
+    }
+  ]
+}

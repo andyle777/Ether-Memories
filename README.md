@@ -16,6 +16,17 @@ and exact artifact identities. Authorization alone is not publication evidence.
 npm install ether-memories@0.8.0
 ```
 
+> **Development preview — planned v0.9.0 (NOT released).** The development
+> branch `dev/v0.9.0-cognitive-evolution` carries the unreleased v0.9.0
+> candidate (notes revisions, diary event-time claims, temporal mind graph,
+> Fusion v2 retrieval, evidence-assisted bridge, cross-platform planner).
+> The package version remains **0.8.0**; nothing below is published. See the
+> [candidate guide](docs/v0.9/T6-RELEASE-CANDIDATE.md),
+> [compatibility matrix](docs/v0.9/T6-COMPATIBILITY-MATRIX.md),
+> [examples](docs/v0.9/T6-EXAMPLES.md) and
+> [T5 integration notes](docs/v0.9/T5-INTEGRATION.md). Protected execution
+> remains DEFERRED / DISABLED / UNQUALIFIED.
+
 **Civilian-grade, local-first memory infrastructure for humans and AI systems.**
 
 ## v0.8.0 — Adaptive Continuity

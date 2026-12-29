@@ -434,6 +434,41 @@ try {
       assert.equal(t5DurableResult.value.status, "local_excerpt");
       assert.equal(t5DurableResult.value.text, "durable t5 note");
     } finally { assert.ok((await t5Store.value.close()).ok); }
+    // T6-I05: combined cognitive lifecycle smoke through the installed package:
+    // planner -> durable v0.4 -> note + revision + diary event + temporal edge ->
+    // Fusion v2 (current + supported graph) -> EAB local_excerpt over the same
+    // selection. Additive composition proof; per-feature installed cases above.
+    const t6Plan = api.planLocalMemoryStore({ baseDirectory: process.cwd(), storeName: "t6-store", durabilityGuarantee: "recoverable" });
+    assert.ok(t6Plan.ok, JSON.stringify(t6Plan));
+    const t6Store = await openDurableEtherMemories({ userId: "packed-consumer", directory: t6Plan.value.directory, schemaVersion: api.STORE_SCHEMA_VERSION_V04, durabilityGuarantee: "recoverable", openMode: "create" });
+    assert.ok(t6Store.ok, JSON.stringify(t6Store));
+    try {
+      const t6Note = await t6Store.value.addMemory({ content: "t6 packed lifecycle note" }, createMutationId());
+      assert.ok(t6Note.ok, JSON.stringify(t6Note));
+      const t6NoteB = await t6Store.value.addMemory({ content: "t6 packed second note" }, createMutationId());
+      assert.ok(t6NoteB.ok, JSON.stringify(t6NoteB));
+      const t6Rev = await t6Store.value.reviseMemory(t6Note.value.id, { content: "t6 packed lifecycle note revised" }, createMutationId());
+      assert.ok(t6Rev.ok, JSON.stringify(t6Rev));
+      const t6Diary = await t6Store.value.addDiaryEntry({ content: "t6 packed diary", eventAt: "2026-05-01T00:00:00.000Z" }, createMutationId());
+      assert.ok(t6Diary.ok, JSON.stringify(t6Diary));
+      const t6Edge = await t6Store.value.addGraphEdge("t6-packed-edge", "memory:" + t6Note.value.id, "memory:" + t6NoteB.value.id, "supports", {}, createMutationId(),
+        { intervals: [{ from: "2026-01-01T00:00:00.000Z", to: null, evidence: [{ kind: "note", sourceId: t6Note.value.id, stance: "supports" }] }] });
+      assert.ok(t6Edge.ok, JSON.stringify(t6Edge));
+      const t6AsOf = new Date(Date.now() + 1000).toISOString();
+      const t6Ctx = t6Store.value.buildMemoryContextV2({ asOf: t6AsOf, noteIds: [t6Note.value.id, t6NoteB.value.id], diaryIds: [t6Diary.value.id], graph: { enabled: true } });
+      assert.ok(t6Ctx.ok, JSON.stringify(t6Ctx));
+      assert.equal(t6Ctx.value.schemaVersion, "ether.memory_context.v2");
+      assert.ok(t6Ctx.value.items.some((i) => i.cite === "note:" + t6Note.value.id && i.excerpt.includes("revised")), "current head content visible");
+      assert.ok(t6Ctx.value.graph.edges.some((e) => e.id === "t6-packed-edge"), "supported temporal edge traversed");
+      const t6Bridge = t6Store.value.createEvidenceBridgeV2();
+      assert.ok(t6Bridge.ok, JSON.stringify(t6Bridge));
+      const t6Prepared = t6Bridge.value.prepare({ operation: "local_excerpt", allowOperation: true, query: { asOf: t6AsOf, noteIds: [t6Note.value.id] }, selectedCitations: ["note:" + t6Note.value.id] });
+      assert.ok(t6Prepared.ok, JSON.stringify(t6Prepared));
+      const t6Result = await t6Bridge.value.execute(t6Prepared.value, { allowOperation: true, allowHostDisclosure: false, allowDegradedFallback: false });
+      assert.ok(t6Result.ok, JSON.stringify(t6Result));
+      assert.equal(t6Result.value.status, "local_excerpt");
+      assert.equal(t6Result.value.text, "t6 packed lifecycle note revised");
+    } finally { assert.ok((await t6Store.value.close()).ok); }
     for (const name of ["buildMemoryContextV2", "traverseGraphPaths", "admitPathsPathClosed", "pathMissingResources",
       "parseGraphQueryInput", "classifyLexical", "documentForNote", "documentForDiary", "containsPhrase",
       "createEvidenceBridgeV2", "fingerprintSnapshot"])
@@ -445,7 +480,7 @@ try {
     }
     assert.ok(import.meta.resolve("ether-memories/package.json"));
     console.log(JSON.stringify({ exports: Object.keys(api).sort(), durable, migration: "source unchanged/new lineage/reopen/reinitialization refusal passed",
-      recoverable: "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4/T5 passed" }));
+      recoverable: "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4/T5/T6 passed" }));
   `);
   const runtime = JSON.parse(run(["consumer.mjs"]).trim());
   const reference = await import(pathToFileURL(join(root, "dist", "index.js")).href);

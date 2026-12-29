@@ -148,8 +148,13 @@ ancestor lstat kinds — diagnostic only, never a gate). macOS jobs then run
 `scripts/canonicalize-test-tmpdir.mjs`, which resolves the runner-owned
 temporary base with `realpath`, creates one fresh `mkdtemp` child, verifies
 separator-bounded containment, and exports it as `TMPDIR` via `GITHUB_ENV` for
-all subsequent test/package processes. macOS qualification is pending actual
-CI execution — no local "Mac passed" claim is made from a Windows machine.
+all subsequent test/package processes. macOS qualification is established by
+CI run #230 (all six Windows/Ubuntu/macOS × Node 22/24 jobs GREEN at the
+accepted T5 corrective checkpoint `772f747`): both macOS jobs demonstrated
+native strict write/reopen under the canonical explicit trusted test parent
+with the existing filesystem barrier contract. No F_FULLFSYNC or physical
+power-loss promise is made; Windows strict still fails closed by design and
+Windows explicit recoverable remains the tested process-failure contract.
 
 ## 7. Canonical temporary-namespace contract (R1)
 
