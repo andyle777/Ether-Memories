@@ -124,7 +124,11 @@ describe("snapshot payload profile versioning", () => {
     // Deterministic across fresh recoveries.
     const second = new StartupRecovery(store.directory, raw.identity.userId, store.io);
     value(await second.recover());
-    expect(value(encodeSnapshotPayload(value(second.read()).snapshot))).toEqual(projected);
+    // Compare exact bytes without generic deep equality enumerating millions of indices.
+    // The full historical boundary and both independent recoveries remain unchanged.
+    const regenerated = value(encodeSnapshotPayload(value(second.read()).snapshot));
+    expect(regenerated.byteLength).toBe(projected.byteLength);
+    expect(Buffer.compare(regenerated, projected), "fresh recovery must reproduce every payload byte").toBe(0);
   }, 180_000);
 });
 
