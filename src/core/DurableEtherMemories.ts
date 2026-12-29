@@ -38,6 +38,7 @@ import type {
   BuildMemoryContextInput, BuildMemoryContextV2Input, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryContextV2, MemoryNote, MindGraphEdge, RetrievalMatch, ReviseMemoryResult, UserIdentity,
   GraphAtTimeQuery, GraphAtTimeResult, GraphEdgeTemporalInput, GraphEvidenceRef, GraphEvidenceRefInput
 } from "../types/index.js";
+import type { EvidenceBridgeV2 } from "../adapters/evidenceBridgeV2.js";
 import type { CommittedTip, MutationId, PersistenceErrorCode } from "../types/persistence.js";
 import { err, ok, type Result } from "../utils/result.js";
 import { cloneValue } from "../utils/clone.js";
@@ -50,6 +51,7 @@ import { queryDiaryEntriesByEventTime } from "./diaryEventTime.js";
 import { resolveEvidenceRef, type GraphEvidenceResolver } from "./graphTemporal.js";
 import { queryGraphAtTime as runTemporalGraphQuery } from "./graphQuery.js";
 import { buildMemoryContextV2 as runFusionV2 } from "./contextFusionV2.js";
+import { createEvidenceBridgeV2 as createBoundEvidenceBridgeV2 } from "../adapters/evidenceBridgeV2.js";
 import type { QueryOptions } from "./MemoryRetriever.js";
 import { MemoryContextBuilder } from "./MemoryContext.js";
 import { hydrateNote, hydrateDiary } from "./snapshotPreparation.js";
@@ -178,6 +180,8 @@ export interface DurableEtherMemories {
   buildMemoryContext(input: BuildMemoryContextInput): Result<MemoryContext>;
   /** T4: additive opt-in deterministic retrieval fusion v2 over the committed generation (read-only). */
   buildMemoryContextV2(input: BuildMemoryContextV2Input): Result<MemoryContextV2>;
+  /** T5: additive opt-in runtime-bound read-only evidence bridge over the committed generation. */
+  createEvidenceBridgeV2(): Result<EvidenceBridgeV2>;
   getSystemState(): Result<UserIdentity>;
   exportData(): Result<EtherSnapshot>;
   explainMemory(id: string, options?: MemoryInspectionOptions): Result<MemoryExplanation>;
@@ -892,6 +896,38 @@ class DurableRuntime implements DurableEtherMemories {
     }, input);
   }
 
+  /**
+   * T5: additive opt-in runtime-bound read-only evidence bridge over exactly
+   * ONE committed generation (the same #readable gate; closed and
+   * recovery-required reads fail closed). Bound to the actual generation object
+   * plus its committed tip: any rotation or mutation publishes a new generation,
+   * so stale rejection is deliberately conservative even for unchanged content.
+   * Read-only: no WAL, receipts, storage or host calls during prepare.
+   */
+  createEvidenceBridgeV2(): Result<EvidenceBridgeV2> {
+    return ok(createBoundEvidenceBridgeV2({
+      read: () => {
+        const generation = this.#readable();
+        if (!generation.ok) return generation;
+        return ok({
+          notes: generation.value.notes.valuesUnsafe(),
+          diary: generation.value.diary.valuesUnsafe(),
+          nodes: generation.value.graph.getAllNodes(),
+          edges: generation.value.graph.getAllEdges(),
+          marker: { generation: generation.value, tip: generation.value.tip }
+        });
+      },
+      isCurrent: marker => {
+        if (typeof marker !== "object" || marker === null) return false;
+        const bound = marker as { generation?: unknown; tip?: CommittedTip };
+        if (bound.tip === undefined) return false;
+        const generation = this.#readable();
+        if (!generation.ok) return false;
+        return generation.value === bound.generation && sameCommittedTip(generation.value.tip, bound.tip);
+      }
+    }));
+  }
+
   getSystemState(): Result<UserIdentity> {
     const generation = this.#readable();
     if (!generation.ok) return generation;
@@ -1307,6 +1343,7 @@ const createFacade = (implementation: DurableRuntime): DurableEtherMemories => O
   queryMemoriesDetailed: (text: string, options?: QueryOptions): Result<RetrievalMatch[]> => implementation.queryMemoriesDetailed(text, options),
   buildMemoryContext: (input: BuildMemoryContextInput): Result<MemoryContext> => implementation.buildMemoryContext(input),
   buildMemoryContextV2: (input: BuildMemoryContextV2Input): Result<MemoryContextV2> => implementation.buildMemoryContextV2(input),
+  createEvidenceBridgeV2: (): Result<EvidenceBridgeV2> => implementation.createEvidenceBridgeV2(),
   getSystemState: (): Result<UserIdentity> => implementation.getSystemState(),
   exportData: (): Result<EtherSnapshot> => implementation.exportData(),
   explainMemory: (id: string, options?: MemoryInspectionOptions): Result<MemoryExplanation> => implementation.explainMemory(id, options),

@@ -555,7 +555,13 @@ describe("T4 CE-F07: supported-only bounded traversal with path-closed budgets",
       asOf: asOf(), noteIds: [a.id], graph: { enabled: true, depth: 2 }
     }));
     expect(itemIds(result)).toEqual([`note:${a.id}`]);
-    expect(result.trace.graph.excludedPathsIneligible).toBeGreaterThanOrEqual(1);
+    // T5 P0 repair: exclusion now happens BEFORE expansion, so the honest count
+    // is excluded nodes at the gate (the defensive post-filter never fires and
+    // excludedPathsIneligible stays 0). Previously this asserted the post-filter
+    // path count; the behavioral expectations (no bridge, no leaf, no hidden IDs)
+    // are unchanged.
+    expect(result.trace.graph.excludedNodesIneligible).toBeGreaterThanOrEqual(1);
+    expect(result.trace.graph.excludedPathsIneligible).toBe(0);
     expect(result.graph.nodes).toHaveLength(0);
     expect(JSON.stringify(result)).not.toContain(hidden.id);
     expect(JSON.stringify(result)).not.toContain(b.id);

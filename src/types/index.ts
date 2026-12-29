@@ -680,6 +680,8 @@ export interface MemoryContextV2Trace {
     readonly unknownEdges: number;
     readonly unverifiedEdges: number;
     readonly excludedPathsIneligible: number;
+    /** T5 P0: neighbors excluded by the pre-expansion eligibility gate. */
+    readonly excludedNodesIneligible: number;
     readonly omittedPathsBudgetLimited: number;
     readonly historyExpansionRefused: boolean;
   };
@@ -715,4 +717,157 @@ export interface MemoryContextV2 {
   readonly citations: readonly string[];
   readonly trace: MemoryContextV2Trace;
   readonly truncation: MemoryContextV2Truncation;
+}
+
+/** T5: opt-in cross-platform local store planner input (pure strings; no filesystem access). */
+export interface PlanLocalMemoryStoreInput {
+  readonly baseDirectory: string;
+  readonly storeName: string;
+  readonly durabilityGuarantee?: "strict" | "recoverable";
+}
+
+/**
+ * T5: detached lexical plan for an explicit openDurableEtherMemories call.
+ * States lexical intent only — never canonical/resolved filesystem identity,
+ * never a grant of memory authority, never a measured capability claim.
+ */
+export interface LocalMemoryStorePlan {
+  readonly platform: string;
+  readonly supported: boolean;
+  readonly baseDirectory: string;
+  readonly storeName: string;
+  /** Lexical join via native node:path; the actual durable factory owns real directory identity. */
+  readonly directory: string;
+  readonly requestedGuarantee: "strict" | "recoverable";
+  /** Candidate recommendation only; the actual open decides. Absent when unsupported. */
+  readonly recommendedGuarantee?: "strict" | "recoverable";
+  readonly recommendation: string;
+  readonly unavailableReason?: "unsupported_platform" | "strict_unavailable_on_windows" | "unsupported_windows_path";
+}
+
+/** T5: EAB v2 operation identifiers. Every result is a proposal or read-only. */
+export type EvidenceBridgeV2Operation =
+  | "local_excerpt"
+  | "semantic_summary"
+  | "query_reformulation"
+  | "suggest_evidence_link"
+  | "suggest_note_correction";
+
+/** T5: capability profiles — portable contracts, never brand authority. */
+export type EvidenceBridgeV2Profile = "manual" | "text" | "structured" | "tool_proposal" | "local_inference";
+
+/** T5: one explicitly registered host capability; the trusted caller wraps its own API. */
+export interface EvidenceBridgeV2Capability {
+  readonly profile: EvidenceBridgeV2Profile;
+  /** Absent for "manual". "text" expects a string back; "structured" a plain JSON-shaped object. */
+  readonly respondWith?: "text" | "structured";
+  /** Absent for "manual"; required otherwise. Never invoked during prepare or on denial. */
+  readonly callback?: (payload: unknown) => unknown;
+}
+
+/** T5: one ephemeral alias mapped locally to a real selected citation. */
+export interface EvidenceBridgeV2Alias {
+  readonly alias: string;
+  readonly kind: "note" | "diary";
+  readonly history: "current" | "historical_revision";
+  readonly cite: string;
+}
+
+/** T5: the exact bounded payload proposed for host transmission (local preview). */
+export interface EvidenceBridgeV2HostPayload {
+  readonly operation: EvidenceBridgeV2Operation;
+  readonly profile: EvidenceBridgeV2Profile;
+  readonly proposalName?: "ether_evidence_proposal";
+  readonly evidence: readonly {
+    readonly alias: string;
+    readonly kind: "note" | "diary";
+    readonly history: "current" | "historical_revision";
+    readonly text: string;
+  }[];
+  readonly maxChars: number;
+  readonly queryText?: string;
+}
+
+/** T5: exact local preview of one prepared plan (detached; the plan itself is opaque). */
+export interface EvidenceBridgeV2PlanPreview {
+  readonly operation: EvidenceBridgeV2Operation;
+  readonly profile: EvidenceBridgeV2Profile;
+  readonly respondWith: "text" | "structured" | "none";
+  readonly aliases: readonly EvidenceBridgeV2Alias[];
+  readonly payload: EvidenceBridgeV2HostPayload;
+  readonly totalChars: number;
+  readonly maxOutputChars: number;
+  readonly timeoutMs: number;
+}
+
+/** T5: opaque process-local plan identity. Not a bearer token; not forgeable or serializable. */
+export interface EvidenceBridgeV2Plan {
+  readonly preview: EvidenceBridgeV2PlanPreview;
+}
+
+/** T5: explicit own-data authorization booleans; missing means false (denied). */
+export interface EvidenceBridgeV2Authorization {
+  readonly allowOperation?: boolean;
+  readonly allowHostDisclosure?: boolean;
+  readonly allowDegradedFallback?: boolean;
+}
+
+/** T5: narrow result reason enums (no raw provider errors, paths or diagnostics). */
+export type EvidenceBridgeV2Reason =
+  | "operation_denied"
+  | "disclosure_denied"
+  | "stale_evidence"
+  | "unsupported_operation"
+  | "capability_absent"
+  | "capability_malformed"
+  | "capability_mismatch"
+  | "busy"
+  | "host_failed"
+  | "host_output_invalid"
+  | "timeout";
+
+/** T5: one validated link suggestion between selected aliases (never applied). */
+export interface EvidenceBridgeV2LinkProposal {
+  readonly from: string;
+  readonly to: string;
+  readonly relation: string;
+  readonly rationale?: string;
+}
+
+/** T5: one validated note-correction candidate bound to the captured head revision. */
+export interface EvidenceBridgeV2CorrectionProposal {
+  readonly note: string;
+  readonly content: string;
+  readonly expectedRevisionId: string;
+  readonly cite: string;
+}
+
+/** T5: validated structured proposal shapes per operation (detached plain data). */
+export type EvidenceBridgeV2StructuredProposal =
+  | { readonly kind: "summary"; readonly summary: string; readonly aliases: readonly string[] }
+  | { readonly kind: "reformulation"; readonly candidate: string }
+  | { readonly kind: "evidence_links"; readonly links: readonly EvidenceBridgeV2LinkProposal[] }
+  | { readonly kind: "note_correction"; readonly correction: EvidenceBridgeV2CorrectionProposal };
+
+/** T5: one execute outcome. Denials and failures are honest enums, never exceptions. */
+export interface EvidenceBridgeV2Result {
+  readonly operation: EvidenceBridgeV2Operation;
+  readonly status: "local_excerpt" | "host_text" | "host_structured" | "local_fallback" | "unavailable";
+  readonly reason?: EvidenceBridgeV2Reason;
+  readonly degraded: boolean;
+  readonly text?: string;
+  readonly structured?: EvidenceBridgeV2StructuredProposal;
+  /** Local selected references re-resolved from aliases; never raw host-supplied IDs. */
+  readonly citations: readonly string[];
+  /** Ephemeral aliases actually transmitted to the host. */
+  readonly providedToHost: readonly string[];
+  readonly hostMayStillBeProcessing: boolean;
+}
+
+/** T5: read-only per-runtime resource status of one bound bridge. */
+export interface EvidenceBridgeV2Status {
+  readonly preparedPlans: number;
+  readonly activeDispatches: number;
+  readonly maxPlans: number;
+  readonly maxDispatches: number;
 }

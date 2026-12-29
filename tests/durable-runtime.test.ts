@@ -629,9 +629,10 @@ describe("durable runtime runtime-enforced encapsulation (final RED)", { timeout
     // T4 adds only buildMemoryContextV2 to the approved T3 surface; T1 added
     // getMemory/reviseMemory; T2 added only the owner-approved additive
     // queryDiaryByEventTime method; T3 adds only the owner-approved additive
-    // setGraphEdgeTemporal/queryGraphAtTime/buildGraphEvidenceRef methods.
+    // setGraphEdgeTemporal/queryGraphAtTime/buildGraphEvidenceRef methods;
+    // T5 adds only the owner-approved additive createEvidenceBridgeV2 method.
     // Retain every gate.
-    const approved = ["explainMemory", "inspectMemoryHealth", "state", "tip", "queryMemories", "queryMemoriesDetailed", "buildMemoryContext", "buildMemoryContextV2",
+    const approved = ["explainMemory", "inspectMemoryHealth", "state", "tip", "queryMemories", "queryMemoriesDetailed", "buildMemoryContext", "buildMemoryContextV2", "createEvidenceBridgeV2",
       "getSystemState", "exportData", "previewDreamCycle", "runDreamCycle", "addMemory", "updateMemory", "getMemory", "reviseMemory", "promoteCandidate", "deleteMemory",
       "addDiaryEntry", "updateDiary", "deleteDiary", "queryDiaryByEventTime", "addGraphEdge", "setGraphEdgeTemporal", "queryGraphAtTime", "buildGraphEvidenceRef",
       "rotate", "collectGarbage", "runMaintenance", "recover", "close"].sort();

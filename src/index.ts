@@ -23,3 +23,7 @@ export * from "./adapters/adaptiveRouting.js";
 export * from "./adapters/rlmEnv.js";
 export * from "./adapters/portable.js";
 export * from "./adapters/portableImport.js";
+/** T5: the one additive root platform helper (runtime root exports 36 -> 37). */
+export { planLocalMemoryStore } from "./adapters/platformStore.js";
+/** T5: bridge contract type only — the factory stays internal (no runtime export). */
+export type { EvidenceBridgeV2 } from "./adapters/evidenceBridgeV2.js";

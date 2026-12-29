@@ -335,8 +335,104 @@ try {
     assert.equal(coreCtx.value.schemaVersion, "ether.memory_context.v2");
     assert.equal(coreCtx.value.items.length, 1);
     assert.equal(coreCtx.value.items[0].retrievalClass, "explicit_id");
+    // T5 EAB v2 + platform planner installed-package consumption proof (additive).
+    // Root runtime exports grow 36 -> 37 (planLocalMemoryStore only); the bridge
+    // factory and fingerprint helper remain internal (asserted undefined below).
+    const t5Plan = api.planLocalMemoryStore({ baseDirectory: process.cwd(), storeName: "t5-planned-store", durabilityGuarantee: "recoverable" });
+    assert.ok(t5Plan.ok, JSON.stringify(t5Plan));
+    assert.equal(t5Plan.value.storeName, "t5-planned-store");
+    assert.equal(typeof t5Plan.value.directory, "string");
+    assert.equal(t5Plan.value.platform, process.platform);
+    const t5BadPlan = api.planLocalMemoryStore({ baseDirectory: "relative/path", storeName: "x" });
+    assert.equal(t5BadPlan.ok, false);
+    assert.equal(t5BadPlan.error.code, "INVALID_INPUT");
+    const t5BadName = api.planLocalMemoryStore({ baseDirectory: process.cwd(), storeName: "../escape" });
+    assert.equal(t5BadName.ok, false);
+    // Bridge through the Core root API: preview, denied host zero calls, approved
+    // fallback, structured response with local citation mapping, stale refusal.
+    const t5Core = new EtherMemoriesCore({ userId: "packed-consumer", schemaVersion: api.STORE_SCHEMA_VERSION_V04 });
+    const t5Note = t5Core.addMemory({ content: "packed t5 bridge note" });
+    assert.ok(t5Note.ok, JSON.stringify(t5Note));
+    const t5Bridge = t5Core.createEvidenceBridgeV2();
+    assert.ok(t5Bridge.ok, JSON.stringify(t5Bridge));
+    const t5AsOf = new Date(Date.now() + 1000).toISOString();
+    const t5Ctx = t5Core.buildMemoryContextV2({ asOf: t5AsOf, noteIds: [t5Note.value.id] });
+    assert.ok(t5Ctx.ok, JSON.stringify(t5Ctx));
+    const t5Cite = t5Ctx.value.items[0].cite;
+    let t5HostCalls = 0;
+    const t5Input = {
+      operation: "semantic_summary", allowOperation: true,
+      query: { asOf: t5AsOf, noteIds: [t5Note.value.id] },
+      selectedCitations: [t5Cite],
+      capability: { profile: "structured", respondWith: "structured",
+        callback: () => { t5HostCalls++; return { summary: "packed summary", aliases: ["e1"] }; } }
+    };
+    const t5Prepared = t5Bridge.value.prepare(t5Input);
+    assert.ok(t5Prepared.ok, JSON.stringify(t5Prepared));
+    assert.equal(t5Prepared.value.preview.aliases[0].cite, t5Cite);
+    assert.equal(JSON.stringify(t5Prepared.value.preview.payload).includes(t5Note.value.id), false,
+      "host payload must not carry raw note ids");
+    // Denied operation: terminal, zero host calls, no fallback even when allowed.
+    const t5Denied = await t5Bridge.value.execute(t5Prepared.value,
+      { allowOperation: false, allowHostDisclosure: true, allowDegradedFallback: true });
+    assert.ok(t5Denied.ok, JSON.stringify(t5Denied));
+    assert.equal(t5Denied.value.reason, "operation_denied");
+    assert.equal(t5HostCalls, 0);
+    // Approved structured response: aliases re-resolve to local citations only.
+    const t5Prepared2 = t5Bridge.value.prepare(t5Input);
+    assert.ok(t5Prepared2.ok, JSON.stringify(t5Prepared2));
+    const t5Result = await t5Bridge.value.execute(t5Prepared2.value,
+      { allowOperation: true, allowHostDisclosure: true, allowDegradedFallback: false });
+    assert.ok(t5Result.ok, JSON.stringify(t5Result));
+    assert.equal(t5Result.value.status, "host_structured");
+    assert.deepEqual(t5Result.value.citations, [t5Cite]);
+    assert.equal(t5HostCalls, 1);
+    // Approved local fallback when the capability is absent.
+    const t5FallbackPlan = t5Bridge.value.prepare({
+      operation: "semantic_summary", allowOperation: true,
+      query: { asOf: t5AsOf, noteIds: [t5Note.value.id] },
+      selectedCitations: [t5Cite]
+    });
+    assert.ok(t5FallbackPlan.ok, JSON.stringify(t5FallbackPlan));
+    const t5Fallback = await t5Bridge.value.execute(t5FallbackPlan.value,
+      { allowOperation: true, allowHostDisclosure: true, allowDegradedFallback: true });
+    assert.ok(t5Fallback.ok, JSON.stringify(t5Fallback));
+    assert.equal(t5Fallback.value.status, "local_fallback");
+    assert.equal(t5Fallback.value.reason, "capability_absent");
+    assert.equal(t5Fallback.value.text, "packed t5 bridge note");
+    // Stale source refusal: a mutation after prepare invalidates the plan.
+    const t5StalePlan = t5Bridge.value.prepare(t5Input);
+    assert.ok(t5StalePlan.ok, JSON.stringify(t5StalePlan));
+    t5Core.addMemory({ content: "mutated after prepare" });
+    const t5Stale = await t5Bridge.value.execute(t5StalePlan.value,
+      { allowOperation: true, allowHostDisclosure: true, allowDegradedFallback: false });
+    assert.ok(t5Stale.ok, JSON.stringify(t5Stale));
+    assert.equal(t5Stale.value.reason, "stale_evidence");
+    // Durable facade bridge member through the installed package.
+    const t5Options = { userId: "packed-consumer", directory: join(process.cwd(), "t5-store"), durabilityGuarantee: "recoverable", schemaVersion: api.STORE_SCHEMA_VERSION_V04 };
+    const t5Store = await openDurableEtherMemories(t5Options);
+    assert.ok(t5Store.ok, JSON.stringify(t5Store));
+    try {
+      const t5DurableNote = await t5Store.value.addMemory({ content: "durable t5 note" }, createMutationId());
+      assert.ok(t5DurableNote.ok, JSON.stringify(t5DurableNote));
+      const t5DurableBridge = t5Store.value.createEvidenceBridgeV2();
+      assert.ok(t5DurableBridge.ok, JSON.stringify(t5DurableBridge));
+      const t5DurableAsOf = new Date(Date.now() + 1000).toISOString();
+      const t5DurablePlan = t5DurableBridge.value.prepare({
+        operation: "local_excerpt", allowOperation: true,
+        query: { asOf: t5DurableAsOf, noteIds: [t5DurableNote.value.id] },
+        selectedCitations: ["note:" + t5DurableNote.value.id]
+      });
+      assert.ok(t5DurablePlan.ok, JSON.stringify(t5DurablePlan));
+      const t5DurableResult = await t5DurableBridge.value.execute(t5DurablePlan.value,
+        { allowOperation: true, allowHostDisclosure: false, allowDegradedFallback: false });
+      assert.ok(t5DurableResult.ok, JSON.stringify(t5DurableResult));
+      assert.equal(t5DurableResult.value.status, "local_excerpt");
+      assert.equal(t5DurableResult.value.text, "durable t5 note");
+    } finally { assert.ok((await t5Store.value.close()).ok); }
     for (const name of ["buildMemoryContextV2", "traverseGraphPaths", "admitPathsPathClosed", "pathMissingResources",
-      "parseGraphQueryInput", "classifyLexical", "documentForNote", "documentForDiary", "containsPhrase"])
+      "parseGraphQueryInput", "classifyLexical", "documentForNote", "documentForDiary", "containsPhrase",
+      "createEvidenceBridgeV2", "fingerprintSnapshot"])
       assert.equal(api[name], undefined, name);
     for (const name of ["captureDirectoryIO", "assertWindowsRecoverablePath", "acknowledgmentFor", "activationMatches", "windowsRecoverableDirectoryIO",
       "migrateStandaloneSnapshotInternal", "initializeSnapshot", "selectDirectoryIO"]) assert.equal(api[name], undefined, name);
@@ -345,7 +441,7 @@ try {
     }
     assert.ok(import.meta.resolve("ether-memories/package.json"));
     console.log(JSON.stringify({ exports: Object.keys(api).sort(), durable, migration: "source unchanged/new lineage/reopen/reinitialization refusal passed",
-      recoverable: "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4 passed" }));
+      recoverable: "explicit option write/retry/rotation/GC/maintenance/reopen/T2/T3/T4/T5 passed" }));
   `);
   const runtime = JSON.parse(run(["consumer.mjs"]).trim());
   const reference = await import(pathToFileURL(join(root, "dist", "index.js")).href);
@@ -354,12 +450,15 @@ try {
     "DiarySystem", "EtherMemoriesCore", "FoundationLinker", "FsJsonStorage", "LIBRARY_VERSION", "MEMORY_CONTEXT_SCHEMA_VERSION",
     "MemoryContextBuilder", "MemoryNotes", "MemoryRetriever", "MindGraphManager", "PORTABLE_RECORD_SCHEMA_VERSION", "RETRIEVAL_CLASS_WEIGHTS",
     "STARTER_RELATIONS", "STORE_SCHEMA_VERSION", "STORE_SCHEMA_VERSION_V04", "createMutationId", "err", "getDurableOperations", "hydrateDate", "migrateStandaloneSnapshot", "ok",
-    "openDurableEtherMemories", "parseTransactionSequenceId", "preflightPortableRecords", "preparePortableImport", "sameCommittedTip",
-    "summarizeAdaptive", "summarizeWithHost", "toAgentToolResult", "toPlainJson", "toPortableRecords", "toRlmEnv"], "Preserve the frozen 35 runtime exports and add only the T1 v0.4 schema constant (36 total).");
+    "openDurableEtherMemories", "parseTransactionSequenceId", "planLocalMemoryStore", "preflightPortableRecords", "preparePortableImport", "sameCommittedTip",
+    "summarizeAdaptive", "summarizeWithHost", "toAgentToolResult", "toPlainJson", "toPortableRecords", "toRlmEnv"], "Preserve the frozen runtime exports and add only the approved additive constants/helpers (T1 schema constant, T5 planLocalMemoryStore: 37 total).");
   await fs.writeFile(join(work, "consumer.mts"), `
-    import { EtherMemoriesCore, openDurableEtherMemories, createMutationId, type DurableEtherMemories, type DurableEtherMemoriesOptions,
+    import { EtherMemoriesCore, openDurableEtherMemories, createMutationId, planLocalMemoryStore, type DurableEtherMemories, type DurableEtherMemoriesOptions,
       type MemoryExplanation, type MemoryHealthReport, type MemoryInspectionOptions,
       type BuildMemoryContextV2Input, type MemoryContextV2, type MemoryContextV2Budget, type MemoryContextV2Item,
+      type PlanLocalMemoryStoreInput, type LocalMemoryStorePlan,
+      type EvidenceBridgeV2, type EvidenceBridgeV2Plan, type EvidenceBridgeV2PlanPreview, type EvidenceBridgeV2Result,
+      type EvidenceBridgeV2Status, type EvidenceBridgeV2Capability, type EvidenceBridgeV2Operation, type EvidenceBridgeV2Profile,
       type DiaryEntry, type DiaryEventTimeQuery, type DiaryEntryPatch,
       type GraphEdgeTemporalInput, type GraphAtTimeQuery, type GraphAtTimeResult,
       type GraphEvidenceRef, type GraphEvidenceRefInput, type TemporalClassification,
@@ -445,6 +544,33 @@ try {
       const t4Budget: MemoryContextV2Budget = { maxNotes: 12, maxDiary: 4, maxItems: 16, maxNodes: 24, maxEdges: 32, maxChars: 12000, maxEvidenceRefs: 32 };
       const coreT4 = new EtherMemoriesCore({ userId: "types" });
       const coreT4Result: Result<MemoryContextV2> = coreT4.buildMemoryContextV2({ asOf: "2026-06-01T00:00:00Z" });
+      // T5 platform planner + EAB bridge type consumption through the root.
+      const t5PlanInput: PlanLocalMemoryStoreInput = { baseDirectory: "./base", storeName: "store_1", durabilityGuarantee: "recoverable" };
+      const t5Planned: Result<LocalMemoryStorePlan> = planLocalMemoryStore(t5PlanInput);
+      if (t5Planned.ok) {
+        const plannedDir: string = t5Planned.value.directory;
+        const recommended: "strict" | "recoverable" | undefined = t5Planned.value.recommendedGuarantee;
+        const supported: boolean = t5Planned.value.supported;
+      }
+      const t5BridgeResult: Result<EvidenceBridgeV2> = runtime.createEvidenceBridgeV2();
+      if (t5BridgeResult.ok) {
+        const bridge: EvidenceBridgeV2 = t5BridgeResult.value;
+        const capability: EvidenceBridgeV2Capability = { profile: "text", respondWith: "text", callback: () => "summary" };
+        const operation: EvidenceBridgeV2Operation = "semantic_summary";
+        const profile: EvidenceBridgeV2Profile = "structured";
+        const prepared = bridge.prepare({
+          operation, allowOperation: true,
+          query: { asOf: "2026-06-01T00:00:00Z", text: "typed" },
+          selectedCitations: ["note:x"], capability
+        });
+        if (prepared.ok) {
+          const plan: EvidenceBridgeV2Plan = prepared.value;
+          const preview: EvidenceBridgeV2PlanPreview = plan.preview;
+          const status: EvidenceBridgeV2Status = bridge.status();
+          const executed: Promise<Result<EvidenceBridgeV2Result>> = bridge.execute(plan, { allowOperation: true, allowHostDisclosure: true });
+          const discarded: Result<{ readonly discarded: boolean }> = bridge.discard(plan);
+        }
+      }
       await runtime.addGraphEdge("edge", "a", "b", "supports", {}, createMutationId(), t3Temporal);
       const e: Result<MemoryExplanation> = runtime.explainMemory("note", inspect);
       const h: Result<MemoryHealthReport> = runtime.inspectMemoryHealth(inspect);
@@ -494,6 +620,10 @@ try {
     import { buildMemoryContextV2 } from "ether-memories";
     // @ts-expect-error T4 internal traversal, admission and lexical helpers are not public root exports.
     import { traverseGraphPaths, admitPathsPathClosed, pathMissingResources, classifyLexical, documentForNote } from "ether-memories";
+    // @ts-expect-error T5 internal bridge factory and fingerprint helper are not public root exports.
+    import { createEvidenceBridgeV2, fingerprintSnapshot } from "ether-memories";
+    // @ts-expect-error T5 internal bridge source binding types are not public root exports.
+    import type { EvidenceBridgeV2Source, EvidenceBridgeV2SourceView } from "ether-memories";
     // @ts-expect-error T1/T2 internal schema helpers are not public root symbols (T6 carry-forward negative declarations, now proven).
     import { SUPPORTED_STORE_SCHEMAS, isSupportedStoreSchema, computeRevisionId } from "ether-memories";
     // @ts-expect-error T1 internal revision planning types are not public.

@@ -47,6 +47,15 @@ export interface GraphQueryState {
   readonly nodes: readonly MindGraphNode[];
   readonly edges: readonly MindGraphEdge[];
   readonly resolver: GraphEvidenceResolver;
+  /**
+   * T5 P0 (owner-authorized, T5 dossier §3): optional internal node-eligibility
+   * predicate evaluated BEFORE expansion. When present, an ineligible neighbor
+   * is never admitted as a path target and never enters the frontier, so a
+   * supported path through an excluded node cannot win a deterministic tie over
+   * an equally short entirely-eligible path and discard it. Absent for the T3
+   * public projection, whose behavior is unchanged.
+   */
+  readonly nodeEligible?: (nodeId: string) => boolean;
 }
 
 /** One accepted root->target path over supported edges, in traversal order. */
@@ -76,6 +85,8 @@ export interface GraphPathTraversal {
   readonly diagnostics: readonly GraphAtTimeDiagnostic[];
   readonly candidatesEvaluated: number;
   readonly candidatesExhausted: boolean;
+  /** Neighbors skipped by the optional pre-expansion eligibility predicate (T5 P0). */
+  readonly nodesExcludedIneligible: number;
 }
 
 /** Outcome of path-closed atomic admission over one traversal. */
@@ -187,6 +198,14 @@ export function parseGraphQueryInput(input: unknown): Result<ParsedGraphQuery> {
 export function traverseGraphPaths(state: GraphQueryState, query: ParsedGraphQuery): Result<GraphPathTraversal> {
   const nodeById = new Map(state.nodes.map(n => [n.id, n]));
   if (!nodeById.has(query.root)) return err("NOT_FOUND", `Root graph node not found: ${query.root}`);
+  // T5 P0 defensive net: an ineligible root yields an empty traversal. The T4
+  // consumer only seeds eligible roots, so this never fires in practice.
+  if (state.nodeEligible !== undefined && !state.nodeEligible(query.root)) {
+    return ok({
+      root: query.root, asOfMs: query.asOfMs, paths: [], diagnostics: [],
+      candidatesEvaluated: 0, candidatesExhausted: false, nodesExcludedIneligible: 1
+    });
+  }
 
   const asOfMs = query.asOfMs;
   const edgeList = [...state.edges].sort((a, b) => codeUnitCompare(a.id, b.id));
@@ -195,6 +214,7 @@ export function traverseGraphPaths(state: GraphQueryState, query: ParsedGraphQue
   let frontier: string[] = [query.root];
   let candidatesEvaluated = 0;
   let candidatesExhausted = false;
+  let nodesExcludedIneligible = 0;
 
   for (let level = 0; level < query.depth && frontier.length > 0 && !candidatesExhausted; level++) {
     const next: string[] = [];
@@ -216,6 +236,12 @@ export function traverseGraphPaths(state: GraphQueryState, query: ParsedGraphQue
         }
         const neighbor = edge.source === current ? edge.target : edge.source;
         if (neighbor === query.root) continue; // root revisitation is prevented
+        if (state.nodeEligible !== undefined && !state.nodeEligible(neighbor)) {
+          // T5 P0: excluded nodes are never path targets and never expand, so
+          // no supported path through them can displace an eligible alternative.
+          nodesExcludedIneligible++;
+          continue;
+        }
         const candidatePath = [...(paths.get(current) ?? []), edge];
         const existingPath = paths.get(neighbor);
         if (existingPath) {
@@ -253,7 +279,8 @@ export function traverseGraphPaths(state: GraphQueryState, query: ParsedGraphQue
     paths: orderedPaths,
     diagnostics: diagnosticList,
     candidatesEvaluated,
-    candidatesExhausted
+    candidatesExhausted,
+    nodesExcludedIneligible
   });
 }
 

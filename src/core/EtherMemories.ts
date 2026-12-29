@@ -28,6 +28,9 @@ import { runDreamCycle } from "./dreamExecution.js";
 import { normalizeTemporalInput, resolveEvidenceRef, type GraphEvidenceResolver } from "./graphTemporal.js";
 import { queryGraphAtTime as runTemporalGraphQuery } from "./graphQuery.js";
 import { buildMemoryContextV2 as runFusionV2 } from "./contextFusionV2.js";
+import {
+  createEvidenceBridgeV2 as createBoundEvidenceBridgeV2, fingerprintSnapshot, type EvidenceBridgeV2
+} from "../adapters/evidenceBridgeV2.js";
 
 type EtherMemoriesBaseOptions = {
   userId: string;
@@ -274,6 +277,28 @@ export class EtherMemoriesCore {
       nodes: this.graph.getAllNodes(),
       edges: this.graph.getAllEdges()
     }, input);
+  }
+
+  /**
+   * T5: additive opt-in runtime-bound read-only evidence bridge over this
+   * Core's current canonical state (bound by deterministic canonical snapshot
+   * fingerprint; A->B->A with identical state is not a historical
+   * reconstruction promise). Read-only: prepare performs no host access and no
+   * state mutation; host contact happens only through explicit execute
+   * authorization. The v1 adapters and T4 fusion are unchanged.
+   */
+  createEvidenceBridgeV2(): Result<EvidenceBridgeV2> {
+    const core = this;
+    return ok(createBoundEvidenceBridgeV2({
+      read: () => ok({
+        notes: core.notes.valuesUnsafe(),
+        diary: core.diary.valuesUnsafe(),
+        nodes: core.graph.getAllNodes(),
+        edges: core.graph.getAllEdges(),
+        marker: fingerprintSnapshot(core.exportData())
+      }),
+      isCurrent: marker => typeof marker === "string" && fingerprintSnapshot(core.exportData()) === marker
+    }));
   }
 
   getSystemState(): UserIdentity { return cloneIdentity(this.identity); }

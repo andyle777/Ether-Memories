@@ -574,6 +574,7 @@ export function buildMemoryContextV2(state: FusionV2State, input: unknown): Resu
   let graphCandidatesEvaluated = 0;
   let graphCandidatesExhausted = false;
   let excludedPathsIneligible = 0;
+  let graphNodesExcludedIneligible = 0;
   let seedsUsed = 0;
 
   // Node eligibility for traversal: memory:/diary: endpoints must resolve to
@@ -599,7 +600,13 @@ export function buildMemoryContextV2(state: FusionV2State, input: unknown): Resu
         return edge;
       }
     };
-    const graphState: GraphQueryState = { nodes: state.nodes, edges: state.edges, resolver: eligibleResolver };
+    // T5 P0 (owner-authorized): eligibility gates expansion itself, not only the
+    // final paths — an ineligible node is never a path target or a bridge, so a
+    // supported hidden route cannot win a tie over an eligible alternative.
+    const graphState: GraphQueryState = {
+      nodes: state.nodes, edges: state.edges, resolver: eligibleResolver,
+      nodeEligible: nodeEligibleForTraversal
+    };
 
     const seeds = selectedDirect
       .map((candidate, index) => ({ candidate, rank: index + 1, nodeId: `${candidate.kind === "note" ? "memory" : "diary"}:${candidate.id}` }))
@@ -615,6 +622,7 @@ export function buildMemoryContextV2(state: FusionV2State, input: unknown): Resu
       };
       const traversal = traverseGraphPaths(graphState, parsed);
       if (!traversal.ok) continue;
+      graphNodesExcludedIneligible += traversal.value.nodesExcludedIneligible;
       graphCandidatesEvaluated += traversal.value.candidatesEvaluated;
       graphCandidatesExhausted = graphCandidatesExhausted || traversal.value.candidatesExhausted;
       for (const diagnostic of traversal.value.diagnostics) {
@@ -623,7 +631,9 @@ export function buildMemoryContextV2(state: FusionV2State, input: unknown): Resu
         }
       }
       for (const path of traversal.value.paths) {
-        // Post-filter: every memory:/diary: node on the path must be eligible.
+        // Defensive post-check (T5 P0): expansion is already eligibility-gated,
+        // so this never fires in practice; kept as a fail-closed net.
+        // Every memory:/diary: node on the path must be eligible.
         const pathNodes: string[] = [path.root];
         let current = path.root;
         for (const edge of path.edges) {
@@ -1074,6 +1084,7 @@ export function buildMemoryContextV2(state: FusionV2State, input: unknown): Resu
         unknownEdges: graphClassificationCounts.unknown,
         unverifiedEdges: graphClassificationCounts.unverified,
         excludedPathsIneligible,
+        excludedNodesIneligible: graphNodesExcludedIneligible,
         omittedPathsBudgetLimited,
         historyExpansionRefused
       },
