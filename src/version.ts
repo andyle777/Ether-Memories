@@ -1,4 +1,4 @@
-export const LIBRARY_VERSION = "0.8.0" as const;
+export const LIBRARY_VERSION = "0.9.0" as const;
 export const STORE_SCHEMA_VERSION = "ether.memory_store.v0.3" as const;
 
 /** T1 (v0.9.0): new canonical schema carrying revision semantics. Reached only via

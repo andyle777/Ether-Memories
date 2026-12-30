@@ -1,35 +1,67 @@
-# Ether Memories v0.8.0
+# Ether Memories v0.9.0
 
 Canonical project name: **Ether Memories**; package and repository: `ether-memories`.
 
 ## Release status
 
-Release source: **v0.8.0 — Adaptive Continuity**, authorized for final T7
-integration and publication. The [release manifest](RELEASE-MANIFEST.md) describes
-the source candidate; the final GitHub release receipt records actual publication
-and exact artifact identities. Authorization alone is not publication evidence.
+Release source: **v0.9.0 — Cognitive Evolution**. The
+[release manifest](RELEASE-MANIFEST.md) describes the release source. Actual
+GitHub/npm publication, exact artifact identities, and independent registry
+readback are established only by the final `RELEASE-RECEIPT.json` attached to
+the GitHub release. This README, owner authorization, and release links are not
+publication evidence.
 
-- [GitHub v0.8.0](https://github.com/andyle777/Ether-Memories/releases/tag/v0.8.0)
-- [npm ether-memories@0.8.0](https://www.npmjs.com/package/ether-memories/v/0.8.0)
+- [GitHub v0.9.0](https://github.com/andyle777/Ether-Memories/releases/tag/v0.9.0)
+- [npm ether-memories@0.9.0](https://www.npmjs.com/package/ether-memories/v/0.9.0)
+
+After verified publication:
 
 ```bash
-npm install ether-memories@0.8.0
+npm install ether-memories@0.9.0
 ```
 
-> **Development preview — planned v0.9.0 (NOT released).** The development
-> branch `dev/v0.9.0-cognitive-evolution` carries the unreleased v0.9.0
-> candidate (notes revisions, diary event-time claims, temporal mind graph,
-> Fusion v2 retrieval, evidence-assisted bridge, cross-platform planner).
-> The package version remains **0.8.0**; nothing below is published. See the
-> [candidate guide](docs/v0.9/T6-RELEASE-CANDIDATE.md),
-> [compatibility matrix](docs/v0.9/T6-COMPATIBILITY-MATRIX.md),
-> [examples](docs/v0.9/T6-EXAMPLES.md) and
-> [T5 integration notes](docs/v0.9/T5-INTEGRATION.md). Protected execution
-> remains DEFERRED / DISABLED / UNQUALIFIED.
+See the [v0.9.0 release guide](docs/releases/v0.9.0.md) and
+[changelog](CHANGELOG.md). Historical v0.8.0 documentation remains available in
+the [v0.8.0 release guide](docs/releases/v0.8.0.md) and
+[archived v0.8.0 manifest](docs/releases/v0.8.0-RELEASE-MANIFEST.md).
 
 **Civilian-grade, local-first memory infrastructure for humans and AI systems.**
 
-## v0.8.0 — Adaptive Continuity
+## v0.9.0 — Cognitive Evolution
+
+- **T1 — Memory Notes v2:** content-addressed revision history, optimistic
+  concurrency, exact mutation retries, and honest historical retrieval without
+  fabricated historical memory.
+- **T2 — Diary v2:** caller-claimed event timestamps, temporal correction,
+  half-open event queries, and explicit temporal-claim disclosure.
+- **T3 — Temporal Mind Graph v2:** temporal intervals, typed evidence
+  references, evidence-supported traversal, and bounded deterministic graph
+  queries.
+- **T4 — Retrieval Fusion v2:** unified Notes, Diary, and Mind Graph context;
+  historical retrieval; deterministic ranking with transparent evidence; and
+  bounded path-closed admission.
+- **T5 — Evidence-Assisted Bridge v2:** explicit host-operation and disclosure
+  consent, proposal-only structured outputs, provider-neutral capability
+  profiles, platform-aware local-store planning, and Windows, Linux, and macOS
+  qualification within the documented platform contracts.
+- **T6 — Integration and verification:** genuine released-artifact historical
+  compatibility, integrated cognitive lifecycle verification, installed-package
+  examples and declarations, comparative performance measurements, independent
+  review, and candidate freeze.
+
+The product release is independent of persistence formats: the default legacy
+store remains `ether.memory_store.v0.3`, `ether.memory_store.v0.4` remains
+explicit opt-in, and WAL, receipt, HEAD, and checkpoint framing remains v1.
+MemoryContext v1, Portable Record v1, and `ether.dream.v1` identities are
+preserved. Host proposals are never applied automatically. Comparative
+performance measurements are observations, not universal improvement claims or
+SLAs. See the [release guide](docs/releases/v0.9.0.md) for compatibility
+evidence and all retained limitations.
+
+Protected execution remains **DEFERRED / DISABLED / UNQUALIFIED**. Production
+authority remains **DENIED**; activation remains **HOLD**.
+
+## Historical v0.8.0 — Adaptive Continuity
 
 Explicit host-capability summaries and adaptive routing provide
 permission-controlled disclosure and deterministic local fallback. Canonical
@@ -46,6 +78,8 @@ production authority remains **DENIED**; activation remains **HOLD**. This relea
 does not promise privileged worker isolation, independent signed security
 attestation or tamper/rollback-resistant recovery against an equivalent-rights
 writer. Host applications retain authentication, authorization and redaction.
+
+## Foundations
 
 Ether Memories has three foundations:
 
@@ -64,8 +98,8 @@ it uses no LLM, embeddings or RAG, changes no canonical memory and never applies
 or persists proposals. **Dreams propose. Memory remains authoritative.**
 
 Windows process recoverability is explicitly opt-in through
-`durabilityGuarantee: "recoverable"`; strict remains the default. Release identity
-is 0.8.0; persistence formats and Dream v1 identity remain unchanged.
+`durabilityGuarantee: "recoverable"`; strict remains the default. The historical v0.8.0 release identity was 0.8.0; v0.9.0 preserves persistence
+formats and Dream v1 identity.
 
 ### Dream Plan preview
 
@@ -111,6 +145,10 @@ persisted maintenance state and changes no schema, wire, receipt, or checkpoint
 format. See [maintenance orchestration](docs/af1-tranche10-maintenance-orchestration.md)
 for the frozen T10 contract and code-lineage receipt.
 
+Retention and garbage collection are not secure erasure. Deleted content may
+persist in retired WAL or receipt artifacts until rotation/GC; no physical
+erasure guarantee is made.
+
 ### Platform support
 
 Strict is the default durability guarantee. Linux/macOS backends provide native
@@ -131,14 +169,20 @@ for exact tested boundaries and path/identity protections.
 
 ### Compatibility
 
-v0.8.0 preserves the persisted schema contracts:
+v0.9.0 keeps the product release independent of the persisted schema contracts:
 
-- Store: `ether.memory_store.v0.3`
+- Default legacy store: `ether.memory_store.v0.3`
+- Explicit opt-in store: `ether.memory_store.v0.4`
 - MemoryContext: `ether.memory_context.v1`
 - Portable Record: `ether.portable_record.v1`
 
-WAL, receipts, HEAD and checkpoints remain version1. Dream remains
+WAL, receipts, HEAD and checkpoints remain version 1. Dream remains
 `ether.dream.v1`; the release version is separate from these identities.
+Fusion v2 adds the additive `ether.memory_context.v2` projection without
+replacing MemoryContext v1. Existing v0.3 stores retain legacy read/write
+behavior by default; v0.4 capabilities require explicit opt-in, and standalone
+snapshot migration creates a new lineage rather than converting a store in
+place. Historical absence is reported as unavailable, never reconstructed.
 
 The durable store persists the same canonical snapshot payload; its on-disk layout (HEAD, checkpoints, WAL, receipts) is an internal implementation detail, not a public path contract. Legacy snapshot persistence (`EtherMemoriesCore` with a `StoragePort`/`storagePath`) is unchanged.
 
@@ -302,11 +346,13 @@ The packed-consumer gate installs the generated tarball in an isolated temporary
 project, checks snapshot persistence and the public durable facade, compiles its
 declarations, and verifies that package exports block internal module imports.
 On Windows it verifies the strict factory's `DURABILITY_UNAVAILABLE` result and
-explicit recoverable operations/reopen; Linux exercises native strict durable
-writes and reopen. It also exercises inspection and the preview → run Dream
-sequence. CI runs these checks on Linux and Windows with Node22 and24. Tests run
-before build so a clean checkout does not require a pre-existing `dist/`.
-The frozen test toolchain is Vitest4.1.11, Vite7.3.6 and source-map-js1.2.2,
+explicit recoverable operations/reopen; Linux and macOS exercise native strict
+durable writes and reopen within the tested canonical-path contract. It also
+exercises inspection, the preview → run Dream sequence, T1–T6 installed-package
+smoke scenarios, public declarations, and blocked internal paths. CI runs these
+checks on Windows, Ubuntu, and macOS with Node 22 and Node 24. Tests run before
+build so a clean checkout does not require a pre-existing `dist/`.
+The frozen test toolchain is Vitest 4.1.12, Vite 7.3.8, and source-map-js 1.2.2,
 with no Tinypool dependency.
 
 ## Contributors and acknowledgements
