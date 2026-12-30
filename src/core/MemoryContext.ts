@@ -27,6 +27,10 @@ export class MemoryContextBuilder {
       ...(input.query ?? {}),
       budget: { ...DEFAULT_BUDGET, ...(input.query?.budget ?? {}) }
     };
+    // T2: event-time claims are disclosed in local context projections ONLY
+    // with the explicit trusted-caller opt-in. Default false keeps the v1
+    // context shape claim-free; this is not external consent.
+    const includeEventClaims = input.includeDiaryEventTimeClaims === true;
     const budget = q.budget;
     const noteMatches: RetrievalMatch[] = q.text
       ? this.retriever.query(q.text, {
@@ -75,12 +79,12 @@ export class MemoryContextBuilder {
     const selectedDiary = new Map<string, ContextDiary>();
     for (const id of diaryIds) {
       const entry = this.getDiary().find(x => x.id === id);
-      if (entry)       selectedDiary.set(id, { entry: cloneDiary(entry), matchedBy: ["explicit_id"], cite: citation("diary", entry.id) });
+      if (entry)       selectedDiary.set(id, { entry: cloneContextDiary(entry, includeEventClaims), matchedBy: ["explicit_id"], cite: citation("diary", entry.id) });
     }
     if (q.text?.trim()) {
       for (const result of this.retriever.searchDiaryDetailed(q.text, Math.max(budget.maxDiary * 4, 20))) {
         if (!selectedDiary.has(result.entry.id)) {
-          selectedDiary.set(result.entry.id, { entry: cloneDiary(result.entry), matchedBy: result.matchedBy, cite: citation("diary", result.entry.id) });
+          selectedDiary.set(result.entry.id, { entry: cloneContextDiary(result.entry, includeEventClaims), matchedBy: result.matchedBy, cite: citation("diary", result.entry.id) });
         }
       }
     }
@@ -201,7 +205,27 @@ const citation = (kind: ContextCitation["kind"], id: string): ContextCitation =>
   ref: `${kind}:${id}`, kind, id
 });
 const cloneNote = (n: MemoryNote): MemoryNote => ({ ...n, tags: [...n.tags], provenance: cloneValue(n.provenance), metadata: cloneValue(n.metadata), createdAt: new Date(n.createdAt), updatedAt: new Date(n.updatedAt), expiresAt: n.expiresAt ? new Date(n.expiresAt) : undefined });
-const cloneDiary = (d: import("../types/index.js").DiaryEntry): import("../types/index.js").DiaryEntry => ({ ...d, tags: [...d.tags], metadata: cloneValue(d.metadata), createdAt: new Date(d.createdAt), updatedAt: new Date(d.updatedAt) });
+/**
+ * T2: context diary projection. Event-time claims are STRIPPED unless the
+ * caller explicitly opted in (includeDiaryEventTimeClaims); when included they
+ * are detached and keep event and record times as separate fields. Absent
+ * claims stay absent — unknown is never manufactured.
+ */
+const cloneContextDiary = (d: import("../types/index.js").DiaryEntry, includeEventClaims: boolean): import("../types/index.js").DiaryEntry => {
+  const { eventAt, eventTimeProvenance, ...rest } = d;
+  const cloned: import("../types/index.js").DiaryEntry = {
+    ...rest,
+    tags: [...d.tags],
+    metadata: cloneValue(d.metadata),
+    createdAt: new Date(d.createdAt),
+    updatedAt: new Date(d.updatedAt)
+  };
+  if (includeEventClaims) {
+    if (eventAt !== undefined) cloned.eventAt = new Date(eventAt);
+    if (eventTimeProvenance !== undefined) cloned.eventTimeProvenance = { ...eventTimeProvenance };
+  }
+  return cloned;
+};
 const cloneValue = <T>(value: T): T => {
   if (value === null || typeof value !== "object") return value;
   if (value instanceof Date) return new Date(value) as T;

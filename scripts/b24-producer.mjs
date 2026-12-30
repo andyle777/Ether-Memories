@@ -22,7 +22,13 @@ export async function prepareProducer(root) {
     verifyProducerArchive(bytes);
     const archive = path.join(tmp, "producer.tgz");
     await writeFile(archive, bytes);
-    await run("tar", ["-xzf", archive, "-C", tmp], { timeout: 30000 });
+    // XP-04 (T3 verification addendum, test harness only): Windows bsdtar
+    // misparses an absolute drive-letter archive path ("Cannot connect to C:
+    // resolve failed"). Extract with an archive-local working directory and a
+    // RELATIVE archive filename; the argument-array invocation, extraction
+    // assertions, integrity checks and timeout are unchanged. Production
+    // behavior is untouched.
+    await run("tar", ["-xzf", "producer.tgz", "-C", "."], { cwd: tmp, timeout: 30000 });
     const module = await import(pathToFileURL(path.join(tmp, "package", "dist", "index.js")).href);
     return { archive, openProducer: module.openDurableEtherMemories, cleanup: () => rm(tmp, { recursive: true, force: true }) };
   } catch (error) {

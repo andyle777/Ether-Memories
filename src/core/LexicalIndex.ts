@@ -1,14 +1,7 @@
 import type { DiaryEntry, MemoryNote } from "../types/index.js";
-import { tokenize } from "./Tokenizer.js";
+import { documentForDiary, documentForNote, type LexicalDocument } from "./lexicalMatch.js";
 
-export interface LexicalDocument {
-  id: string;
-  tokens: string[];
-  tokenSet: Set<string>;
-  phraseText: string;
-  tagTokens: Set<string>;
-  metadataTokens: Set<string>;
-}
+export type { LexicalDocument } from "./lexicalMatch.js";
 
 export class LexicalIndex {
   private notes = new Map<string, LexicalDocument>();
@@ -63,34 +56,3 @@ export class LexicalIndex {
     this.diaryRevision = this.getDiaryRevision();
   }
 }
-
-const documentForNote = (note: MemoryNote): LexicalDocument => {
-  const primary = tokenize(`${note.content} ${note.summary ?? ""}`);
-  const tagTokens = new Set(tokenize(`${note.tags.join(" ")} ${note.category ?? ""}`));
-  const metadataTokens = new Set(tokenize(stringifyMetadata(note.metadata)));
-  return {
-    id: note.id,
-    tokens: primary,
-    tokenSet: new Set(primary),
-    phraseText: primary.join(" "),
-    tagTokens,
-    metadataTokens
-  };
-};
-
-const documentForDiary = (entry: DiaryEntry): LexicalDocument => {
-  const primary = tokenize(`${entry.content} ${entry.tags.join(" ")}`);
-  return {
-    id: entry.id,
-    tokens: primary,
-    tokenSet: new Set(primary),
-    phraseText: primary.join(" "),
-    tagTokens: new Set(tokenize(entry.tags.join(" "))),
-    metadataTokens: new Set(tokenize(stringifyMetadata(entry.metadata)))
-  };
-};
-
-const stringifyMetadata = (value: Record<string, unknown>): string =>
-  Object.entries(value)
-    .map(([key, item]) => `${key} ${typeof item === "string" ? item : JSON.stringify(item)}`)
-    .join(" ");

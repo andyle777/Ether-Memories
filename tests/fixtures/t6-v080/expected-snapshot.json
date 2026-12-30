@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "ether.memory_store.v0.3",
+  "identity": {
+    "userId": "t6-historical-user",
+    "displayName": "T6 v0.8 historical fixture",
+    "createdAt": "2026-12-29T06:58:57.723Z",
+    "lastActive": "2026-12-29T06:59:06.648Z",
+    "preferences": {
+      "exact": [
+        false,
+        null,
+        "Café 測試"
+      ]
+    }
+  },
+  "memoryNotes": [
+    {
+      "category": "project",
+      "confidence": 0.9,
+      "content": "T6 historical source note Café 測試",
+      "createdAt": "2026-12-29T06:58:59.280Z",
+      "expiresAt": "2035-01-01T00:00:00.000Z",
+      "id": "mem_5c3827a9-549c-4ace-adb0-dd0a072b9e06",
+      "importance": 0.2,
+      "metadata": {
+        "count": 0,
+        "nested": {
+          "keep": false,
+          "nil": null
+        }
+      },
+      "pinned": true,
+      "provenance": {
+        "detail": "Original provenance",
+        "kind": "diary_extract",
+        "lastEditKind": "import",
+        "parentDiaryId": "diary_2410160e-710b-41d0-b539-800a36828568"
+      },
+      "source": "diary",
+      "summary": "Original summary",
+      "tags": [
+        "historic",
+        "測試"
+      ],
+      "updatedAt": "2026-12-29T06:58:59.280Z",
+      "status": "active"
+    },
+    {
+      "confidence": 0.5,
+      "content": "T6 historical second note",
+      "createdAt": "2026-12-29T06:58:59.868Z",
+      "id": "mem_d02d4e87-e477-4da1-a41a-fbc34371f31a",
+      "provenance": {
+        "kind": "user_explicit",
+        "lastEditKind": "user"
+      },
+      "source": "user",
+      "summary": "T6 updated summary",
+      "tags": [
+        "other",
+        "updated"
+      ],
+      "updatedAt": "2026-12-29T06:59:01.437Z",
+      "status": "active",
+      "importance": 0.5,
+      "pinned": false,
+      "metadata": {}
+    },
+    {
+      "id": "mem_d6f6ad01-4930-4cfb-8de3-a56096c46046",
+      "content": "T6 post-rotation active note (lost-ACK simulation)",
+      "tags": [
+        "active"
+      ],
+      "source": "user",
+      "provenance": {
+        "kind": "user_explicit",
+        "lastEditKind": "user"
+      },
+      "importance": 0.5,
+      "confidence": 0.75,
+      "pinned": false,
+      "status": "active",
+      "createdAt": "2026-12-29T06:59:06.647Z",
+      "updatedAt": "2026-12-29T06:59:06.647Z",
+      "metadata": {}
+    }
+  ],
+  "diary": [
+    {
+      "content": "T6 historical diary source Café 測試",
+      "createdAt": "2026-12-29T06:58:58.506Z",
+      "id": "diary_2410160e-710b-41d0-b539-800a36828568",
+      "metadata": {
+        "original": true
+      },
+      "tags": [
+        "journal"
+      ],
+      "updatedAt": "2026-12-29T06:58:58.506Z"
+    }
+  ],
+  "graph": {
+    "nodes": [
+      {
+        "id": "diary:diary_2410160e-710b-41d0-b539-800a36828568",
+        "type": "diary",
+        "label": "T6 historical diary source Café 測試",
+        "data": {}
+      },
+      {
+        "id": "memory:mem_5c3827a9-549c-4ace-adb0-dd0a072b9e06",
+        "type": "memory",
+        "label": "Original summary",
+        "data": {
+          "status": "active"
+        }
+      },
+      {
+        "id": "memory:mem_d02d4e87-e477-4da1-a41a-fbc34371f31a",
+        "type": "memory",
+        "label": "T6 updated summary",
+        "data": {
+          "status": "active"
+        }
+      },
+      {
+        "id": "memory:mem_d6f6ad01-4930-4cfb-8de3-a56096c46046",
+        "type": "memory",
+        "label": "T6 post-rotation active note (lost-ACK simulation)",
+        "data": {
+          "status": "active"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge_48b60069-e229-479b-b413-bc65d69e770c",
+        "source": "memory:mem_5c3827a9-549c-4ace-adb0-dd0a072b9e06",
+        "target": "diary:diary_2410160e-710b-41d0-b539-800a36828568",
+        "relationship": "derived_from",
+        "data": {
+          "cause": {
+            "noteId": "mem_5c3827a9-549c-4ace-adb0-dd0a072b9e06",
+            "type": "note_created"
+          },
+          "origin": "foundation_linker",
+          "provenanceKind": "diary_extract"
+        }
+      },
+      {
+        "id": "t6-v080-edge",
+        "source": "memory:mem_5c3827a9-549c-4ace-adb0-dd0a072b9e06",
+        "target": "memory:mem_d02d4e87-e477-4da1-a41a-fbc34371f31a",
+        "relationship": "supports",
+        "data": {
+          "rawRelation": "source-owned",
+          "weight": 0
+        }
+      }
+    ]
+  }
+}

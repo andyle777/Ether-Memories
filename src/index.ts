@@ -1,5 +1,6 @@
 export * from "./types/index.js";
-export * from "./version.js";
+export { LIBRARY_VERSION, STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04,
+  MEMORY_CONTEXT_SCHEMA_VERSION, PORTABLE_RECORD_SCHEMA_VERSION, type StoreSchemaVersion } from "./version.js";
 export * from "./utils/result.js";
 export * from "./utils/persistence.js";
 export * from "./utils/durablePersistence.js";
@@ -22,3 +23,7 @@ export * from "./adapters/adaptiveRouting.js";
 export * from "./adapters/rlmEnv.js";
 export * from "./adapters/portable.js";
 export * from "./adapters/portableImport.js";
+/** T5: the one additive root platform helper (runtime root exports 36 -> 37). */
+export { planLocalMemoryStore } from "./adapters/platformStore.js";
+/** T5: bridge contract type only — the factory stays internal (no runtime export). */
+export type { EvidenceBridgeV2 } from "./adapters/evidenceBridgeV2.js";

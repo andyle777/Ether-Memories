@@ -1,7 +1,7 @@
 import type { EtherSnapshot } from "../types/index.js";
-import { prepareSnapshot } from "../core/snapshotPreparation.js";
+import { prepareSnapshot, type PrepareSnapshotOptions } from "../core/snapshotPreparation.js";
 import { ok, err, type Result } from "../utils/result.js";
-import { STORE_SCHEMA_VERSION } from "../version.js";
+import { STORE_SCHEMA_VERSION_V04, type StoreSchemaVersion } from "../version.js";
 import { encodeEtherData, decodeEtherData, type EtherData } from "./etherData.js";
 import { encodeCheckpoint, type CheckpointMetadata } from "./codecs.js";
 
@@ -43,7 +43,11 @@ function canonicalNoteFields(note: object, dates: readonly string[]): Record<str
   const raw = fields(note, dates);
   const result: Record<string, unknown> = {};
   const source = raw.source as string | undefined;
-  
+  // T1: revision records carry their own revision-time Date; project it like other dates.
+  if (Array.isArray(raw.revisions)) {
+    raw.revisions = raw.revisions.map((r: any) => record(r) && r.createdAt instanceof Date
+      ? { ...r, createdAt: r.createdAt.toISOString() } : r);
+  }
   for (const [k, v] of Object.entries(raw)) {
     // Omit defaults that would be added by hydrateNote
     if (k === "tags" && Array.isArray(v) && v.length === 0) continue;
@@ -88,21 +92,28 @@ export function persistedSnapshot(snapshot: EtherSnapshot): unknown {
   return { schemaVersion: snapshot.schemaVersion,
     identity: identityFields,
     memoryNotes: snapshot.memoryNotes.map(n => canonicalNoteFields(n, ["createdAt", "updatedAt", "expiresAt"])),
-    diary: snapshot.diary.map(d => canonicalDiaryFields(d, ["createdAt", "updatedAt"])),
+    // T2: eventAt projects like the other schema-owned Dates (ISO milliseconds);
+    // absent stays absent (fields drops undefined) so legacy golden bytes and
+    // unknown claims are preserved exactly. Provenance travels as plain data.
+    diary: snapshot.diary.map(d => canonicalDiaryFields(d, ["createdAt", "updatedAt", "eventAt"])),
     graph: { nodes: snapshot.graph.nodes.map(n => fields(n, [])), edges: snapshot.graph.edges.map(e => fields(e, [])) } };
 }
-export function hydrateSnapshot(raw: unknown, userId: string): Result<EtherSnapshot> {
-  const result = prepareSnapshot(raw, userId);
+export function hydrateSnapshot(raw: unknown, userId: string, options?: PrepareSnapshotOptions): Result<EtherSnapshot> {
+  const result = prepareSnapshot(raw, userId, options);
   if (!result.ok) return result;
   const p = result.value;
-  return ok({ schemaVersion: STORE_SCHEMA_VERSION, identity: p.identity, memoryNotes: p.notes, diary: p.diary,
+  const schemaVersion = record(raw) && (raw.schemaVersion === STORE_SCHEMA_VERSION_V04 || raw.schemaVersion === "ether.memory_store.v0.3")
+    ? raw.schemaVersion as StoreSchemaVersion : undefined;
+  if (!schemaVersion) return err("INVALID_INPUT", "Invalid Ether Memories snapshot.");
+  return ok({ schemaVersion, identity: p.identity, memoryNotes: p.notes, diary: p.diary,
     graph: { nodes: p.nodes, edges: p.edges } });
 }
 export function encodeSnapshotPayload(snapshot: EtherSnapshot): Result<Uint8Array> {
   try {
     const bytes = encodeEtherData({ profile: SNAPSHOT_PAYLOAD_PROFILE, data: persistedSnapshot(snapshot) });
     if (!bytes.ok) return bytes;
-    const valid = hydrateSnapshot(snapshot, snapshot.identity.userId);
+    const valid = hydrateSnapshot(persistedSnapshot(snapshot), snapshot.identity.userId,
+      { allowV04: snapshot.schemaVersion === STORE_SCHEMA_VERSION_V04 });
     return valid.ok ? bytes : valid;
   } catch { return err("INVALID_INPUT", "Invalid production snapshot."); }
 }
@@ -110,13 +121,13 @@ export function encodeSnapshotPayload(snapshot: EtherSnapshot): Result<Uint8Arra
  * Production decode only. The payload must carry the exact current application
  * profile discriminator; unknown or missing profiles fail closed here.
  */
-export function decodeSnapshotPayload(bytes: Uint8Array, userId: string): Result<EtherSnapshot> {
+export function decodeSnapshotPayload(bytes: Uint8Array, userId: string, options?: PrepareSnapshotOptions): Result<EtherSnapshot> {
   const raw = decodeEtherData(bytes, false);
   if (!raw.ok) return raw;
   if (!record(raw.value) || !record(raw.value.data)) return err("UNSUPPORTED_PERSISTENCE_FORMAT", "Unsupported snapshot payload.");
   if (Object.keys(raw.value).sort().join(",") !== "data,profile") return err("UNSUPPORTED_PERSISTENCE_FORMAT", "Malformed snapshot profile envelope.");
   if (raw.value.profile !== SNAPSHOT_PAYLOAD_PROFILE) return err("UNSUPPORTED_PERSISTENCE_FORMAT", "Unknown snapshot payload profile.");
-  const snapshot = hydrateSnapshot(raw.value.data, userId);
+  const snapshot = hydrateSnapshot(raw.value.data, userId, options);
   if (!snapshot.ok) return snapshot;
   const canonical = encodeSnapshotPayload(snapshot.value);
   return canonical.ok ? snapshot : canonical;
@@ -144,17 +155,17 @@ export function decodeLegacySnapshotPayload(bytes: Uint8Array, userId: string): 
  * the explicit legacy path. Envelope-shaped payloads with an unknown profile
  * fail closed and never fall back to legacy.
  */
-export function decodeCheckpointSnapshotPayload(bytes: Uint8Array, userId: string): Result<EtherSnapshot> {
+export function decodeCheckpointSnapshotPayload(bytes: Uint8Array, userId: string, options?: PrepareSnapshotOptions): Result<EtherSnapshot> {
   const raw = decodeEtherData(bytes, false);
   if (!raw.ok) return raw;
   if (!record(raw.value)) return err("UNSUPPORTED_PERSISTENCE_FORMAT", "Unsupported checkpoint payload.");
   const envelope = record(raw.value) && typeof raw.value.profile === "string" && record(raw.value.data)
     && Object.keys(raw.value).length === 2;
-  return envelope ? decodeSnapshotPayload(bytes, userId) : decodeLegacySnapshotPayload(bytes, userId);
+  return envelope ? decodeSnapshotPayload(bytes, userId, options) : decodeLegacySnapshotPayload(bytes, userId);
 }
 export function prepareProductionCheckpoint(metadata: CheckpointMetadata, snapshot: EtherSnapshot) {
   const payload = encodeSnapshotPayload(snapshot);
-  return payload.ok ? encodeCheckpoint(metadata, payload.value) : payload;
+  return payload.ok ? encodeCheckpoint({ ...metadata, schemaVersion: metadata.schemaVersion ?? snapshot.schemaVersion }, payload.value) : payload;
 }
 /** Plain canonical persisted state (without the transport profile envelope). */
 export function snapshotData(snapshot: EtherSnapshot): Result<EtherData> {

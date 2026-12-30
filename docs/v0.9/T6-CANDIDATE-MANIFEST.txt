@@ -1,0 +1,26 @@
+# Ether Memories v0.9.0 T6 candidate manifest (content-addressed)
+# Base: 772f747e70d91171fd7567fa0f9c83e20c977605 (dev/v0.9.0-cognitive-evolution)
+# Format: <sha256>  <bytes>  <path> — deterministic ascending path order
+# Hashes are verification-host working-tree bytes; fixture + producer-script bytes are platform-stable via .gitattributes -text.
+# This manifest's own SHA-256 is recorded separately in the T6 completion packet (not inside this file).
+2e4367359705011c8a37e769f240bfeddc8c1f53d22d47cdbc079b003bd8506c  694  .gitattributes
+a4d466cd270490f3eed7ce08332913f317b194f6672938e14ca215c37a7d9dd5  16823  README.md
+e65169d193332bd384a1060c381b175662727df0eb165b7bbcda2ca796950187  11184  docs/v0.9/T5-INTEGRATION.md
+2fc1beee95f468862211efa7985fcd2227cfcbfb5ad86569a0bc4ad426295362  5760  docs/v0.9/T6-CLOSURE-DOSSIER.md
+099140af5e7f6ca5ffec84c5f30f3260b971f9df04abc7daaf52dd0cf140b667  6195  docs/v0.9/T6-COMPATIBILITY-MATRIX.md
+6a66e7275746ac16e43b7236f3ae3d842d1be4df06e7d35186cd16949aaace48  5256  docs/v0.9/T6-EXAMPLES.md
+a025d672870abe4a100eb192b6a32768c691dcef6a18a6d492bbb508f3882d55  7791  docs/v0.9/T6-RELEASE-CANDIDATE.md
+8f5af6341d6698f41a5c8d4621ef55a0f1f9af36a3db992271b08cb0ff2cf661  21357  docs/v0.9/T6-VERIFICATION-RESULTS.json
+25f0124d75ba5a738077110b533507d0e764e8ddc2691a672004af9fea8e572d  12859  scripts/t6-compare-benchmarks.mjs
+5511e5533f9385b4875c5e2ba85e80028006de973b9a384b1154495c89c64f5e  15760  scripts/t6-produce-v080-fixture.mjs
+30b1bfc451a423643c6884dd61472aa7f428dbb7008275ec98c3fff1a59bd190  2699  scripts/t6-v080-old-reader-child.mjs
+5bc66cfdfa20fdca7785d7354f723e104922707caffee815806160b63fc69a4f  5964  scripts/t6-v080-old-reader-control.mjs
+9a86d9fd34160304952491f8623ff130385e80d94200565b1c75e101645e437a  53255  scripts/verify-packed-consumer.mjs
+08386cbebe559803bc1060ddd21336065658e08e7a90c91878e668a214be0459  4331  tests/fixtures/t6-v080/expected-snapshot.json
+2d6f366e0860732a3b98c96831a9f3be2ed4852a6300e5878df993a4c9a2f3e3  10097  tests/fixtures/t6-v080/manifest.json
+a23973d04a6f224c78623c295c2544a92437f677e2b74541d30b4f3f9f5aedd0  609  tests/fixtures/t6-v080/store/HEAD
+e43a35f516d9b76eee8a90e01408e31c82d0c761d45095ff6f4a01a00f5842e4  2878  tests/fixtures/t6-v080/store/checkpoints/checkpoint-d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1.bin
+d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1  6822  tests/fixtures/t6-v080/store/receipts/receipts-d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1.bin
+d69cb027f194f5497e05a819d9f5f5a341a4ce87b6e39667bbaee9473a2858bd  1663  tests/fixtures/t6-v080/store/wal/wal-e43a35f516d9b76eee8a90e01408e31c82d0c761d45095ff6f4a01a00f5842e4.bin
+d7b7beb48f72253833f805a8c9cd94913a8dcd3a0d3ef4b3cb512b9998cf5090  19727  tests/t6/cognitive-lifecycle.test.ts
+98b61923725dd4bf66f644f67b13b01f1270c25dec74fad0eed1a03f3c5062b8  15898  tests/t6/historical-v080-consumer.test.ts

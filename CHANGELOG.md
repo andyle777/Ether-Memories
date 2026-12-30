@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.9.0 — Cognitive Evolution
+
+Release source for **Ether Memories v0.9.0 — Cognitive Evolution**. Actual
+GitHub/npm publication, exact artifact identities, and independent registry
+readback are recorded in the final `RELEASE-RECEIPT.json`; this changelog section
+is not publication evidence.
+
+- Added **Memory Notes v2** with content-addressed revision history, optimistic
+  concurrency, exact mutation retries, and honest historical retrieval.
+- Added **Diary v2** with caller-claimed event timestamps, temporal correction,
+  half-open event queries, and explicit temporal-claim disclosure.
+- Added **Temporal Mind Graph v2** with temporal intervals, typed evidence
+  references, evidence-supported traversal, and bounded deterministic queries.
+- Added **Retrieval Fusion v2** with unified Notes/Diary/Mind Graph context,
+  historical retrieval, deterministic ranking, transparent evidence, and bounded
+  path-closed admission.
+- Added **Evidence-Assisted Bridge v2** with explicit operation/disclosure
+  consent, proposal-only structured outputs, provider-neutral capability
+  profiles, and platform-aware local-store planning for Windows, Linux, and
+  macOS within the tested contracts.
+- Completed integration and verification with genuine released-artifact
+  historical compatibility, integrated cognitive lifecycle checks,
+  installed-package examples and declarations, comparative performance
+  measurements, independent review, and candidate freeze.
+- Preserved the default `ether.memory_store.v0.3` store, explicit opt-in
+  `ether.memory_store.v0.4`, WAL/receipt/HEAD/checkpoint v1, MemoryContext and
+  Portable Record v1, `ether.dream.v1`, frozen fixtures, and historical retry
+  identities. The product version is not a persistence-schema increment.
+- Retained explicit Windows recoverable durability rather than strict Windows
+  durability, native macOS/Linux strict qualification only within the tested
+  contract, and no power-loss, secure-erasure, sandbox, encryption, universal
+  host-authentication, automatic-proposal-application, fabricated-history, or
+  universal performance-improvement claims.
+- Preserved the F01 standalone artifact-verification limitation, the existing
+  diagnostic skip, historical timing incidents, and the deferred/disabled/
+  unqualified protected-execution boundary. Production authority remains DENIED;
+  activation remains HOLD.
+- Recorded the historical archived-worker custody limitation as
+  `ARCHIVED_ARTIFACT_UNAVAILABLE_NOT_REVERIFIED`; the final release receipt also
+  records the discriminating dependency checks and actual package-exclusion
+  result. No protected execution is authorized.
+
+See the [v0.9.0 release guide](docs/releases/v0.9.0.md). The historical
+[v0.8.0 release guide](docs/releases/v0.8.0.md) and
+[archived v0.8.0 manifest](docs/releases/v0.8.0-RELEASE-MANIFEST.md) remain
+unchanged.
+
 ## 0.8.0 — Adaptive Continuity
 
 Release-source version 0.8.0, authorized for T7 integration and publication.

@@ -14,3 +14,5 @@ tests/b24-*.test.ts -text
 vitest.config.ts -text
 tests/fixtures/t4-v060/** -text
 tests/fixtures/t4-v070/** -text
+tests/fixtures/t6-v080/** -text
+scripts/t6-produce-v080-fixture.mjs -text

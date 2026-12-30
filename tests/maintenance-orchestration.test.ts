@@ -55,15 +55,20 @@ const committedWalBytes = async (store: Awaited<ReturnType<typeof bootstrap>>, c
 };
 
 describe("Tranche 10 maintenance orchestration", { timeout: 300_000 }, () => {
-  it("exposes exactly the 24-member facade after T4: runMaintenance present, maintenanceStatus absent", async () => {
+  it("exposes exactly the 32-member facade after T5: T1 getMemory/reviseMemory, T2 queryDiaryByEventTime plus approved T3 setGraphEdgeTemporal/queryGraphAtTime/buildGraphEvidenceRef, T4 buildMemoryContextV2 and T5 createEvidenceBridgeV2, maintenanceStatus absent", async () => {
     const s = await setup();
     const runtime = await openRuntime(s);
-    // Preserve every inherited member; T4 adds only read-only Dream execution.
-    const approved = ["explainMemory", "inspectMemoryHealth", "state", "tip", "queryMemories", "queryMemoriesDetailed", "buildMemoryContext",
-      "getSystemState", "exportData", "previewDreamCycle", "runDreamCycle", "addMemory", "updateMemory", "promoteCandidate", "deleteMemory",
-      "addDiaryEntry", "updateDiary", "deleteDiary", "addGraphEdge", "rotate", "collectGarbage",
+    // Preserve every inherited member; T1 added only getMemory/reviseMemory,
+    // T2 added only the owner-approved additive queryDiaryByEventTime method,
+    // T3 adds only the owner-approved additive temporal graph methods,
+    // T4 adds only the owner-approved additive buildMemoryContextV2 method and
+    // T5 adds only the owner-approved additive createEvidenceBridgeV2 method.
+    const approved = ["explainMemory", "inspectMemoryHealth", "state", "tip", "queryMemories", "queryMemoriesDetailed", "buildMemoryContext", "buildMemoryContextV2", "createEvidenceBridgeV2",
+      "getSystemState", "exportData", "previewDreamCycle", "runDreamCycle", "addMemory", "updateMemory", "getMemory", "reviseMemory", "promoteCandidate", "deleteMemory",
+      "addDiaryEntry", "updateDiary", "deleteDiary", "queryDiaryByEventTime", "addGraphEdge", "setGraphEdgeTemporal", "queryGraphAtTime", "buildGraphEvidenceRef",
+      "rotate", "collectGarbage",
       "runMaintenance", "recover", "close"].sort();
-    expect(approved.length).toBe(24);
+    expect(approved.length).toBe(32);
     expect(Object.getOwnPropertyNames(runtime).sort()).toEqual(approved);
     expect("maintenanceStatus" in runtime).toBe(false);
     expect((publicApi as Record<string, unknown>).maintenanceStatus).toBeUndefined();

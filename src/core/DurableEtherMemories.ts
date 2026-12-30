@@ -35,16 +35,23 @@ import { previewDreamCycle } from "./dreamPlan.js";
 import type { DreamCycleResult } from "../types/dreamAnalysis.js";
 import { runDreamCycle } from "./dreamExecution.js";
 import type {
-  BuildMemoryContextInput, DiaryEntry, EtherSnapshot, MemoryContext, MemoryNote, MindGraphEdge, RetrievalMatch, UserIdentity
+  BuildMemoryContextInput, BuildMemoryContextV2Input, DiaryEntry, DiaryEventTimeQuery, EtherSnapshot, MemoryContext, MemoryContextV2, MemoryNote, MindGraphEdge, RetrievalMatch, ReviseMemoryResult, UserIdentity,
+  GraphAtTimeQuery, GraphAtTimeResult, GraphEdgeTemporalInput, GraphEvidenceRef, GraphEvidenceRefInput
 } from "../types/index.js";
+import type { EvidenceBridgeV2 } from "../adapters/evidenceBridgeV2.js";
 import type { CommittedTip, MutationId, PersistenceErrorCode } from "../types/persistence.js";
 import { err, ok, type Result } from "../utils/result.js";
 import { cloneValue } from "../utils/clone.js";
 import { join, resolve } from "node:path";
 import { createId } from "../utils/ids.js";
-import { LIBRARY_VERSION, STORE_SCHEMA_VERSION } from "../version.js";
-import type { AddNoteInput, UpdateNoteInput } from "./MemoryNotes.js";
-import type { AddDiaryInput } from "./DiarySystem.js";
+import { LIBRARY_VERSION, STORE_SCHEMA_VERSION, STORE_SCHEMA_VERSION_V04, isSupportedStoreSchema, type StoreSchemaVersion } from "../version.js";
+import type { AddNoteInput, ReviseNoteInput, UpdateNoteInput } from "./MemoryNotes.js";
+import type { AddDiaryInput, DiaryEntryPatch } from "./DiarySystem.js";
+import { queryDiaryEntriesByEventTime } from "./diaryEventTime.js";
+import { resolveEvidenceRef, type GraphEvidenceResolver } from "./graphTemporal.js";
+import { queryGraphAtTime as runTemporalGraphQuery } from "./graphQuery.js";
+import { buildMemoryContextV2 as runFusionV2 } from "./contextFusionV2.js";
+import { createEvidenceBridgeV2 as createBoundEvidenceBridgeV2 } from "../adapters/evidenceBridgeV2.js";
 import type { QueryOptions } from "./MemoryRetriever.js";
 import { MemoryContextBuilder } from "./MemoryContext.js";
 import { hydrateNote, hydrateDiary } from "./snapshotPreparation.js";
@@ -85,6 +92,9 @@ export interface DurableEtherMemoriesOptions {
    * - "existing": require an active store, otherwise fail closed.
    */
   readonly openMode?: "auto" | "create" | "existing";
+  /** T1 (v0.9.0): explicit owner-authorized schema for a FRESH store. Absent = v0.3
+   * (unchanged default). v0.4 is never written into an existing store in place. */
+  readonly schemaVersion?: StoreSchemaVersion;
   /** Explicit weaker process-failure contract on Windows local filesystems.
    * Strict remains the default. No power-loss durability or persisted history is claimed. */
   readonly durabilityGuarantee?: "strict" | "recoverable";
@@ -168,6 +178,10 @@ export interface DurableEtherMemories {
   queryMemories(text: string, options?: QueryOptions): Result<MemoryNote[]>;
   queryMemoriesDetailed(text: string, options?: QueryOptions): Result<RetrievalMatch[]>;
   buildMemoryContext(input: BuildMemoryContextInput): Result<MemoryContext>;
+  /** T4: additive opt-in deterministic retrieval fusion v2 over the committed generation (read-only). */
+  buildMemoryContextV2(input: BuildMemoryContextV2Input): Result<MemoryContextV2>;
+  /** T5: additive opt-in runtime-bound read-only evidence bridge over the committed generation. */
+  createEvidenceBridgeV2(): Result<EvidenceBridgeV2>;
   getSystemState(): Result<UserIdentity>;
   exportData(): Result<EtherSnapshot>;
   explainMemory(id: string, options?: MemoryInspectionOptions): Result<MemoryExplanation>;
@@ -176,13 +190,25 @@ export interface DurableEtherMemories {
   runDreamCycle(plan: DreamPlan): Result<DreamCycleResult>;
   addMemory(input: AddNoteInput, mutationId: string): Promise<Result<MemoryNote>>;
   updateMemory(id: string, patch: UpdateNoteInput, mutationId: string): Promise<Result<MemoryNote>>;
+  /** T1: read one note including its v0.4 revision history (absent on v0.3 legacy stores). */
+  getMemory(id: string): Result<MemoryNote>;
+  /** T1: append a semantic content revision on a v0.4 store; atomic with the note postimage. */
+  reviseMemory(id: string, patch: ReviseNoteInput, mutationId: string): Promise<Result<ReviseMemoryResult>>;
   promoteCandidate(id: string, mutationId: string): Promise<Result<MemoryNote>>;
   deleteMemory(id: string, mutationId: string): Promise<Result<void>>;
   addDiaryEntry(input: AddDiaryInput, mutationId: string): Promise<Result<DiaryEntry>>;
-  updateDiary(id: string, patch: Partial<Omit<DiaryEntry, "id" | "createdAt" | "updatedAt">>, mutationId: string): Promise<Result<DiaryEntry>>;
+  updateDiary(id: string, patch: DiaryEntryPatch, mutationId: string): Promise<Result<DiaryEntry>>;
   deleteDiary(id: string, mutationId: string): Promise<Result<void>>;
+  /** T2: bounded half-open [from, to) event-time range query over known claims (v0.4 stores). */
+  queryDiaryByEventTime(query: DiaryEventTimeQuery): Result<DiaryEntry[]>;
   addGraphEdge(id: string, source: string, target: string, relationship: string,
-    data: Record<string, unknown>, mutationId: string): Promise<Result<MindGraphEdge>>;
+    data: Record<string, unknown>, mutationId: string, temporal?: GraphEdgeTemporalInput): Promise<Result<MindGraphEdge>>;
+  /** T3: replace one edge's complete temporal annotation, or clear it to unknown with null (v0.4 stores). */
+  setGraphEdgeTemporal(edgeId: string, temporal: GraphEdgeTemporalInput | null, mutationId: string): Promise<Result<MindGraphEdge>>;
+  /** T3: bounded deterministic as-of temporal traversal over the committed generation (read-only). */
+  queryGraphAtTime(input: GraphAtTimeQuery): Result<GraphAtTimeResult>;
+  /** T3: construct one typed local evidence reference against the current committed state. */
+  buildGraphEvidenceRef(input: GraphEvidenceRefInput): Result<GraphEvidenceRef>;
   rotate(): Promise<Result<DurableRotationSummary>>;
   collectGarbage(): Promise<Result<DurableGcSummary>>;
   runMaintenance(): Promise<Result<DurableMaintenanceReceipt>>;
@@ -297,6 +323,33 @@ function selectEdgeEffect(effects: readonly SemanticOperation[], expectedId: str
     return err("PERSISTENCE_CORRUPTION", "The committed graph-edge effect does not match the mutation target.");
   }
   return ok(edge);
+}
+
+/** T1: reconstruct a revise result from the exact committed ether.note.revise effect. */
+function selectReviseEffect(effects: readonly SemanticOperation[], id: string): Result<ReviseMemoryResult> {
+  const revises = effects.filter(operation => (operation.type as string) === "ether.note.revise");
+  if (revises.length !== 1 || !record(revises[0]!.payload)) {
+    return err("PERSISTENCE_CORRUPTION", "The committed effect set does not contain exactly one note revision effect.");
+  }
+  const payload = revises[0]!.payload;
+  if (payload.noteId !== id || !record(payload.revision) || !record(payload.note)) {
+    return err("PERSISTENCE_CORRUPTION", "The committed revision effect does not match the mutation target.");
+  }
+  const revision = payload.revision;
+  if (typeof revision.revisionId !== "string") {
+    return err("PERSISTENCE_CORRUPTION", "The committed revision effect has no revision identity.");
+  }
+  return ok({
+    noteId: id,
+    revisionId: revision.revisionId,
+    revision: {
+      revisionId: revision.revisionId,
+      parent: revision.parent as ReviseMemoryResult["revision"]["parent"],
+      content: String(revision.content),
+      createdAt: new Date(String(revision.createdAt))
+    },
+    note: hydrateNote(payload.note)
+  });
 }
 
 function selectRemoveEffect(effects: readonly SemanticOperation[], type: "ether.note.remove" | "ether.diary.remove", id: string): Result<void> {
@@ -706,6 +759,10 @@ class DurableRuntime implements DurableEtherMemories {
     // Recovery, WAL commits and maintenance must share this same authority.
     const directory = resolve(options.directory);
     const openMode = options.openMode ?? "auto";
+    const requestedSchema = options.schemaVersion ?? STORE_SCHEMA_VERSION;
+    if (!isSupportedStoreSchema(requestedSchema)) {
+      return err("INVALID_INPUT", "Unsupported requested store schema.");
+    }
     const inspected = await new FsDurableStore({ directory }, io).inspect();
     if (!inspected.ok) return inspected;
     if (inspected.value.state === "legacy-json") {
@@ -716,6 +773,11 @@ class DurableRuntime implements DurableEtherMemories {
     }
     if (inspected.value.state !== "active" && openMode === "existing") {
       return err("INVALID_INPUT", "openMode \"existing\" requires an active durable store.");
+    }
+    // T1: a requested schema applies only to fresh creation; an existing store keeps
+    // its own persisted schema and is never converted in place.
+    if (inspected.value.state === "active" && inspected.value.head.schemaVersion !== requestedSchema) {
+      return err("INVALID_INPUT", "The existing store uses a different schema; in-place schema conversion is forbidden.");
     }
     if (inspected.value.state === "missing") {
       const bootstrapped = await DurableRuntime.bootstrap(options, io, directory);
@@ -732,7 +794,7 @@ class DurableRuntime implements DurableEtherMemories {
   private static async bootstrap(options: DurableEtherMemoriesOptions, io: DirectoryIO, directory: string): Promise<Result<undefined>> {
     const now = new Date();
     const snapshot: EtherSnapshot = {
-      schemaVersion: STORE_SCHEMA_VERSION,
+      schemaVersion: options.schemaVersion ?? STORE_SCHEMA_VERSION,
       identity: { userId: options.userId, displayName: options.displayName, createdAt: now, lastActive: now,
         preferences: cloneValue(options.preferences ?? {}) },
       memoryNotes: [], diary: [], graph: { nodes: [], edges: [] }
@@ -817,6 +879,55 @@ class DurableRuntime implements DurableEtherMemories {
     }
   }
 
+  /**
+   * T4: additive opt-in deterministic retrieval fusion v2 over exactly ONE
+   * committed generation (the same #readable gate as the other reads; closed
+   * and recovery-required errors are preserved). Read-only: no WAL, receipts,
+   * storage or host calls; no hidden Date.now.
+   */
+  buildMemoryContextV2(input: BuildMemoryContextV2Input): Result<MemoryContextV2> {
+    const generation = this.#readable();
+    if (!generation.ok) return generation;
+    return runFusionV2({
+      notes: generation.value.notes.valuesUnsafe(),
+      diary: generation.value.diary.valuesUnsafe(),
+      nodes: generation.value.graph.getAllNodes(),
+      edges: generation.value.graph.getAllEdges()
+    }, input);
+  }
+
+  /**
+   * T5: additive opt-in runtime-bound read-only evidence bridge over exactly
+   * ONE committed generation (the same #readable gate; closed and
+   * recovery-required reads fail closed). Bound to the actual generation object
+   * plus its committed tip: any rotation or mutation publishes a new generation,
+   * so stale rejection is deliberately conservative even for unchanged content.
+   * Read-only: no WAL, receipts, storage or host calls during prepare.
+   */
+  createEvidenceBridgeV2(): Result<EvidenceBridgeV2> {
+    return ok(createBoundEvidenceBridgeV2({
+      read: () => {
+        const generation = this.#readable();
+        if (!generation.ok) return generation;
+        return ok({
+          notes: generation.value.notes.valuesUnsafe(),
+          diary: generation.value.diary.valuesUnsafe(),
+          nodes: generation.value.graph.getAllNodes(),
+          edges: generation.value.graph.getAllEdges(),
+          marker: { generation: generation.value, tip: generation.value.tip }
+        });
+      },
+      isCurrent: marker => {
+        if (typeof marker !== "object" || marker === null) return false;
+        const bound = marker as { generation?: unknown; tip?: CommittedTip };
+        if (bound.tip === undefined) return false;
+        const generation = this.#readable();
+        if (!generation.ok) return false;
+        return generation.value === bound.generation && sameCommittedTip(generation.value.tip, bound.tip);
+      }
+    }));
+  }
+
   getSystemState(): Result<UserIdentity> {
     const generation = this.#readable();
     if (!generation.ok) return generation;
@@ -837,6 +948,16 @@ class DurableRuntime implements DurableEtherMemories {
     return this.runMutation(mutationId, { kind: "note.update", id, patch }, effects => selectNoteEffect(effects, id));
   }
 
+  getMemory(id: string): Result<MemoryNote> {
+    const generation = this.#readable();
+    if (!generation.ok) return generation;
+    return generation.value.notes.get(id);
+  }
+
+  async reviseMemory(id: string, patch: ReviseNoteInput, mutationId: string): Promise<Result<ReviseMemoryResult>> {
+    return this.runMutation(mutationId, { kind: "note.revise", id, patch }, effects => selectReviseEffect(effects, id));
+  }
+
   async promoteCandidate(id: string, mutationId: string): Promise<Result<MemoryNote>> {
     return this.runMutation(mutationId, { kind: "note.promote", id },
       effects => selectNoteEffect(effects, id));
@@ -850,8 +971,14 @@ class DurableRuntime implements DurableEtherMemories {
     return this.runMutation(mutationId, { kind: "diary.put", input }, effects => selectDiaryEffect(effects));
   }
 
-  async updateDiary(id: string, patch: Partial<Omit<DiaryEntry, "id" | "createdAt" | "updatedAt">>, mutationId: string): Promise<Result<DiaryEntry>> {
+  async updateDiary(id: string, patch: DiaryEntryPatch, mutationId: string): Promise<Result<DiaryEntry>> {
     return this.runMutation(mutationId, { kind: "diary.update", id, patch }, effects => selectDiaryEffect(effects, id));
+  }
+
+  queryDiaryByEventTime(query: DiaryEventTimeQuery): Result<DiaryEntry[]> {
+    const generation = this.#readable();
+    if (!generation.ok) return generation;
+    return queryDiaryEntriesByEventTime(generation.value.diary.valuesUnsafe(), query);
   }
 
   async deleteDiary(id: string, mutationId: string): Promise<Result<void>> {
@@ -859,9 +986,43 @@ class DurableRuntime implements DurableEtherMemories {
   }
 
   async addGraphEdge(id: string, source: string, target: string, relationship: string,
-    data: Record<string, unknown>, mutationId: string): Promise<Result<MindGraphEdge>> {
-    return this.runMutation(mutationId, { kind: "graph-edge.put", id, source, target, relationship, data },
+    data: Record<string, unknown>, mutationId: string, temporal?: GraphEdgeTemporalInput): Promise<Result<MindGraphEdge>> {
+    // T3: the trailing temporal argument makes creation+annotation ONE atomic
+    // commit; without it the edge is created undated exactly as before.
+    return this.runMutation(mutationId,
+      { kind: "graph-edge.put", id, source, target, relationship, data, ...(temporal !== undefined ? { temporal } : {}) },
       effects => selectEdgeEffect(effects, id));
+  }
+
+  async setGraphEdgeTemporal(edgeId: string, temporal: GraphEdgeTemporalInput | null,
+    mutationId: string): Promise<Result<MindGraphEdge>> {
+    return this.runMutation(mutationId, { kind: "graph-edge.temporal", id: edgeId, temporal },
+      effects => selectEdgeEffect(effects, edgeId));
+  }
+
+  /** T3: read-only resolution of local evidence sources over one committed generation. */
+  private evidenceResolver(generation: StateRoot): GraphEvidenceResolver {
+    return {
+      resolveNote: id => generation.notes.valuesUnsafe().find(n => n.id === id),
+      resolveDiary: id => generation.diary.valuesUnsafe().find(d => d.id === id),
+      resolveEdge: id => generation.graph.getAllEdges().find(e => e.id === id)
+    };
+  }
+
+  queryGraphAtTime(input: GraphAtTimeQuery): Result<GraphAtTimeResult> {
+    const generation = this.#readable();
+    if (!generation.ok) return generation;
+    return runTemporalGraphQuery({
+      nodes: generation.value.graph.getAllNodes(),
+      edges: generation.value.graph.getAllEdges(),
+      resolver: this.evidenceResolver(generation.value)
+    }, input);
+  }
+
+  buildGraphEvidenceRef(input: GraphEvidenceRefInput): Result<GraphEvidenceRef> {
+    const generation = this.#readable();
+    if (!generation.ok) return generation;
+    return resolveEvidenceRef(input, this.evidenceResolver(generation.value));
   }
 
   /**
@@ -1181,6 +1342,8 @@ const createFacade = (implementation: DurableRuntime): DurableEtherMemories => O
   queryMemories: (text: string, options?: QueryOptions): Result<MemoryNote[]> => implementation.queryMemories(text, options),
   queryMemoriesDetailed: (text: string, options?: QueryOptions): Result<RetrievalMatch[]> => implementation.queryMemoriesDetailed(text, options),
   buildMemoryContext: (input: BuildMemoryContextInput): Result<MemoryContext> => implementation.buildMemoryContext(input),
+  buildMemoryContextV2: (input: BuildMemoryContextV2Input): Result<MemoryContextV2> => implementation.buildMemoryContextV2(input),
+  createEvidenceBridgeV2: (): Result<EvidenceBridgeV2> => implementation.createEvidenceBridgeV2(),
   getSystemState: (): Result<UserIdentity> => implementation.getSystemState(),
   exportData: (): Result<EtherSnapshot> => implementation.exportData(),
   explainMemory: (id: string, options?: MemoryInspectionOptions): Result<MemoryExplanation> => implementation.explainMemory(id, options),
@@ -1189,14 +1352,22 @@ const createFacade = (implementation: DurableRuntime): DurableEtherMemories => O
   runDreamCycle: (plan: DreamPlan): Result<DreamCycleResult> => implementation.runDreamCycle(plan),
   addMemory: (input: AddNoteInput, mutationId: string): Promise<Result<MemoryNote>> => implementation.addMemory(input, mutationId),
   updateMemory: (id: string, patch: UpdateNoteInput, mutationId: string): Promise<Result<MemoryNote>> => implementation.updateMemory(id, patch, mutationId),
+  getMemory: (id: string): Result<MemoryNote> => implementation.getMemory(id),
+  reviseMemory: (id: string, patch: ReviseNoteInput, mutationId: string): Promise<Result<ReviseMemoryResult>> => implementation.reviseMemory(id, patch, mutationId),
   promoteCandidate: (id: string, mutationId: string): Promise<Result<MemoryNote>> => implementation.promoteCandidate(id, mutationId),
   deleteMemory: (id: string, mutationId: string): Promise<Result<void>> => implementation.deleteMemory(id, mutationId),
   addDiaryEntry: (input: AddDiaryInput, mutationId: string): Promise<Result<DiaryEntry>> => implementation.addDiaryEntry(input, mutationId),
-  updateDiary: (id: string, patch: Partial<Omit<DiaryEntry, "id" | "createdAt" | "updatedAt">>, mutationId: string): Promise<Result<DiaryEntry>> => implementation.updateDiary(id, patch, mutationId),
+  updateDiary: (id: string, patch: DiaryEntryPatch, mutationId: string): Promise<Result<DiaryEntry>> => implementation.updateDiary(id, patch, mutationId),
   deleteDiary: (id: string, mutationId: string): Promise<Result<void>> => implementation.deleteDiary(id, mutationId),
+  queryDiaryByEventTime: (query: DiaryEventTimeQuery): Result<DiaryEntry[]> => implementation.queryDiaryByEventTime(query),
   addGraphEdge: (id: string, source: string, target: string, relationship: string,
-    data: Record<string, unknown>, mutationId: string): Promise<Result<MindGraphEdge>> =>
-    implementation.addGraphEdge(id, source, target, relationship, data, mutationId),
+    data: Record<string, unknown>, mutationId: string, temporal?: GraphEdgeTemporalInput): Promise<Result<MindGraphEdge>> =>
+    implementation.addGraphEdge(id, source, target, relationship, data, mutationId, temporal),
+  setGraphEdgeTemporal: (edgeId: string, temporal: GraphEdgeTemporalInput | null,
+    mutationId: string): Promise<Result<MindGraphEdge>> =>
+    implementation.setGraphEdgeTemporal(edgeId, temporal, mutationId),
+  queryGraphAtTime: (input: GraphAtTimeQuery): Result<GraphAtTimeResult> => implementation.queryGraphAtTime(input),
+  buildGraphEvidenceRef: (input: GraphEvidenceRefInput): Result<GraphEvidenceRef> => implementation.buildGraphEvidenceRef(input),
   rotate: (): Promise<Result<DurableRotationSummary>> => implementation.rotate(),
   collectGarbage: (): Promise<Result<DurableGcSummary>> => implementation.collectGarbage(),
   runMaintenance: (): Promise<Result<DurableMaintenanceReceipt>> => implementation.runMaintenance(),

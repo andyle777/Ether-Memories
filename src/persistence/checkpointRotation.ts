@@ -416,7 +416,7 @@ export async function rotateDurableStore(input: RotationInput): Promise<Result<R
 
     // P4: checkpointId = ledgerDigest; encode the new checkpoint exactly once.
     await instrumentation.at("P4-checkpoint");
-    const checkpoint = encodeCheckpoint({ storeId: head.storeId, checkpointId: ledgerDigestHex, tip: generation.tip }, generation.bytes);
+    const checkpoint = encodeCheckpoint({ storeId: head.storeId, checkpointId: ledgerDigestHex, tip: generation.tip, schemaVersion: head.schemaVersion }, generation.bytes);
     if (!checkpoint.ok) return checkpoint;
     const newHead: PersistedStoreHead = {
       format: HEAD_FORMAT, version: HEAD_VERSION, storeId: head.storeId, epochId: head.epochId,

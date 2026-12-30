@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { CheckpointIdentity, CommittedTip, StoreHead } from "../types/persistence.js";
 import { parseTransactionSequenceId, sameCommittedTip } from "../utils/durablePersistence.js";
 import { err, ok, type Result } from "../utils/result.js";
-import { STORE_SCHEMA_VERSION } from "../version.js";
+import { STORE_SCHEMA_VERSION, isSupportedStoreSchema, type StoreSchemaVersion } from "../version.js";
 
 export const HEAD_FORMAT = "ether.store_head" as const;
 export const CHECKPOINT_FORMAT = "ether.checkpoint" as const;
@@ -16,7 +16,8 @@ export const DIGEST_ALGORITHM = "sha256" as const;
 export interface PersistedStoreHead extends StoreHead {
   readonly format: typeof HEAD_FORMAT;
   readonly version: typeof HEAD_VERSION;
-  readonly schemaVersion: typeof STORE_SCHEMA_VERSION;
+  /** T1: v0.9 reads v0.3 AND v0.4; v0.8 readers accept exactly v0.3 and fail closed on v0.4. */
+  readonly schemaVersion: StoreSchemaVersion;
   readonly digestAlgorithm: typeof DIGEST_ALGORITHM;
 }
 
@@ -98,7 +99,9 @@ function compatibility(value: Record<string, unknown>, format: string, version: 
     return err("UNSUPPORTED_PERSISTENCE_FORMAT", "Unsupported persistence format/version.");
   }
   if (typeof value.schemaVersion !== "string" || typeof value.digestAlgorithm !== "string") return corrupt("Missing compatibility metadata.");
-  if (value.schemaVersion !== STORE_SCHEMA_VERSION || value.digestAlgorithm !== DIGEST_ALGORITHM) {
+  // v0.9 reader matrix: v0.3 and v0.4 are both readable here. v0.8 builds keep the
+  // stricter v0.3-only check and therefore fail closed on v0.4 stores.
+  if (!isSupportedStoreSchema(value.schemaVersion) || value.digestAlgorithm !== DIGEST_ALGORITHM) {
     return err("UNSUPPORTED_PERSISTENCE_FORMAT", "Unsupported schema or digest algorithm.");
   }
   return ok(undefined);
@@ -120,9 +123,10 @@ function validateHead(value: unknown, limits: PersistenceLimits): Result<Persist
   const checkpointTip = tip(value.checkpoint.tip, limits);
   if (!checkpointTip.ok) return checkpointTip;
   if (checkpointTip.value.epochId !== value.epochId) return corrupt("HEAD and checkpoint epochs differ.");
+  if (!isSupportedStoreSchema(value.schemaVersion)) return corrupt("Unsupported store schema in HEAD.");
   // Fixed field projection defines the wire order, independently of caller insertion order.
   return ok({ format: HEAD_FORMAT, version: HEAD_VERSION, storeId: value.storeId, epochId: value.epochId,
-    schemaVersion: STORE_SCHEMA_VERSION, digestAlgorithm: DIGEST_ALGORITHM,
+    schemaVersion: value.schemaVersion, digestAlgorithm: DIGEST_ALGORITHM,
     checkpoint: { checkpointId: value.checkpoint.checkpointId, digest: value.checkpoint.digest, tip: checkpointTip.value },
     walFormat: { format: WAL_FORMAT, version: WAL_VERSION } });
 }
@@ -153,6 +157,8 @@ export interface CheckpointMetadata {
   readonly storeId: string;
   readonly checkpointId: string;
   readonly tip: CommittedTip;
+  /** T1: store schema stamped into the checkpoint header; defaults to v0.3. */
+  readonly schemaVersion?: StoreSchemaVersion;
 }
 
 function checkpointHeader(value: unknown, limits: PersistenceLimits) {
@@ -165,8 +171,9 @@ function checkpointHeader(value: unknown, limits: PersistenceLimits) {
     || value.payloadBytes < 1 || value.payloadBytes > limits.checkpointPayloadBytes) return corrupt("Invalid checkpoint header.");
   const includedTip = tip(value.tip, limits);
   if (!includedTip.ok) return includedTip;
+  if (!isSupportedStoreSchema(value.schemaVersion)) return corrupt("Unsupported store schema in checkpoint header.");
   return ok({ format: CHECKPOINT_FORMAT, version: CHECKPOINT_VERSION, storeId: value.storeId, checkpointId: value.checkpointId,
-    schemaVersion: STORE_SCHEMA_VERSION, digestAlgorithm: DIGEST_ALGORITHM, tip: includedTip.value, payloadBytes: value.payloadBytes });
+    schemaVersion: value.schemaVersion, digestAlgorithm: DIGEST_ALGORITHM, tip: includedTip.value, payloadBytes: value.payloadBytes });
 }
 
 /** Payload bytes are opaque here: state validation/recovery is a later tranche. */
@@ -178,7 +185,7 @@ Result<{ bytes: Uint8Array; identity: CheckpointIdentity }> {
     return corrupt("Checkpoint payload exceeds its byte bounds.");
   }
   const header = checkpointHeader({ format: CHECKPOINT_FORMAT, version: CHECKPOINT_VERSION, storeId: metadata.storeId,
-    checkpointId: metadata.checkpointId, schemaVersion: STORE_SCHEMA_VERSION, digestAlgorithm: DIGEST_ALGORITHM,
+    checkpointId: metadata.checkpointId, schemaVersion: metadata.schemaVersion ?? STORE_SCHEMA_VERSION, digestAlgorithm: DIGEST_ALGORITHM,
     tip: metadata.tip, payloadBytes: payload.byteLength }, limits.value);
   if (!header.ok) return header;
   const headerBytes = Buffer.from(JSON.stringify(header.value), "utf8");
@@ -207,6 +214,7 @@ export function verifyCheckpoint(bytes: Uint8Array, head: PersistedStoreHead, op
   if (!Buffer.from(headerBytes).equals(Buffer.from(JSON.stringify(header.value), "utf8"))) return corrupt("Noncanonical checkpoint header.");
   if (bytes.byteLength - separator - 1 !== header.value.payloadBytes) return corrupt("Checkpoint payload length differs.");
   if (header.value.storeId !== head.storeId || header.value.checkpointId !== head.checkpoint.checkpointId
+    || header.value.schemaVersion !== head.schemaVersion
     || !sameCommittedTip(header.value.tip, head.checkpoint.tip)) return corrupt("Checkpoint identity differs from HEAD.");
   if (hash(bytes) !== head.checkpoint.digest) return corrupt("Checkpoint byte digest differs from HEAD.");
   return ok(undefined);
