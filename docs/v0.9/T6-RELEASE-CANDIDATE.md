@@ -97,14 +97,17 @@ authentication or encryption is claimed across arbitrary third-party hosts.
 Same-host paired benchmark (`scripts/t6-compare-benchmarks.mjs`, win32,
 Node 24.19.0, i3-8145U 4 cores, recoverable guarantee, v0.3-default stores on
 both sides, 2 rounds × 2 samples, alternating order): candidate/v0.8.0 median
-ratios ranged across runs — open 0.64–2.11, 8 mutations 1.46–3.13, rotate
-1.33–1.89, reopen 0.97–1.19, 100 queries 0.80–1.52. The candidate write path
+ratios across the three recorded runs — open 0.641–2.110, 8 mutations 1.456–3.131,
+rotate 1.328–1.887, reopen 0.971–1.850, 100 queries 0.798–1.524. The candidate write path
 carries the additional T1–T5 machinery (revision lineage, receipt chain,
 index maintenance); run-to-run variance on this uncontrolled laptop is large.
 These are observations for owner review, not thresholds; no optimization was
 performed in T6. New v2 features are reported separately (Fusion v2 top-k and
 EAB local excerpt medians in the single-digit-to-twenties ms range at the
-declared bounded scale). Full raw samples: `T6-VERIFICATION-RESULTS.json`.
+declared bounded scale). Medians and ratios: `T6-VERIFICATION-RESULTS.json`;
+raw per-sample arrays are retained externally with SHA-256 pointers in
+`T6-R1-BENCHMARK-EVIDENCE.md` (they contain private host paths and are not
+committed); no benchmark determinism claim is made.
 
 ## Draft changelog (v0.9.0 — DRAFT, not final)
 
@@ -119,8 +122,9 @@ declared bounded scale). Full raw samples: `T6-VERIFICATION-RESULTS.json`.
   fixture contract, robust worker-exit verification.
 - Compatibility: exact v0.6/v0.7/v0.8 historical durable stores re-open with
   exact retry identities; released v0.8.0 reader fail-closed rejects v0.4.
-- Unchanged: v1 APIs/defaults, store schemas, WAL/receipt framing, consent
-  gates, all T0 bounds, protected-execution deferral.
+- Unchanged: legacy v0.3 store behavior by default (v0.4 capabilities are
+  additive explicit opt-in only), v1 APIs/defaults, WAL/receipt framing,
+  consent gates, all T0 bounds, protected-execution deferral.
 
 ## T7 handoff (owner actions only)
 

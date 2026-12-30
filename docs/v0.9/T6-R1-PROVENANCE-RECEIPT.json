@@ -1,0 +1,132 @@
+{
+  "schema": "ether.t6-r1.provenance-receipt.v1",
+  "generatedUtc": "2026-12-30T07:32:40.183Z",
+  "purpose": "F02 supplemental provenance receipt: links the historical producer, the repaired verifier, the original sealed fixture and the actual released artifact. The accepted master fixture was NOT regenerated or modified.",
+  "historicalProducer": {
+    "script": "scripts/t6-produce-v080-fixture.mjs (original T6 revision)",
+    "scriptSha256AsSealedInMasterManifest": "5511e5533f9385b4875c5e2ba85e80028006de973b9a384b1154495c89c64f5e",
+    "note": "Original producer hash preserved from the sealed master manifest; the repaired verifier below is a different byte sequence by design."
+  },
+  "repairedVerifier": {
+    "script": "scripts/t6-produce-v080-fixture.mjs (T6-R1 F02 repair)",
+    "scriptSha256": "5eaf93977e74d5069297d7bc529dd71f76a67c14c88b7d8c23f26b7e53ddc480"
+  },
+  "originalSealedFixture": {
+    "path": "tests/fixtures/t6-v080",
+    "manifestSha256": "2d6f366e0860732a3b98c96831a9f3be2ed4852a6300e5878df993a4c9a2f3e3",
+    "expectedSnapshotSha256": "08386cbebe559803bc1060ddd21336065658e08e7a90c91878e668a214be0459",
+    "files": [
+      {
+        "path": "HEAD",
+        "bytes": 609,
+        "sha256": "a23973d04a6f224c78623c295c2544a92437f677e2b74541d30b4f3f9f5aedd0"
+      },
+      {
+        "path": "checkpoints/checkpoint-d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1.bin",
+        "bytes": 2878,
+        "sha256": "e43a35f516d9b76eee8a90e01408e31c82d0c761d45095ff6f4a01a00f5842e4"
+      },
+      {
+        "path": "receipts/receipts-d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1.bin",
+        "bytes": 6822,
+        "sha256": "d707763076dde1041b13ba2a84a566ac01dda573d10b1e76d78b8218e29d3ae1"
+      },
+      {
+        "path": "wal/wal-e43a35f516d9b76eee8a90e01408e31c82d0c761d45095ff6f4a01a00f5842e4.bin",
+        "bytes": 1663,
+        "sha256": "d69cb027f194f5497e05a819d9f5f5a341a4ce87b6e39667bbaee9473a2858bd"
+      }
+    ],
+    "masterUntouchedByThisRun": true
+  },
+  "actualReleasedArtifact": {
+    "tarballSha256": "653d3a1fb347baa0b3c742c4f8aa0240fd8025c29cff32f11ba4f6b21907f214",
+    "tarballSha1": "56812faeef880855b187d05ac86346e903ddbbff",
+    "tarballSha512": "sha512-kLsCJOZ/fOT4lcXNTHN8Rn6aKp+YBBzSTgLrlexim7zOPTuHyocEqgsEYOX3A+9DCpMPDBcsoWXAVYcnXlRA2Q==",
+    "trustedExpected": {
+      "sha256": "653d3a1fb347baa0b3c742c4f8aa0240fd8025c29cff32f11ba4f6b21907f214",
+      "sha1": "56812faeef880855b187d05ac86346e903ddbbff",
+      "sha512": "sha512-kLsCJOZ/fOT4lcXNTHN8Rn6aKp+YBBzSTgLrlexim7zOPTuHyocEqgsEYOX3A+9DCpMPDBcsoWXAVYcnXlRA2Q=="
+    },
+    "allMatch": true,
+    "releaseReceiptUrl": "https://github.com/andyle777/Ether-Memories/releases/download/v0.8.0/RELEASE-RECEIPT.json",
+    "tagObjectSha": "ef566e84beb1198a37cd83c0f7aac37d764226f5",
+    "peeledCommit": "1916df4dfd137c47ae5f31e46012eeef16b9311b"
+  },
+  "verification": {
+    "result": "PASS",
+    "mode": "verify-only",
+    "verifiedUtc": "2026-12-30T07:32:40.179Z",
+    "node": "v24.19.0",
+    "platform": "win32",
+    "trustedReferenceSources": [
+      "published RELEASE-RECEIPT.json (release v0.8.0)",
+      "npm registry metadata for ether-memories@0.8.0",
+      "existing sealed manifest tests/fixtures/t6-v080/manifest.json (release.artifactIdentities)"
+    ],
+    "archive": {
+      "authenticated": true,
+      "comparisons": {
+        "sha256": {
+          "actual": "653d3a1fb347baa0b3c742c4f8aa0240fd8025c29cff32f11ba4f6b21907f214",
+          "expected": "653d3a1fb347baa0b3c742c4f8aa0240fd8025c29cff32f11ba4f6b21907f214",
+          "match": true
+        },
+        "sha1": {
+          "actual": "56812faeef880855b187d05ac86346e903ddbbff",
+          "expected": "56812faeef880855b187d05ac86346e903ddbbff",
+          "match": true
+        },
+        "sha512": {
+          "actual": "sha512-kLsCJOZ/fOT4lcXNTHN8Rn6aKp+YBBzSTgLrlexim7zOPTuHyocEqgsEYOX3A+9DCpMPDBcsoWXAVYcnXlRA2Q==",
+          "expected": "sha512-kLsCJOZ/fOT4lcXNTHN8Rn6aKp+YBBzSTgLrlexim7zOPTuHyocEqgsEYOX3A+9DCpMPDBcsoWXAVYcnXlRA2Q==",
+          "match": true
+        }
+      }
+    },
+    "installBinding": {
+      "bound": true,
+      "filesCompared": 138,
+      "mismatches": []
+    },
+    "distIdentities": {
+      "boundToSealedManifest": true,
+      "comparisons": {
+        "dist/index.js": {
+          "actualSha256": "fb5b1dabe4b1c1334a70fa898ebc16849d34c44afa5a8b3d7cd1bcc6a3a85551",
+          "expectedSha256": "fb5b1dabe4b1c1334a70fa898ebc16849d34c44afa5a8b3d7cd1bcc6a3a85551",
+          "match": true
+        },
+        "dist/core/DurableEtherMemories.js": {
+          "actualSha256": "977a4fdf0afb06a3548f5bae215bf92f31e0ddd81aea7e548ed8da4b4174558f",
+          "expectedSha256": "977a4fdf0afb06a3548f5bae215bf92f31e0ddd81aea7e548ed8da4b4174558f",
+          "match": true
+        },
+        "dist/persistence/FsDurableStore.js": {
+          "actualSha256": "4dd5944ded74aaca0f09f93745fefe4ebf7d55c823f36dd72928047e57499d43",
+          "expectedSha256": "4dd5944ded74aaca0f09f93745fefe4ebf7d55c823f36dd72928047e57499d43",
+          "match": true
+        },
+        "dist/persistence/snapshotPayload.js": {
+          "actualSha256": "433bbd9ff18c8bb87e261ab8eb4f282a09a73093d15f0ad625ebab4e14900782",
+          "expectedSha256": "433bbd9ff18c8bb87e261ab8eb4f282a09a73093d15f0ad625ebab4e14900782",
+          "match": true
+        }
+      }
+    },
+    "actualFlags": {
+      "archiveSha256Match": true,
+      "npmDistShasumMatch": true,
+      "npmDistIntegrityMatch": true,
+      "installDirVerified": true,
+      "distIdentitiesMatchSealedManifest": true
+    },
+    "releasedIdentity": {
+      "name": "ether-memories",
+      "version": "0.8.0",
+      "LIBRARY_VERSION": "0.8.0",
+      "STORE_SCHEMA_VERSION": "ether.memory_store.v0.3"
+    },
+    "verificationMode": "verify-only"
+  }
+}

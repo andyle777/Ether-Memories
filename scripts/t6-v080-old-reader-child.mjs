@@ -23,6 +23,7 @@ const control = await released.openDurableEtherMemories({
   userId: manifest.userId, directory: v030Dir, openMode: "existing", durabilityGuarantee: guarantee
 });
 out.v030Open = control.ok ? { ok: true } : { ok: false, code: control.error.code, message: control.error.message };
+out.v030Close = null;
 if (control.ok) {
   const state = json(control.value.exportData().ok ? control.value.exportData().value : null);
   const tip = control.value.tip.ok ? json(control.value.tip.value) : null;
@@ -30,6 +31,9 @@ if (control.ok) {
   out.v030TipMatch = sameData(tip, manifest.tip);
   const closed = await control.value.close();
   out.v030Close = closed.ok ? "ok" : closed.error.code;
+} else {
+  out.v030StateMatch = false;
+  out.v030TipMatch = false;
 }
 
 // 2. Candidate v0.4 store: the released reader must reject it with a typed error.

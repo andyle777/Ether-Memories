@@ -45,7 +45,8 @@
       "newFixture": {
         "path": "tests/fixtures/t6-v080/",
         "files": 6,
-        "bytes": 41305,
+        "bytes": 26400,
+        "sizeNote": "6 files totaling 26,400 bytes (approximately 25.78 KiB), independently recomputed from working-tree byte counts during T6-R1 (finding F07); the previously reported 41,305 was incorrect",
         "manifestSha256": "2d6f366e0860732a3b98c96831a9f3be2ed4852a6300e5878df993a4c9a2f3e3",
         "expectedSnapshotSha256": "08386cbebe559803bc1060ddd21336065658e08e7a90c91878e668a214be0459",
         "producerScript": "scripts/t6-produce-v080-fixture.mjs",
@@ -79,12 +80,13 @@
         "run2": { "v080": { "open": 415.2, "mutations8": 2914.8, "rotate": 285.7, "reopen": 163.8, "queries100": 16.1 }, "candidate": { "open": 266.1, "mutations8": 4245.4, "rotate": 379.5, "reopen": 194.7, "queries100": 24.5 }, "ratiosCandidateOverV080": { "open": 0.641, "mutations8": 1.456, "rotate": 1.328, "reopen": 1.189, "queries100": 1.524 } },
         "run3_primary": { "v080": { "open": 308.2, "mutations8": 3442.8, "rotate": 393.5, "reopen": 212.3, "queries100": 20.6 }, "candidate": { "open": 305.0, "mutations8": 6040.5, "rotate": 569.2, "reopen": 392.7, "queries100": 24.7 }, "ratiosCandidateOverV080": { "open": 0.99, "mutations8": 1.755, "rotate": 1.447, "reopen": 1.85, "queries100": 1.2 } }
       },
-      "varianceNotice": "Run-to-run variance is high on this uncontrolled 4-core laptop (mutations8 ratio ranged 1.456-3.131; open 0.641-2.11 across three runs). All numbers are observations with units and denominators; no performance threshold is claimed and no optimization was performed.",
+      "varianceNotice": "Run-to-run variance is high on this uncontrolled 4-core laptop. Across the three recorded runs the candidate/v0.8.0 median ratios ranged: open 0.641-2.110, mutations8 1.456-3.131, rotate 1.328-1.887, reopen 0.971-1.850, queries100 0.798-1.524. All numbers are observations with units and denominators; no performance threshold is claimed and no optimization was performed.",
       "v2WorkloadCandidateOnly": {
         "scale": "32 notes / 8 diaries / 8 edges, bounded intervals, 10 iterations per metric",
-        "run3_postFix": { "fusionV2x10MedianMs": 25.206, "eabLocalExcerptX10MedianMs": 12.857, "fusionEdgesTotal": 10, "diaryItemsTotal": 40, "fusionItemsTotal": 160, "excerptCharsTotal": 335, "deterministic": true },
-        "fixtureNotice": "Benchmark runs 1-2 v2 sections used a pre-fix fixture in which diary admission interacted with graph candidate budgets (edges 0); the fixture was corrected (notes-only graph query + separate diary eventRange query) and run 3 produces the deterministic expected counts. Legacy sections of all three runs are unaffected and valid. This diary/graph budget interaction is recorded as an observation; it is pinned by existing T4/T5 suites and was not root-caused in T6."
+        "run3_postFix": { "fusionV2x10MedianMs": 25.206, "eabLocalExcerptX10MedianMs": 12.857, "fusionEdgesTotal": 10, "diaryItemsTotal": 40, "fusionItemsTotal": 160, "excerptCharsTotal": 335, "determinismClaim": "not claimed — the benchmark script records aggregate totals only and carries no per-sample expected-count or equality assertions (T6-R1 finding F05)" },
+        "fixtureNotice": "Benchmark runs 1-2 v2 sections used a pre-fix fixture in which diary admission interacted with graph candidate budgets (edges 0); the fixture was corrected (notes-only graph query + separate diary eventRange query) and run 3 produces the recorded expected counts. Legacy sections of all three runs are unaffected and valid. This diary/graph budget interaction is recorded as an observation; it is pinned by existing T4/T5 suites and was not root-caused in T6."
       },
+      "rawSampleCustody": "This file records medians and ratios only. The raw per-sample arrays are retained externally (not committed; they contain private absolute host paths) with SHA-256 pointers recorded in docs/v0.9/T6-R1-BENCHMARK-EVIDENCE.md. Legacy-side correctness counters (queryHits 800, exportBytes 4118, noteCount 8) matched between the two sides in all three runs; the v2 section records aggregate totals without per-sample equality assertions.",
       "memorySemantics": "process.memoryUsage point-in-time samples (RSS/heapUsed/external/arrayBuffers), not peak or kernel charges; no forced GC"
     },
     "P4_securityApiDocs": {
@@ -101,7 +103,7 @@
         "removed": [],
         "durableFacadeMembers": 32,
         "blockedInternalPaths": 75,
-        "note": "no new public API beyond the two owner-approved T5 additions already accepted at the T5 checkpoint; T6 adds none"
+        "note": "STORE_SCHEMA_VERSION_V04 was introduced in T1 and planLocalMemoryStore in T5 (both already accepted at the T5 checkpoint); the released v0.8.0 baseline had 35 root runtime exports and the candidate has 37; T6 adds zero runtime exports. Legacy v0.3 store behavior is unchanged by default; v0.4 capabilities are additive explicit opt-in only (T6-R1 finding F08)."
       },
       "docs": [
         "docs/v0.9/T6-COMPATIBILITY-MATRIX.md (new)",
@@ -134,6 +136,40 @@
       }
     }
   },
+  "t6r1CorrectiveIteration": {
+    "baseCheckpoint": "ad3e799cec783239d0408d17062ba618631aa7d8 (T6 published; CI run #231 https://github.com/andyle777/Ether-Memories/actions/runs/52620080608 all six jobs GREEN per independent log inspection)",
+    "scope": "verification and documentation repair only (findings F01-F08); ZERO production src changes; no new dependencies; no limit or assertion weakening; see docs/v0.9/T6-R1-RESOLUTION-MATRIX.md",
+    "focusedEvidence": [
+      { "command": "npx vitest run --dir tests tests/t6/cognitive-lifecycle.test.ts tests/t6/historical-v080-consumer.test.ts", "exitCode": 0, "result": "2 files, 13 passed (strengthened T6-I03 exact-retry proof included)" },
+      { "command": "node scripts/t6-v080-old-reader-control.mjs <v080-install-root> <candidate-dist-sha256> ./dist <tarball>", "exitCode": 0, "result": "PASS — all 7 oracle predicates derived from actual comparisons; cryptographic bindings to released archive (SHA-256/1/512) and candidate dist" },
+      { "command": "node scripts/t6-v080-old-reader-control.mjs --self-test <v080-install-root> <candidate-dist-sha256> ./dist", "exitCode": 0, "result": "PASS — 13 deliberate oracle mutations all refused, including a real tampered-install copy" },
+      { "command": "node scripts/t6-produce-v080-fixture.mjs <v080-install-root> '' <tarball> --verify-only", "exitCode": 0, "result": "PASS — archive authenticated before import; 138 installed files byte-bound to archive both directions; dist identities match sealed manifest; all flags actual computed comparisons" },
+      { "command": "node scripts/t6-produce-v080-fixture.mjs <v080-install-root> '' <tarball> --self-test", "exitCode": 0, "result": "PASS — tampered tarball refused (hash mismatch), tampered install refused (dist/index.js bytes differ from archive), clean controls pass" },
+      { "command": "node scripts/t6-examples-smoke.mjs .", "exitCode": 0, "result": "PASS — 3/3 published example fences typechecked with strict:true against public declarations and executed" },
+      { "command": "npm pack --json && npm install --ignore-scripts <tarball> into disposable dir && node scripts/t6-examples-smoke.mjs <installed-package-dir>", "exitCode": 0, "result": "PASS — 3/3 fences against the INSTALLED package; installed dist/index.js and dist/index.d.ts SHA-256 byte-identical to the repo build (07e2bfbc… / 850ee5e8…)" }
+    ],
+    "fullSuite": {
+      "method": "chunked foreground runs (npx vitest run --dir tests <files>), 13 nonoverlapping chunks covering all 84 tracked test files",
+      "accounting": "84 files; 1535 passed, 0 failed, 1 existing skip in final accounting = CI #231 baseline 1535 + 0 net new vitest tests (F06 strengthened assertions inside the existing 4 cognitive-lifecycle tests; the examples smoke is a standalone script, not a vitest test)",
+      "transientFailureRecord": "One chunk first run (persistence-contracts/persistence-directory/persistence-public-api/portable-import/production-roundtrip/promotion-contract) reported 1 failed test with exit 1; the failure detail was not captured (output was tail-truncated) and the cause was not determined. The IDENTICAL chunk re-run passed 110/110 with exit 0 and no source changed between runs. Recorded honestly as an unreproduced transient; consistent with the previously recorded 5000ms contention-timeout pattern on this uncontrolled laptop but not proven. No unchanged-failure loop was entered."
+    },
+    "otherCommands": [
+      { "command": "npm run typecheck", "exitCode": 0 },
+      { "command": "npm run build", "exitCode": 0, "result": "dist/index.js SHA-256 07e2bfbc1d2d872548e3f5b889eb6641c1ce561d1cffeb802f419219bb628908 unchanged (reproducible build)" },
+      { "command": "npm run verify:workers", "exitCode": 0, "result": "testWorkerExit passed, leakedNodeProcesses []" },
+      { "command": "npm run verify:toolchain", "exitCode": 0, "result": "knownAdvisoryBaseline passed" },
+      { "command": "npm pack --json", "exitCode": 0, "result": "ether-memories-0.8.0.tgz; 152 files; size 238224; integrity sha512-Sb7AZcyOsI/mV5G1eE6bGxOQ9INZhk5XZkNBCTqHpS8Soa/4qozcrEr1d8MVAXLFLHqPpy2hlh7Iy+CUrHG7HA==; shasum 160679585009fbea4e7b4b32c19fc4f78f1ff24f — byte-identical to the T6 record" },
+      { "command": "npm run verify:packed -- ./ether-memories-0.8.0.tgz", "exitCode": 0, "result": "files 152, namedExports 37, blockedModules 75, snapshot/migration/durable/recoverable T2-T6/declarations passed; tarball deleted after proof" },
+      { "command": "npm audit --omit=dev --json", "exitCode": 0, "result": "0 vulnerabilities (info/low/moderate/high/critical all 0), 4 production dependencies, fresh registry" },
+      { "command": "npm audit --json", "exitCode": 0, "result": "0 vulnerabilities, 98 total dependencies, fresh registry" },
+      { "command": "node scripts/t5-windows-proof-negative-controls.mjs", "exitCode": 0, "result": "nativeProofNegativeControls passed; unavailableJunctionRejected true; unmarkedChildRejected true" },
+      { "command": "secret/private-path pattern scan of all 14 changed/new files", "exitCode": 0, "result": "clean — no credential patterns, no private absolute paths" },
+      { "command": "git diff --check", "exitCode": 2, "result": "flags only the CRLF line endings of scripts/t6-produce-v080-fixture.mjs, which is intentionally byte-pinned by .gitattributes -text (now tracked and modified, unlike at T6 time when it was untracked and therefore not checked)" },
+      { "command": "git -c core.whitespace=cr-at-eol diff --check", "exitCode": 0, "result": "the documented whitespace check appropriate for this repository's pinned-CRLF files" },
+      { "command": "master fixture hash re-verification (sha256sum)", "exitCode": 0, "result": "all six tests/fixtures/t6-v080 files plus t4-v060/t4-v070 manifests byte-identical to sealed values (08386cbe…, 2d6f366e…, a23973d0…, e43a35f5…, d7077630…, d69cb027…, 70cceae6…, 3c942dbe…)" }
+    ],
+    "ciStatus": "PENDING — the six-job matrix must be qualified on the owner-published T6-R1 checkpoint SHA; local Windows evidence is engineering evidence, not Darwin/Linux proof"
+  },
   "acceptanceMatrix": {
     "CE-C01": "PASS — existing sealed t4-v060 source-built fixture suite re-run in full suite (chunk 6 EXIT=0); provenance never relabeled",
     "CE-C02": "PASS — existing sealed t4-v070 npm fixture suite re-run in full suite (chunk 6 EXIT=0); masters byte-identical",
@@ -151,19 +187,24 @@
     "T6-I05": "PASS — T6 combined smoke in scripts/verify-packed-consumer.mjs; verify:packed EXIT=0 with T2/T3/T4/T5/T6 passed, 37 exports, 75 blocked, declarations passed"
   },
   "changedFileHashesSha256": {
-    "note": "Hashes of all candidate files except this results file, the closure dossier and the candidate manifest; those three are hashed in docs/v0.9/T6-CANDIDATE-MANIFEST.txt (the manifest records its own hash separately, in the completion packet). Hashes are verification-host working-tree bytes; tests/fixtures/t6-v080/** and scripts/t6-produce-v080-fixture.mjs are pinned byte-exact on every platform by .gitattributes -text rules.",
+    "note": "Hashes of all candidate files except this results file, the closure dossier, the T6-R1 resolution matrix and the candidate manifests; those are hashed in docs/v0.9/T6-CANDIDATE-MANIFEST.txt (T6 checkpoint ad3e799) and docs/v0.9/T6-R1-CANDIDATE-MANIFEST.txt (T6-R1 corrective checkpoint; each manifest records its own hash separately, in the completion packet). Hashes are verification-host working-tree bytes; tests/fixtures/t6-v080/** and scripts/t6-produce-v080-fixture.mjs are pinned byte-exact on every platform by .gitattributes -text rules. Entries updated during T6-R1 reflect the repaired files; the sealed fixture entries are unchanged (masters untouched). The historical producerScriptSha256 recorded inside the sealed fixture manifest (5511e553…) remains the ORIGINAL producer's provenance hash; the repaired verifier's hash is recorded here and linked in docs/v0.9/T6-R1-PROVENANCE-RECEIPT.json.",
     ".gitattributes": "2e4367359705011c8a37e769f240bfeddc8c1f53d22d47cdbc079b003bd8506c",
     "README.md": "a4d466cd270490f3eed7ce08332913f317b194f6672938e14ca215c37a7d9dd5",
     "docs/v0.9/T5-INTEGRATION.md": "e65169d193332bd384a1060c381b175662727df0eb165b7bbcda2ca796950187",
-    "docs/v0.9/T6-COMPATIBILITY-MATRIX.md": "099140af5e7f6ca5ffec84c5f30f3260b971f9df04abc7daaf52dd0cf140b667",
-    "docs/v0.9/T6-EXAMPLES.md": "6a66e7275746ac16e43b7236f3ae3d842d1be4df06e7d35186cd16949aaace48",
-    "docs/v0.9/T6-RELEASE-CANDIDATE.md": "a025d672870abe4a100eb192b6a32768c691dcef6a18a6d492bbb508f3882d55",
+    "docs/v0.9/T6-COMPATIBILITY-MATRIX.md": "44baa620082b968689ba7ddd3a83feafa7992b895fe208e984ac16a1ddf8a63f",
+    "docs/v0.9/T6-EXAMPLES.md": "f32d469fb4bfa1190aafe136d9c186a09a5ada9226c46812b623f299c41fc69c",
+    "docs/v0.9/T6-RELEASE-CANDIDATE.md": "3b20109e5a4a164c9c52b25221819d9c7093f37dbea9ae4bc4436c50ec904a65",
+    "docs/v0.9/T6-R1-BENCHMARK-EVIDENCE.md": "dfc3b76adba7accf7172549759fb7dae6a249d1a7be8cfebb9dd69b242157798",
+    "docs/v0.9/T6-R1-EXAMPLES-RECEIPT.md": "f4b6b4c089917460f32d845509dafb66810ea0a949fb6d89438373ea8c4080ff",
+    "docs/v0.9/T6-R1-OLD-READER-RECEIPT.md": "80d2e77aa9fe83c35ebeeefea9f12d8c0806516b5f8d87d6e32b8443cb60de7a",
+    "docs/v0.9/T6-R1-PROVENANCE-RECEIPT.json": "47cef67b7e5320237fb4eb91d50b31f3a681f0999920750d9a540b752427d80b",
     "scripts/verify-packed-consumer.mjs": "9a86d9fd34160304952491f8623ff130385e80d94200565b1c75e101645e437a",
     "scripts/t6-compare-benchmarks.mjs": "25f0124d75ba5a738077110b533507d0e764e8ddc2691a672004af9fea8e572d",
-    "scripts/t6-produce-v080-fixture.mjs": "5511e5533f9385b4875c5e2ba85e80028006de973b9a384b1154495c89c64f5e",
-    "scripts/t6-v080-old-reader-child.mjs": "30b1bfc451a423643c6884dd61472aa7f428dbb7008275ec98c3fff1a59bd190",
-    "scripts/t6-v080-old-reader-control.mjs": "5bc66cfdfa20fdca7785d7354f723e104922707caffee815806160b63fc69a4f",
-    "tests/t6/cognitive-lifecycle.test.ts": "d7b7beb48f72253833f805a8c9cd94913a8dcd3a0d3ef4b3cb512b9998cf5090",
+    "scripts/t6-produce-v080-fixture.mjs": "5eaf93977e74d5069297d7bc529dd71f76a67c14c88b7d8c23f26b7e53ddc480",
+    "scripts/t6-v080-old-reader-child.mjs": "10560e6cfea52fa05d9977f9331222441c6217ed7760d0c0620adb8e7f594da0",
+    "scripts/t6-v080-old-reader-control.mjs": "cd9ad80b69ae741ad251fc3b45ff3475c7f537f926be63d03ecd2a4c10617dc5",
+    "scripts/t6-examples-smoke.mjs": "7221c1a275a10f8ba0439fd412b154782d41fa94ed07c7966ed4135d88933650",
+    "tests/t6/cognitive-lifecycle.test.ts": "2d88939ea8f8f6926a976c219b9f5d8fc3d2da46776d2552142b73ecc34f8bd1",
     "tests/t6/historical-v080-consumer.test.ts": "98b61923725dd4bf66f644f67b13b01f1270c25dec74fad0eed1a03f3c5062b8",
     "tests/fixtures/t6-v080/expected-snapshot.json": "08386cbebe559803bc1060ddd21336065658e08e7a90c91878e668a214be0459",
     "tests/fixtures/t6-v080/manifest.json": "2d6f366e0860732a3b98c96831a9f3be2ed4852a6300e5878df993a4c9a2f3e3",

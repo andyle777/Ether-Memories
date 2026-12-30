@@ -9,7 +9,8 @@
 // the cross-feature composition gaps. Synthetic facts, fixed IDs where the API
 // allows, real returned IDs otherwise; no new runtime feature.
 import { describe, it, expect, afterEach } from "vitest";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -29,6 +30,27 @@ function value<T>(r: Result<T>): T {
   if (!r.ok) throw new Error(`unexpected error: ${r.error.code} ${r.error.message}`);
   return r.value;
 }
+
+// Key-order-insensitive canonical form for complete normalized-result comparison.
+const canon = (v: unknown): unknown => Array.isArray(v) ? v.map(canon)
+  : v && typeof v === "object"
+    ? Object.fromEntries(Object.keys(v as object).sort().map((k) => [k, canon((v as Record<string, unknown>)[k])]))
+    : v;
+const normalized = (v: unknown) => JSON.stringify(canon(v));
+
+// Authoritative file identities (path -> sha256) for byte-change detection.
+const treeHashes = (dir: string): Record<string, string> => {
+  const out: Record<string, string> = {};
+  const walk = (d: string, prefix: string) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const full = join(d, e.name);
+      if (e.isDirectory()) walk(full, `${prefix}${e.name}/`);
+      else out[`${prefix}${e.name}`] = createHash("sha256").update(readFileSync(full)).digest("hex");
+    }
+  };
+  walk(dir, "");
+  return out;
+};
 
 const roots: string[] = [];
 const stores: DurableEtherMemories[] = [];
@@ -252,12 +274,18 @@ describe("T6-I03: proposal-only bridge + independent external acceptance", () =>
       content: correction.content, expectedRevisionId: correction.expectedRevisionId
     }, mutationId);
     expect(accepted.ok).toBe(true);
+    // F06: capture the original accepted result and revision identity.
+    const acceptedResult = value(accepted);
+    const acceptedNormalized = normalized(acceptedResult);
+    const acceptedRevisionId = acceptedResult.revisionId;
     expect(value(l.store.getMemory(l.noteA)).content).toBe("alpha preference: jasmine");
-    // Exact retry returns original effects; changed intent fails closed.
+    // Exact immediate retry returns the complete original normalized result.
     const retry = await l.store.reviseMemory(l.noteA, {
       content: correction.content, expectedRevisionId: correction.expectedRevisionId
     }, mutationId);
     expect(retry.ok).toBe(true);
+    expect(normalized(value(retry))).toBe(acceptedNormalized);
+    expect(value(retry).revisionId).toBe(acceptedRevisionId);
     const changed = await l.store.reviseMemory(l.noteA, {
       content: "different intent", expectedRevisionId: correction.expectedRevisionId
     }, mutationId);
@@ -268,7 +296,10 @@ describe("T6-I03: proposal-only bridge + independent external acceptance", () =>
     }, createMutationId());
     expect(staleGuard.ok).toBe(false);
     // Exact historical retry still returns original effects after rotate +
-    // collectGarbage + close + reopen.
+    // collectGarbage + close + reopen. F06: capture the authoritative state,
+    // tip and file identities IMMEDIATELY BEFORE the retry — after maintenance,
+    // whose legitimate file changes are already included in this baseline
+    // (physical hashes are never compared across rotation/GC itself).
     value(await l.store.rotate());
     value(await l.store.collectGarbage());
     value(await l.store.close());
@@ -278,11 +309,24 @@ describe("T6-I03: proposal-only bridge + independent external acceptance", () =>
       durabilityGuarantee: GUARANTEE, openMode: "existing"
     }));
     stores.push(reopened);
+    const stateBeforeRetry = normalized(value(reopened.exportData()));
+    const tipBeforeRetry = normalized(value(reopened.tip));
+    const filesBeforeRetry = normalized(treeHashes(l.directory));
+    const revisionsBeforeRetry = value(reopened.getMemory(l.noteA)).revisions!.length;
     const retryAfterReopen = await reopened.reviseMemory(l.noteA, {
       content: correction.content, expectedRevisionId: correction.expectedRevisionId
     }, mutationId);
     expect(retryAfterReopen.ok).toBe(true);
+    // Complete normalized result equals the originally accepted result.
+    expect(normalized(value(retryAfterReopen))).toBe(acceptedNormalized);
+    // Original revision identity returned; no duplicate semantic revision.
+    expect(value(retryAfterReopen).revisionId).toBe(acceptedRevisionId);
+    expect(value(reopened.getMemory(l.noteA)).revisions!.length).toBe(revisionsBeforeRetry);
     expect(value(reopened.getMemory(l.noteA)).content).toBe("alpha preference: jasmine");
+    // No retry-induced tip movement, authoritative byte changes or new effects.
+    expect(normalized(value(reopened.tip))).toBe(tipBeforeRetry);
+    expect(normalized(treeHashes(l.directory))).toBe(filesBeforeRetry);
+    expect(normalized(value(reopened.exportData()))).toBe(stateBeforeRetry);
     // Diary correction and graph evidence reflect changed state without
     // rewriting old hashes: update the diary record and re-query.
     value(await reopened.updateDiary(l.diary, { content: "diary record corrected after acceptance" }, createMutationId()));

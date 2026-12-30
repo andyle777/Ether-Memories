@@ -40,7 +40,7 @@ migration is standalone v0.3 → NEW destination, never an in-place upgrade.
   `scripts/t6-v080-old-reader-control.mjs`, `scripts/t6-v080-old-reader-child.mjs`.
   Default tests consume sealed bytes offline; no live registry access in tests.
 - No npm tarball, node_modules, executables, credentials, private paths or raw
-  logs are committed. The sealed fixture is small synthetic data (41 KB).
+  logs are committed. The sealed fixture is small synthetic data (6 files, 26,400 bytes ≈ 25.8 KiB).
 - Observed released-artifact behavior recorded honestly: released v0.8.0 accepts
   `expiresAt`/`eventAt` as ISO strings at runtime (its d.ts declares `Date`);
   the producer uses the runtime-accepted form. This is a released-artifact
