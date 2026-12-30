@@ -1,0 +1,132 @@
+{
+  "schema": "ether-memories.t6-freeze-receipt.v1",
+  "generatedUtc": "2026-12-30T12:22:10Z",
+  "status": "T6_FORMALLY_CLOSED_AND_FROZEN",
+  "ownerAcceptance": {
+    "owner": "Andy Le",
+    "engineeringLead": "Kushina",
+    "acceptedCheckpointSha": "58b951ffa81b8a34520365141c1e82f84f643980",
+    "acceptedCheckpointSubject": "fix(v0.9.0): close T6 independent review findings",
+    "branch": "dev/v0.9.0-cognitive-evolution",
+    "parentSha": "ad3e799cec783239d0408d17062ba618631aa7d8",
+    "scope": "accepted under the established local-first product scope, retaining the documented limitations of the standalone artifact-verification harness"
+  },
+  "documentationOnlyClosureCommit": {
+    "subject": "docs(v0.9.0): formally close T6 and freeze Cognitive Evolution candidate",
+    "sha": "PENDING_RECORDED_IN_COMPLETION_PACKET",
+    "note": "This receipt is committed in the documentation-only closure commit; a committed document cannot know its own commit SHA. The closure SHA is distinct from the accepted engineering candidate SHA and is recorded in the T6 freeze completion packet together with this receipt's own SHA-256.",
+    "files": [
+      { "path": "docs/v0.9/T6-FINAL-CLOSURE.md", "sha256": "372999c581d058b3a2f37417aa75e8c99b46ea1523c47a898714215331bc1617" },
+      { "path": "docs/v0.9/T7-HANDOFF.md", "sha256": "f8928694137120f2555dcf5bd4668b2f0b6e0cc90bd6ebae6875d265d0c40d35" },
+      { "path": "docs/v0.9/T6-FREEZE-RECEIPT.json", "sha256": "SELF_HASH_RECORDED_IN_COMPLETION_PACKET" }
+    ]
+  },
+  "independentVerification": {
+    "reviewer": "LeiaGPT",
+    "class": "INDEPENDENT_REMOTE_INSPECTION",
+    "ciRun": {
+      "number": 232,
+      "id": 52736964400,
+      "url": "https://github.com/andyle777/Ether-Memories/actions/runs/52736964400",
+      "headSha": "58b951ffa81b8a34520365141c1e82f84f643980",
+      "event": "push",
+      "conclusion": "success",
+      "jobs": [
+        { "name": "test (ubuntu-latest, 22)", "jobId": 163220374687, "conclusion": "success" },
+        { "name": "test (ubuntu-latest, 24)", "jobId": 163220375561, "conclusion": "success" },
+        { "name": "test (windows-latest, 22)", "jobId": 163220375206, "conclusion": "success" },
+        { "name": "test (windows-latest, 24)", "jobId": 163220375551, "conclusion": "success" },
+        { "name": "test (macos-latest, 22)", "jobId": 163220375208, "conclusion": "success" },
+        { "name": "test (macos-latest, 24)", "jobId": 163220375484, "conclusion": "success" }
+      ],
+      "perJobCountsConfirmedByReviewer": {
+        "testFiles": 84,
+        "passed": 1535,
+        "failed": 0,
+        "skipped": 1,
+        "existingSkip": true,
+        "leakedNodeWorkers": 0,
+        "packedFiles": 152,
+        "publicRuntimeExports": 37,
+        "blockedInternalModules": 75,
+        "packedConsumerPassed": true,
+        "declarationsPassed": true,
+        "windowsNativeRecoveryStepsPassed": true
+      },
+      "productionRuntimeDefectEstablished": false
+    }
+  },
+  "localVerification": {
+    "executor": "Mistral Vibe (VS Code)",
+    "class": "SELF_REVIEW_LOCAL_ENGINEERING_EVIDENCE",
+    "host": "win32, Node v24.19.0 (verification host; not Darwin/Linux proof)",
+    "highlights": "full tracked suite 84 files / 1535 passed / 0 failed / 1 existing skip in 13 nonoverlapping chunks; typecheck, build (reproducible, dist/index.js sha256 07e2bfbc1d2d872548e3f5b889eb6641c1ce561d1cffeb802f419219bb628908), verify:workers (leakedNodeProcesses []), verify:toolchain exit 0; npm pack 152 files byte-identical integrity to the T6 record with verify:packed exit 0; both npm audits exit 0 with zero vulnerabilities (fresh registry); Windows native proof negative controls exit 0; examples smoke exit 0 against repo build and installed package",
+    "preservedIncident": "one unreproduced transient local chunk failure in the T6-R1 battery (identical re-run passed 110/110 exit 0, cause undetermined) and three historical 5000ms contention timeouts in the T6 battery (passed on isolated recheck); recorded in docs/v0.9/T6-VERIFICATION-RESULTS.json"
+  },
+  "findingDispositions": {
+    "F01": {
+      "disposition": "ACCEPTED_WITH_DOCUMENTED_LIMITATION",
+      "limitation": "The standalone old-reader control verifies selected artifact identities and the candidate entry point, not complete executable-tree authentication. Separate whole-package provenance verification exists (scripts/t6-produce-v080-fixture.mjs authenticates the complete downloaded archive and binds the installed package to it byte-for-byte before any import). Complete adversarial artifact authentication was not independently demonstrated and is not claimed."
+    },
+    "F02": "RESOLVED",
+    "F03": "RESOLVED",
+    "F04": "RESOLVED",
+    "F05": "RESOLVED",
+    "F06": "RESOLVED",
+    "F07": "RESOLVED",
+    "F08": "RESOLVED",
+    "evidence": "docs/v0.9/T6-R1-RESOLUTION-MATRIX.md and the T6-R1 receipts"
+  },
+  "packageSurface": {
+    "productVersion": "0.8.0",
+    "versionLocationsVerified": ["package.json", "package-lock.json root", "src/version.ts LIBRARY_VERSION"],
+    "packedFiles": 152,
+    "rootRuntimeExports": 37,
+    "releasedV080BaselineExports": 35,
+    "exportHistory": "STORE_SCHEMA_VERSION_V04 introduced in T1; planLocalMemoryStore introduced in T5; T6 and T6-R1 add zero runtime exports",
+    "blockedInternalPaths": 75,
+    "durableFacadeMembers": 32,
+    "candidateDistIndexJsSha256": "07e2bfbc1d2d872548e3f5b889eb6641c1ce561d1cffeb802f419219bb628908",
+    "candidateDistIndexDtsSha256": "850ee5e804379adfac6ce5770c02349b856fd8c3a6b317fdbd533fdbb420d9ec"
+  },
+  "preFreezeVerification": {
+    "executedUtc": "2026-12-30T12:22:10Z",
+    "localAndRemoteCheckpointIdentity": "PASS — local HEAD == remote dev/v0.9.0-cognitive-evolution == 58b951ffa81b8a34520365141c1e82f84f643980",
+    "cleanTrackedWorkingTree": "PASS — only preserved excluded untracked items remain (github-sync-20261130/, v2 checkpoint•), untouched",
+    "exactCandidateManifest": "PASS — docs/v0.9/T6-R1-CANDIDATE-MANIFEST.txt own sha256 1029a4a709754d44f0d37a7d1ab9ebb179a7c2f1d2b566fe3918d25cbda28394 matches the completion-packet record; all 15 entries re-verified byte-identical (15 OK, 0 BAD)",
+    "preservedHistoricalFixtureHashes": "PASS — 8/8 byte-identical to sealed values (six tests/fixtures/t6-v080 files, t4-v060 manifest 70cceae6…, t4-v070 manifest 3c942dbe…)",
+    "unchangedProductionSourceAndDependencies": "PASS — empty diff for src/, package.json, package-lock.json across 772f747e70d91171fd7567fa0f9c83e20c977605..58b951ffa81b8a34520365141c1e82f84f643980",
+    "existingMainBranchIdentity": "UNCHANGED — origin/main at 1916df4dfd137c47ae5f31e46012eeef16b9311b (released v0.8.0 commit)",
+    "productVersionRemains": "0.8.0"
+  },
+  "historicalCompatibility": {
+    "status": "ACCEPTED_EVIDENCE",
+    "summary": "CE-C01..C09 verified: sealed source-built v0.6 and npm v0.7 masters re-executed unchanged; exact npm-produced v0.8.0 fixture (archive sha256 653d3a1fb347baa0b3c742c4f8aa0240fd8025c29cff32f11ba4f6b21907f214, sha1 56812faeef880855b187d05ac86346e903ddbbff, matching the published release receipt) reopens with exact IDs/state/receipts/retries; actual released v0.8.0 reader opens its v0.3 control and fail-closed rejects v0.4 with typed UNSUPPORTED_PERSISTENCE_FORMAT (bytes unchanged); standalone v0.3 snapshot migration into a new absent v0.4 destination preserves the source; corruption negatives retain authority",
+    "detailDocs": ["docs/v0.9/T6-COMPATIBILITY-MATRIX.md", "docs/v0.9/T6-VERIFICATION-RESULTS.json"]
+  },
+  "residualLimitations": [
+    "F01: the standalone old-reader control is not complete executable-tree authentication; no claim of independently demonstrated complete adversarial artifact authentication",
+    "Performance numbers are uncontrolled-laptop observations with high variance (open 0.641-2.110, mutations8 1.456-3.131, rotate 1.328-1.887, reopen 0.971-1.850, queries100 0.798-1.524 across three recorded runs); no SLA, threshold or benchmark determinism claimed; raw per-sample arrays retained externally with SHA-256 custody pointers in docs/v0.9/T6-R1-BENCHMARK-EVIDENCE.md",
+    "Historical timing incidents preserved: three local 5000ms contention timeouts (T6 battery, passed on isolated recheck) and one unreproduced transient chunk failure (T6-R1 battery, identical re-run passed, cause undetermined); no assertion failures",
+    "CI history preserved: run #228 failed pre-repair; run #231 attempts 1-2 were infrastructure failures (only attempt 3 executed all six jobs); records immutable",
+    "The v0.8 fixture lost-ACK scenario is an honest simulation, not a claimed native interruption; native interruption evidence is the Windows crash-probe harness (9/9)",
+    "Windows strict fails closed by design (DURABILITY_UNAVAILABLE); explicit recoverable is the tested Windows contract; macOS/Linux strict uses the canonical trusted temp-namespace contract; no F_FULLFSYNC or power-loss promise",
+    "Diary-admission/graph-candidate-budget interaction remains a recorded observation pinned by T4/T5 suites, not root-caused in T6",
+    "No sandbox, encryption, authentication or prompt-injection-prevention claim across arbitrary third-party hosts; retention/GC is not secure erase; EAB host proposals are never applied automatically",
+    "Protected execution remains DEFERRED / DISABLED / UNQUALIFIED; production authority DENIED; activation HOLD"
+  ],
+  "freezeDeclaration": {
+    "declared": "T6 formally closed and frozen at engineering candidate 58b951ffa81b8a34520365141c1e82f84f643980 with CI run #232 all six jobs GREEN under independent inspection",
+    "postFreezeRule": "no runtime edits after freeze without full revalidation",
+    "t7Status": "PREPARATION_ONLY_NOT_EXECUTED — see docs/v0.9/T7-HANDOFF.md; awaits separate owner authorization",
+    "boundaries": {
+      "mainUnchanged": true,
+      "noMergeToMain": true,
+      "noVersionBump": true,
+      "noReleaseTag": true,
+      "noNpmPublication": true,
+      "noProtectedExecutionActivation": true,
+      "noNewDependenciesOrFeatures": true
+    }
+  }
+}
